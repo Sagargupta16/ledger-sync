@@ -1,3 +1,3 @@
 """Ledger Sync - Production-ready Excel ingestion and reconciliation engine."""
 
-__version__ = "2.38.2"
+__version__ = "2.38.3"

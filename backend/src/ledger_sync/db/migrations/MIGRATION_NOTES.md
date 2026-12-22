@@ -191,11 +191,8 @@ The transfer consolidation revision `b08e16c7e62c` is also guarded. It cannot
 reconstruct the original transfer legs or safely remove the account-link
 columns. A direct downgrade is rejected with data, schema, and version intact.
 
-Rolling the application back to 2.30.x also needs one data cleanup, because the
-anomaly engine gained a type without a migration. `anomalies.anomaly_type`
-holds the `AnomalyType` member name in `VARCHAR(50)` (it is in the
-`_ENUM_STORED_AS_VARCHAR` filter of `env.py`), so `FEE_CHARGE` needed no schema
-change, but a build without that member fails to load such a row. Run
+Rolling the application back to 2.30.x also needs one data cleanup: a build
+without the `FEE_CHARGE` member of `AnomalyType` fails to load such a row. Run
 `DELETE FROM anomalies WHERE anomaly_type = 'FEE_CHARGE'` first.
 
 For a failed production migration:
@@ -217,6 +214,15 @@ Legacy text comparisons cast enum columns to text before comparing alternate
 spellings. Shared PostgreSQL enum types are reused instead of created twice.
 The transfer consolidation adds a missing enum label before using it, including
 the required commit boundary on an existing PostgreSQL enum.
+
+A new member of an ORM enum always needs a revision that runs
+`ALTER TYPE ... ADD VALUE IF NOT EXISTS` on PostgreSQL, whatever these
+migrations created the column as. Production is older than some of them and has
+native enums where they create VARCHAR, and `alembic check` does not compare
+enum labels, so nothing else reports the gap. It was missed twice:
+`recurrencefrequency` (`f1a2b3c4d5e6`) and `anomalytype`
+(`anomaly_enum_labels_2026`), where every analytics refresh that found a bank
+fee failed from 2.31.0 to 2.38.2.
 
 Transfer consolidation preserves incoming legs without an outgoing counterpart.
 It collapses only a single incoming/outgoing pair with the same date, amount,
