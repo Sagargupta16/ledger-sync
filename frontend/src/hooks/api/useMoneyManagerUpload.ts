@@ -5,7 +5,8 @@ import { assertCurrentSession, getSessionGeneration, getSessionSignal, isCurrent
 
 /**
  * Dry-run or import a gzipped Money Manager backup. Only a saved import
- * replaces the ledger, so only that clears and rewarms the caches.
+ * replaces the ledger, so only that clears and rewarms the caches. A repeat
+ * can still rebuild overdue totals, which refetches what is on screen.
  */
 export function useMoneyManagerUpload() {
   const queryClient = useQueryClient()
@@ -19,7 +20,11 @@ export function useMoneyManagerUpload() {
     },
     onMutate: () => sessionSignal,
     onSuccess: (result, _variables, signal) => {
-      if (!signal || !isCurrentSession(signal) || result.status !== 'imported') return
+      if (!signal || !isCurrentSession(signal)) return
+      if (result.status === 'unchanged' && result.analytics_status === 'ready') {
+        void queryClient.invalidateQueries()
+      }
+      if (result.status !== 'imported') return
       queryClient.clear()
       prefetchCoreData()
     },

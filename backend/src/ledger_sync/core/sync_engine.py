@@ -4,7 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -29,7 +29,13 @@ from ledger_sync.utils.logging import logger
 
 
 class AlreadyImportedError(ValueError):
-    """Raised when the same file requires an explicit forced re-import."""
+    """Raised when the same file requires an explicit forced re-import.
+
+    ``analytics_status`` is set only when the repeat found overdue totals and
+    the upload service tried to rebuild them.
+    """
+
+    analytics_status: Literal["ready", "failed"] | None = None
 
 
 class LargeDeletionError(ValueError):

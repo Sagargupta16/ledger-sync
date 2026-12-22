@@ -14,6 +14,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Header, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from sqlalchemy import desc, func, select
 from sqlalchemy.exc import SQLAlchemyError
@@ -72,19 +73,32 @@ def _read_snapshot(body: bytes) -> TransactionUploadRequest:
         raise RequestValidationError(errors) from e
 
 
+def _repeat_with_owed_refresh(*, rebuilt: bool) -> JSONResponse:
+    """The usual 409 for a repeated file, plus what happened to its overdue totals."""
+    outcome = "have been rebuilt" if rebuilt else "could not be rebuilt"
+    return JSONResponse(
+        status_code=409,
+        content={
+            "detail": f"File already imported. Totals were behind and {outcome}.",
+            "analytics_status": "ready" if rebuilt else "failed",
+        },
+    )
+
+
 # Register both bounds on the same limiter so SlowAPI checks both keys.
 # The wider IP limit accommodates accounts sharing a carrier or office network.
 
 
 @router.post(
     "/api/upload",
+    response_model=UploadResponse,
     openapi_extra={"requestBody": _UPLOAD_BODY},
     responses={
         400: {"description": "Data format issue, or a malformed Idempotency-Key"},
         409: {
             "description": (
-                "File already imported, or an upload with this Idempotency-Key is still "
-                "running (Retry-After)"
+                "File already imported (analytics_status is added when overdue totals were "
+                "rebuilt), or an upload with this Idempotency-Key is still running (Retry-After)"
             )
         },
         413: {"description": "Upload exceeds configured size limit"},
@@ -101,7 +115,7 @@ async def upload_transactions(
     current_user: CurrentUser,
     db: DatabaseSession,
     idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
-) -> UploadResponse:
+) -> UploadResponse | JSONResponse:
     """Replace the current user's ledger with a complete INR snapshot.
 
     Include every account and date to retain; missing entries are soft-deleted.
@@ -150,7 +164,9 @@ async def upload_transactions(
 
     except AlreadyImportedError as e:
         logger.warning("Upload rejected: already imported")
-        raise HTTPException(status_code=409, detail=str(e)) from e
+        if e.analytics_status is None:
+            raise HTTPException(status_code=409, detail=str(e)) from e
+        return _repeat_with_owed_refresh(rebuilt=e.analytics_status == "ready")
 
     except NormalizationError as e:
         logger.warning("Upload rejected: normalization error")

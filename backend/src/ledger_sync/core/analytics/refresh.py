@@ -178,6 +178,11 @@ def get_analytics_state(session: Session, user_id: int) -> AnalyticsState | None
     )
 
 
+def refresh_is_owed(session: Session, user_id: int) -> bool:
+    """Whether inputs changed since the last publication; a new day alone owes nothing."""
+    return not analytics_inputs_current(get_analytics_state(session, user_id))
+
+
 def publish_refresh(session: Session, user_id: int, version: AnalyticsVersion) -> None:
     """Publish with rollups in the caller's transaction; reject a superseded target."""
     session.flush()

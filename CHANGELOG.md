@@ -6,6 +6,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## 2.38.4 - 2026-12-22
+
+### Fixed
+
+- **Uploading the same file again now fixes overdue totals.** When an earlier refresh had failed, the natural retry was to upload the file again, but it was refused as already imported before the totals were touched, so they stayed old. A repeated spreadsheet or Money Manager backup now rebuilds totals that are behind the ledger and says so. Transactions are not imported again, and a repeat with current totals behaves as before.
+
 ## 2.38.3 - 2026-12-22
 
 ### Fixed

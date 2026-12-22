@@ -31,6 +31,8 @@ export type BackupNotice =
       readonly fileName: string
       readonly backup: Blob
       readonly forced: boolean
+      /** Set only when totals were behind the ledger and the server tried to rebuild them. */
+      readonly analyticsStatus?: 'ready' | 'failed'
     }
   | {
       readonly kind: 'failed'
@@ -88,11 +90,21 @@ export function useMoneyManagerImport({
     }
     settle()
     if (result.status === 'unchanged') {
-      setNotice({ kind: 'up-to-date', fileName, backup, forced: force })
-      toast.info('Already up to date', {
-        description: 'This backup was already imported. Nothing changed.',
-        duration: 5000,
-      })
+      const analyticsStatus = result.analytics_status === 'skipped' ? undefined : result.analytics_status
+      setNotice({ kind: 'up-to-date', fileName, backup, forced: force, analyticsStatus })
+      if (analyticsStatus === 'ready') {
+        toast.success('Totals rebuilt', {
+          description: 'This backup was already imported. Your totals were behind and are now up to date.',
+          duration: 5000,
+        })
+      } else {
+        toast.info(analyticsStatus ? 'Already imported' : 'Already up to date', {
+          description: analyticsStatus
+            ? 'Your totals are behind and could not be rebuilt.'
+            : 'This backup was already imported. Nothing changed.',
+          duration: 5000,
+        })
+      }
       return
     }
     // Repeat rules and budgets follow the ledger counts when the backup had any to sync.

@@ -45,9 +45,11 @@ class MoneyManagerUploadResponse(BaseModel):
 
     ``preview`` is a dry run: the stats are what an import would change, and
     nothing was committed. ``unchanged`` means this exact backup was already
-    imported. Error responses carry ``detail`` instead of ``status``, which an
-    automation can test for. ``planning`` is ``None`` when the backup has no
-    repeat-rule or budget tables, for an ``unchanged`` backup, until the
+    imported; its ``analytics_status`` is ``skipped`` unless totals were
+    overdue and a rebuild was tried. Error responses carry ``detail``
+    instead of ``status``, which an automation can test for. ``planning`` is
+    ``None`` when the backup has no repeat-rule or budget tables, for an
+    ``unchanged`` backup, until the
     ``external_refs`` migration has run, and when they could not be compared
     or stored (the ledger imports regardless). ``planning_message`` is set only
     in that last case, and says what is missing.
