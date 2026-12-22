@@ -501,6 +501,12 @@ a result the running backend returns.
   pending revisions run in one transaction, so a busy moment fails the revision
   at that statement with a lock timeout and nothing is changed: **run the
   migrate job again**, it is safe to repeat. SQLite returns at once.
+- `anomaly_enum_labels_2026` (2.38.3)
+  ([20261222_1000_anomaly_enum_labels.py](../backend/src/ledger_sync/db/migrations/versions/20261222_1000_anomaly_enum_labels.py))
+  adds the two anomaly types PostgreSQL was missing. Until it runs, an analytics
+  refresh that finds a bank fee or activity on a closed account fails. An account
+  whose refresh had failed catches up at the next daily drain, or at once with
+  Recompute analytics in Data Health.
 
 The new crons, settings and CI job are in
 [Daily analytics refresh](#daily-analytics-refresh),

@@ -868,15 +868,20 @@ other shape stops the revision before a change, and PostgreSQL gets a 10 second
 lock timeout. Its downgrade is real (drop the index, then the table), because the
 rows are a replay cache and the code tolerates the table being absent.
 
-Revision `row_level_security_2026` follows `idempotency_keys_2026` and is the
-current head. It enables row-level security with one policy on 48 tables and
-changes no result at release (see Row-level security). It has a real downgrade
-that drops the policies and disables row security.
+Revision `row_level_security_2026` follows `idempotency_keys_2026`. It enables
+row-level security with one policy on 48 tables and changes no result at release
+(see Row-level security). It has a real downgrade that drops the policies and
+disables row security.
 
-Rolling back the backend to 2.30.x needs one cleanup first.
-`anomalies.anomaly_type` holds the `AnomalyType` member name in `VARCHAR(50)`,
-so the new `FEE_CHARGE` check needed no migration, but a build without that
-member fails to load such a row. Run
+Revision `anomaly_enum_labels_2026` follows `row_level_security_2026` and is the
+current head. On PostgreSQL it adds `CLOSED_ACCOUNT_ACTIVITY` and `FEE_CHARGE` to
+a native `anomalytype` enum, or creates the enum and moves
+`anomalies.anomaly_type` to it where the migrations had made the column VARCHAR.
+SQLite is unchanged. Its downgrade keeps the labels: PostgreSQL cannot drop one,
+and the previous release writes both.
+
+Rolling back the backend to 2.30.x needs one cleanup first: a build without the
+`FEE_CHARGE` member of `AnomalyType` fails to load such a row. Run
 `DELETE FROM anomalies WHERE anomaly_type = 'FEE_CHARGE'` before running an
 older build.
 

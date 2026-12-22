@@ -6,6 +6,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## 2.38.3 - 2026-12-22
+
+### Fixed
+
+- **Totals refresh again after an upload.** On the hosted database an account with a detected bank fee had every analytics refresh fail since 2.31.0: uploads were saved, but the stored daily, monthly, yearly, category and spending-pattern totals stayed at the last good refresh. The Fee charge and Closed account activity anomaly types were added in code but never to the PostgreSQL enum, so saving the anomalies failed and rolled back the whole refresh. Migration `anomaly_enum_labels_2026` adds them, and creates the enum on a PostgreSQL database built only from the migrations, where it did not exist at all. An affected account catches up at the next daily refresh, or at once with Recompute analytics in Data Health.
+
 ## 2.38.2 - 2026-11-28
 
 ### Fixed
