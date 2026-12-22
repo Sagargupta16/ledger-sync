@@ -73,6 +73,18 @@ def _read_snapshot(body: bytes) -> TransactionUploadRequest:
         raise RequestValidationError(errors) from e
 
 
+def _repeat_with_owed_refresh(*, rebuilt: bool) -> JSONResponse:
+    """The usual 409 for a repeated file, plus what happened to its overdue totals."""
+    outcome = "have been rebuilt" if rebuilt else "could not be rebuilt"
+    return JSONResponse(
+        status_code=409,
+        content={
+            "detail": f"File already imported. Totals were behind and {outcome}.",
+            "analytics_status": "ready" if rebuilt else "failed",
+        },
+    )
+
+
 # Register both bounds on the same limiter so SlowAPI checks both keys.
 # The wider IP limit accommodates accounts sharing a carrier or office network.
 
@@ -152,10 +164,9 @@ async def upload_transactions(
 
     except AlreadyImportedError as e:
         logger.warning("Upload rejected: already imported")
-        content = {"detail": str(e)}
-        if e.analytics_status is not None:
-            content["analytics_status"] = e.analytics_status
-        return JSONResponse(status_code=409, content=content)
+        if e.analytics_status is None:
+            raise HTTPException(status_code=409, detail=str(e)) from e
+        return _repeat_with_owed_refresh(rebuilt=e.analytics_status == "ready")
 
     except NormalizationError as e:
         logger.warning("Upload rejected: normalization error")
