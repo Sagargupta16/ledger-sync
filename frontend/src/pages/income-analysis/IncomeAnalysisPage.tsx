@@ -84,7 +84,7 @@ export default function IncomeAnalysisPage() {
             treatment={
               noCompleteMonthBasis
                 ? 'There is no completed month here to compare against, so the trend and average cover the month so far and the growth rate and peak are withheld rather than guessed.'
-                : 'Total Income includes it. The average, peak and growth rate cover completed months only, so salary that has not landed yet cannot read as income collapsing. The trend shows it faded, up to today.'
+                : `Total Income includes it. The average, peak and growth rate cover completed months only, so salary that has not landed yet cannot read as income collapsing.${monthSoFar ? ' The trend shows it faded, up to today.' : ''}`
             }
           />
         )}

@@ -49,7 +49,7 @@ export default function TrendsForecastsPage() {
           label={trends.partialMonth.label}
           daysElapsed={trends.partialMonth.daysElapsed}
           daysTotal={trends.partialMonth.daysTotal}
-          treatment="The monthly charts show it faded, up to today. Averages, peaks and the month-on-month table cover completed months only, so a half-month of income cannot masquerade as a spending win."
+          treatment={`${trends.monthSoFar ? 'The monthly charts show it faded, up to today. ' : ''}Averages, peaks and the month-on-month table cover completed months only, so a half-month of income cannot masquerade as a spending win.`}
         />
       )}
 
