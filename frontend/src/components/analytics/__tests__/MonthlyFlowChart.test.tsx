@@ -25,9 +25,11 @@ const MONTHS: MonthlyFlowDatum[] = [
   { month: '2026-07', label: 'Jul 26', income: 190_648, expense: 93_736 },
 ]
 
+const AUGUST: MonthlyFlowDatum = { month: '2026-08', label: 'Aug 26', income: 12_000, expense: 34_000 }
+
 describe('MonthlyFlowChart', () => {
   it('exposes every month through the accessible data table', () => {
-    render(<MonthlyFlowChart data={MONTHS} partialMonthLabel={null} />)
+    render(<MonthlyFlowChart data={MONTHS} soFar={null} />)
 
     const table = screen.getByRole('table', { hidden: true })
     expect(table).toBeInTheDocument()
@@ -36,26 +38,28 @@ describe('MonthlyFlowChart', () => {
     }
   })
 
-  it('names the excluded in-progress month instead of dropping a bar silently', () => {
-    render(<MonthlyFlowChart data={MONTHS} partialMonthLabel="August 2026" />)
+  it('names the in-progress month and marks its row, outside the totals', () => {
+    render(<MonthlyFlowChart data={MONTHS} soFar={AUGUST} />)
 
     expect(screen.getByText(/August 2026 is still in progress/)).toBeInTheDocument()
+    expect(screen.getByText(`${formatChartDate('2026-08')} (so far)`)).toBeInTheDocument()
+    expect(screen.getByText('3 months')).toBeInTheDocument()
   })
 
   it('says nothing about partial months when every month is complete', () => {
-    render(<MonthlyFlowChart data={MONTHS} partialMonthLabel={null} />)
+    render(<MonthlyFlowChart data={MONTHS} soFar={null} />)
 
     expect(screen.queryByText(/still in progress/)).not.toBeInTheDocument()
   })
 
   it('explains itself when the period holds no complete month', () => {
-    render(<MonthlyFlowChart data={[]} partialMonthLabel="August 2026" />)
+    render(<MonthlyFlowChart data={[]} soFar={AUGUST} />)
 
     expect(screen.getByText('Not enough complete months')).toBeInTheDocument()
   })
 
   it('carries an accessible name for the chart', () => {
-    render(<MonthlyFlowChart data={MONTHS} partialMonthLabel={null} />)
+    render(<MonthlyFlowChart data={MONTHS} soFar={null} />)
 
     expect(
       screen.getByRole('img', { name: 'Monthly income versus spending bar chart' }),

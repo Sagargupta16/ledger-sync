@@ -6,6 +6,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## 2.39.0 - 2026-12-22
+
+### Added
+
+- **The month in progress shows on the trend charts.** The Dashboard income versus spending bars, the Expense Trend, the Income Trend and the three Trends & Forecasts panels ended at the last finished month, which read as missing data. They now add the current month faded, from the 1st to today. Averages, peaks, growth rates and totals still cover finished months only, transactions dated after today are not counted, and the month becomes a normal one on its last day.
+
 ## 2.38.4 - 2026-12-22
 
 ### Fixed

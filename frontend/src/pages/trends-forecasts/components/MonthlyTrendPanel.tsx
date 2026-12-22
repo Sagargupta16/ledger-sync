@@ -16,9 +16,11 @@ import Crosshair from '@/components/charts/Crosshair'
 import Grid from '@/components/charts/Grid'
 import LineSeries from '@/components/charts/LineSeries'
 import { ReferenceLine } from '@/components/charts/References'
+import SoFarSeries, { SoFarLegendItem } from '@/components/charts/SoFarSeries'
 import { chartDataTable } from '@/components/ui/chartDataTable'
 import { formatMonthKey } from '@/lib/dateUtils'
 import { formatCurrency } from '@/lib/formatters'
+import { SO_FAR_SERIES, withMonthSoFar } from '@/lib/monthSoFar'
 
 import type { useTrendsForecasts } from '../useTrendsForecasts'
 
@@ -36,6 +38,14 @@ export interface TrendPanelSpec {
   readonly peak: number
 }
 
+/** The month in progress up to today, for all three panels. */
+export interface TrendSoFar {
+  readonly month: string
+  readonly income: number
+  readonly expense: number
+  readonly savings: number
+}
+
 /** The inspected month, as a visible row index, and the panel it is inspected in. */
 export interface ActiveMonth {
   readonly index: number
@@ -47,6 +57,7 @@ interface MonthlyTrendPanelProps {
   /** Position among the panels; each later panel starts drawing one series stagger later. */
   readonly order: number
   readonly data: MonthlyTrendData
+  readonly soFar: TrendSoFar | null
   readonly visibleRange: { readonly startIndex: number; readonly endIndex: number }
   readonly rollingAvgMonths: number
   readonly averageColor: string
@@ -63,6 +74,7 @@ export default function MonthlyTrendPanel({
   spec,
   order,
   data,
+  soFar,
   visibleRange,
   rollingAvgMonths,
   averageColor,
@@ -72,12 +84,25 @@ export default function MonthlyTrendPanel({
   const { dataKey, avgKey, label, color, peak } = spec
   const isSavings = dataKey === 'savings'
   const averageLabel = `${rollingAvgMonths}-month average`
-  const series = useMemo<readonly SeriesSpec[]>(() => [{ key: dataKey }, { key: avgKey }], [dataKey, avgKey])
+  const series = useMemo<readonly SeriesSpec[]>(
+    () => [{ key: dataKey }, { key: avgKey }, ...SO_FAR_SERIES],
+    [dataKey, avgKey],
+  )
+  const soFarMonth = soFar?.month
+  const soFarValue = soFar?.[dataKey === 'expenses' ? 'expense' : dataKey]
+  const rows = useMemo(
+    () => withMonthSoFar(data, dataKey, soFarMonth !== undefined && soFarValue !== undefined
+      ? { month: soFarMonth, value: soFarValue }
+      : null),
+    [data, dataKey, soFarMonth, soFarValue],
+  )
+  const hasSoFar = rows.length > data.length
   // In the value domain, so the peak line stays drawn when a zoom leaves the peak month out.
   const extraValues = useMemo(() => [peak], [peak])
   const tooltipSeries = useMemo<readonly TooltipSeries[]>(() => [
     { key: dataKey, label, color },
     { key: avgKey, label: averageLabel, color: averageColor },
+    { key: 'soFar', label: `${label} so far`, color },
   ], [dataKey, avgKey, label, color, averageLabel, averageColor])
   const onActiveIndexChange = useCallback(
     (index: number | null) => onActiveChange(dataKey, index),
@@ -112,11 +137,12 @@ export default function MonthlyTrendPanel({
             <span className="w-5 border-t-2 border-dashed border-text-secondary" aria-hidden="true" />
             {averageLabel}
           </li>
+          {hasSoFar && <SoFarLegendItem color={color} label="This month so far" />}
         </ul>
       </div>
       <div className="min-w-0">
         <CartesianChart
-          data={data}
+          data={rows}
           categoryKey="month"
           series={series}
           extraValues={extraValues}
@@ -134,15 +160,16 @@ export default function MonthlyTrendPanel({
           <CategoryAxis interval="preserveStartEnd" />
           <Crosshair />
           <AreaSeries dataKey={dataKey} color={color} strokeWidth={2.5} fillOpacity={0.24} seriesIndex={order} />
+          {hasSoFar && <SoFarSeries color={color} seriesIndex={order + 1} />}
           <LineSeries dataKey={avgKey} color={averageColor} strokeWidth={2} dash="6 3" seriesIndex={order + 1} />
           <ReferenceLine value={peak} variant="peak" />
           {isSavings && <ReferenceLine value={0} variant="zero" />}
         </CartesianChart>
         {chartDataTable(
-          data,
+          rows,
           [
-            { header: 'Month', rowHeader: true, value: (row) => formatMonthKey(row.month, { month: 'long', year: 'numeric' }) },
-            { header: label, value: (row) => formatCurrency(row[dataKey]) },
+            { header: 'Month', rowHeader: true, value: (row) => `${formatMonthKey(row.month, { month: 'long', year: 'numeric' })}${row.soFar === undefined ? '' : ' (so far)'}` },
+            { header: label, value: (row) => formatCurrency(row[dataKey] ?? row.soFar ?? 0) },
             { header: averageLabel, value: (row) => averageText(row[avgKey]) },
           ],
           `Monthly ${label.toLowerCase()} and rolling average`,

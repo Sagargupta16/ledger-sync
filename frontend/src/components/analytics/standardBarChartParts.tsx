@@ -160,12 +160,13 @@ export function renderBarDataTable(
   rowHeaderName: string,
   caption: string,
   formatValue: (value: number) => string,
+  soFarCategory?: string,
 ) {
   const rows = data as ReadonlyArray<Record<string, unknown>>
   return chartDataTable<Record<string, unknown>>(
     rows,
     [
-      { header: rowHeaderName, rowHeader: true, value: (row) => formatChartDate(axisLabel(row[labelKey])) },
+      { header: rowHeaderName, rowHeader: true, value: (row) => soFarHeading(axisLabel(row[labelKey]), soFarCategory, formatChartDate) },
       ...bars.map((bar) => ({
         header: bar.label ?? bar.key,
         value: (row: Record<string, unknown>) => formatValue(Number(row[bar.key]) || 0),
@@ -174,6 +175,13 @@ export function renderBarDataTable(
     caption,
     (row, i) => `${axisLabel(row[labelKey])}-${i}`,
   )
+}
+
+/** A category's heading, marked when its period is still in progress. */
+export function soFarHeading(
+  label: string, soFarCategory: string | undefined, format: (label: string) => string,
+): string {
+  return label === soFarCategory ? `${format(label)} (so far)` : format(label)
 }
 
 /**

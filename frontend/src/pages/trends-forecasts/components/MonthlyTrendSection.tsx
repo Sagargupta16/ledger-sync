@@ -14,13 +14,15 @@ import { rawColors } from '@/constants/colors'
 import { SCROLL_FADE_UP } from '@/constants/animations'
 
 import type { useTrendsForecasts } from '../useTrendsForecasts'
-import MonthlyTrendPanel, { type ActiveMonth, type TrendKey, type TrendPanelSpec } from './MonthlyTrendPanel'
+import MonthlyTrendPanel, { type ActiveMonth, type TrendKey, type TrendPanelSpec, type TrendSoFar } from './MonthlyTrendPanel'
 
 type MonthlyTrendData = ReturnType<typeof useTrendsForecasts>['monthlyTrendWithAvg']
 
 interface MonthlyTrendSectionProps {
   readonly isLoading: boolean
   readonly data: MonthlyTrendData
+  /** The month in progress up to today: drawn faded, in no average or peak. */
+  readonly soFar: TrendSoFar | null
   readonly peakIncome: number
   readonly peakExpenses: number
   readonly peakSavings: number
@@ -30,12 +32,15 @@ interface MonthlyTrendSectionProps {
 export default function MonthlyTrendSection({
   isLoading,
   data,
+  soFar,
   peakIncome,
   peakExpenses,
   peakSavings,
   rollingAvgMonths,
 }: MonthlyTrendSectionProps) {
-  const range = useChartRange(data.map((row) => row.month))
+  const months = data.map((row) => row.month)
+  if (soFar && months.length > 0) months.push(soFar.month)
+  const range = useChartRange(months)
   const { startIndex, endIndex } = range
   // One object per zoom, so inspecting a month re-renders the panels without rebuilding their scales.
   const visibleRange = useMemo(() => ({ startIndex, endIndex }), [startIndex, endIndex])
@@ -50,7 +55,11 @@ export default function MonthlyTrendSection({
   }, [])
   const app = usePaletteSnapshot(rawColors.app)
   const text = usePaletteSnapshot(rawColors.text)
-  const brushValues = useMemo(() => data.map((row) => row.savings), [data])
+  const soFarSavings = soFar?.savings
+  const brushValues = useMemo(
+    () => [...data.map((row) => row.savings), ...(soFarSavings === undefined ? [] : [soFarSavings])],
+    [data, soFarSavings],
+  )
   const panels: readonly TrendPanelSpec[] = [
     { dataKey: 'income', avgKey: 'incomeAvg', label: 'Income', color: app.green, peak: peakIncome },
     { dataKey: 'expenses', avgKey: 'expensesAvg', label: 'Expenses', color: app.red, peak: peakExpenses },
@@ -81,13 +90,13 @@ export default function MonthlyTrendSection({
         </div>
         {data.length > 0 && (
           <p className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
-            {formatChartPeriod(data[0].month)} to {formatChartPeriod(data.at(-1)!.month)}
+            {formatChartPeriod(data[0].month)} to {formatChartPeriod(months.at(-1)!)}{soFar && ' (so far)'}
           </p>
         )}
       </div>
 
       {isLoading && <ChartSkeleton height="h-80" />}
-      {!isLoading && data.length > 6 && <ChartRangeControls range={range} label="Monthly trends chart range" />}
+      {!isLoading && months.length > 6 && <ChartRangeControls range={range} label="Monthly trends chart range" />}
       {!isLoading && data.length > 0 && (
         <>
           <div className="divide-y divide-border">
@@ -97,6 +106,7 @@ export default function MonthlyTrendSection({
                 spec={spec}
                 order={order}
                 data={data}
+                soFar={soFar}
                 visibleRange={visibleRange}
                 rollingAvgMonths={rollingAvgMonths}
                 averageColor={text.secondary}
@@ -106,7 +116,7 @@ export default function MonthlyTrendSection({
             ))}
           </div>
           {/* One brush zooms all three panels; it lines up with their plot column. */}
-          {data.length > 6 && (
+          {months.length > 6 && (
             <div className="grid min-w-0 lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-6">
               <div className="min-w-0 lg:col-start-2">
                 <ChartBrush range={range} values={brushValues} ariaLabel="Monthly trends zoom" />

@@ -131,7 +131,7 @@ Then, for the selected period:
 - Age of Money and Days of Buffering. Buffering uses only accounts classified as Cash, Bank Accounts, or Other Wallets, then subtracts credit-card debt and overdrawn balances. See [CALCULATIONS.md](CALCULATIONS.md) for the definition.
 - Financial Health Score.
 - Income Sources and Expense Sources pies with drill-down links.
-- Grouped monthly income-versus-spending bars for complete months, with any excluded in-progress month disclosed below the chart.
+- Grouped monthly income-versus-spending bars for complete months, then the month in progress up to today as faded bars, outside the panel's totals.
 
 When the selected period contains no transactions, the page shows a full-page prompt: an upload prompt for an empty ledger, or a link to the full history when data exists outside the period. With history, Safe to spend still shows above that prompt, because it depends on today, not on the period.
 
@@ -185,7 +185,7 @@ Displays:
 - Spending, monthly average, category count, and largest expense.
 - 50/30/20 context.
 - Category and subcategory breakdowns.
-- Monthly expense trend.
+- Monthly expense trend, with the month in progress faded up to today.
 - Multi-category and cohort views.
 
 Category deep links use the `category` query parameter. Calculations combine the filtered ledger with user preferences such as essential categories.
@@ -215,7 +215,7 @@ Merchant labels are derived from transaction notes. A note that cannot be resolv
 Displays:
 
 - Total and average income.
-- Primary source share and income trend.
+- Primary source share and income trend, with the month in progress faded up to today.
 - Income categories and configured tax buckets.
 - Monthly income series and category drill-down.
 
@@ -351,7 +351,7 @@ Primary sources:
 
 **Source:** `frontend/src/pages/trends-forecasts/TrendsForecastsPage.tsx`
 
-Displays filtered monthly income, expenses, and savings with rolling context, trend metrics, daily cumulative savings behavior, and monthly breakdown tables.
+Displays filtered monthly income, expenses, and savings with rolling context, the month in progress faded up to today, trend metrics, daily cumulative savings behavior, and monthly breakdown tables.
 
 Historical data is capped at today. Projection pages build their own future ranges.
 

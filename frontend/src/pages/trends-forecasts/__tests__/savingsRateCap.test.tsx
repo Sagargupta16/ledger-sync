@@ -69,6 +69,7 @@ const DAILY_NET_WORTH = (() => {
   return { daily_data: Object.fromEntries(days), cumulative_data: [...days.values()], opening_balance: 0 }
 })()
 
+vi.mock('@/hooks/useMonthToDate', () => ({ useMonthToDate: () => null }))
 vi.mock('@/hooks/api/useAnalytics', () => ({
   useTrends: () => ({ data: TRENDS, isPending: false, isError: false, refetch: vi.fn() }),
   useDataDateRange: () => ({

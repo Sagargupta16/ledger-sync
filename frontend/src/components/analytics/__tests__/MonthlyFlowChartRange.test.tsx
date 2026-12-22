@@ -44,7 +44,7 @@ beforeEach(() => {
 
 describe('MonthlyFlowChart range exploration', () => {
   it('opens on All and keeps all 47 source months in the chart and table', () => {
-    render(<MonthlyFlowChart data={HISTORY} partialMonthLabel={null} />)
+    render(<MonthlyFlowChart data={HISTORY} soFar={null} />)
 
     expect(brushWindow()).toEqual([0, 46])
     expect(plottedBars()).toBe(94)
@@ -57,7 +57,7 @@ describe('MonthlyFlowChart range exploration', () => {
   })
 
   it('updates the visible range and count when the brush explores earlier history', async () => {
-    render(<MonthlyFlowChart data={HISTORY} partialMonthLabel={null} />)
+    render(<MonthlyFlowChart data={HISTORY} soFar={null} />)
     const end = screen.getByRole('slider', { name: 'Range end' })
 
     // Three pages back from the last month, then one month forward: months 0 to 11.
@@ -72,7 +72,7 @@ describe('MonthlyFlowChart range exploration', () => {
   })
 
   it('lets touch and keyboard users page through history without moving past either end', async () => {
-    render(<MonthlyFlowChart data={HISTORY} partialMonthLabel={null} />)
+    render(<MonthlyFlowChart data={HISTORY} soFar={null} />)
     fireEvent.click(screen.getByRole('button', { name: '1Y' }))
     const earlier = screen.getByRole('button', { name: 'Show earlier dates' })
     const later = screen.getByRole('button', { name: 'Show later dates' })
@@ -90,11 +90,11 @@ describe('MonthlyFlowChart range exploration', () => {
   })
 
   it('resets the window to All when the supplied date domain changes', async () => {
-    const { rerender } = render(<MonthlyFlowChart data={HISTORY} partialMonthLabel={null} />)
+    const { rerender } = render(<MonthlyFlowChart data={HISTORY} soFar={null} />)
     fireEvent.click(screen.getByRole('button', { name: '1Y' }))
     expect(brushWindow()).toEqual([35, 46])
 
-    rerender(<MonthlyFlowChart data={HISTORY.slice(0, 12)} partialMonthLabel={null} />)
+    rerender(<MonthlyFlowChart data={HISTORY.slice(0, 12)} soFar={null} />)
 
     expect(brushWindow()).toEqual([0, 11])
     expect(screen.getByText(/12 of 12 points/)).toBeInTheDocument()
@@ -104,7 +104,7 @@ describe('MonthlyFlowChart range exploration', () => {
 
   it('provides the same All default and presets on desktop', () => {
     viewport.mobile = false
-    render(<MonthlyFlowChart data={HISTORY} partialMonthLabel={null} />)
+    render(<MonthlyFlowChart data={HISTORY} soFar={null} />)
 
     expect(brushWindow()).toEqual([0, 46])
     expect(screen.getByRole('group', { name: 'Monthly chart range' })).toBeInTheDocument()
@@ -113,7 +113,7 @@ describe('MonthlyFlowChart range exploration', () => {
   })
 
   it('shows every month directly when six or fewer months are selected', () => {
-    render(<MonthlyFlowChart data={HISTORY.slice(0, 6)} partialMonthLabel={null} />)
+    render(<MonthlyFlowChart data={HISTORY.slice(0, 6)} soFar={null} />)
 
     expect(screen.queryByRole('slider')).not.toBeInTheDocument()
     expect(screen.queryByRole('group', { name: 'Monthly chart range' })).not.toBeInTheDocument()

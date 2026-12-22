@@ -33,7 +33,7 @@ export default function SpendingAnalysisPage() {
     spendingBreakdown, spendingChartData,
     budgetRuleMetrics,
     needsTarget, wantsTarget, savingsTarget,
-    monthlyTrendData, peakExpense,
+    monthlyTrendData, monthSoFar, peakExpense,
     rollingAvgPointCount, rollingAvgMonths,
   } = useSpendingAnalysis()
 
@@ -75,7 +75,7 @@ export default function SpendingAnalysisPage() {
             treatment={
               noCompleteMonthBasis
                 ? 'There is no completed month in this range, so the budget-rule shares, the monthly average and the expense trend cover the month so far -- read them as a running pace, not a result.'
-                : 'Total Spending includes it. The budget-rule shares, the monthly average and the expense trend cover completed months only, so a month with rent paid but salary pending cannot read as overspending.'
+                : `Total Spending includes it. The budget-rule shares and the monthly average cover completed months only, so a month with rent paid but salary pending cannot read as overspending.${monthSoFar ? ' The expense trend shows it faded, up to today.' : ''}`
             }
           />
         )}
@@ -93,6 +93,7 @@ export default function SpendingAnalysisPage() {
 
         <ExpenseTrendSection
           monthlyTrendData={monthlyTrendData}
+          monthSoFar={monthSoFar}
           peakExpense={peakExpense}
           monthlyAvgSpending={monthlyAvgSpending}
           monthlyAvgLineLabel={monthlyAvgLineLabel}

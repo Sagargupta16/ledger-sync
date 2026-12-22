@@ -49,7 +49,7 @@ export default function TrendsForecastsPage() {
           label={trends.partialMonth.label}
           daysElapsed={trends.partialMonth.daysElapsed}
           daysTotal={trends.partialMonth.daysTotal}
-          treatment="Trends, averages and the month-on-month table cover completed months only, so a half-month of income cannot masquerade as a spending win."
+          treatment={`${trends.monthSoFar ? 'The monthly charts show it faded, up to today. ' : ''}Averages, peaks and the month-on-month table cover completed months only, so a half-month of income cannot masquerade as a spending win.`}
         />
       )}
 
@@ -65,6 +65,7 @@ export default function TrendsForecastsPage() {
       <MonthlyTrendSection
         isLoading={trends.isLoading}
         data={trends.monthlyTrendWithAvg}
+        soFar={trends.monthSoFar}
         peakIncome={trends.peakIncome}
         peakExpenses={trends.peakExpenses}
         peakSavings={trends.peakSavings}

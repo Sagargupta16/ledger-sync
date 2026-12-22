@@ -1,3 +1,5 @@
+import { useMemo } from 'react'
+
 import { motion } from 'motion/react'
 import { TrendingDown } from 'lucide-react'
 
@@ -10,6 +12,7 @@ import Crosshair from '@/components/charts/Crosshair'
 import Grid from '@/components/charts/Grid'
 import LineSeries from '@/components/charts/LineSeries'
 import { ReferenceLine } from '@/components/charts/References'
+import SoFarSeries, { SoFarLegendItem } from '@/components/charts/SoFarSeries'
 import ChartEmptyState from '@/components/shared/ChartEmptyState'
 import { chartDataTable } from '@/components/ui/chartDataTable'
 import ChartRangeControls from '@/components/ui/ChartRangeControls'
@@ -19,12 +22,13 @@ import { formatChartPeriod } from '@/lib/chartDateLabels'
 import { rollingAvgCaption } from '@/lib/chartUtils'
 import { formatMonthKey } from '@/lib/dateUtils'
 import { formatCurrency } from '@/lib/formatters'
+import { SO_FAR_SERIES, withMonthSoFar, type MonthSoFar } from '@/lib/monthSoFar'
 import { SCROLL_FADE_UP } from '@/constants/animations'
 import { colors } from '@/constants/colors'
 import ValueSortedTooltip from '@/pages/income-analysis/components/ValueSortedTooltip'
 
 /** Every plotted key, so the value axis spans the total and its average. */
-const SERIES = [{ key: 'expense' }, { key: 'expenseAvg' }] as const
+const SERIES = [{ key: 'expense' }, { key: 'expenseAvg' }, ...SO_FAR_SERIES] as const
 /** The monthly total keeps the expense colour; the average is neutral, as on /forecasts. */
 const TOTAL_COLOR = colors.app.red
 const AVERAGE_COLOR = colors.text.secondary
@@ -41,6 +45,8 @@ interface MonthlyTrendDatum {
 
 interface ExpenseTrendSectionProps {
   readonly monthlyTrendData: MonthlyTrendDatum[]
+  /** The month in progress up to today: drawn faded, in no average or peak. */
+  readonly monthSoFar: MonthSoFar | null
   readonly peakExpense: number
   readonly monthlyAvgSpending: number
   /**
@@ -57,6 +63,7 @@ interface ExpenseTrendSectionProps {
 
 export default function ExpenseTrendSection({
   monthlyTrendData,
+  monthSoFar,
   peakExpense,
   monthlyAvgSpending,
   monthlyAvgLineLabel,
@@ -64,10 +71,13 @@ export default function ExpenseTrendSection({
   rollingAvgMonths,
 }: ExpenseTrendSectionProps) {
   const dimensions = useChartDimensions()
-  const range = useChartRange(monthlyTrendData.map((row) => row.month))
+  const rows = useMemo(() => withMonthSoFar(monthlyTrendData, 'expense', monthSoFar), [monthlyTrendData, monthSoFar])
+  const hasSoFar = rows.length > monthlyTrendData.length
+  const range = useChartRange(rows.map((row) => row.month))
   const tooltipSeries: TooltipSeries[] = [
     { key: 'expense', label: 'Spending', color: TOTAL_COLOR },
     { key: 'expenseAvg', label: `Spending (${rollingAvgMonths}m avg)`, color: AVERAGE_COLOR },
+    { key: 'soFar', label: 'Spending so far', color: TOTAL_COLOR },
   ]
 
   return (
@@ -113,14 +123,15 @@ export default function ExpenseTrendSection({
                   <span className="w-5 border-t-2 border-dashed border-text-secondary" aria-hidden="true" />
                   {rollingAvgMonths}-month average
                 </li>
+                {hasSoFar && <SoFarLegendItem color={TOTAL_COLOR} label="This month so far" />}
               </ul>
               <p className="font-mono text-xs tabular-nums text-muted-foreground">
-                {formatChartPeriod(monthlyTrendData[0].month)} to {formatChartPeriod(monthlyTrendData.at(-1)!.month)}
+                {formatChartPeriod(monthlyTrendData[0].month)} to {formatChartPeriod(rows.at(-1)!.month)}{hasSoFar && ' (so far)'}
               </p>
             </div>
-            {monthlyTrendData.length > 6 && <ChartRangeControls range={range} label="Spending chart range" />}
+            {rows.length > 6 && <ChartRangeControls range={range} label="Spending chart range" />}
             <CartesianChart
-              data={monthlyTrendData}
+              data={rows}
               categoryKey="month"
               series={SERIES}
               categoryKind="point"
@@ -138,23 +149,24 @@ export default function ExpenseTrendSection({
               <CategoryAxis interval="preserveStartEnd" />
               {/* The total draws in as its fill wipes behind it; the average wipes in just after. */}
               <AreaSeries dataKey="expense" color={TOTAL_COLOR} strokeWidth={2.5} fillOpacity={0.24} />
+              {hasSoFar && <SoFarSeries color={TOTAL_COLOR} />}
               {/* showDots 'auto' marks a lone average point, which a stroke cannot show. */}
               <LineSeries dataKey="expenseAvg" color={AVERAGE_COLOR} strokeWidth={2} dash="6 3" seriesIndex={1} />
               <ReferenceLine value={peakExpense} variant="peak" />
               <ReferenceLine value={monthlyAvgSpending} variant="avg" />
             </CartesianChart>
-            {monthlyTrendData.length > 6 && (
-              <ChartBrush range={range} values={monthlyTrendData.map((row) => row.expense)} ariaLabel="Spending chart zoom" />
+            {rows.length > 6 && (
+              <ChartBrush range={range} values={rows.map((row) => row.expense ?? row.soFar ?? 0)} ariaLabel="Spending chart zoom" />
             )}
             <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
               <span className="mt-2 w-5 shrink-0 border-t border-dotted border-text-secondary" aria-hidden="true" />
               Reference lines: peak monthly spending and {monthlyAvgLineLabel}
             </p>
             {chartDataTable(
-              monthlyTrendData,
+              rows,
               [
-                { header: 'Month', rowHeader: true, value: (row) => monthHeading(row.month) },
-                { header: 'Spending', value: (row) => formatCurrency(row.expense) },
+                { header: 'Month', rowHeader: true, value: (row) => `${monthHeading(row.month)}${row.soFar === undefined ? '' : ' (so far)'}` },
+                { header: 'Spending', value: (row) => formatCurrency(row.expense ?? row.soFar ?? 0) },
                 { header: `${rollingAvgMonths}-month average`, value: (row) => row.expenseAvg === undefined ? 'Not available' : formatCurrency(row.expenseAvg) },
               ],
               'Monthly spending and rolling average',

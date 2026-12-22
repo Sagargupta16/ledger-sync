@@ -20,6 +20,7 @@ import {
 } from '@/hooks/api/useAnalytics'
 import { dashboardHealthOptions, dashboardPulseOptions } from '@/hooks/api/useDashboardMetricsApi'
 import { usePreferences } from '@/hooks/api/usePreferences'
+import { useMonthToDate } from '@/hooks/useMonthToDate'
 import { usePaletteSnapshot } from '@/hooks/usePaletteSnapshot'
 import { useStablePeriodData } from '@/hooks/useStablePeriodData'
 import { usePreferencesStore, resolveIncomeClassification } from '@/store/preferencesStore'
@@ -29,6 +30,7 @@ import {
   getCurrentMonth,
   getFYFromDate,
   getTodayKey,
+  resolvePartialPeriod,
 } from '@/lib/dateUtils'
 import { formatDate } from '@/lib/formatters'
 import { INCOME_CATEGORY_COLORS } from '@/lib/preferencesUtils'
@@ -50,7 +52,7 @@ interface ChartDatum {
   color: string
 }
 
-/** One complete month of the income-vs-spending bar series. */
+/** One month of the income-vs-spending bar series. */
 export interface MonthlyFlowDatum {
   /** `YYYY-MM`, kept for sorting and drill-through. */
   month: string
@@ -132,8 +134,8 @@ interface DashboardMetrics {
 
   // Income-vs-spending bars, complete months only
   monthlyFlow: MonthlyFlowDatum[]
-  /** The in-progress month excluded from `monthlyFlow`, when there is one. */
-  partialMonthLabel: string | null
+  /** The month in progress up to today, when the window covers it; never in `monthlyFlow`. */
+  monthlyFlowSoFar: MonthlyFlowDatum | null
 
   // Month-over-month changes
   momChanges: MonthlyChanges
@@ -415,9 +417,8 @@ export function useDashboardMetrics(
   // Complete months only, via the same `completeMonthKeys` the MoM deltas use --
   // one definition of "finished month" for the whole page. The in-progress month
   // pairs partial income (salary lands late) against near-full fixed costs, so
-  // charting it draws a spending cliff that is a calendar artifact. The panel
-  // names the excluded month instead of dropping a bar silently, matching the
-  // Trends page convention.
+  // charting it as a peer draws a spending cliff that is a calendar artifact.
+  // It travels apart as `monthlyFlowSoFar`, which the panel draws faded.
   //
   // `completeMonthKeys` also filters FUTURE keys, which matters here: this
   // ledger holds a 2026-07-31 payroll row, and a "drop the last element"
@@ -441,12 +442,16 @@ export function useDashboardMetrics(
     })
   }, [monthlyData, monthlyFlowAll])
 
-  const partialMonthLabel = useMemo(() => {
-    const complete = new Set(completeMonthKeys(monthlyFlowAll))
-    const inProgress = monthlyFlowAll.find((key) => !complete.has(key))
-    if (!inProgress) return null
-    return formatDate(`${inProgress}-01`, { month: 'long', year: 'numeric' })
-  }, [monthlyFlowAll])
+  // Only the Dashboard draws this chart, and only it asks for the insights band.
+  const monthToDate = useMonthToDate(includeQuickInsights)
+  const monthlyFlowSoFar: MonthlyFlowDatum | null = monthToDate && resolvePartialPeriod(committedRange)
+    ? {
+        month: monthToDate.month,
+        label: formatDate(`${monthToDate.month}-01`, { month: 'short', year: '2-digit' }),
+        income: monthToDate.income,
+        expense: monthToDate.expense,
+      }
+    : null
 
   // ------ MoM changes ------
   const earningEvidence = earningEvidenceQuery.data
@@ -485,7 +490,7 @@ export function useDashboardMetrics(
     incomeChartData,
     expenseChartData,
     monthlyFlow,
-    partialMonthLabel,
+    monthlyFlowSoFar,
     momChanges,
     investmentTransfers,
     hasInvestmentMappings,

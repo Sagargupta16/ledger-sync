@@ -1166,6 +1166,8 @@ The model keeps up to 12 historical observations and uses the latest six as
 its growth/variability basis, with a minimum of three. Its explicit existing
 completion policy excludes the current month before its last IST ledger
 calendar day and includes it on that last day. Partial months are not extrapolated.
+The monthly trend charts draw that month apart, faded (`lib/monthSoFar.ts`): its
+income, spending and savings from the 1st to today, in no average, peak or rate.
 This helper removes the partial current month; callers must supply historical
 data and must not interpret that rule as a filter for all future-dated input.
 Dashboard comparisons separately use `completeMonthKeys`, which also rejects
