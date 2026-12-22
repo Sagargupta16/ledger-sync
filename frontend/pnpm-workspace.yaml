@@ -12,6 +12,9 @@ overrides:
   "brace-expansion@>=3.0.0 <5.0.7": 5.0.12
   "fast-uri@>=3.0.0 <4.1.2": 4.2.3
   sharp: 0.35.5
+  # glob 11 pulls minimatch 10 (denial-of-service advisory, patched in 11). Override glob, never minimatch: forcing
+  # minimatch 11 under glob 11 empties the service worker's precache list. Remove once workbox-build takes glob 14+.
+  "workbox-build>glob": 14.0.6
 
 onlyBuiltDependencies:
   - esbuild
