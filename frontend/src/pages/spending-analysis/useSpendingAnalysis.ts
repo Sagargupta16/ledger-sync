@@ -27,6 +27,7 @@ import { useStablePeriodData } from '@/hooks/useStablePeriodData'
 import { ROLLING_AVG_MONTHS, countRollingAvgPoints } from '@/lib/chartUtils'
 import { formatMonthKey } from '@/lib/dateUtils'
 import { formatCurrency, formatCurrencyShort } from '@/lib/formatters'
+import { monthToDateRange, type MonthSoFar } from '@/lib/monthSoFar'
 import { computeBudgetRuleMetrics, monthlySpendShape, spanMonthKeys, spendingRuleSavings } from '@/lib/finance/spending'
 import { SPENDING_TYPE_COLORS } from '@/lib/preferencesUtils'
 import { blockingError, refreshFailed, retryFailed } from '@/lib/queryStatus'
@@ -154,6 +155,11 @@ export function useSpendingAnalysis() {
   // Read only to gate the commit: the chart sections below render their own
   // copies for the window this hook hands them.
   const sectionSeries = useSectionSeries(windowRange, categoryFilter ?? DEFAULT_SUBCATEGORY_FOCUS)
+
+  // The month in progress up to today, drawn faded on the Expense Trend and in
+  // no rate above it. Not one of `reads`: without it the chart ends a month earlier.
+  const { month: currentMonth, ...monthToDate } = monthToDateRange()
+  const soFarMonthly = useMonthlyExpense(monthToDate, categoryFilter)
 
   const reads = [
     windowExpense,
@@ -363,6 +369,14 @@ export function useSpendingAnalysis() {
     })
   }, [monthlyMap, shownBasisRange])
 
+  const soFarSpend = soFarMonthly.data?.[currentMonth]
+  const hasSoFar = shown.partialPeriod !== null && soFarSpend !== undefined &&
+    !soFarMonthly.isPlaceholderData && shownCategory === categoryFilter
+  const monthSoFar = useMemo<MonthSoFar | null>(
+    () => (hasSoFar ? { month: currentMonth, value: soFarSpend } : null),
+    [hasSoFar, currentMonth, soFarSpend],
+  )
+
   /** How many rolling-average points actually exist -- see `countRollingAvgPoints`. */
   const rollingAvgPointCount = useMemo(
     () => countRollingAvgPoints(monthlyTrendData, (d) => d.expenseAvg),
@@ -436,7 +450,7 @@ export function useSpendingAnalysis() {
     spendingBreakdown, spendingChartData,
     budgetRuleMetrics,
     needsTarget, wantsTarget, savingsTarget,
-    monthlyTrendData, peakExpense,
+    monthlyTrendData, monthSoFar, peakExpense,
     rollingAvgPointCount, rollingAvgMonths: ROLLING_AVG_MONTHS,
   }
 }

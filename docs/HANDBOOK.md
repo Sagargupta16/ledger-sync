@@ -328,8 +328,14 @@ Age of Money, Days of Buffering, the investment-transfer panel and the Financial
 ### Income and expense sources
 
 A grouped bar panel compares income and spending for each complete month in the
-selected period. The current in-progress month is excluded and named below the
-chart so partial income is not compared with near-complete fixed costs.
+selected period. The month in progress follows as faded bars that run to today.
+It stays out of the panel's totals, because partial income beside near-complete
+fixed costs would read as a bad month.
+
+The Expense Trend, Income Trend and Trends & Forecasts charts do the same: a
+faded dotted step ends at this month's total so far. Averages, peaks and growth
+rates cover finished months only. Transactions dated after today are not counted
+in it, and the month joins the solid line on its last day.
 
 The two source panels show the largest categories and group smaller slices into Other. Selecting a category opens the matching analysis page with that category applied.
 

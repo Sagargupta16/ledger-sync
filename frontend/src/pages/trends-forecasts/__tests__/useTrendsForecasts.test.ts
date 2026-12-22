@@ -85,6 +85,7 @@ function dailyNetWorth(rows: readonly Transaction[]) {
   return { daily_data: Object.fromEntries(days), cumulative_data: cumulative, opening_balance: 0 }
 }
 
+vi.mock('@/hooks/useMonthToDate', () => ({ useMonthToDate: () => null }))
 vi.mock('@/hooks/api/useAnalytics', () => ({
   useTrends: () => ({
     data: { monthly_trends: monthlyTrends, surplus_trend: [], consistency_score: 0 },

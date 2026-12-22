@@ -19,6 +19,7 @@ import { useStablePeriodData } from '@/hooks/useStablePeriodData'
 import { rawColors } from '@/constants/colors'
 import { ROLLING_AVG_MONTHS } from '@/lib/chartUtils'
 import { dropPartialMonth } from '@/lib/dateUtils'
+import { monthToDateRange, type MonthSoFar } from '@/lib/monthSoFar'
 import { analysisPeriodLabel, resolveEarningStart } from '@/lib/finance/analysisPeriod'
 import { computeIncomeMetrics } from '@/lib/finance/incomeMetrics'
 import { INCOME_CATEGORY_COLORS } from '@/lib/preferencesUtils'
@@ -111,6 +112,18 @@ export function useIncomeAnalysis() {
     placeholderData: keepPreviousData,
   })
 
+  // The month in progress up to today, drawn faded on the Income Trend and in
+  // none of its figures. No status read: without it the chart ends a month earlier.
+  const { month: currentMonth, ...monthToDate } = monthToDateRange()
+  const soFarQuery = useQuery({
+    ...incomeAnalysisOptions({
+      ...monthToDate,
+      category: categoryFilter ?? undefined,
+      cashback_categories: cashbackCategories,
+    }),
+    enabled: preferencesQuery.isSuccess,
+  })
+
   // Everything below renders from ONE window: while a newly selected period
   // (or source) loads, the previous window's figures and the range they were
   // fetched for stay on screen together and switch in one render once both
@@ -178,6 +191,13 @@ export function useIncomeAnalysis() {
     endDate: earlierDateKey(shown.dateRange.end_date, dateBounds.maxDate),
   }), [income, earningStart.date, shown.dateRange, dateBounds.maxDate])
 
+  const soFarIncome = soFarQuery.data?.monthly_data.find((row) => row.month === currentMonth)?.income
+  const hasSoFar = shown.partialPeriod !== null && soFarIncome !== undefined && shown.categoryFilter === categoryFilter
+  const monthSoFar = useMemo<MonthSoFar | null>(
+    () => (hasSoFar ? { month: currentMonth, value: soFarIncome } : null),
+    [hasSoFar, currentMonth, soFarIncome],
+  )
+
   const clearCategoryFilter = () => {
     const next = new URLSearchParams(searchParams)
     next.delete('category')
@@ -227,6 +247,7 @@ export function useIncomeAnalysis() {
     cashbackShare,
     incomeTypeChartData,
     monthlyTrendData,
+    monthSoFar,
     rollingAvgPointCount,
     rollingAvgMonths: ROLLING_AVG_MONTHS,
     avgIncome,

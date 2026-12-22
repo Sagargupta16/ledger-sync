@@ -1,3 +1,5 @@
+import { useMemo } from 'react'
+
 import { motion } from 'motion/react'
 import { TrendingUp } from 'lucide-react'
 
@@ -10,6 +12,7 @@ import Crosshair from '@/components/charts/Crosshair'
 import Grid from '@/components/charts/Grid'
 import LineSeries from '@/components/charts/LineSeries'
 import { ReferenceLine } from '@/components/charts/References'
+import SoFarSeries, { SoFarLegendItem } from '@/components/charts/SoFarSeries'
 import EmptyState from '@/components/shared/EmptyState'
 import { chartDataTable } from '@/components/ui/chartDataTable'
 import ChartRangeControls from '@/components/ui/ChartRangeControls'
@@ -18,6 +21,7 @@ import { formatChartPeriod } from '@/lib/chartDateLabels'
 import { rollingAvgCaption } from '@/lib/chartUtils'
 import { formatMonthKey } from '@/lib/dateUtils'
 import { formatCurrency } from '@/lib/formatters'
+import { SO_FAR_SERIES, withMonthSoFar, type MonthSoFar } from '@/lib/monthSoFar'
 import { SCROLL_FADE_UP } from '@/constants/animations'
 import { colors } from '@/constants/colors'
 
@@ -25,7 +29,7 @@ import type { MonthlyIncomeDatum } from '../useIncomeAnalysis'
 import ValueSortedTooltip from './ValueSortedTooltip'
 
 /** Every plotted key, so the value axis spans the total and its average. */
-const SERIES = [{ key: 'income' }, { key: 'incomeAvg' }] as const
+const SERIES = [{ key: 'income' }, { key: 'incomeAvg' }, ...SO_FAR_SERIES] as const
 /** The monthly total keeps the income colour; the average is neutral, as on /forecasts. */
 const TOTAL_COLOR = colors.app.green
 const AVERAGE_COLOR = colors.text.secondary
@@ -34,6 +38,8 @@ const monthHeading = (month: string) => formatMonthKey(month, { month: 'long', y
 
 interface IncomeTrendSectionProps {
   readonly data: readonly MonthlyIncomeDatum[]
+  /** The month in progress up to today: drawn faded, in no average or peak. */
+  readonly monthSoFar: MonthSoFar | null
   /**
    * `undefined` when the only month on the chart is the one in progress -- a
    * running total is not a peak, so the reference line is omitted rather than
@@ -48,15 +54,19 @@ interface IncomeTrendSectionProps {
 
 export default function IncomeTrendSection({
   data,
+  monthSoFar,
   peakIncome,
   avgIncome,
   rollingAvgPointCount,
   rollingAvgMonths,
 }: IncomeTrendSectionProps) {
-  const range = useChartRange(data.map((row) => row.month))
+  const rows = useMemo(() => withMonthSoFar(data, 'income', monthSoFar), [data, monthSoFar])
+  const hasSoFar = rows.length > data.length
+  const range = useChartRange(rows.map((row) => row.month))
   const tooltipSeries: TooltipSeries[] = [
     { key: 'income', label: 'Income', color: TOTAL_COLOR },
     { key: 'incomeAvg', label: `Income (${rollingAvgMonths}m avg)`, color: AVERAGE_COLOR },
+    { key: 'soFar', label: 'Income so far', color: TOTAL_COLOR },
   ]
   // Drawn reference values join the value domain, so a zoom never pushes their lines off the plot.
   const referenceValues = [peakIncome, avgIncome > 0 ? avgIncome : undefined].filter((value) => value !== undefined)
@@ -104,14 +114,15 @@ export default function IncomeTrendSection({
                   <span className="w-5 border-t-2 border-dashed border-text-secondary" aria-hidden="true" />
                   {rollingAvgMonths}-month average
                 </li>
+                {hasSoFar && <SoFarLegendItem color={TOTAL_COLOR} label="This month so far" />}
               </ul>
               <p className="font-mono text-xs tabular-nums text-muted-foreground">
-                {formatChartPeriod(data[0].month)} to {formatChartPeriod(data.at(-1)!.month)}
+                {formatChartPeriod(data[0].month)} to {formatChartPeriod(rows.at(-1)!.month)}{hasSoFar && ' (so far)'}
               </p>
             </div>
-            {data.length > 6 && <ChartRangeControls range={range} label="Income chart range" />}
+            {rows.length > 6 && <ChartRangeControls range={range} label="Income chart range" />}
             <CartesianChart
-              data={data}
+              data={rows}
               categoryKey="month"
               series={SERIES}
               categoryKind="point"
@@ -128,14 +139,15 @@ export default function IncomeTrendSection({
               <CategoryAxis interval="preserveStartEnd" />
               {/* The total draws in as its fill wipes behind it; the average wipes in just after. */}
               <AreaSeries dataKey="income" color={TOTAL_COLOR} strokeWidth={2.5} fillOpacity={0.24} />
+              {hasSoFar && <SoFarSeries color={TOTAL_COLOR} />}
               {/* showDots 'auto' marks a lone average point (the leading months carry
                   none, so a 3-month window leaves one), which a stroke cannot show. */}
               <LineSeries dataKey="incomeAvg" color={AVERAGE_COLOR} strokeWidth={2} dash="6 3" seriesIndex={1} />
               {peakIncome !== undefined && <ReferenceLine value={peakIncome} variant="peak" />}
               {avgIncome > 0 && <ReferenceLine value={avgIncome} variant="avg" />}
             </CartesianChart>
-            {data.length > 6 && (
-              <ChartBrush range={range} values={data.map((row) => row.income)} ariaLabel="Income chart zoom" />
+            {rows.length > 6 && (
+              <ChartBrush range={range} values={rows.map((row) => row.income ?? row.soFar ?? 0)} ariaLabel="Income chart zoom" />
             )}
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs leading-relaxed text-muted-foreground">
               <span className="flex items-center gap-2">
@@ -150,10 +162,10 @@ export default function IncomeTrendSection({
               )}
             </p>
             {chartDataTable(
-              data,
+              rows,
               [
-                { header: 'Month', rowHeader: true, value: (row) => monthHeading(row.month) },
-                { header: 'Income', value: (row) => formatCurrency(row.income) },
+                { header: 'Month', rowHeader: true, value: (row) => `${monthHeading(row.month)}${row.soFar === undefined ? '' : ' (so far)'}` },
+                { header: 'Income', value: (row) => formatCurrency(row.income ?? row.soFar ?? 0) },
                 { header: `${rollingAvgMonths}-month average`, value: (row) => row.incomeAvg === undefined ? 'Not available' : formatCurrency(row.incomeAvg) },
               ],
               'Monthly income and rolling average',

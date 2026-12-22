@@ -37,7 +37,7 @@ import { formatChartDate } from '@/lib/chartDateLabels'
 import { formatCurrency } from '@/lib/formatters'
 
 import {
-  barFill, barSlots, baselineValue, leadSeries, referenceLineProps, renderBarDataTable, useHiddenSeries,
+  barFill, barSlots, baselineValue, leadSeries, referenceLineProps, renderBarDataTable, soFarHeading, useHiddenSeries,
   type BarConfig, type BaselineProp, type ReferenceLineConfig,
 } from './standardBarChartParts'
 
@@ -45,6 +45,8 @@ import {
 const AXIS_WIDTH = { horizontal: [56, 48], vertical: [112, 84] } as const
 /** Seconds each later side-by-side series waits before its bars start to grow. */
 const GROUP_OFFSET = 0.08
+/** Opacity of the bars of a period still in progress (`soFarCategory`). */
+const SO_FAR_OPACITY = 0.35
 
 interface StandardBarChartProps {
   readonly data: ReadonlyArray<object>
@@ -108,6 +110,8 @@ interface StandardBarChartProps {
    * layout, where rows are categories rather than time buckets.
    */
   readonly rowHeaderLabel?: string
+  /** The category still in progress: its bars are faded and its heading says "(so far)". */
+  readonly soFarCategory?: string
 }
 
 export default function StandardBarChart({
@@ -135,6 +139,7 @@ export default function StandardBarChart({
   onBarClick,
   ariaLabel,
   rowHeaderLabel,
+  soFarCategory,
 }: StandardBarChartProps) {
   const isMobile = useIsMobile()
   const toggles = showLegend && bars.length > 1
@@ -152,9 +157,9 @@ export default function StandardBarChart({
   const table = useMemo(() => {
     void currencyKey // formatValue reads the display currency at call time, so a switch rebuilds the cells
     return renderBarDataTable(
-      data, bars, labelKey, rowHeaderLabel ?? (isRanking ? 'Category' : 'Period'), ariaLabel ?? 'Chart data', formatValue,
+      data, bars, labelKey, rowHeaderLabel ?? (isRanking ? 'Category' : 'Period'), ariaLabel ?? 'Chart data', formatValue, soFarCategory,
     )
-  }, [data, bars, labelKey, rowHeaderLabel, isRanking, ariaLabel, formatValue, currencyKey])
+  }, [data, bars, labelKey, rowHeaderLabel, isRanking, ariaLabel, formatValue, soFarCategory, currencyKey])
 
   if (data.length === 0) {
     return <ChartEmptyState message={emptyMessage} height={height} />
@@ -192,7 +197,7 @@ export default function StandardBarChart({
         tooltip={
           <CartesianTooltip
             series={series.filter((item) => !hidden.has(item.key))}
-            formatLabel={tooltipLabelFormatter ?? formatChartDate}
+            formatLabel={(label) => soFarHeading(label, soFarCategory, tooltipLabelFormatter ?? formatChartDate)}
             formatValue={formatValue}
           />
         }
@@ -208,7 +213,8 @@ export default function StandardBarChart({
               dataKey={bar.key}
               color={bar.color}
               colorFor={(row, rowIndex) => barFill(bar, row, rowIndex)}
-              fillOpacity={bar.fillOpacity}
+              fillOpacity={(row) =>
+                soFarCategory !== undefined && row[labelKey] === soFarCategory ? SO_FAR_OPACITY : (bar.fillOpacity ?? 1)}
               radius={Math.max(...(bar.radius ?? BAR_RADIUS))}
               stackKeys={slots[index].stackKeys}
               groupIndex={slots[index].groupIndex}

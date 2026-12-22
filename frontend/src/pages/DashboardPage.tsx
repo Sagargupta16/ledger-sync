@@ -90,7 +90,7 @@ export default function DashboardPage() {
     incomeChartData,
     expenseChartData,
     monthlyFlow,
-    partialMonthLabel,
+    monthlyFlowSoFar,
     momChanges,
     investmentTransfers,
     hasInvestmentMappings,
@@ -217,7 +217,7 @@ export default function DashboardPage() {
         </div>
 
         <Suspense fallback={<ChartSkeleton />}>
-          <MonthlyFlowChart data={monthlyFlow} partialMonthLabel={partialMonthLabel} />
+          <MonthlyFlowChart data={monthlyFlow} soFar={monthlyFlowSoFar} />
         </Suspense>
 
         <section className="space-y-3">

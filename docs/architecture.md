@@ -685,6 +685,7 @@ or compose the kit directly when a chart needs its own marks:
 | [ChartBrush](../frontend/src/components/charts/ChartBrush.tsx) | Drag-to-zoom range strip under a chart. Changes go through `useChartRange`, so tables keep every row. |
 | [PieChart](../frontend/src/components/charts/PieChart.tsx), [RadarChart](../frontend/src/components/charts/RadarChart.tsx), [SankeyDiagram](../frontend/src/components/charts/SankeyDiagram.tsx) | Roots of their own on ChartFrame. Slices sweep open from 12 o'clock, radar series grow out of the centre, and Sankey ribbons sweep in, with drill-downs gliding between views. |
 | [Treemap](../frontend/src/components/charts/Treemap.tsx), [treemapLayout](../frontend/src/components/charts/treemapLayout.ts) | Squarified two-level treemap (category, then subcategory). A category zooms in as one motion with a breadcrumb back out; labels show what fits. |
+| [SoFarSeries](../frontend/src/components/charts/SoFarSeries.tsx), [monthSoFar](../frontend/src/lib/monthSoFar.ts) | The month in progress on a line chart: a faded dotted step to its total up to today |
 | [SlopeChart](../frontend/src/components/charts/SlopeChart.tsx), [slopeLayout](../frontend/src/components/charts/slopeLayout.ts) | Two periods on one value scale, one line per item, with rank moves. Overlapping labels spread apart with hairline leaders. |
 | [chartMotion](../frontend/src/components/charts/chartMotion.ts) | Durations, easing, and stagger for every mark, so all charts move alike. |
 

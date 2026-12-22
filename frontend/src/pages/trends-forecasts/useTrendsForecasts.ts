@@ -3,6 +3,7 @@ import { useDataDateRange, useTrends } from '@/hooks/api/useAnalytics'
 import { useDailyNetWorth, useEarningStartEvidence } from '@/hooks/api/useCalculations'
 import { usePreferences } from '@/hooks/api/usePreferences'
 import { useAnalyticsTimeFilter } from '@/hooks/useAnalyticsTimeFilter'
+import { useMonthToDate } from '@/hooks/useMonthToDate'
 import {
   capSeriesToToday,
   dropPartialMonth,
@@ -129,6 +130,10 @@ export function useTrendsForecasts() {
     const { daysElapsed, daysTotal } = getMonthProgress(inProgress.month)
     return { label: formatMonthKey(inProgress.month), daysElapsed, daysTotal }
   }, [filteredMonthlyTrends])
+
+  // Drawn faded on the monthly panels, and in no average, peak or change.
+  const monthToDate = useMonthToDate()
+  const monthSoFar = partialMonth ? monthToDate : null
 
   const metrics = useMemo(() => {
     if (analysisMonthlyTrends.length < 1) {
@@ -352,6 +357,7 @@ export function useTrendsForecasts() {
     earningStart,
     rollingAvgMonths: ROLLING_AVG_MONTHS,
     partialMonth,
+    monthSoFar,
     chartData,
     dailySavingsData,
     monthlyTrendWithAvg,

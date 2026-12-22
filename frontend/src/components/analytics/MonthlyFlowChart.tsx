@@ -1,5 +1,6 @@
 /**
- * Income vs spending, one grouped bar pair per complete month.
+ * Income vs spending, one grouped bar pair per complete month, plus the month
+ * in progress faded at the end. Every total here covers complete months only.
  *
  * The Dashboard's two pies answer "what share of my money went where"; this
  * answers "is it getting better or worse", which a share-of-total chart cannot
@@ -12,7 +13,7 @@ import { TrendingUp } from 'lucide-react'
 import StandardBarChart from '@/components/analytics/StandardBarChart'
 import EmptyState from '@/components/shared/EmptyState'
 import { SEMANTIC_COLORS } from '@/constants/chartColors'
-import { formatCurrency, formatCurrencyShort } from '@/lib/formatters'
+import { formatCurrency, formatCurrencyShort, formatDate } from '@/lib/formatters'
 import ChartRangeControls from '@/components/ui/ChartRangeControls'
 import { useChartRange } from '@/components/ui/useChartRange'
 import { formatChartDate, formatChartPeriod } from '@/lib/chartDateLabels'
@@ -20,13 +21,14 @@ import type { MonthlyFlowDatum } from '@/hooks/useDashboardMetrics'
 
 interface Props {
   readonly data: readonly MonthlyFlowDatum[]
-  /** Named in the footnote when a month was excluded for being in progress. */
-  readonly partialMonthLabel: string | null
+  /** The month in progress, up to today: drawn faded and kept out of every total. */
+  readonly soFar: MonthlyFlowDatum | null
 }
 
-export default function MonthlyFlowChart({ data, partialMonthLabel }: Props) {
-  const range = useChartRange(data.map((row) => row.month))
-  const showBrush = data.length > 6
+export default function MonthlyFlowChart({ data, soFar }: Props) {
+  const rows = soFar ? [...data, soFar] : data
+  const range = useChartRange(rows.map((row) => row.month))
+  const showBrush = rows.length > 6
   const income = data.reduce((sum, month) => sum + month.income, 0)
   const spending = data.reduce((sum, month) => sum + month.expense, 0)
   const net = income - spending
@@ -79,8 +81,9 @@ export default function MonthlyFlowChart({ data, partialMonthLabel }: Props) {
           </dl>
           {showBrush && <ChartRangeControls range={range} label="Monthly chart range" />}
           <StandardBarChart
-            data={data}
+            data={rows}
             dataKey="month"
+            soFarCategory={soFar?.month}
             xTickFormatter={(value) => formatChartPeriod(String(value))}
             tooltipLabelFormatter={formatChartDate}
             // The brush draws under the frame, so the plot keeps one height with or without it.
@@ -97,10 +100,10 @@ export default function MonthlyFlowChart({ data, partialMonthLabel }: Props) {
           <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
             Income covered spending in <span className="font-mono tabular-nums text-foreground">{coveredMonths} of {data.length}</span> complete {data.length === 1 ? 'month' : 'months'}.
           </p>
-          {partialMonthLabel && (
+          {soFar && (
             <p className="mt-3 border-t border-border/60 pt-3 text-xs leading-relaxed text-muted-foreground">
-              {partialMonthLabel} is still in progress and is not charted. A partial
-              month pairs incomplete income against near-full fixed costs.
+              {formatDate(`${soFar.month}-01`, { month: 'long', year: 'numeric' })} is still in progress. Its
+              faded bars run to today and are not in the totals above.
             </p>
           )}
         </>
