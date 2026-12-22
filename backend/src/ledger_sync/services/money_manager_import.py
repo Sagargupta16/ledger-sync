@@ -23,7 +23,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from ledger_sync.core.analytics import AnalyticsEngine
-from ledger_sync.core.analytics.refresh import mark_preferences_changed
+from ledger_sync.core.analytics.refresh import mark_preferences_changed, refresh_is_owed
 from ledger_sync.core.analytics.refresh_budget import apply_refresh_budget
 from ledger_sync.core.observability import report_exception
 from ledger_sync.core.reconciler_helpers import ReconciliationStats
@@ -87,7 +87,10 @@ def import_money_manager_backup(
     summary = _summary(backup)
     engine = SyncEngine(db, user_id=user_id)
     if not upload.force and engine.check_already_imported(backup.database_hash) is not None:
-        return _response("unchanged", upload, _unchanged(backup), summary, "skipped")
+        # The web flow only previews a repeat, so an owed refresh is settled here too.
+        owed = refresh_is_owed(db, user_id)
+        repeat_status = _refresh_insights(db, user_id, upload.file_name) if owed else "skipped"
+        return _response("unchanged", upload, _unchanged(backup), summary, repeat_status)
     planned: list[tuple[PlanningSummary | None, bool]] = []
 
     def before_commit() -> None:

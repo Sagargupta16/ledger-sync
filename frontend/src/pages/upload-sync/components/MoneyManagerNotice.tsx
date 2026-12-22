@@ -31,12 +31,21 @@ export default function MoneyManagerNotice({
       >
         <CheckCircle2 className="size-5 shrink-0 text-app-green" aria-hidden="true" />
         <div className="min-w-48 flex-1">
-          <h3 className="font-semibold text-foreground">Already up to date</h3>
+          <h3 className="font-semibold text-foreground">
+            {notice.analyticsStatus === 'failed' ? 'Already imported' : 'Already up to date'}
+          </h3>
           <p className="break-words text-sm text-muted-foreground">
             <span className="font-mono text-foreground">{notice.fileName}</span> was already
-            imported, so nothing changed.
+            imported, so no transactions changed.
             {!notice.forced && ' Re-importing shows the review again before anything is saved.'}
           </p>
+          {notice.analyticsStatus && (
+            <p className="mt-1 text-pretty text-sm text-foreground">
+              {notice.analyticsStatus === 'ready'
+                ? 'Your totals were behind, so they were rebuilt.'
+                : 'Your totals are behind and could not be rebuilt. Run Recompute analytics in Data Health.'}
+            </p>
+          )}
         </div>
         {!notice.forced && (
           <Button

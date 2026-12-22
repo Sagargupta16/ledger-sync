@@ -118,7 +118,9 @@ date. Use a complete export instead of a statement containing only a new month.
 An invalid row rejects the batch before ledger changes.
 
 An already imported file produces a conflict prompt. Force Reupload returns
-to review and still requires confirmation of the complete snapshot.
+to review and still requires confirmation of the complete snapshot. If your
+totals were behind the ledger (an earlier refresh failed), uploading the same
+file again also rebuilds them, and the prompt says so.
 
 If the ledger is saved but analytics fail, use **Retry insights refresh** to refresh
 insights without uploading again. If the upload times out, press **Retry upload** (**Retry import** for a Money Manager backup): the

@@ -93,6 +93,13 @@ export default function UploadFeedback({
               </span>{' '}
               was imported before. Review the full-snapshot scope before syncing it again.
             </p>
+            {conflict.analyticsStatus && (
+              <p className="mt-1 text-pretty text-sm text-foreground">
+                {conflict.analyticsStatus === 'ready'
+                  ? 'Your totals were behind your saved ledger, so they were rebuilt.'
+                  : 'Your totals are behind and could not be rebuilt. Run Recompute analytics in Data Health.'}
+              </p>
+            )}
           </div>
           <Button
             type="button"

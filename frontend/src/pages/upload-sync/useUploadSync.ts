@@ -23,6 +23,8 @@ export interface UploadReview {
 
 export interface UploadConflict {
   readonly parsed: ParseResult
+  /** Set only when the repeat found totals behind the ledger and the server tried to rebuild them. */
+  readonly analyticsStatus?: 'ready' | 'failed'
 }
 
 export interface UploadFailure {
@@ -64,6 +66,11 @@ function isDuplicateUpload(message: string): boolean {
   return message.includes('already imported') || message.includes('Use --force')
 }
 
+function getConflictAnalytics(error: unknown): UploadConflict['analyticsStatus'] {
+  const { response } = error as AxiosError<{ analytics_status?: 'ready' | 'failed' }>
+  return response?.data?.analytics_status
+}
+
 export function useUploadSync() {
   const [review, setReview] = useState<UploadReview | null>(null)
   const [conflict, setConflict] = useState<UploadConflict | null>(null)
@@ -79,6 +86,7 @@ export function useUploadSync() {
 
   const uploadParsedFile = async (parsed: ParseResult, force: boolean, idempotencyKey: string) => {
     if (busy.current) return
+    const sessionSignal = getSessionSignal()
     busy.current = true
     setFailure(null)
     setReview(null)
@@ -121,7 +129,16 @@ export function useUploadSync() {
       setPhase(null)
 
       if (!force && isDuplicateUpload(rawMessage)) {
-        setConflict({ parsed })
+        const analyticsStatus = getConflictAnalytics(error)
+        setConflict({ parsed, analyticsStatus })
+        if (analyticsStatus === 'ready') {
+          if (isCurrentSession(sessionSignal)) void queryClient.invalidateQueries()
+          toast.success('Totals rebuilt', {
+            description: 'This file was already imported. Your totals were behind and are now up to date.',
+            duration: 5000,
+          })
+          return
+        }
         toast.error('File Already Uploaded', {
           description: 'This file has been uploaded before. Choose "Sync changes" to continue.',
           duration: 5000,

@@ -464,6 +464,10 @@ The API then refreshes analytics, skipping unchanged inputs or selectively
 rebuilding daily/monthly summaries when possible. A failed refresh returns
 `analytics_status: "failed"` with an explanation; the saved ledger remains
 committed. Retry only `POST /api/analytics/v2/refresh` in that case.
+Sending an already imported file again is still a 409, but when the stored
+totals are behind the ledger the API rebuilds them first and adds
+`analytics_status` (`ready` or `failed`) beside `detail`. The field is absent
+when nothing was owed.
 An older server that omits the status is shown as unconfirmed by the current
 frontend, with the same separate refresh action.
 
@@ -552,7 +556,9 @@ Authorization: Bearer <access_token or mmbak:upload access token>
   Rows imported earlier from a spreadsheet are adopted on the first backup.
 - `status` is `imported`, `preview` (`dry_run=true`; nothing committed) or
   `unchanged` (this exact database was already imported; `force=true`
-  re-imports it). Errors carry `detail` and no `status`.
+  re-imports it). Errors carry `detail` and no `status`. An `unchanged`
+  reply, previews included, rebuilds totals that are behind the ledger and
+  reports `analytics_status` `ready` or `failed`; otherwise it is `skipped`.
 - A backup that would remove more than 5% of the live ledger (at least 25
   rows) returns 409 and changes nothing, unless `allow_large_delete=true`
   confirms a reviewed preview.

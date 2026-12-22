@@ -6,10 +6,11 @@ from typing import Literal
 from sqlalchemy.orm import Session
 
 from ledger_sync.core.analytics import AnalyticsEngine
+from ledger_sync.core.analytics.refresh import refresh_is_owed
 from ledger_sync.core.analytics.refresh_budget import apply_refresh_budget
 from ledger_sync.core.observability import report_exception
 from ledger_sync.core.reconciler_helpers import ReconciliationStats
-from ledger_sync.core.sync_engine import SnapshotOptions, SyncEngine
+from ledger_sync.core.sync_engine import AlreadyImportedError, SnapshotOptions, SyncEngine
 from ledger_sync.schemas.transactions import UploadResponse
 from ledger_sync.schemas.upload import TransactionUploadRequest
 from ledger_sync.services.idempotency import IdempotencyScope, run_once
@@ -30,7 +31,8 @@ def process_upload(
     Serialization, engine construction, database operations and rollback all
     stay in this worker. The caller captures user_id before any commit can
     expire the request's ORM user. ``on_ledger_saved`` receives the response
-    as it stands before the refresh, inside the ledger's own transaction.
+    as it stands before the refresh, inside the ledger's own transaction. A
+    repeat of an imported file is still refused, but settles an owed refresh.
     """
     logger.info("Processing %d rows for user_id=%s", len(payload.rows), user_id)
     try:
@@ -51,6 +53,11 @@ def process_upload(
             options=options,
         )
         return _response(payload, stats, _refresh_insights(db, user_id, payload.file_name))
+    except AlreadyImportedError as exc:
+        db.rollback()
+        if refresh_is_owed(db, user_id):
+            exc.analytics_status = _refresh_insights(db, user_id, payload.file_name)
+        raise
     except Exception:
         db.rollback()
         raise

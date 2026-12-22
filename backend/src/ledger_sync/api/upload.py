@@ -14,6 +14,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Header, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from sqlalchemy import desc, func, select
 from sqlalchemy.exc import SQLAlchemyError
@@ -78,13 +79,14 @@ def _read_snapshot(body: bytes) -> TransactionUploadRequest:
 
 @router.post(
     "/api/upload",
+    response_model=UploadResponse,
     openapi_extra={"requestBody": _UPLOAD_BODY},
     responses={
         400: {"description": "Data format issue, or a malformed Idempotency-Key"},
         409: {
             "description": (
-                "File already imported, or an upload with this Idempotency-Key is still "
-                "running (Retry-After)"
+                "File already imported (analytics_status is added when overdue totals were "
+                "rebuilt), or an upload with this Idempotency-Key is still running (Retry-After)"
             )
         },
         413: {"description": "Upload exceeds configured size limit"},
@@ -101,7 +103,7 @@ async def upload_transactions(
     current_user: CurrentUser,
     db: DatabaseSession,
     idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
-) -> UploadResponse:
+) -> UploadResponse | JSONResponse:
     """Replace the current user's ledger with a complete INR snapshot.
 
     Include every account and date to retain; missing entries are soft-deleted.
@@ -150,7 +152,10 @@ async def upload_transactions(
 
     except AlreadyImportedError as e:
         logger.warning("Upload rejected: already imported")
-        raise HTTPException(status_code=409, detail=str(e)) from e
+        content = {"detail": str(e)}
+        if e.analytics_status is not None:
+            content["analytics_status"] = e.analytics_status
+        return JSONResponse(status_code=409, content=content)
 
     except NormalizationError as e:
         logger.warning("Upload rejected: normalization error")
