@@ -5,7 +5,7 @@ React 19 and TypeScript 7 application for the Ledger Sync personal finance works
 ## Stack
 
 - React 19
-- TypeScript 7 (typescript-eslint keeps its own TypeScript 6 through `.pnpmfile.cjs`)
+- TypeScript 7 (typescript-eslint lints with TypeScript 6 through the `typescript` npm alias)
 - Vite 8
 - Tailwind CSS 4
 - TanStack Query 5
