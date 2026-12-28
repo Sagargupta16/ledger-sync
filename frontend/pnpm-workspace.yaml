@@ -7,14 +7,14 @@ overrides:
   serialize-javascript: ">=7.1.3"
   esbuild: ">=0.28.1"
   form-data: ">=4.0.6"
-  "brace-expansion@<1.1.16": 5.0.12
-  "brace-expansion@>=2.0.0 <2.1.2": 5.0.12
-  "brace-expansion@>=3.0.0 <5.0.7": 5.0.12
-  "fast-uri@>=3.0.0 <4.1.2": 4.2.3
-  sharp: 0.35.5
+  "brace-expansion@<1.1.16": 5.1.6
+  "brace-expansion@>=2.0.0 <2.1.2": 5.1.6
+  "brace-expansion@>=3.0.0 <5.0.7": 5.1.6
+  "fast-uri@>=3.0.0 <4.1.2": 4.2.4
+  sharp: 0.35.6
   # glob 11 pulls minimatch 10 (denial-of-service advisory, patched in 11). Override glob, never minimatch: forcing
   # minimatch 11 under glob 11 empties the service worker's precache list. Remove once workbox-build takes glob 14+.
-  "workbox-build>glob": 14.0.6
+  "workbox-build>glob": 14.0.9
 
 onlyBuiltDependencies:
   - esbuild
