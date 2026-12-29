@@ -1,131 +1,64 @@
 # CLAUDE.md
 
-> This file stacks on top of the workspace root `CLAUDE.md`, which loads by itself. It holds only what is specific to this repo.
+> Stacks on the workspace root `CLAUDE.md`, which loads by itself. Only what the code does not show.
 
-## Project Overview
+Ledger Sync is a self-hosted, multi-user personal finance app (Python FastAPI backend, React TypeScript frontend) that imports bank statements, Money Manager backups and CAS statements. The repo is public.
 
-Ledger Sync is a self-hosted personal finance workspace that turns Excel and CSV bank statements, Money Manager backups and CAS statements into 31 protected pages covering the ledger, analytics, investments, tax planning, commitments, goals, data health, and AI-assisted exploration. It supports multi-currency display with live exchange rates. Monorepo: Python FastAPI backend + React TypeScript frontend.
+## Run and check
 
-## Commands
-
-### Development
-
-```bash
-# Install all dependencies (both backend and frontend)
+```
 pnpm run setup
-
-# Run both backend and frontend concurrently
-pnpm run dev
-# Backend: http://localhost:8000 | Frontend: http://localhost:5173
-# API docs (Swagger, development only): http://localhost:8000/docs
-
-# Run services separately
-pnpm run dev:backend    # uvicorn with --reload on port 8000
-pnpm run dev:frontend   # vite dev server
+pnpm run dev          # backend :8000, frontend :5173, Swagger at :8000/docs (development only)
+pnpm run lint
+pnpm run type-check
 ```
 
-### Per-stack commands
+Before a PR: lint, type-check and the tests for what you touched. CI runs the full backend and frontend suites, so do not run those here (`pnpm run check` includes them).
 
-Both stacks are driven by `package.json` scripts -- read the `scripts` block in the
-root `package.json` (setup/dev/lint/type-check/test/format/check, each with
-`:backend` and `:frontend` variants) and in `frontend/package.json`. Backend tooling
-is standard `uv run pytest|ruff|mypy` from `backend/`.
-
-The two things those files do NOT tell you:
-
-- `pnpm run lint` and `pnpm run type-check`, plus the tests for what you touched, are the local gate. CI runs the full backend and frontend suites, so do not run those here.
-- `uv run alembic downgrade -1` only works on the revisions that implement a real
-  reversal. The rest (most revisions since 2026-06) are marked `@irreversible`
-  (`db/migrations/safety.py`) and raise `CommandError`; the migration env checks
-  the whole rollback plan first, so nothing is applied. See
-  [`docs/DATABASE.md`](docs/DATABASE.md) before relying on it.
-
-## Architecture
-
-### Monorepo Structure
-
-Root `package.json` uses `concurrently` to coordinate both services. Backend uses uv for dependency management; frontend uses pnpm.
-
-### Area rules (`.claude/rules/`)
-
-Area-specific detail moved verbatim into path-scoped rules on 2026-10-31. Claude Code loads a rule when a session reads or edits a file matching its `paths:`; when a question needs one before any matching file is open, read the rule file directly.
-
-| Rule | Loads for | Holds |
-|------|-----------|-------|
-| [`backend.md`](.claude/rules/backend.md) | `backend/**` | Backend layers (`api/`, `core/`, `ingest/`, `db/`, `schemas/`, `services/`, `config/`); data deduplication, analytics publication, execution boundaries, database, database-agnostic SQL, DB URL normalization and security patterns (row-level security binding), idempotency and error reporting; new API endpoint and DB model recipes (a new user-owned table needs a row-level security policy); local PostgreSQL needs pgvector |
-| [`frontend.md`](.claude/rules/frontend.md) | `frontend/**`, root pnpm files, `.sonarcloud.properties` | Frontend directories; session boundaries, path alias, styling, API proxy, settings, PWA, installed-app orientation and mobile navigation patterns; two TypeScripts, `react-router` 8, Vitest 5 and `!important` gotchas; new page, hook and store recipes; import conventions; performance rules |
-| [`frontend-ui.md`](.claude/rules/frontend-ui.md) | `frontend/src/**/*.tsx`, `*.css`, `components/**`, `constants/**` | Design System Constraints: colors, page scaffold, charts, layout, page filters, tables, Money, historical charts, themes, inline styles, mobile-first |
-| [`shared-patterns.md`](.claude/rules/shared-patterns.md) | `backend/**`, `frontend/**`, `docs/CALCULATIONS.md` | Cross-stack patterns: auth flow, upload pipeline, server-side aggregation, capital losses and savings, state machines, goals |
-| [`ai-chat.md`](.claude/rules/ai-chat.md) | AI chat, tools, MCP, canvas, AI settings and encryption files | AI Chatbot: modes, key preservation, transport, tool calling, system prompt, usage accounting; app-funded Bedrock deploy and AI rollout |
-| [`deployment.md`](.claude/rules/deployment.md) | `.github/**`, `backend/vercel.json`, `backend/api/**`, `backend/pyproject.toml`, config, migrations, models, `docs/DEPLOYMENT.md` | Frontend and backend deploy mechanics (Vercel bundle limit, `cas` extra), Vercel config and the two daily crons, Neon URL, OAuth redirect URIs, JWT secret, `feature_domains_2026`, `idempotency_keys_2026` and `row_level_security_2026`, Sentry; CI pipeline including `migration-rehearsal` |
-
-### Key Patterns
-
-- **Finance math is agreed before it is coded**: every tax, TDS, bonus, RSU, salary and projection formula and its owner function is in [docs/CALCULATIONS.md](docs/CALCULATIONS.md) ("Salary, RSU, and TDS Projections", "Tax Calculation"). Read it first, write any changed formula in plain text with a worked example for Sagar's sign-off before touching code, and never recompute salaried income that was actually received (2026-06-07: two TDS schedules coded first were wrong; tax, TDS and RSU math was re-derived in six sessions across Claude, Codex and Kiro before this was written down).
-- **Lifecycle state is named, not inferred**: before adding a flag, a nullable that means "not yet", or an `isX || isY` check, look the lifecycle up in [docs/STATE_MACHINES.md](docs/STATE_MACHINES.md) (about 130 machines, their owners and known gaps, 2026-11-09). Its Conventions section is the rule; the cross-stack summary is in [`shared-patterns.md`](.claude/rules/shared-patterns.md).
-- **Tax rules**: `getStandardDeduction(fy, regime)` retains default-new compatibility. Old-regime deduction is INR 50,000; new-regime deduction is INR 75,000 from FY 2024-25. Comparisons, break-even, previous-year values, and effective-rate charts use the appropriate regime. The UI states income basis, deductions, fiscal-year rules, and any latest-known fallback.
-
-### Deployment
-
-Hosted service boundaries:
+## Deployment
 
 | Service | Platform | URL |
 |---------|----------|-----|
 | Frontend | GitHub Pages | `sagargupta.online/ledger-sync/` |
-| Backend | Vercel (serverless) | `ledger-sync-api.vercel.app` |
-| Database | Neon PostgreSQL | PgBouncer pooler (Vercel integration) |
+| Backend | Vercel (serverless), project `ledger-sync-api` | `ledger-sync-api.vercel.app` |
+| Database | Neon PostgreSQL, PgBouncer pooler (Vercel integration) | - |
 
-Deploy and CI mechanics: [`.claude/rules/deployment.md`](.claude/rules/deployment.md). App-funded Bedrock and AI rollout: [`.claude/rules/ai-chat.md`](.claude/rules/ai-chat.md). Full procedure: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+- Vercel deploys the backend from Git on `main` by itself, outside CI's `migrate` and Pages jobs, so new code can go live before its migration has run.
+- A release bump changes the root and `frontend/` `package.json`, `backend/pyproject.toml`, `backend/uv.lock`, `backend/src/ledger_sync/__init__.py`, `backend/src/ledger_sync/api/README.md` and `CHANGELOG.md`; then grep for the old version string. `/health` reports `__version__`: CI fails when it differs from `frontend/package.json`, and the Pages deploy waits up to ten minutes for the live backend to report that version, else publishes nothing. Versions are bumped by hand here: release-please was tried in June 2026 and removed the next day, so do not propose it.
+- `backend/ledger_sync.db` is the local dev database. It holds real personal data: read-only SQL, never commit it or anything derived from it, and report shares and counts rather than balances or full account names. Production is Neon and its values differ, so a local read is not a production fact.
 
-## Code Quality Rules
+Full procedure: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
-- Keep components/modules under 200 lines. If a file exceeds 250 lines, extract sub-components or hooks.
-- One component per file (small styled wrappers co-located are fine).
-- No `any` type -- use proper TypeScript types. Use `unknown` and narrow if unsure.
-- No `console.log` in committed code. Use error boundaries or structured logging.
-- Nothing from the owner's own data goes into code: no account names, categories, merchant patterns or amounts. The app is multi-user, so derive them from the user's data or preferences.
+## Gotchas
 
-## Toolchain Gotchas
-
-- **This repo is CRLF** (`core.autocrlf=true`, no `.gitattributes`; ~75 of 80 sampled source files). `sed -i` and Python `read_text`/`write_text` both normalize to LF and produce a diff touching every line. Use the Edit tool. `backend/uv.lock` is legitimately LF at HEAD -- check a file's own baseline before "fixing" it.
-- **A release bump must include `backend/src/ledger_sync/__init__.py`.** `/health` reports `ledger_sync.__version__`, and the Pages deploy waits up to ten minutes for it to equal `frontend/package.json`'s version, then fails and publishes nothing. 2.28.1 shipped with `__init__.py` still at 2.28.0, so its frontend never published (found 2026-10-20). Grep for the old version string, not the new one, and include `.py` files.
-- **Git worktrees belong at the repo root, never under `frontend/`.** A nested worktree gives typescript-eslint two tsconfig roots and the pre-commit hook then fails repo-wide with zero real lint problems.
-- **`backend/ledger_sync.db` is the LOCAL dev database, not production.** It holds real personal data and is gitignored: read-only SQL only, never commit it or anything derived from it, report shares and counts rather than balances or full account names. Production is Neon; its values differ from this file, so never present a local read as a prod fact.
-- Frontend toolchain gotchas (two TypeScripts, `react-router` 8, Vitest 5 jest-dom types, `!important` only in `overrides.css`) are in [`frontend.md`](.claude/rules/frontend.md); local PostgreSQL pgvector is in [`backend.md`](.claude/rules/backend.md).
+- `uv run alembic downgrade -1` works only on revisions with a real reversal. The rest are marked `@irreversible` (`db/migrations/safety.py`) and raise `CommandError` before anything is applied; [`docs/DATABASE.md`](docs/DATABASE.md) has the backup and forward-repair procedures.
+- Git worktrees never go under `frontend/`: a nested one gives typescript-eslint two tsconfig roots and the pre-commit hook then fails repo-wide with no real lint problem.
+- `graphify-out/` (gitignored) holds a code graph built 2026-09-10, well behind the current code (checked 2026-12-29). Use it only when he asks for `/graphify`, and verify against source.
 
 ## Project Skills
 
-The repo-specific skill set (atlas/craft/task skills under `.claude/skills/`) was untracked and removed from the working tree on 2026-07-03 (commit 594f102, "untrack AI assistant local files"). It no longer exists locally -- recover from git history at `594f102^` if ever needed. Until restored, workspace-level and user-level skills cover this repo.
+The repo's atlas, craft and task skills were removed on 2026-07-03; recover them from git at `594f102^`. `.claude/skills/` now holds only the vendor `fastapi` skill.
 
-## New Feature Patterns
+## Rules here
 
-- Page, hook and store recipes are in [`frontend.md`](.claude/rules/frontend.md); API endpoint and DB model recipes are in [`backend.md`](.claude/rules/backend.md).
-- **New dependency**: Don't add new npm/pip packages without asking first. For transitive-dep security fixes, use `constraint-dependencies` in `pyproject.toml` (see `python-dotenv>=1.2.2` pattern), not a direct dep.
+- **Finance math is agreed before it is coded.** Every tax, TDS, bonus, RSU, salary and projection formula and its owner function is in [docs/CALCULATIONS.md](docs/CALCULATIONS.md). Read it first, write any changed formula in plain text with a worked example for Sagar's sign-off before touching code, and never recompute salaried income that was actually received. Coding first has produced wrong TDS schedules.
+- **Tax rules**: comparisons, break-even, previous-year values and effective-rate charts use each regime's own rules (`getStandardDeduction(fy, regime)` defaults to the new one). The UI states income basis, deductions, fiscal-year rules and any latest-known fallback.
+- **Lifecycle state is named, not inferred.** Before adding a flag, a nullable that means "not yet", or an `isX || isY` check, look the lifecycle up in [docs/STATE_MACHINES.md](docs/STATE_MACHINES.md); its Conventions section is the rule.
+- **All queries are user-scoped** (filter by `user_id`, never expose another user's data). The single exception is the admin stats (`core/admin_stats.py`, `admin_users.py`, `admin_app.py`; admins only): counts, sums and masked account emails, never a transaction, amount, name or full email.
+- **New tables need an Alembic migration**, and a user-owned one also needs a row-level security policy, or CI fails ([`backend.md`](.claude/rules/backend.md)).
+- Nothing from the owner's own data goes into code: no account names, categories, merchant patterns or amounts. Derive them from the user's data or preferences.
+- Ask before adding an npm or pip package. A transitive security fix goes in `constraint-dependencies` in `backend/pyproject.toml` or `overrides` in `frontend/pnpm-workspace.yaml`, not in a direct dependency.
+- Keep components and modules under 200 lines and extract past 250; one component per file (small styled wrappers may share it). No `console.log` in committed code.
+- Backend errors are `HTTPException` with a proper status, never a raw 500. Data-driven protected pages show `PageErrorState` with retry before any empty or zero-value state.
+- When he asks for tests: pytest for `core/` logic and API integration; in the frontend test hooks and utilities, not render-only component tests.
 
-## Testing Expectations
+## Area rules (`.claude/rules/`)
 
-- **Backend**: Unit tests for all `core/` logic. Integration tests for API endpoints. Use pytest fixtures.
-- **Frontend**: Test hooks and utility functions. Simple render-only tests for components are unnecessary.
+Each loads when a session touches a file matching its `paths:`. When a question needs one before any matching file is open, read it directly.
 
-## Error Handling
-
-- **Backend**: Raise `HTTPException` with proper status codes. Never return raw 500s.
-- **Frontend**: `ChunkErrorBoundary` for lazy-loaded pages. TanStack Query handles API error states. Data-driven protected routes render `PageErrorState` before empty or zero-value states and wire retry to the failed queries.
-
-## Database Rules
-
-- All queries must be user-scoped -- always filter by `user_id`. Never expose cross-user data. The single exception is the admin stats (`core/admin_stats.py`, `admin_users.py`, `admin_app.py`; admins only): counts, sums and masked account emails, never a transaction, amount, name or full email.
-- New tables require Alembic migrations. Never modify models without generating one. A new user-owned table also needs a `ledger_sync_user_isolation` row-level security policy in its migration, or an exempt entry in `backend/tests/integration/test_row_level_security.py`; that test fails CI otherwise ([`backend.md`](.claude/rules/backend.md)). The policies are a second net behind the `user_id` filter and stay inert until the runtime role is swapped ([`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) "Row-level security").
-- Use `query_helpers.py` for shared aggregation logic. Don't duplicate SQL.
-- **Never use raw `func.strftime()`** -- it only works on SQLite. Use `fmt_year_month()`, `fmt_year()`, `fmt_month()`, `fmt_date()` from `query_helpers.py` for database-agnostic date formatting.
-- Irreversible migrations fail closed instead of pretending to downgrade. Use the backup and forward-repair procedures in [`docs/DATABASE.md`](docs/DATABASE.md); verify dialect behavior with synthetic SQLite and native PostgreSQL databases.
-- Hosted PostgreSQL can suspend while idle. Default connection timeout is 10s and statement timeout is 30s, except the analytics refresh, which runs under 120s and 300s idle-in-transaction through `apply_refresh_budget`; confirm configured values when diagnosing a deployment.
-
-## Knowledge Graph (graphify)
-
-- `graphify-out/` holds a prebuilt code graph (gitignored). For architecture/relationship questions ("what calls X", "trace Y to the DB", impact of a change), query it before grepping: `graphify query "<question>"`, `graphify path "A" "B"`, `graphify explain "X"`, `graphify affected "X"`.
-- Treat the graph as a map and verify important claims against current source. Record refresh scope: local AST extraction can refresh code structure without a model call, while semantic document extraction may require a provider. Do not describe every `graphify update .` run as AST-only.
-- Use the installed Graphify runtime and supported extract/merge APIs for a code-only refresh when requested; do not install dependencies or process `.env`, credentials, databases, or generated data. Preserve unrelated graph content and verify source hashes after extraction. If `graphify-out/` is missing, fall back to normal search unless a rebuild is requested.
-
-The maintained system, import, OAuth, session, analytics, and AI diagrams are in
-[`docs/architecture.md`](docs/architecture.md).
+- [`backend.md`](.claude/rules/backend.md): backend contracts (auth, imports, analytics, security, row-level security, idempotency) and how to add an endpoint or model.
+- [`frontend.md`](.claude/rules/frontend.md): session, PWA, iOS and mobile patterns, toolchain gotchas, how to add a page, hook or store.
+- [`frontend-ui.md`](.claude/rules/frontend-ui.md): design system (colors, charts, tables, money, filters, themes, mobile).
+- [`shared-patterns.md`](.claude/rules/shared-patterns.md): auth flow, upload pipeline, aggregation, capital losses, state machines, goals.
+- [`ai-chat.md`](.claude/rules/ai-chat.md): AI chat modes, funding, tool calling, usage accounting.
+- [`deployment.md`](.claude/rules/deployment.md): deploy and CI mechanics, Vercel, Neon, secrets and variables.
