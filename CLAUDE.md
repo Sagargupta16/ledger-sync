@@ -1,12 +1,6 @@
 # CLAUDE.md
 
-> This file stacks on top of the workspace root at `C:\Code\GitHub\`:
-> - Root [`CLAUDE.md`](../../CLAUDE.md) -- voice, rules, routing map, references, skills, slash commands, conventions.
-> - Root [`MEMORY.md`](../../MEMORY.md) -- live facts across repos.
-> - Root [`STATUS.md`](../../STATUS.md) -- live PR/CI/security dashboard.
-> - [`.claude/resources/`](../../.claude/resources/README.md) -- deep reference for collaboration, workflow, git, OSS, debugging, voice.
->
-> Read those first. The guidance below only adds **repo-specific context** -- it does not override anything in the root.
+> This file stacks on top of the workspace root `CLAUDE.md`, which loads by itself. It holds only what is specific to this repo.
 
 ## Project Overview
 
@@ -39,7 +33,7 @@ is standard `uv run pytest|ruff|mypy` from `backend/`.
 
 The two things those files do NOT tell you:
 
-- `pnpm run check` is the gate before any feature is considered complete.
+- `pnpm run lint` and `pnpm run type-check`, plus the tests for what you touched, are the local gate. CI runs the full backend and frontend suites, so do not run those here.
 - `uv run alembic downgrade -1` only works on the revisions that implement a real
   reversal. The rest (most revisions since 2026-06) are marked `@irreversible`
   (`db/migrations/safety.py`) and raise `CommandError`; the migration env checks
@@ -89,7 +83,7 @@ Deploy and CI mechanics: [`.claude/rules/deployment.md`](.claude/rules/deploymen
 - One component per file (small styled wrappers co-located are fine).
 - No `any` type -- use proper TypeScript types. Use `unknown` and narrow if unsure.
 - No `console.log` in committed code. Use error boundaries or structured logging.
-- Run `pnpm run check` before considering any feature complete.
+- Nothing from the owner's own data goes into code: no account names, categories, merchant patterns or amounts. The app is multi-user, so derive them from the user's data or preferences.
 
 ## Toolchain Gotchas
 
