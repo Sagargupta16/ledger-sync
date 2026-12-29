@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/Sagargupta16/orrery/main/skills/orrery/references/diagram.schema.json
 # Figure release-delivery from .claude/orrery/plan.json, with .claude/orrery/decisions.md applied.
-# Evidence paths are relative to the repo root. The brief is the repo CLAUDE.md Deployment section (CLAUDE.md:111-129).
+# Evidence paths are relative to the repo root. The brief is the repo CLAUDE.md Deployment section ("## Deployment").
 title: "Release delivery: checks, migration gate, Pages and Vercel"
 subtitle: Five parallel CI checks gate the production migration; Pages publishes only once the matching backend and its database answer
 kind: process
@@ -136,14 +136,14 @@ nodes:
     bpmn: service-task
     in: pool-vercel
     # decisions.md 3: project ledger-sync-api linked to GitHub, productionBranch main
-    evidence: [CLAUDE.md:122, backend/vercel.json:3-16]
+    evidence: [CLAUDE.md#ledger-sync-api, backend/vercel.json:3-16]
   neon-db:
     label: Production database
     # decisions.md 2: PgBouncer pooler
     note: PgBouncer pooler
     bpmn: data-store
     in: pool-neon
-    evidence: [.github/workflows/migrate.yml:36#LEDGER_SYNC_DATABASE_URL, CLAUDE.md:119, backend/src/ledger_sync/db/session.py]
+    evidence: [.github/workflows/migrate.yml:36#LEDGER_SYNC_DATABASE_URL, CLAUDE.md#PgBouncer, backend/src/ledger_sync/db/session.py]
     align: migrate
 
 edges:
@@ -182,4 +182,4 @@ edges:
     evidence: [backend/src/ledger_sync/api/main.py:384-393, .github/workflows/deploy-frontend.yml:77]
   - { from: deploy, to: live, evidence: .github/workflows/deploy-frontend.yml:108-110 }
   # decisions.md 3: Vercel deploys main through its Git integration, outside Actions
-  - { from: push, to: vercel-deploy, label: "Git integration, main only", flow: message, evidence: CLAUDE.md:122 }
+  - { from: push, to: vercel-deploy, label: "Git integration, main only", flow: message, evidence: "CLAUDE.md#ledger-sync-api" }
