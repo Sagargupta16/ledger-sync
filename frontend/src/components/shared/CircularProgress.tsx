@@ -14,7 +14,7 @@ const CLOSED_AT = 0.6
 const RIPPLE = { duration: 0.6, ease: CHART_EASE }
 
 /**
- * Goal ring. Sweeps open from empty when it scrolls into view, then tweens to
+ * Progress ring. Sweeps open from empty when it scrolls into view, then tweens to
  * each new value. Progress is clamped to 0-100, and a sweep that closes the
  * ring sends out one ripple.
  */
@@ -22,7 +22,8 @@ export default function CircularProgress({
   progress,
   color,
   size = 80,
-}: Readonly<{ progress: number; color: string; size?: number }>) {
+  strokeWidth = 6,
+}: Readonly<{ progress: number; color: string; size?: number; strokeWidth?: number }>) {
   const ref = useRef<SVGSVGElement>(null)
   const reduced = useMotionStore((state) => state.mode === 'reduced')
   const printing = usePrinting()
@@ -33,7 +34,6 @@ export default function CircularProgress({
   const moving = !reduced && !printing
   const shown = !moving || inView || !HAS_OBSERVER
 
-  const strokeWidth = 6
   const radius = (size - strokeWidth) / 2
   const circumference = 2 * Math.PI * radius
   // NaN never equals itself, so it would loop the bookkeeping below; it draws as empty.

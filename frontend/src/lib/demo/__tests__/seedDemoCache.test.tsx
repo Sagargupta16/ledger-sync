@@ -93,8 +93,8 @@ describe('seedDemoCache query keys', () => {
   it('seeds the keys that gate first paint', () => {
     const hashes = new Set(seededKeys().map((key) => hashKey(key)))
     // DEMO_ROUTES answers all three, so the seed is not the only data source --
-    // it is what keeps the first render off a skeleton. OverviewPage returns
-    // <PageSkeleton /> until budgets+goals settle, the sidebar / mobile tab bar /
+    // it is what keeps the first render off a skeleton. The Dashboard's Budgets
+    // and Goals tiles hold a skeleton until their read settles, the sidebar / mobile tab bar /
     // notification-center budget badges start empty, and the ledger is read by
     // most pages on mount.
     expect(hashes.has(hashKey(analyticsV2Keys.budgets({ active_only: true })))).toBe(true)
@@ -238,7 +238,7 @@ describe('demo mode interceptor vs seeds', () => {
     const budgets = renderHook(() => useBudgets({ active_only: true }), { wrapper })
     const goals = renderHook(() => useGoals(), { wrapper })
     // Not `waitFor`: the point is that the seed is already there on mount, which
-    // is what keeps OverviewPage off <PageSkeleton /> and the badges non-empty.
+    // is what keeps the Dashboard tiles off a skeleton and the badges non-empty.
     expect(budgets.result.current.isPending).toBe(false)
     expect(goals.result.current.isPending).toBe(false)
     expect(budgets.result.current.data?.length).toBeGreaterThan(0)

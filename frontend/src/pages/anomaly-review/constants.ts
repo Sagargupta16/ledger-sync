@@ -65,7 +65,6 @@ const SEVERITY_ICONS: Record<AnomalySeverityValue, LucideIcon> = {
 interface SeverityStyle {
   bg: string
   text: string
-  border: string
   /** DOM color as a var() reference, so it follows a theme toggle. */
   iconColor: string
 }
@@ -74,19 +73,16 @@ export const SEVERITY_STYLES: Record<AnomalySeverityValue, SeverityStyle> = {
   high: {
     bg: 'bg-app-red/15',
     text: 'text-app-red',
-    border: 'border-app-red/20',
     iconColor: colors.app.red,
   },
   medium: {
     bg: 'bg-app-orange/15',
     text: 'text-app-orange',
-    border: 'border-app-orange/20',
     iconColor: colors.app.orange,
   },
   low: {
     bg: 'bg-app-yellow/15',
     text: 'text-app-yellow',
-    border: 'border-app-yellow/20',
     iconColor: colors.app.yellow,
   },
 }
@@ -95,7 +91,6 @@ export const SEVERITY_STYLES: Record<AnomalySeverityValue, SeverityStyle> = {
 const UNKNOWN_SEVERITY_STYLE: SeverityStyle = {
   bg: 'bg-[var(--overlay-5)]',
   text: 'text-muted-foreground',
-  border: 'border-border',
   iconColor: cssVar('--chart-neutral'),
 }
 

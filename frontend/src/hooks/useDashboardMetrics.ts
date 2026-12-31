@@ -106,6 +106,8 @@ interface DashboardMetrics {
 
   /** The selected window holds at least one transaction (any type). */
   hasTransactionsInRange: boolean
+  /** The committed snapshot includes the pulse; false until it loads and whenever it is not read. */
+  hasPulse: boolean
 
   /**
    * FIFO age in days of the money spent in the window. Null with no matched
@@ -324,7 +326,7 @@ export function useDashboardMetrics(
     totalsQuery,
     monthlyQuery,
     dateRangeQuery,
-    pulseQuery,
+    includeQuickInsights ? pulseQuery : null,
     preferencesQuery,
     incomeQuery,
     expenseCategoryQuery,
@@ -483,6 +485,7 @@ export function useDashboardMetrics(
     refreshFailed: refreshHasFailed,
     retry,
     hasTransactionsInRange,
+    hasPulse: pulse !== undefined,
     ageOfMoney: pulse?.ageOfMoney ?? null,
     daysOfBuffering: pulse?.daysOfBuffering ?? null,
     incomeBreakdown,

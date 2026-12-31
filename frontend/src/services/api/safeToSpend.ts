@@ -61,6 +61,9 @@ export interface SpendPace {
   as_of: string
 }
 
+/** The projection's name for the sum of every account (`_series("Total", ...)`). */
+export const PROJECTION_TOTAL = 'Total'
+
 export interface LowBalanceWarning {
   account: string
   date: string

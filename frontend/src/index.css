@@ -682,6 +682,18 @@ body {
   text-wrap: balance;
 }
 
+/* The top bar names the page only once PageHeader's own heading is off screen. */
+.workspace-title {
+  transition:
+    opacity var(--duration-fast) var(--ease-brisk),
+    visibility var(--duration-fast);
+}
+
+html[data-page-title='visible'] .workspace-title {
+  visibility: hidden;
+  opacity: 0;
+}
+
 .ledger-figure,
 .text-kpi-value,
 .text-kpi-hero,

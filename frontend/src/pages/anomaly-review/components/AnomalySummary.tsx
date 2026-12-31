@@ -1,9 +1,10 @@
-import { AlertCircle, AlertTriangle, ListFilter } from 'lucide-react'
+import { motion } from 'motion/react'
 
-import { StatCard } from '@/components/ui'
+import { chartTransition } from '@/components/charts/chartMotion'
 import { cssVar } from '@/constants/colors'
+import { useMotionStore } from '@/store/motionStore'
 
-import { SEVERITY_STYLES } from '../constants'
+import { SEVERITY_LABELS, SEVERITY_STYLES } from '../constants'
 import type { AnomalySummaryCounts } from '../types'
 import AnomalyTypeBreakdown from './AnomalyTypeBreakdown'
 
@@ -11,62 +12,45 @@ interface Props {
   summary: AnomalySummaryCounts
 }
 
+/** How many findings wait and how serious they are, as one bar. */
 export default function AnomalySummary({ summary }: Readonly<Props>) {
+  const reduced = useMotionStore((state) => state.mode === 'reduced')
   const { high, medium, total } = summary
   // Rows the backend graded as something other than high/medium. Zero today, but
   // the severity column is free text, so folding them into the bar keeps the
   // segment widths honest instead of leaving a gap that reads as missing data.
   const other = Math.max(0, total - high - medium)
+  const parts = [
+    { label: SEVERITY_LABELS.high, count: high, fill: SEVERITY_STYLES.high.iconColor },
+    { label: SEVERITY_LABELS.medium, count: medium, fill: SEVERITY_STYLES.medium.iconColor },
+    { label: 'Other', count: other, fill: cssVar('--chart-neutral') },
+  ].filter((part) => part.count > 0)
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
-        <StatCard
-          title="High Severity"
-          value={String(high)}
-          icon={<AlertTriangle className="w-5 h-5" />}
-          iconColor={SEVERITY_STYLES.high.iconColor}
-        />
-        <StatCard
-          title="Medium Severity"
-          value={String(medium)}
-          icon={<AlertCircle className="w-5 h-5" />}
-          iconColor={SEVERITY_STYLES.medium.iconColor}
-          delay={0.04}
-        />
-        {/* Replaces the old "Low Severity" tile, which was structurally pinned to
-            zero -- no detector writes that grade. Total is the number the user can
-            act on: it says how much is in the list they are looking at. */}
-        <div className="col-span-2 md:col-span-1">
-          <StatCard
-            title="Total Detected"
-            value={String(total)}
-            icon={<ListFilter className="w-5 h-5" />}
-            iconColor={cssVar('--chart-neutral')}
-            delay={0.08}
-          />
-        </div>
-      </div>
-
       {total > 0 && (
-        <div
-          className="flex h-1.5 w-full overflow-hidden rounded-full"
-          role="img"
-          aria-label={`Severity mix: ${high} high, ${medium} medium out of ${total} detected`}
-        >
-          {(
-            [
-              ['high', high, SEVERITY_STYLES.high.iconColor],
-              ['medium', medium, SEVERITY_STYLES.medium.iconColor],
-              ['other', other, cssVar('--chart-neutral')],
-            ] as const
-          ).map(([severity, count, fill]) => (
-            <div
-              key={severity}
-              style={{ width: `${(count / total) * 100}%`, backgroundColor: fill }}
-            />
-          ))}
-        </div>
+        <section aria-label="Findings by severity" className="space-y-2.5">
+          <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <span className="text-3xl font-semibold leading-tight tracking-tight text-foreground tabular-nums">{total}</span>
+            {parts.map(({ label, count, fill }) => (
+              <span key={label} className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-[2px]" style={{ backgroundColor: fill }} aria-hidden="true" />
+                <span className="font-medium text-foreground tabular-nums">{count}</span> {label.toLowerCase()}
+              </span>
+            ))}
+          </p>
+          <motion.div
+            aria-hidden="true"
+            className="flex h-3 w-full gap-0.5 overflow-hidden rounded"
+            initial={reduced ? false : { clipPath: 'inset(0 100% 0 0)' }}
+            animate={{ clipPath: 'inset(0 0% 0 0)' }}
+            transition={chartTransition('area', !reduced)}
+          >
+            {parts.map(({ label, count, fill }) => (
+              <span key={label} className="h-full" style={{ width: `${(count / total) * 100}%`, backgroundColor: fill }} />
+            ))}
+          </motion.div>
+        </section>
       )}
 
       <AnomalyTypeBreakdown byType={summary.byType} fees={summary.fees} />

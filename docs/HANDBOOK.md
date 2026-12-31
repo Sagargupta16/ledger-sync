@@ -33,7 +33,7 @@ If the dialog says it could not reach the sign-in service, use Try again once. I
 
 The left sidebar contains:
 
-- Dashboard, Overview, and Transactions at the top.
+- Dashboard and Transactions at the top.
 - Analytics, Wealth, Commitments, Planning, and Tax groups.
 - A utility area with currency, theme, and motion controls, followed by Upload and Sync, Settings, and sign out.
 - The current user profile at the bottom.
@@ -74,7 +74,7 @@ Financial pages distinguish loading, empty, and failed requests. A failed reques
 3. Review and confirm an Excel or CSV export containing your complete ledger.
 4. Review Transactions, tags, and saved views.
 5. Configure accounts, income buckets, expense categories, and investment mappings in Settings.
-6. Use Dashboard and Overview for status.
+6. Use Dashboard for status.
 7. Explore analytics, wealth, planning, and tax pages.
 8. Ask the AI assistant targeted questions that it can answer through its read-only tools.
 
@@ -276,11 +276,15 @@ New or edited transactions show as pending until you choose **Update index**. Th
 
 **Route:** `/dashboard`
 
-Use Dashboard for the selected period's operating signals. Safe to spend, the Weekly recap and the Watchlist sit at the top, below the period filter, and do not follow it.
+Dashboard has two views, switched at the top right and remembered on this device.
+
+**Tiles**, the default, shows eight pictures: spending this month, what you saved, safe to spend, net worth, where the money went, budgets, goals and the bills of the next seven days. Select a tile's title to open the page behind it. Only Saved and Where it went follow the period filter.
+
+**Full** shows everything described below. Safe to spend, the Weekly recap and the Watchlist sit at the top, below the period filter, and do not follow it.
 
 ### Safe to spend
 
-The card at the top of Dashboard shows how much you can spend until your next payday without touching money that is already promised, and the same amount per day. It is a computation aid, not financial advice.
+The card at the top of the Full view shows how much you can spend until your next payday without touching money that is already promised, and the same amount per day. It is a computation aid, not financial advice.
 
 Safe to spend is the balance of your Cash, Bank Accounts and Other Wallets accounts, less what you owe on credit cards and any overdrawn account, less the bills due before payday, less a reserve for later bills that your next three paychecks cannot cover. Divided by the days to payday, it is the daily allowance.
 
@@ -340,22 +344,6 @@ in it, and the month joins the solid line on its last day.
 The two source panels show the largest categories and group smaller slices into Other. Selecting a category opens the matching analysis page with that category applied.
 
 When no transactions exist for the selected period, Dashboard shows a single upload prompt rather than empty widgets.
-
-## Overview
-
-**Route:** `/overview`
-
-Overview is a fixed whole-picture summary:
-
-- Income
-- Spending
-- Net Saved and savings rate
-- Net Worth link
-- Top income and spending sources
-- Budgets at risk
-- Active goal progress
-
-Select any block to open the corresponding detail page. Overview is separate from both the public Home page and the configurable Dashboard.
 
 ## Analytics
 
@@ -524,7 +512,7 @@ valuations.
 
 **Route:** `/subscriptions`
 
-The page separates:
+A bar at the top shows what recurs each month, and a timeline shows the next bills. Below them the page separates:
 
 - Active confirmed commitments.
 - Detected candidates awaiting confirmation.
@@ -595,7 +583,7 @@ instead, so expect the two Savings figures to differ.
 
 **Route:** `/goals`
 
-Create Goal expands an inline form below the summary area. Each goal shows target, current progress, deadline, feasibility, and a savings projection based on average monthly savings.
+Create Goal expands an inline form below the summary area. Each goal is a ring with what is left, its deadline and whether it is on time. Select it to see the target, current progress, and a savings projection based on average monthly savings, and to edit it.
 
 Signed-in goal creation, editing, progress, allocation, and deletion are saved
 to your account. Progress and allocations use the stored current amount.
@@ -658,7 +646,7 @@ Every analytics refresh runs these checks against your own history. Each card sa
 
 Each card offers two outcomes in the check's own words, such as Duplicate or Not a duplicate, and an optional note. With no note typed, the outcome you pick is saved as the note. For a missing entry, Still expected asks again when a later entry is missed too, and Ended or paid elsewhere stays quiet until an entry arrives and a later one goes missing. A card links to the page that owns the fix: commitments, budgets, closed accounts in Settings, or Spending on the category.
 
-Open findings sort first, then by check in the order above, severity and month. Cards load 50 at a time. The chips under the totals count findings per check and filter the list (`/anomalies?type=fee_charge` opens one type), and a line totals what flagged fees and card interest cost. Include Reviewed shows reviewed and dismissed findings.
+Open findings sort first, then by check in the order above, severity and month. Findings show as one-line rows, 20 at a time; select one to open it. The chips under the totals count findings per check and filter the list (`/anomalies?type=fee_charge` opens one type), and a line totals what flagged fees and card interest cost. Include Reviewed shows reviewed and dismissed findings.
 
 The Anomaly Detection panel turns each check on or off and sets the threshold, which also sets how far a category's month must sit above its typical month. It also sets auto-dismiss: with it on, a large expense that is an entry of a recurring pattern, or a category month explained by a bill on a longer-than-monthly schedule, is filed as dismissed with an Auto-dismissed note, and turning it off brings them back. Saving re-runs detection.
 

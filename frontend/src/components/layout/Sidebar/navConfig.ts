@@ -22,7 +22,6 @@ import {
   FileText,
   Globe,
   ListChecks,
-  Compass,
   HeartPulse,
   Store,
   Sparkles,
@@ -50,16 +49,8 @@ export const dashboardItem: NavItem = {
 }
 
 /**
- * Overview -- the single "whole picture" page (cash flow + net worth + goals +
- * budget status), sits right under Dashboard as a top-level entry.
- */
-export const overviewItem: NavItem = {
-  path: ROUTES.OVERVIEW, label: 'Overview', icon: Compass,
-}
-
-/**
  * Transactions is a first-class destination (it's one of the four mobile tabs),
- * so it sits top-level with Dashboard and Overview rather than alone in a
+ * so it sits top-level with Dashboard rather than alone in a
  * single-item "Data" group.
  */
 export const transactionsItem: NavItem = {

@@ -6,10 +6,10 @@ import type { Anomaly } from '@/hooks/api/useAnalyticsV2'
 import AnomalyCard from './AnomalyCard'
 
 /**
- * Cards per step. A read can return 200 rows, and every card animates its
- * position, so opening one note would re-measure them all on a phone.
+ * Rows per step: about one desktop screen. A read can return 200 rows, and every
+ * row animates its position, so opening one would re-measure them all on a phone.
  */
-const STEP = 50
+const STEP = 20
 
 const MemoAnomalyCard = memo(AnomalyCard)
 
@@ -52,21 +52,23 @@ export default function AnomalyList({
 
   return (
     <div className="space-y-3">
-      {shown.map((anomaly) => {
-        const isExpanded = expandedNoteId === anomaly.id
-        return (
-          <MemoAnomalyCard
-            key={anomaly.id}
-            anomaly={anomaly}
-            isExpanded={isExpanded}
-            noteText={isExpanded ? noteText : ''}
-            isReviewPending={isReviewPending}
-            onToggleNote={toggleNote}
-            onNoteTextChange={changeNoteText}
-            onReview={review}
-          />
-        )
-      })}
+      <ul aria-label="Findings" className="ledger-panel divide-y divide-[var(--hairline-2)]">
+        {shown.map((anomaly) => {
+          const isExpanded = expandedNoteId === anomaly.id
+          return (
+            <MemoAnomalyCard
+              key={anomaly.id}
+              anomaly={anomaly}
+              isExpanded={isExpanded}
+              noteText={isExpanded ? noteText : ''}
+              isReviewPending={isReviewPending}
+              onToggleNote={toggleNote}
+              onNoteTextChange={changeNoteText}
+              onReview={review}
+            />
+          )
+        })}
+      </ul>
       {remaining > 0 && (
         <div className="flex flex-col items-center gap-1.5 pt-1">
           <Button type="button" variant="secondary" onClick={() => setVisible((n) => n + STEP)}>

@@ -6,6 +6,21 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## 2.40.0 - 2026-12-31
+
+### Added
+
+- **The Dashboard opens as picture tiles.** Eight tiles show spending, savings, safe to spend, net worth, where the money went, budgets, goals and the bills of the next seven days, each as one figure and one picture that opens the page behind it. The previous Dashboard is one tap away under Full, and the choice is remembered on the device.
+
+### Changed
+
+- **Goals, Anomaly Review and Recurring show the picture first.** Goals are rings, anomalies are one-line rows under a single severity bar (20 at a time instead of 50), and Recurring leads with one bar for the month and a timeline of the next bills. The details and actions open on selection.
+- **Page subtitles moved behind an info button** next to the page title.
+
+### Removed
+
+- **The Overview page.** It repeated the Dashboard. Its budgets and goal progress are now Dashboard tiles, and `/overview` links open the Dashboard.
+
 ## 2.39.0 - 2026-12-22
 
 ### Added

@@ -572,12 +572,12 @@ workers/
 
 ### Routing and loading
 
-`App.tsx` defines 34 routed page components:
+`App.tsx` defines 33 routed page components:
 
 - 3 public routes
-- 31 protected workspace pages
+- 30 protected workspace pages
 - 4 eager page components
-- 30 lazy page components
+- 29 lazy page components
 
 2.31.0 added the Review Queue (`/review`), Foreign Assets
 (`/tax/foreign-assets`), and AIS Import (`/tax/ais`) pages, and moved the FIRE
@@ -827,7 +827,7 @@ stores, while a full reset clears them.
 
 Startup data prefetch is limited to preferences, active recurring commitments,
 and Data Health, and is skipped for demo mode. Full-ledger reads remain an
-explicit page need. The Dashboard and Overview no longer have one; seven pages
+explicit page need. The Dashboard no longer has one; seven pages
 still download the ledger (Cash Flow, Comparison, GST, Tax, Returns,
 Investment Analytics, and SIP projection).
 

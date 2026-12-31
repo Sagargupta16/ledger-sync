@@ -110,7 +110,7 @@ const READERS: readonly Reader[] = [
   { form: 'useMasterCategories()', use: () => useMasterCategories().data },
   // useTrendsForecasts.ts
   { form: "useTrends('all_time')", use: () => useTrends('all_time').data },
-  // Sidebar / mobile tab bar / notification-center badges, and OverviewPage.
+  // Sidebar / mobile tab bar / notification-center badges, and the Dashboard tiles.
   { form: 'useBudgets({ active_only: true })', use: () => useBudgets({ active_only: true }).data },
   { form: 'useGoals()', use: () => useGoals().data },
 ]
@@ -171,7 +171,7 @@ describe('seedDemoCache reader contract', () => {
   it('covers every way the app calls a seeded hook', async () => {
     // The layer that makes READERS non-vacuous. A product edit to a real call
     // site -- `useGoals()` -> `useGoals({ include_achieved: true })` at
-    // pages/OverviewPage.tsx -- fails here without anyone touching the seed.
+    // pages/dashboard/GoalsTile.tsx -- fails here without anyone touching the seed.
     const forms = await hookCallForms(SEEDED_HOOKS, isNotACallSite)
     expect(forms.length).toBeGreaterThan(0)
 

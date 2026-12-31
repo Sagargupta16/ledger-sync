@@ -29,7 +29,6 @@ import CurrencySwitcher from './CurrencySwitcher'
 import {
   ALERT_BADGE_ROUTES,
   dashboardItem,
-  overviewItem,
   transactionsItem,
   utilityItems,
   visibleSections,
@@ -194,12 +193,6 @@ export default function Sidebar() {
                 to={dashboardItem.path}
                 icon={dashboardItem.icon}
                 label={dashboardItem.label}
-                onNavigate={closeMobile}
-              />
-              <SidebarItem
-                to={overviewItem.path}
-                icon={overviewItem.icon}
-                label={overviewItem.label}
                 onNavigate={closeMobile}
               />
               <SidebarItem
