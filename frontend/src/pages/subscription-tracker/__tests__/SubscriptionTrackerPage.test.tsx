@@ -111,13 +111,12 @@ describe('recurring freshness presentation', () => {
     expect(mocks.refetch).toHaveBeenCalledOnce()
   })
 
-  it('keeps the summary and recurring mix visible when every active item needs review', () => {
+  it('keeps the monthly summary visible when every active item needs review', () => {
     mocks.items = [item(1, { last_occurrence: '2031-01-01' })]
     renderPage()
 
     expect(screen.getByRole('heading', { name: 'Needs review (1)' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Recurring mix' })).toBeInTheDocument()
-    expect(screen.getByText('Monthly Expense')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Recurring each month' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'No recurring transactions yet' })).not.toBeInTheDocument()
     expect(screen.getByText('No recent matching entry. Review whether this still recurs.')).toBeInTheDocument()
     expect(mocks.update).not.toHaveBeenCalled()

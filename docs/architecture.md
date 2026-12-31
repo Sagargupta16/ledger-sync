@@ -827,7 +827,7 @@ stores, while a full reset clears them.
 
 Startup data prefetch is limited to preferences, active recurring commitments,
 and Data Health, and is skipped for demo mode. Full-ledger reads remain an
-explicit page need. The Dashboard and Overview no longer have one; seven pages
+explicit page need. The Dashboard no longer has one; seven pages
 still download the ledger (Cash Flow, Comparison, GST, Tax, Returns,
 Investment Analytics, and SIP projection).
 

@@ -1,16 +1,24 @@
-import { motion } from 'motion/react'
-import { formatCurrency } from '@/lib/formatters'
-import { computeGoalPace } from '@/lib/finance/goalProjection'
-import { ProgressBar } from '@/components/shared'
-import { EASING } from '@/constants/animations'
-import { colors } from '@/constants/colors'
-import { useMotionStore } from '@/store/motionStore'
-import { goalTypeColor, goalTypeLabel } from '../constants'
-import type { GoalProjection } from '../types'
-import CircularProgress from './CircularProgress'
-import GoalProjections from './GoalProjections'
-import GoalCardActions, { type GoalCardActionsProps } from './GoalCardActions'
+import { useState } from 'react'
 
+import { ChevronDown } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+
+import CircularProgress from '@/components/shared/CircularProgress'
+import { DISCLOSURE_TRANSITION, EASING } from '@/constants/animations'
+import { cn } from '@/lib/cn'
+import { formatMonthKey } from '@/lib/dateUtils'
+import { formatCurrencyCompact } from '@/lib/formatters'
+import { useMotionStore } from '@/store/motionStore'
+
+import { goalTypeColor } from '../constants'
+import type { GoalProjection } from '../types'
+import type { GoalCardActionsProps } from './GoalCardActions'
+import GoalDetails from './GoalDetails'
+
+/**
+ * A goal as a ring: how full it is, what is left and whether it is on time.
+ * Opening it takes the whole row for the figures, the projection and the edits.
+ */
 export default function GoalCard({
   goal,
   effectiveAmount,
@@ -22,103 +30,66 @@ export default function GoalCard({
   avgMonthlySavings: number | null
 }>) {
   const reduceMotion = useMotionStore((state) => state.mode === 'reduced')
-  // var() token: follows a theme toggle; unknown goal types get the neutral fallback.
-  const color = goalTypeColor(goal.goal_type)
+  const [opened, setOpened] = useState(false)
+  // An edit in progress is never folded away.
+  const isEditing = actions.isEditing || actions.isEditingDetails
+  const isOpen = opened || isEditing
   const progressPct = goal.target_amount > 0 ? (effectiveAmount / goal.target_amount) * 100 : 0
   const remaining = Math.max(0, goal.target_amount - effectiveAmount)
-
-  // "On-pace" tick: the % of the target you should have funded by now, given how
-  // much of the goal's timeline (start_date -> target_date) has elapsed. The ring
-  // shows where you ARE; this tick shows where you SHOULD be -- the gap is the story.
-  const onPacePct = computeGoalPace(goal, projection)
+  const detailsId = `goal-${goal.id}-details`
 
   return (
     <motion.div
       initial={reduceMotion ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduceMotion ? 0 : 0.35, ease: EASING.cinematic }}
-      className="@container/goal ledger-panel flex h-full min-w-0 flex-col p-4 sm:p-5"
+      className={cn('@container/goal ledger-panel min-w-0 p-4', isOpen && 'col-span-full')}
     >
-      {/* Header */}
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex-1 min-w-0">
-          <span
-            className="inline-flex items-center gap-2 text-xs font-medium leading-5"
-            style={{ color }}
-          >
-            <span className="size-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
-            {goalTypeLabel(goal.goal_type)}
-          </span>
-          <h4 className="mt-1 break-words text-balance text-lg font-semibold leading-6 text-foreground">
-            {goal.name}
-          </h4>
-        </div>
-        <div className="relative flex shrink-0 items-center justify-center" aria-hidden="true">
-          <CircularProgress progress={progressPct} color={color} size={64} />
-          <span className="absolute flex flex-col items-center gap-0.5">
-            <span className="font-mono text-sm font-semibold text-foreground tabular-nums">{Math.round(progressPct)}%</span>
-            <span className="text-[9px] text-text-tertiary">funded</span>
+      <div className={cn('relative flex gap-3', isOpen ? 'flex-row items-center' : 'flex-col items-center text-center')}>
+        <div className="relative flex shrink-0 items-center justify-center">
+          {/* var() token: follows a theme toggle; unknown goal types get the neutral fallback. */}
+          <CircularProgress progress={progressPct} color={goalTypeColor(goal.goal_type)} size={108} strokeWidth={9} />
+          <span className="absolute text-xl font-semibold tracking-tight text-foreground tabular-nums">
+            {Math.round(progressPct)}%
           </span>
         </div>
-      </div>
-
-      {/* Amount Details */}
-      <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4">
-        <div className="col-span-2 min-w-0">
-          <dt className="text-xs leading-5 text-text-tertiary">Allocated</dt>
-          <dd className="ledger-figure mt-1 break-words font-mono text-2xl font-semibold leading-tight text-foreground tabular-nums @min-[24rem]/goal:text-3xl">
-            {formatCurrency(effectiveAmount)}
-          </dd>
-        </div>
-        <div className="min-w-0">
-          <dt className="text-xs leading-5 text-text-tertiary">Target</dt>
-          <dd className="ledger-figure mt-1 break-words font-mono text-sm font-medium text-foreground tabular-nums">
-            {formatCurrency(goal.target_amount)}
-          </dd>
-        </div>
-        <div className="min-w-0 text-right">
-          <dt className="text-xs leading-5 text-text-tertiary">Remaining</dt>
-          <dd className="ledger-figure mt-1 break-words font-mono text-sm font-medium text-foreground tabular-nums">
-            {formatCurrency(remaining)}
-          </dd>
-        </div>
-      </dl>
-
-      {/* Funded vs on-pace -- the tick marks where you should be by now */}
-      <div className="mt-5">
-        <ProgressBar
-          value={progressPct}
-          color={color}
-          height={8}
-          target={onPacePct}
-          ariaLabel={`${goal.name} progress: ${Math.round(progressPct)} percent funded`}
-        />
-        <div className="mt-2 flex justify-between font-mono text-[10px] text-text-tertiary tabular-nums" aria-hidden="true">
-          <span>0%</span>
-          <span>100% funded</span>
-        </div>
-        {onPacePct !== undefined && (
-          <p className="mt-2 text-xs leading-5 text-text-tertiary tabular-nums">
-            {progressPct >= onPacePct ? (
-              <span style={{ color: colors.app.green }}>
-                {Math.round(progressPct - onPacePct)}% ahead of pace
-              </span>
-            ) : (
-              <span style={{ color: colors.app.orange }}>
-                {Math.round(onPacePct - progressPct)}% behind pace
-              </span>
-            )}
-            <span> &middot; should be {Math.round(onPacePct)}% by now</span>
+        <div className="min-w-0 flex-1">
+          <h4 className="text-balance break-words text-sm font-semibold leading-5 text-foreground">{goal.name}</h4>
+          <p className="mt-0.5 text-xs leading-5 text-muted-foreground tabular-nums">
+            {remaining > 0 ? `${formatCurrencyCompact(remaining)} left` : 'Fully funded'}
+            {goal.target_date && ` \u00b7 ${formatMonthKey(goal.target_date)}`}
           </p>
-        )}
+          <p className="text-xs font-medium leading-5" style={{ color: projection.statusColor }}>{projection.statusLabel}</p>
+        </div>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn('size-4 shrink-0 text-text-tertiary transition-transform duration-200', isOpen ? 'rotate-180' : 'absolute right-0 top-0')}
+        />
+        <button
+          type="button"
+          aria-label={`Details of ${goal.name}`}
+          aria-expanded={isOpen}
+          aria-controls={detailsId}
+          disabled={isEditing}
+          onClick={() => setOpened((open) => !open)}
+          className="absolute -inset-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+        />
       </div>
 
-      {/* Smart Projections */}
-      <GoalProjections goal={goal} projection={projection} avgMonthlySavings={avgMonthlySavings} />
-
-      {goal.notes && <p className="mt-3 break-words text-pretty text-sm leading-6 text-text-tertiary">{goal.notes}</p>}
-      <div className="mt-auto pt-4">
-        <GoalCardActions goal={goal} effectiveAmount={effectiveAmount} {...actions} />
+      <div id={detailsId}>
+        <AnimatePresence initial={false}>
+          {isOpen && (
+            <motion.div {...DISCLOSURE_TRANSITION} layoutDependency={isOpen}>
+              <GoalDetails
+                goal={goal}
+                effectiveAmount={effectiveAmount}
+                projection={projection}
+                avgMonthlySavings={avgMonthlySavings}
+                {...actions}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </motion.div>
   )

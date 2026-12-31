@@ -365,7 +365,7 @@ programmatically verify:
 - Public Home at desktop and phone widths
 - Sign-in provider loading, retry, focus trap, and callback error
 - Demo entry
-- Dashboard and Overview
+- Dashboard, in both the Tiles and Full views
 - Transaction filters, tags, saved views, pagination, and mobile cards
 - Upload parse, conflict, force reupload, result summary, and cache refresh
 - Representative analytics, wealth, planning, and tax pages

@@ -23,7 +23,6 @@ import {
   HeartPulse,
   Landmark,
   Receipt,
-  Compass,
   Store,
   Sparkles,
   ShieldCheck,
@@ -57,16 +56,10 @@ interface MoreSection {
 // (income=green, expense=red, investment=blue, savings=purple, etc.) so the
 // grid is scannable at a glance.
 // Grouping mirrors the desktop sidebar exactly so the mental model is shared
-// across viewports: Overview standalone, then Analytics, Wealth (Net Worth +
+// across viewports: Analytics, Wealth (Net Worth +
 // Investments merged), Commitments, Planning, Tax, and a Data section that now
 // includes Transactions (was missing on mobile -- desktop/mobile parity fix).
 const SECTIONS: readonly MoreSection[] = [
-  {
-    title: 'Overview',
-    items: [
-      { to: ROUTES.OVERVIEW, label: 'Overview', icon: Compass, color: 'text-app-blue' },
-    ],
-  },
   {
     title: 'Analytics',
     items: [

@@ -1,9 +1,14 @@
-import { motion } from 'motion/react'
+import { useState } from 'react'
 
-import type { LucideIcon } from 'lucide-react'
+import { Check, ChevronDown, X, type LucideIcon } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 
+import ProgressBar from '@/components/shared/ProgressBar'
+import { Money } from '@/components/ui'
+import { DISCLOSURE_TRANSITION } from '@/constants/animations'
+import { cn } from '@/lib/cn'
 import type { Anomaly } from '@/hooks/api/useAnalyticsV2'
-import { formatDate } from '@/lib/formatters'
+import { formatCurrencyCompact, formatDate } from '@/lib/formatters'
 
 import {
   anomalyTypeIcon,
@@ -51,6 +56,10 @@ interface Props {
   onReview: (anomalyId: number, dismiss: boolean) => void
 }
 
+const ICON_BUTTON =
+  'inline-flex size-11 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50 lg:pointer-fine:size-9'
+
+/** One line per finding: how serious, what, how far off, and the two decisions. The rest unfolds. */
 export default function AnomalyCard({
   anomaly,
   isExpanded,
@@ -60,75 +69,119 @@ export default function AnomalyCard({
   onNoteTextChange,
   onReview,
 }: Readonly<Props>) {
+  const [open, setOpen] = useState(false)
   // Accessors, not direct indexing: both fields come off the wire, and an
   // unmapped one used to produce `undefined` in a className (or throw outright on
   // `severity.bg`) instead of degrading to a neutral chip.
-  const typeIcon = anomalyTypeIcon(anomaly.anomaly_type)
-  const sevIcon = severityIcon(anomaly.severity)
   const severity = severityStyle(anomaly.severity)
+  const copy = reviewCopy(anomaly.anomaly_type)
+  const { actual_value: actual, expected_value: expected } = anomaly
+  const detailsId = `anomaly-${anomaly.id}-details`
 
   return (
-    <motion.div
+    <motion.li
       layout="position"
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: anomaly.is_reviewed ? 0.6 : 1, y: 0 }}
-      className="ledger-panel p-4 sm:p-5"
+      className="px-3 py-2 sm:px-4"
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-        <div className="flex min-w-0 items-start gap-3">
-          <div className={`shrink-0 rounded-lg p-2 ${severity.bg}`}>
-            <AnomalyIcon icon={typeIcon} className={`w-4 h-4 ${severity.text}`} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-medium text-foreground">
-                {anomalyTypeLabel(anomaly.anomaly_type)}
-              </span>
-              <span
-                className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full border ${severity.bg} ${severity.text} ${severity.border}`}
-              >
-                <AnomalyIcon icon={sevIcon} className="w-3 h-3" />
-                {anomaly.severity}
-              </span>
-              {anomaly.is_reviewed && (
-                <span className="px-2 py-0.5 text-xs rounded-full bg-app-green/10 text-app-green border border-app-green/20">
-                  {anomaly.is_dismissed ? 'Dismissed' : 'Reviewed'}
-                </span>
-              )}
-            </div>
-            <p className="mt-1 break-words text-sm text-muted-foreground">
-              {anomaly.description}
-            </p>
-            <p className="mt-1 text-xs leading-5 text-text-tertiary">
-              {reviewCopy(anomaly.anomaly_type).explanation}
-            </p>
-          </div>
-        </div>
-        <span className="self-end whitespace-nowrap text-xs text-text-tertiary sm:self-auto">
-          {formatDate(detectedOn(anomaly.detected_at), DETECTED_AT_OPTIONS)}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 sm:grid-cols-[auto_minmax(0,1fr)_5rem_6rem_auto_auto]">
+        <span title={`${anomaly.severity} severity`} className={`inline-flex rounded-lg p-2 ${severity.bg}`}>
+          <AnomalyIcon icon={severityIcon(anomaly.severity)} className={`size-4 ${severity.text}`} />
+          <span className="sr-only">{anomaly.severity}</span>
         </span>
+        <p className={cn('min-w-0 text-sm text-foreground', open ? 'break-words' : 'line-clamp-2 sm:line-clamp-1')}>
+          {anomaly.description}
+        </p>
+        <span className="hidden sm:block">
+          {actual != null && expected != null && (
+            <ProgressBar
+              value={Math.abs(actual)}
+              max={Math.max(Math.abs(actual), Math.abs(expected))}
+              target={Math.abs(expected)}
+              height={6}
+              color={severity.iconColor}
+              ariaLabel={`${formatCurrencyCompact(actual)} against ${formatCurrencyCompact(expected)} expected`}
+            />
+          )}
+        </span>
+        <span className="col-start-2 row-start-2 text-left sm:col-auto sm:row-auto sm:text-right">
+          {actual != null && <Money value={actual} formatter={formatCurrencyCompact} className="text-sm" />}
+        </span>
+        <span className="col-start-3 row-start-2 flex justify-end sm:col-auto sm:row-auto">
+          {anomaly.is_reviewed && (
+            <span className="px-2 text-xs text-app-green">{anomaly.is_dismissed ? 'Dismissed' : 'Reviewed'}</span>
+          )}
+          {/* Opened, the same two decisions stand below in words. */}
+          {!anomaly.is_reviewed && !open && (
+            <>
+              <button
+                type="button"
+                title={copy.review}
+                aria-label={copy.review}
+                disabled={isReviewPending}
+                onClick={() => onReview(anomaly.id, false)}
+                className={`${ICON_BUTTON} text-app-green hover:bg-app-green/15`}
+              >
+                <Check className="size-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                title={copy.dismiss}
+                aria-label={copy.dismiss}
+                disabled={isReviewPending}
+                onClick={() => onReview(anomaly.id, true)}
+                className={`${ICON_BUTTON} text-muted-foreground hover:bg-[var(--overlay-3)] hover:text-foreground`}
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            </>
+          )}
+        </span>
+        <button
+          type="button"
+          aria-label="Details"
+          aria-expanded={open}
+          aria-controls={detailsId}
+          onClick={() => setOpen((shown) => !shown)}
+          className={`${ICON_BUTTON} col-start-3 row-start-1 justify-self-end text-text-tertiary hover:text-foreground sm:col-auto sm:row-auto`}
+        >
+          <ChevronDown className={cn('size-4 transition-transform duration-200', open && 'rotate-180')} aria-hidden="true" />
+        </button>
       </div>
 
-      <AnomalyFacts anomaly={anomaly} />
-      <AnomalyValueComparison anomaly={anomaly} />
-
-      {anomaly.review_notes && (
-        <div className="mt-3 ml-0 sm:ml-11 text-xs text-text-tertiary italic">
-          Note: {anomaly.review_notes}
-        </div>
-      )}
-
-      {!anomaly.is_reviewed && (
-        <AnomalyReviewActions
-          anomaly={anomaly}
-          isExpanded={isExpanded}
-          noteText={noteText}
-          isReviewPending={isReviewPending}
-          onToggleNote={onToggleNote}
-          onNoteTextChange={onNoteTextChange}
-          onReview={onReview}
-        />
-      )}
-    </motion.div>
+      <div id={detailsId}>
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div {...DISCLOSURE_TRANSITION} layoutDependency={open} className="pb-3 pt-2">
+              <p className="flex flex-wrap items-center gap-x-2 text-xs leading-5 text-text-tertiary sm:ml-11">
+                <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                  <AnomalyIcon icon={anomalyTypeIcon(anomaly.anomaly_type)} className="size-3.5" />
+                  {anomalyTypeLabel(anomaly.anomaly_type)}
+                </span>
+                Found {formatDate(detectedOn(anomaly.detected_at), DETECTED_AT_OPTIONS)}
+              </p>
+              <p className="mt-1 text-xs leading-5 text-text-tertiary sm:ml-11">{copy.explanation}</p>
+              <AnomalyFacts anomaly={anomaly} />
+              <AnomalyValueComparison anomaly={anomaly} />
+              {anomaly.review_notes && (
+                <p className="mt-3 text-xs italic text-text-tertiary sm:ml-11">Note: {anomaly.review_notes}</p>
+              )}
+              {!anomaly.is_reviewed && (
+                <AnomalyReviewActions
+                  anomaly={anomaly}
+                  isExpanded={isExpanded}
+                  noteText={noteText}
+                  isReviewPending={isReviewPending}
+                  onToggleNote={onToggleNote}
+                  onNoteTextChange={onNoteTextChange}
+                  onReview={onReview}
+                />
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.li>
   )
 }

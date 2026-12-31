@@ -26,6 +26,7 @@ import QuickAddSuggestions from './components/QuickAddSuggestions'
 import RecurringItemsSection from './components/RecurringItemsSection'
 import RecurringListSkeleton from './components/RecurringListSkeleton'
 import RecurringSummarySection from './components/RecurringSummarySection'
+import UpcomingBills from './components/UpcomingBills'
 
 type RecurringUpdate = Omit<RecurringTransactionPatch, 'id'>
 
@@ -153,8 +154,9 @@ export default function SubscriptionTrackerPage() {
       <RecurringSummarySection
         isLoading={isLoading}
         summary={summary}
-        hasActiveItems={summary.count > 0}
       />
+
+      {!isLoading && summary.count > 0 && <UpcomingBills items={items} today={asOfDateKey} />}
 
       {!showForm && !isLoading && (
         <QuickAddSuggestions

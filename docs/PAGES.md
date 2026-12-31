@@ -53,7 +53,6 @@ message that their existing error handler can display.
 | Group | Route | Page |
 | --- | --- | --- |
 | Core | `/dashboard` | Dashboard |
-| Core | `/overview` | Overview |
 | Analytics | `/spending` | Expense Analysis |
 | Analytics | `/merchants` | Merchant Intelligence |
 | Analytics | `/income` | Income Analysis |
@@ -86,10 +85,9 @@ message that their existing error handler can display.
 
 ## Shared Time Filter
 
-`AnalyticsTimeFilter` appears on ten pages:
+`AnalyticsTimeFilter` appears on nine pages:
 
 - Dashboard
-- Overview
 - Expense Analysis
 - Income Analysis
 - Cash Flow
@@ -118,7 +116,16 @@ Year in Review limits the control to Yearly and FY. The filter does not provide 
 
 Purpose: operating view for the selected period.
 
-Displays, from the top. The first three sit below the time filter, outside the period-settling wrapper, and do not follow the selected period:
+Two views share the page, switched in the header and remembered per device: **Tiles** (the default) and **Full**. `/overview` redirects here.
+
+Tiles (`frontend/src/pages/dashboard/DashboardTiles.tsx`) are pictures that each open the page behind them. Each one loads, fails and retries on its own:
+
+- Spending this month, net saved, safe to spend until payday, net worth, and where the money went. Only net saved and where it went follow the time filter.
+- Budgets: the four most used this month, with a tick at each alert threshold (`/api/analytics/v2/budgets`).
+- Goals: the four open goals closest to done, as rings (`/api/analytics/v2/goals`).
+- Recurring bills of the next seven days on a timeline.
+
+Full displays, from the top. The first three sit below the time filter, outside the period-settling wrapper, and do not follow the selected period:
 
 - Safe to spend until payday, with the per-day allowance, the breakdown, the spending pace and a low-balance warning (`components/analytics/SafeToSpendCard.tsx`). Its 30-day balance projection opens from the card and lazy-loads `BalanceProjectionChart`, which hosts the "Warn me below" threshold, kept in `localStorage` per signed-in identity.
 - Weekly recap of the last full Monday to Sunday week in India time (`components/analytics/WeeklyRecapCard.tsx`): spending against the average of up to four earlier weeks, the top category movers, the book-value net-worth change and its driver, recurring commitments due today and in the next seven days, open anomalies, and days to payday. An optional Explain button asks the configured AI assistant for a three-sentence summary of those figures.
@@ -133,7 +140,7 @@ Then, for the selected period:
 - Income Sources and Expense Sources pies with drill-down links.
 - Grouped monthly income-versus-spending bars for complete months, then the month in progress up to today as faded bars, outside the panel's totals.
 
-When the selected period contains no transactions, the page shows a full-page prompt: an upload prompt for an empty ledger, or a link to the full history when data exists outside the period. With history, Safe to spend still shows above that prompt, because it depends on today, not on the period.
+When the selected period contains no transactions, Full shows a full-page prompt: an upload prompt for an empty ledger, or a link to the full history when data exists outside the period. With history, Safe to spend still shows above that prompt, because it depends on today, not on the period.
 
 Primary sources:
 
@@ -148,29 +155,6 @@ Primary sources:
 The page never downloads the full ledger (`/api/transactions/all`).
 
 Safe to spend and the Weekly recap are keyed under the `analyticsV2` family and the IST day, so uploads, preference saves, recurring edits and anomaly reviews refresh them and they turn over at midnight India time; Safe to spend re-reads the day every minute and when the page returns to the foreground. Explain shares the `['ai-config']` query with the chat widget and refreshes `['ai-usage']`. Demo mode answers each read from the demo ledger (`lib/demo/demoSafeToSpend.ts`, `demoWeeklyRecap.ts`, `demoWatchTiles.ts`, `demoDashboardMetrics.ts`); the pins are read-only there and Explain shows the demo-mode message.
-
-### Overview
-
-**Route:** `/overview`
-
-**Source:** `frontend/src/pages/OverviewPage.tsx`
-
-Purpose: fixed whole-picture summary with direct links into detail pages.
-
-Displays:
-
-- Income, spending, net saved, savings rate, and a Net Worth link.
-- Top three income and expense sources.
-- Budgets at or above their alert threshold.
-- Up to four active financial goals.
-
-Primary sources:
-
-- Shared Dashboard metrics, without the full ledger or either dashboard-metrics read.
-- `/api/analytics/v2/budgets`
-- `/api/analytics/v2/goals`
-
-Overview is not the public Home page and is not the configurable Dashboard.
 
 ## Analytics
 
@@ -431,7 +415,7 @@ ROI cannot be derived from these cost-basis statements.
 
 **Source:** `frontend/src/pages/subscription-tracker/SubscriptionTrackerPage.tsx`
 
-Displays active confirmed commitments, detected candidates, and inactive items. Card amounts are effective amounts; an edited commitment shows an Edited chip and its detected amount with Reset.
+Displays the monthly commitments as one bar, the next bills on a timeline, then active confirmed commitments, detected candidates, and inactive items. Card amounts are effective amounts; an edited commitment shows an Edited chip and its detected amount with Reset.
 
 Actions:
 
@@ -477,7 +461,7 @@ Displays, in order:
 
 Sources: `GET /api/analytics/v2/budgets?active_only=false` (`useAllBudgets`), `PATCH` and `DELETE /api/analytics/v2/budgets/{budget_id}` (`useUpdateBudget`, `useDeleteBudget` in `hooks/api/useBudgetMutations.ts`), `POST /api/analytics/v2/budgets` (`useCreateBudget`), and `/api/analytics/v2/spending-rule` for the 50/30/20 part.
 
-Budget writes invalidate every `budgets` query, so the sidebar, mobile tab bar, notification center and Overview refresh with the page. A load failure in either part shows a retry inside that part and leaves the other usable. Demo mode serves the list from `lib/demo/demoBudgets.ts` and answers writes with a demo-mode toast.
+Budget writes invalidate every `budgets` query, so the sidebar, mobile tab bar, notification center and Dashboard tile refresh with the page. A load failure in either part shows a retry inside that part and leaves the other usable. Demo mode serves the list from `lib/demo/demoBudgets.ts` and answers writes with a demo-mode toast.
 
 ### Financial Goals
 
@@ -489,7 +473,7 @@ Displays:
 
 - Savings pool summary.
 - Inline Create Goal form.
-- Goal progress and feasibility.
+- Goal progress and feasibility, one ring per goal; opening a goal shows its figures, projection and edits.
 - Average-monthly-savings projections.
 - Persisted current amounts and allocations for signed-in users.
 
@@ -568,7 +552,7 @@ Anomaly types, in display order:
 - Unusual Category
 - High Expense
 
-Cards sort open first, then by that order, severity and newest month, and render 50 at a time with Show more.
+Cards sort open first, then by that order, severity and newest month, and render as one-line rows, 20 at a time with Show more; opening a row shows its reasons and actions.
 
 Actions:
 
@@ -879,7 +863,6 @@ Spend stays in US dollars, as the provider bills it. The header has Refresh, the
 
 Phone navigation mirror grouped as:
 
-- Overview
 - Analytics
 - Wealth
 - Commitments

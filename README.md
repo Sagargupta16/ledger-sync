@@ -34,7 +34,7 @@ Ledger Sync is built for people who want useful personal finance analysis withou
 
 ### Financial workspace
 
-- Dashboard and fixed Overview for quick financial status. The Dashboard leads with Safe to spend until payday, a Weekly recap (with an optional AI explanation) and a Watchlist of saved views pinned from Transactions, and no longer downloads the whole ledger.
+- Dashboard for quick financial status, as picture tiles (spending, savings, safe to spend, net worth, budgets, goals, bills) or a Full view. The Full view leads with Safe to spend until payday, a Weekly recap (with an optional AI explanation) and a Watchlist of saved views pinned from Transactions, and neither view downloads the whole ledger.
 - Server-paginated transaction ledger with search, opt-in Smart search (semantic, Amazon Titan embeddings), filters, tags, saved views, sorting, and CSV export.
 - Review Queue: swipe through your newest rows to keep or fix a category; a fix survives every later import.
 - Expense, income, cash flow, period comparison, year review, forecasting, and net worth analysis with a compounding savings projection.
@@ -81,7 +81,7 @@ The router contains 3 public routes and 31 protected workspace pages.
 | Area | Pages |
 | --- | --- |
 | Public | Home, demo entry, OAuth callback |
-| Top level | Dashboard, Overview, Transactions |
+| Top level | Dashboard, Transactions |
 | Analytics | Expense Analysis, Merchant Intelligence, Income Analysis, Cash Flow, Comparison, Year in Review, AI Canvas |
 | Wealth | Net Worth, Trends and Forecasts, Investment Analytics, Projections, Returns Analysis |
 | Commitments | Recurring, Bill Calendar |

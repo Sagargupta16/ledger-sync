@@ -5,7 +5,6 @@ import {
   CalendarDays,
   CircleDollarSign,
   Coins,
-  Compass,
   CreditCard,
   FileText,
   Flame,
@@ -40,8 +39,7 @@ export interface PageEntry {
 }
 
 export const PAGE_ENTRIES: PageEntry[] = [
-  { path: ROUTES.DASHBOARD, label: 'Dashboard', icon: LayoutDashboard, keywords: ['home', 'summary'] },
-  { path: ROUTES.OVERVIEW, label: 'Overview', icon: Compass, keywords: ['whole picture', 'complete picture', 'summary'] },
+  { path: ROUTES.DASHBOARD, label: 'Dashboard', icon: LayoutDashboard, keywords: ['home', 'summary', 'overview', 'whole picture', 'complete picture'] },
   { path: ROUTES.UPLOAD, label: 'Upload & Sync', icon: Upload, keywords: ['import', 'csv', 'file', 'data'] },
   { path: ROUTES.TRANSACTIONS, label: 'All Transactions', icon: Receipt, keywords: ['payments', 'history', 'list'] },
   { path: ROUTES.SPENDING_ANALYSIS, label: 'Expense Analysis', icon: BarChart3, keywords: ['spending', 'categories', 'breakdown'] },

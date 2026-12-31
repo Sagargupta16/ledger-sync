@@ -33,6 +33,7 @@ export default function UploadSyncPage() {
       <PageHeader
         title="Upload & Sync"
         subtitle="Validate a complete INR export, review its scope, then replace your ledger"
+        note="A complete INR export replaces your ledger"
       />
 
       <div className="space-y-5">

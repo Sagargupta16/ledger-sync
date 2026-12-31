@@ -73,8 +73,8 @@ describe('prefetch key alignment', () => {
     ])
   })
 
-  it('goals: Overview and the Goals page share one key', () => {
-    // OverviewPage.tsx uses no params; useGoalsState.ts passes include_achieved:
+  it('goals: the Dashboard and the Goals page share one key', () => {
+    // GoalsTile.tsx uses no params; useGoalsState.ts passes include_achieved:
     // true. The backend defaults include_achieved to true, so both requests
     // return the same rows and the factory folds the default into the key.
     expect(analyticsV2Keys.goals()).toEqual(['analyticsV2', 'goals', undefined, true])

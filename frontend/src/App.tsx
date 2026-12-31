@@ -57,7 +57,6 @@ const pageImports = {
   BillCalendarPage: () => import('@/pages/bill-calendar/BillCalendarPage'),
   FIRECalculatorPage: () => import('@/pages/fire-calculator/FIRECalculatorPage'),
   MorePage: () => import('@/pages/MorePage'),
-  OverviewPage: () => import('@/pages/OverviewPage'),
   AdminPage: () => import('@/pages/admin/AdminPage'),
 }
 
@@ -89,7 +88,6 @@ const SubscriptionTrackerPage = lazy(pageImports.SubscriptionTrackerPage)
 const BillCalendarPage = lazy(pageImports.BillCalendarPage)
 const FIRECalculatorPage = lazy(pageImports.FIRECalculatorPage)
 const MorePage = lazy(pageImports.MorePage)
-const OverviewPage = lazy(pageImports.OverviewPage)
 const AdminPage = lazy(pageImports.AdminPage)
 
 const routeLoaders = new Map<string, () => Promise<unknown>>([
@@ -121,7 +119,6 @@ const routeLoaders = new Map<string, () => Promise<unknown>>([
   [ROUTES.BILL_CALENDAR, pageImports.BillCalendarPage],
   [ROUTES.FIRE_CALCULATOR, pageImports.FIRECalculatorPage],
   [ROUTES.MORE, pageImports.MorePage],
-  [ROUTES.OVERVIEW, pageImports.OverviewPage],
   [ROUTES.ADMIN, pageImports.AdminPage],
 ])
 
@@ -276,7 +273,8 @@ function AppRoutes() {
       >
         <Route path="home" element={<Navigate replace to={ROUTES.DASHBOARD} />} />
         <Route path={toRelativePath(ROUTES.DASHBOARD)} element={<DashboardPage />} />
-        <Route path={toRelativePath(ROUTES.OVERVIEW)} element={<OverviewPage />} />
+        {/* Overview was folded into the Dashboard; old links and bookmarks still land. */}
+        <Route path="overview" element={<Navigate replace to={ROUTES.DASHBOARD} />} />
         <Route path={toRelativePath(ROUTES.UPLOAD)} element={<UploadSyncPage />} />
         <Route path={toRelativePath(ROUTES.SETTINGS)} element={<SettingsPage />} />
         <Route path={toRelativePath(ROUTES.TRANSACTIONS)} element={<TransactionsPage />} />

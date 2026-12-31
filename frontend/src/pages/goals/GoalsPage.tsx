@@ -1,7 +1,7 @@
 import { AnimatePresence } from 'motion/react'
-import { Target, Plus, Trophy, Clock, X } from 'lucide-react'
-import { Button, PageContainer, PageHeader, StatCard } from '@/components/ui'
-import { colors } from '@/constants/colors'
+import { Target, Plus, X } from 'lucide-react'
+import { Button, PageContainer, PageHeader } from '@/components/ui'
+import { colors, cssVar } from '@/constants/colors'
 import EmptyState from '@/components/shared/EmptyState'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import PageErrorState from '@/components/shared/PageErrorState'
@@ -95,32 +95,6 @@ function GoalsContent() {
         />
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
-        <StatCard
-          title="Total Goals"
-          value={String(state.summary.total)}
-          icon={<Target className="h-5 w-5" />}
-          iconColor={colors.app.blue}
-          delay={0}
-        />
-        <StatCard
-          title="Achieved"
-          value={String(state.summary.achieved)}
-          icon={<Trophy className="h-5 w-5" />}
-          iconColor={colors.app.green}
-          delay={0.04}
-        />
-        <div className="col-span-2 md:col-span-1">
-          <StatCard
-            title="In Progress"
-            value={String(state.summary.inProgress)}
-            icon={<Clock className="h-5 w-5" />}
-            iconColor={colors.app.orange}
-            delay={0.08}
-          />
-        </div>
-      </div>
-
       {/* Achieved vs in-progress completion strip (reuses summary counts) */}
       {state.summary.total > 0 && (
         <div
@@ -144,14 +118,14 @@ function GoalsContent() {
                 className="h-full first:rounded-l-full last:rounded-r-full"
                 style={{
                   width: `${(state.summary.inProgress / state.summary.total) * 100}%`,
-                  backgroundColor: colors.app.orange,
+                  backgroundColor: cssVar('--overlay-6'),
                 }}
                 title={`In progress: ${state.summary.inProgress}`}
               />
             )}
           </div>
           <span className="text-xs font-medium text-text-secondary whitespace-nowrap">
-            {Math.round((state.summary.achieved / state.summary.total) * 100)}% achieved
+            {state.summary.achieved} of {state.summary.total} achieved
           </span>
         </div>
       )}
@@ -190,7 +164,7 @@ function GoalsContent() {
         />
       )}
       {state.goals.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
           {state.sortedGoals.map((goal) => (
             <GoalCard
               key={goal.id}

@@ -1,0 +1,111 @@
+import { useMemo, useState } from 'react'
+
+import { useQuery } from '@tanstack/react-query'
+import { motion } from 'motion/react'
+
+import { chartTransition, staggerDelay } from '@/components/charts/chartMotion'
+import { ROUTES } from '@/constants'
+import { monthlyAggregationOptions } from '@/hooks/api/useAnalytics'
+import { useLedgerDay } from '@/hooks/api/useSafeToSpend'
+import { cn } from '@/lib/cn'
+import { addMonthsToMonthKey, formatMonthKey, isPartialMonth, monthKeysBetween } from '@/lib/dateUtils'
+import { formatCurrencyCompact, formatPercent, percentChange } from '@/lib/formatters'
+import { useMotionStore } from '@/store/motionStore'
+
+import Tile from './Tile'
+
+const MONTHS_SHOWN = 12
+/** A month with no spending still gets a sliver, so its bar can be pointed at. */
+const MIN_BAR_PCT = 2
+
+function comparison(spend: number, previous: number | undefined, month: string): string {
+  if (isPartialMonth(month)) return ' so far'
+  const change = previous === undefined ? null : percentChange(spend, previous)
+  if (change === null) return ''
+  const before = formatMonthKey(addMonthsToMonthKey(month, -1), { month: 'short' })
+  if (Math.round(change) === 0) return `, same as ${before}`
+  return `, ${formatPercent(Math.abs(change), false, 0)} ${change < 0 ? 'less' : 'more'} than ${before}`
+}
+
+/** Twelve months of spending; pointing at or tapping a bar puts it in the headline. */
+export default function SpendTile({ index, className }: Readonly<{ index: number; className?: string }>) {
+  const today = useLedgerDay()
+  const lastMonth = today.slice(0, 7)
+  const firstMonth = addMonthsToMonthKey(lastMonth, 1 - MONTHS_SHOWN)
+  const query = useQuery(monthlyAggregationOptions({ start_date: `${firstMonth}-01`, end_date: today }))
+  const reduced = useMotionStore((state) => state.mode === 'reduced')
+  const [picked, setPicked] = useState<string | null>(null)
+  const [pointed, setPointed] = useState<string | null>(null)
+
+  const months = useMemo(
+    () => monthKeysBetween(firstMonth, lastMonth).map((month) => ({
+      month,
+      // The API returns expense as a negative; bars need magnitude.
+      spend: Math.abs(query.data?.[month]?.expense ?? 0),
+    })),
+    [query.data, firstMonth, lastMonth],
+  )
+  const highest = Math.max(...months.map((row) => row.spend), 1)
+  const shownMonth = pointed ?? picked ?? lastMonth
+  const at = Math.max(0, months.findIndex((row) => row.month === shownMonth))
+  const shown = months[at]
+
+  return (
+    <Tile
+      title="Spending"
+      to={ROUTES.SPENDING_ANALYSIS}
+      period="Last 12 months"
+      index={index}
+      className={className}
+      isLoading={query.isLoading}
+      isError={query.isError && !query.data}
+      onRetry={() => void query.refetch()}
+    >
+      <p className="flex flex-wrap items-baseline gap-x-2.5" aria-live="polite">
+        <span className="ledger-figure text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl">
+          {formatCurrencyCompact(shown.spend)}
+        </span>
+        <span className="text-xs text-muted-foreground">
+          {formatMonthKey(shown.month)}{comparison(shown.spend, months[at - 1]?.spend, shown.month)}
+        </span>
+      </p>
+      <div
+        className="mt-3 grid min-h-32 flex-1 grid-cols-12 gap-1 sm:gap-2"
+        onPointerLeave={() => setPointed(null)}
+      >
+        {months.map(({ month, spend }, i) => {
+          const active = month === shown.month
+          return (
+            <button
+              key={month}
+              type="button"
+              data-compact-control="true"
+              aria-pressed={active}
+              aria-label={`${formatMonthKey(month)}: ${formatCurrencyCompact(spend)}${isPartialMonth(month) ? ' so far' : ''}`}
+              onClick={() => setPicked(month)}
+              onFocus={() => setPicked(month)}
+              onPointerEnter={(event) => { if (event.pointerType === 'mouse') setPointed(month) }}
+              className="group flex min-w-0 flex-col gap-1.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            >
+              <span className="relative block w-full flex-1">
+                <motion.span
+                  className={cn(
+                    'absolute inset-x-0 bottom-0 block origin-bottom rounded-t-[3px] transition-colors duration-150',
+                    active ? 'bg-app-blue' : 'bg-app-blue/30 group-hover:bg-app-blue/50',
+                  )}
+                  style={{ height: `${Math.max(MIN_BAR_PCT, (spend / highest) * 100)}%` }}
+                  initial={reduced ? false : { scaleY: 0 }}
+                  animate={{ scaleY: 1 }}
+                  transition={chartTransition('bar', !reduced, staggerDelay(i, months.length))}
+                />
+              </span>
+              <span className={cn('text-center text-[11px] leading-none', active ? 'font-medium text-foreground' : 'text-text-tertiary')}>
+                {formatMonthKey(month, { month: 'narrow' })}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </Tile>
+  )
+}

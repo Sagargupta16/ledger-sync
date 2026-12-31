@@ -61,7 +61,8 @@ export default function NetWorthPage() {
     <PageContainer className="space-y-6">
       <PageHeader
         title="Net Worth"
-        subtitle="Assets and liabilities from your transactions (book value, not live market prices)"
+        subtitle="Assets and liabilities from your transactions."
+        note="Book value, not live market prices"
       />
 
       <StickyToolbar label="Time range">

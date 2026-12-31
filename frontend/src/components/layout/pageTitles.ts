@@ -12,7 +12,6 @@
  */
 export const PAGE_TITLES: Record<string, string> = {
   '/dashboard': 'Dashboard',
-  '/overview': 'Overview',
   '/transactions': 'Transactions',
   '/subscriptions': 'Recurring',
   '/bill-calendar': 'Bill Calendar',
