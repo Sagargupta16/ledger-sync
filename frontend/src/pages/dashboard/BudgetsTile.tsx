@@ -3,6 +3,7 @@ import { ROUTES } from '@/constants'
 import { useBudgets } from '@/hooks/api/useAnalyticsV2'
 import { cn } from '@/lib/cn'
 import { formatPercent } from '@/lib/formatters'
+import { pageStatus } from '@/lib/queryStatus'
 import { budgetLabel, budgetStatus, budgetTotals, splitBudgets, statusLabel, STATUS_STYLE } from '@/pages/budget/categoryBudgetUtils'
 
 import Tile from './Tile'
@@ -23,9 +24,7 @@ export default function BudgetsTile({ index, className }: Readonly<{ index: numb
       period={active.length > 0 ? `${summary} this month` : undefined}
       index={index}
       className={className}
-      isLoading={query.isLoading}
-      isError={query.isError && !query.data}
-      onRetry={() => void query.refetch()}
+      status={pageStatus([query])}
     >
       {active.length === 0 ? (
         <p className="text-xs leading-5 text-muted-foreground">No active budgets yet.</p>

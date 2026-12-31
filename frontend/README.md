@@ -35,18 +35,17 @@ The dev server runs at `http://localhost:5173` and proxies `/api` to `http://loc
 
 ## Router and Pages
 
-`src/App.tsx` defines 34 routed page components:
+`src/App.tsx` defines 33 routed page components:
 
 - 4 eager core pages: Home, Dashboard, Demo Entry, and OAuth Callback.
-- 30 lazy workspace pages, each prefetched when an internal link to it is hovered, focused, or touched after authentication initializes.
-- 3 public routes and 31 protected workspace routes. `/admin` is listed in the sidebar and on More only for an account the server marks `is_admin` (nav items with `adminOnly`).
+- 29 lazy workspace pages, each prefetched when an internal link to it is hovered, focused, or touched after authentication initializes.
+- 3 public routes and 30 protected workspace routes. `/admin` is listed in the sidebar and on More only for an account the server marks `is_admin` (nav items with `adminOnly`).
 
 The protected workspace is organized into:
 
 ```text
 Top level
   Dashboard
-  Overview
   Transactions
 
 Analytics

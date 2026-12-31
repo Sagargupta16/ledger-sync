@@ -572,12 +572,12 @@ workers/
 
 ### Routing and loading
 
-`App.tsx` defines 34 routed page components:
+`App.tsx` defines 33 routed page components:
 
 - 3 public routes
-- 31 protected workspace pages
+- 30 protected workspace pages
 - 4 eager page components
-- 30 lazy page components
+- 29 lazy page components
 
 2.31.0 added the Review Queue (`/review`), Foreign Assets
 (`/tax/foreign-assets`), and AIS Import (`/tax/ais`) pages, and moved the FIRE

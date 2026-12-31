@@ -2,6 +2,7 @@ import BillsTimeline from '@/components/shared/BillsTimeline'
 import { ROUTES } from '@/constants'
 import { useWeeklyRecap } from '@/hooks/api/useWeeklyRecap'
 import { formatCurrencyCompact } from '@/lib/formatters'
+import { pageStatus } from '@/lib/queryStatus'
 
 import Tile from './Tile'
 
@@ -17,9 +18,7 @@ export default function BillsTile({ index, className }: Readonly<{ index: number
       period={bills && bills.items.length > 0 ? `${formatCurrencyCompact(bills.total)} in the next 7 days` : 'Next 7 days'}
       index={index}
       className={className}
-      isLoading={query.isLoading}
-      isError={query.isError && !bills}
-      onRetry={() => void query.refetch()}
+      status={pageStatus([query])}
     >
       {bills && (
         <BillsTimeline

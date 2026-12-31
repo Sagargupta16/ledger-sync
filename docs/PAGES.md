@@ -6,14 +6,14 @@ Checked against `frontend/src/App.tsx`, navigation configuration, page component
 
 ## Router Summary
 
-The application has 34 routed page components:
+The application has 33 routed page components:
 
 - 3 public page routes.
-- 31 protected workspace page routes.
+- 30 protected workspace page routes.
 - 4 eager page components: Home, Dashboard, Demo Entry, and OAuth Callback.
-- 30 lazy page components, prefetched on route intent after authentication initializes.
+- 29 lazy page components, prefetched on route intent after authentication initializes.
 
-`/home` is a protected compatibility route that redirects to `/dashboard`.
+`/home` and `/overview` are protected compatibility routes that redirect to `/dashboard`.
 
 ## Shared Route States
 

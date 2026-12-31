@@ -76,7 +76,7 @@ Explore the [architecture and flow diagrams](docs/diagrams/README.md), drawn wit
 orrery from the code, for the system boundaries, import pipeline, sign-in,
 sessions, calculations, the chart kit, AI chat and deployment.
 
-The router contains 3 public routes and 31 protected workspace pages.
+The router contains 3 public routes and 30 protected workspace pages.
 
 | Area | Pages |
 | --- | --- |

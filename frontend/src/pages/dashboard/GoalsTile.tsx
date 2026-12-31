@@ -3,6 +3,7 @@ import { ROUTES } from '@/constants'
 import { colors } from '@/constants/colors'
 import { useGoals } from '@/hooks/api/useAnalyticsV2'
 import { formatCurrencyCompact, formatPercent } from '@/lib/formatters'
+import { pageStatus } from '@/lib/queryStatus'
 
 import Tile from './Tile'
 
@@ -21,9 +22,7 @@ export default function GoalsTile({ index, className }: Readonly<{ index: number
       period={goals.length > 0 ? `${goals.length - open.length} of ${goals.length} reached` : undefined}
       index={index}
       className={className}
-      isLoading={query.isLoading}
-      isError={query.isError && !query.data}
-      onRetry={() => void query.refetch()}
+      status={pageStatus([query])}
     >
       {open.length === 0 ? (
         <p className="text-xs leading-5 text-muted-foreground">{goals.length > 0 ? 'Every goal is reached.' : 'No goals yet.'}</p>

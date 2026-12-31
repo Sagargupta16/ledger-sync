@@ -13,6 +13,10 @@ export default function RecurringMix({ summary }: Readonly<{ summary: RecurringS
   const reduced = useMotionStore((state) => state.mode === 'reduced')
   const { monthlyIncome: income, monthlyExpense: expense, netMonthly: net } = summary
   const total = income + expense
+  // Without a recurring income on record the bills are a total, not a shortfall.
+  const billsOnly = income === 0 && expense > 0
+  let meaning = net < 0 ? 'short each month' : 'left each month'
+  if (billsOnly) meaning = 'in bills each month'
   const legend = [
     { label: 'Income', value: income, dot: 'bg-app-green' },
     { label: 'Bills', value: expense, dot: 'bg-app-red' },
@@ -24,11 +28,11 @@ export default function RecurringMix({ summary }: Readonly<{ summary: RecurringS
   return (
     <section aria-label="Recurring each month" className="ledger-panel space-y-3 p-4 sm:p-5">
       <p className="flex flex-wrap items-baseline gap-x-2.5">
-        <span className={cn('ledger-figure text-3xl font-semibold leading-tight tracking-tight', net < 0 ? 'text-app-red' : 'text-foreground')}>
+        <span className={cn('ledger-figure text-3xl font-semibold leading-tight tracking-tight', net < 0 && !billsOnly ? 'text-app-red' : 'text-foreground')}>
           {formatCurrencyCompact(Math.abs(net))}
         </span>
         <span className="text-xs text-muted-foreground">
-          {net < 0 ? 'short each month' : 'left each month'}
+          {meaning}
           {income > 0 && `, bills take ${Math.round((expense / income) * 100)}% of recurring income`}
         </span>
       </p>

@@ -326,7 +326,7 @@ export function useDashboardMetrics(
     totalsQuery,
     monthlyQuery,
     dateRangeQuery,
-    pulseQuery,
+    includeQuickInsights ? pulseQuery : null,
     preferencesQuery,
     incomeQuery,
     expenseCategoryQuery,

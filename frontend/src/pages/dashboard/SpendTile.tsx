@@ -10,6 +10,7 @@ import { useLedgerDay } from '@/hooks/api/useSafeToSpend'
 import { cn } from '@/lib/cn'
 import { addMonthsToMonthKey, formatMonthKey, isPartialMonth, monthKeysBetween } from '@/lib/dateUtils'
 import { formatCurrencyCompact, formatPercent, percentChange } from '@/lib/formatters'
+import { pageStatus } from '@/lib/queryStatus'
 import { useMotionStore } from '@/store/motionStore'
 
 import Tile from './Tile'
@@ -57,9 +58,7 @@ export default function SpendTile({ index, className }: Readonly<{ index: number
       period="Last 12 months"
       index={index}
       className={className}
-      isLoading={query.isLoading}
-      isError={query.isError && !query.data}
-      onRetry={() => void query.refetch()}
+      status={pageStatus([query])}
     >
       <p className="flex flex-wrap items-baseline gap-x-2.5" aria-live="polite">
         <span className="ledger-figure text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl">

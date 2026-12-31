@@ -128,6 +128,8 @@ export default function DashboardPage() {
         title="Dashboard"
         subtitle={SUBTITLE}
         onRetry={retryDashboard}
+        // The view is remembered, so an error in Full must not hide the way back to the tiles.
+        action={viewSwitch}
       />
     )
   }

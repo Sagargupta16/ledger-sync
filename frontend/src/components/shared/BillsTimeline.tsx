@@ -28,7 +28,7 @@ interface BillsTimelineProps {
  */
 export default function BillsTimeline({ bills, start, end }: BillsTimelineProps) {
   if (!bills.some((bill) => bill.date >= start && bill.date <= end)) {
-    return <p className="py-3 text-xs leading-5 text-muted-foreground">Nothing due until {dayLabel(end)}.</p>
+    return <p className="py-3 text-xs leading-5 text-muted-foreground">No confirmed or recent recurring bills until {dayLabel(end)}.</p>
   }
   return <Track bills={bills} start={start} end={end} />
 }

@@ -14,13 +14,11 @@ import { ROUTES } from '@/constants'
 import { colors } from '@/constants/colors'
 import { addDaysToKey } from '@/lib/dateUtils'
 import { formatCurrencyCompact, formatDate, getOrdinalSuffix } from '@/lib/formatters'
-import type { LowBalanceWarning, SafeToSpend, SpendPace } from '@/services/api/safeToSpend'
+import { PROJECTION_TOTAL, type LowBalanceWarning, type SafeToSpend, type SpendPace } from '@/services/api/safeToSpend'
 
 const LINK_CLASS =
   'inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]'
 
-/** The projection's name for the sum of every account (`_series("Total", ...)`). */
-const PROJECTION_TOTAL = 'Total'
 const shortDate = (key: string) => formatDate(key, { month: 'short', day: 'numeric' })
 const ordinal = (day: number) => `${day}${getOrdinalSuffix(day)}`
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`

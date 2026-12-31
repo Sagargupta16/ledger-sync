@@ -8,7 +8,8 @@ import { useLowBalanceThreshold, useSafeToSpend } from '@/hooks/api/useSafeToSpe
 import { cn } from '@/lib/cn'
 import { addDaysToKey } from '@/lib/dateUtils'
 import { formatCurrencyCompact, formatDate } from '@/lib/formatters'
-import type { LowBalanceWarning, SafeToSpend } from '@/services/api/safeToSpend'
+import { pageStatus } from '@/lib/queryStatus'
+import { PROJECTION_TOTAL, type LowBalanceWarning, type SafeToSpend } from '@/services/api/safeToSpend'
 
 import Tile from './Tile'
 
@@ -21,7 +22,8 @@ function LowBalance({ warning }: Readonly<{ warning: LowBalanceWarning }>) {
     <p className={cn('mt-3 flex items-start gap-1.5 text-xs leading-5', belowZero ? 'text-app-red' : 'text-app-orange')}>
       <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
       <span className="min-w-0 [overflow-wrap:anywhere]">
-        {warning.account} {belowZero ? 'below zero' : 'low'} on {shortDate(warning.date)}
+        {/* Named as an account, so an account called "Cash" never reads as all your cash. */}
+        {warning.account === PROJECTION_TOTAL ? 'Total cash' : `${warning.account} account`} projected {belowZero ? 'below zero' : 'low'} on {shortDate(warning.date)}
       </span>
     </p>
   )
@@ -83,9 +85,7 @@ export default function SafeToSpendTile({ index, className }: Readonly<{ index: 
       to={ROUTES.BILL_CALENDAR}
       index={index}
       className={className}
-      isLoading={query.isLoading}
-      isError={query.isError && !data}
-      onRetry={() => void query.refetch()}
+      status={pageStatus([query])}
     >
       {data && !unclassified && <Figure data={data} />}
       {unclassified && (
