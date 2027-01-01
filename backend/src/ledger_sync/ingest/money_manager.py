@@ -21,6 +21,7 @@ import time
 import zipfile
 import zlib
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -29,11 +30,14 @@ from typing import Any
 from ledger_sync.core.ledger_clock import IST_OFFSET
 from ledger_sync.ingest.money_manager_labels import category_labels, clean_text
 from ledger_sync.ingest.money_manager_planning import BackupPlanning, read_planning
+from ledger_sync.schemas.upload import MAX_UPLOAD_ROWS
 
 SOURCE_SYSTEM = "money_manager"
 # The largest SQLite store accepted after decompression.
 MAX_DATABASE_BYTES = 64 * 1024 * 1024
 _QUERY_DEADLINE_SECONDS = 10.0
+# What one record counts for besides its text.
+_RECORD_BYTES = 100
 
 _SQLITE_MAGIC = b"SQLite format 3\x00"
 _GZIP_MAGIC = b"\x1f\x8b"
@@ -219,6 +223,7 @@ def _connect(database: bytes) -> sqlite3.Connection:
         connection.setconfig(sqlite3.SQLITE_DBCONFIG_DEFENSIVE, True)
         connection.execute("PRAGMA trusted_schema = OFF")
         connection.execute("PRAGMA query_only = ON")
+        connection.row_factory = _bounded_records()
         deadline = time.monotonic() + _QUERY_DEADLINE_SECONDS
         connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 10_000)
         status = connection.execute("PRAGMA quick_check").fetchone()
@@ -229,6 +234,21 @@ def _connect(database: bytes) -> sqlite3.Connection:
         connection.close()
         raise MoneyManagerBackupError("The backup file is damaged. Export a new backup.")
     return connection
+
+
+def _bounded_records() -> Callable[[sqlite3.Cursor, tuple[Any, ...]], tuple[Any, ...]]:
+    """Cap what all queries return: a join can copy one name or row many times over."""
+    left = MAX_DATABASE_BYTES
+
+    def check(_cursor: sqlite3.Cursor, record: tuple[Any, ...]) -> tuple[Any, ...]:
+        nonlocal left
+        text = sum(len(value) for value in record if isinstance(value, str | bytes))
+        left -= _RECORD_BYTES + text
+        if left < 0:
+            raise MoneyManagerBackupError("The backup holds too much data to read.")
+        return record
+
+    return check
 
 
 def _unreadable(error: sqlite3.Error) -> str:
@@ -271,6 +291,10 @@ def _read_rows(connection: sqlite3.Connection) -> tuple[list[dict[str, Any]], in
             if row["type"] == "Transfer-Out":
                 outs.add(row["_source_uid"])
             rows.append(row)
+        if max(len(rows), len(pending_ins)) > MAX_UPLOAD_ROWS:
+            raise MoneyManagerBackupError(
+                f"A backup can hold at most {MAX_UPLOAD_ROWS:,} transactions."
+            )
     if problems:
         described = "; ".join(f"{count} {what}" for what, count in problems.items())
         raise MoneyManagerBackupError(

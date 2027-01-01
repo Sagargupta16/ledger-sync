@@ -162,6 +162,27 @@ def test_stores_over_the_size_cap_are_refused(monkeypatch: pytest.MonkeyPatch) -
             read_backup(body)
 
 
+def test_reading_stops_at_the_transaction_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    body = household().backup()
+    monkeypatch.setattr(money_manager, "MAX_UPLOAD_ROWS", 3)
+    assert len(read_backup(body).rows) == 3
+
+    monkeypatch.setattr(money_manager, "MAX_UPLOAD_ROWS", 2)
+    with pytest.raises(MoneyManagerBackupError, match="at most 2 transactions"):
+        read_backup(body)
+
+
+def test_a_name_copied_into_too_many_rows_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    backup = household().account("acc-long", "x" * 20_000)
+    for number in range(20):
+        backup.entry(f"tx-{number}", "1", "2026-05-03", 10, "acc-long")
+    body = backup.backup()
+    monkeypatch.setattr(money_manager, "MAX_DATABASE_BYTES", 200_000)
+
+    with pytest.raises(MoneyManagerBackupError, match="too much data"):
+        read_backup(body)
+
+
 def test_a_backup_without_transactions_is_refused() -> None:
     empty = BackupBuilder().account("acc-bank", "Savings Bank")
 
