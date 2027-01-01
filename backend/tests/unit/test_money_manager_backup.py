@@ -7,7 +7,7 @@ from decimal import Decimal
 
 import pytest
 
-from ledger_sync.ingest import money_manager
+from ledger_sync.ingest import money_manager, money_manager_guards
 from ledger_sync.ingest.money_manager import MoneyManagerBackupError, read_backup
 from tests.fixtures.money_manager import BackupBuilder, household
 
@@ -177,8 +177,43 @@ def test_a_name_copied_into_too_many_rows_is_refused(monkeypatch: pytest.MonkeyP
     for number in range(20):
         backup.entry(f"tx-{number}", "1", "2026-05-03", 10, "acc-long")
     body = backup.backup()
-    monkeypatch.setattr(money_manager, "MAX_DATABASE_BYTES", 200_000)
+    monkeypatch.setattr(money_manager_guards, "MAX_RESULT_BYTES", 200_000)
 
+    with pytest.raises(MoneyManagerBackupError, match="too much data"):
+        read_backup(body)
+
+
+@pytest.mark.parametrize("column", ["ZCARDASSETUID", "ZORDER"])
+def test_a_column_that_computes_its_value_is_refused_unread(column: str) -> None:
+    backup = household()
+    backup.db.executescript(
+        f"ALTER TABLE ZASSET DROP COLUMN {column};"
+        f"ALTER TABLE ZASSET ADD COLUMN {column} TEXT AS (hex(zeroblob(100000000))) VIRTUAL;"
+    )
+
+    body = backup.backup()
+    with pytest.raises(MoneyManagerBackupError, match="not a Money Manager backup"):
+        read_backup(body)
+
+
+def test_expressions_in_other_tables_are_never_run() -> None:
+    backup = household()
+    # Building this value would pass the length limit and raise.
+    backup.db.executescript(
+        "CREATE TABLE OTHER (a, b TEXT AS (hex(zeroblob(1000000))) NOT NULL);"
+        "INSERT INTO OTHER VALUES (1);"
+    )
+
+    assert len(read_backup(backup.backup()).rows) == 3
+
+
+def test_accounts_sharing_one_uid_cannot_multiply_repeat_rules() -> None:
+    backup = household().with_planning()
+    for number in range(80):
+        backup.account("acc-same", "Wallet")
+        backup.repeat_rule(f"rule-{number}", 1, "2027-02-01", 10, "acc-same")
+
+    body = backup.backup()
     with pytest.raises(MoneyManagerBackupError, match="too much data"):
         read_backup(body)
 

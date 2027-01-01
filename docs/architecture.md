@@ -370,8 +370,11 @@ A `.mmbak` backup is Money Manager's Core Data SQLite store. The browser gzips
 it, because Vercel refuses request bodies over 4.5 MB, and posts the bytes to
 `POST /api/upload/money-manager`. The server unpacks gzip or zip within a 64 MB
 cap and loads the store into an in-memory connection: query-only, defensive,
-untrusted schema off, and a 10-second query deadline. It checks the store's
-integrity and tables, then reads live transactions, accounts and categories
+untrusted schema off, and a 10-second query deadline. It accepts only plain
+tables without computed columns, checks the integrity of the ones it reads and
+caps their size
+([money_manager_guards.py](../backend/src/ledger_sync/ingest/money_manager_guards.py)),
+then reads live transactions, accounts and categories
 into the same upload rows a spreadsheet produces, plus each row's UID and
 timestamps. From there the rows take the snapshot path above, with three
 differences:

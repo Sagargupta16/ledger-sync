@@ -27,6 +27,12 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Literal
 
 from ledger_sync.core.ledger_clock import IST_OFFSET, ledger_today
+from ledger_sync.ingest.money_manager_guards import (
+    MAX_LOOKUP_ROWS,
+    bounded_query,
+    check_table,
+    stored_columns,
+)
 from ledger_sync.ingest.money_manager_labels import category_labels, clean_text
 from ledger_sync.schemas.upload import MAX_AMOUNT
 
@@ -37,6 +43,8 @@ type EntryKind = Literal["income", "expense", "transfer"]
 _REPEAT_CADENCES: dict[int, Cadence] = {1: "monthly", 8: "month_end"}
 _BUDGET_PERIODS: dict[int, BudgetPeriod] = {6: "monthly", 4: "yearly"}
 _ENTRY_KINDS: dict[str, EntryKind] = {"0": "income", "1": "expense", "3": "transfer"}
+# Far more than a generated UID holds; each one costs a lookup.
+_MAX_UID_UNDERSCORES = 20
 _CENT = Decimal("0.01")
 # Repeat dates are Unix milliseconds; anything outside 2001 to 2100 is not a date.
 _MIN_MILLIS, _MAX_MILLIS = 978_307_200_000, 4_102_444_800_000
@@ -153,15 +161,14 @@ def read_planning(connection: sqlite3.Connection) -> BackupPlanning:
 
 
 def _has(connection: sqlite3.Connection, table: str, columns: set[str]) -> bool:
-    kind = connection.execute("SELECT type FROM sqlite_master WHERE name = ?", (table,)).fetchone()
-    if kind is None or kind[0] != "table":
+    if not columns <= stored_columns(connection, table):
         return False
-    present = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
-    return columns <= present
+    check_table(connection, table, lookup=table != "ZBUDGETAMOUNT")
+    return True
 
 
 def _read_rules(connection: sqlite3.Connection) -> list[BackupRepeatRule]:
-    records = connection.execute(_RULES_SQL).fetchall()
+    records = bounded_query(connection, _RULES_SQL, most=MAX_LOOKUP_ROWS).fetchall()
     # A rule that leaves its amount to be typed each time takes its latest generated one.
     varying = {clean_text(record[0]) for record in records if _amount(record[5]) is None}
     latest = _latest_instance_amounts(connection, varying - {""})
@@ -199,6 +206,8 @@ def _latest_instance_amounts(
     latest: dict[str, object] = {}
     for uid, amount in connection.execute(_INSTANCES_SQL):
         text = str(uid)
+        if text.count("_") > _MAX_UID_UNDERSCORES:
+            continue
         # Any "_" may end a rule's UID; a later row of the same rule replaces it.
         for position, char in enumerate(text):
             if char == "_" and text[:position] in uids:
@@ -209,11 +218,13 @@ def _latest_instance_amounts(
 def _read_budgets(connection: sqlite3.Connection) -> list[BackupBudget]:
     month = ledger_today().strftime("%Y%m")
     amounts: dict[tuple[str, str], list[Decimal | None]] = {}
-    for budget_uid, period, amount in connection.execute(_AMOUNTS_SQL, (int(month),)).fetchall():
+    # Each budget has at most the two amounts the query asks for.
+    records = bounded_query(connection, _AMOUNTS_SQL, (int(month),), most=2 * MAX_LOOKUP_ROWS)
+    for budget_uid, period, amount in records.fetchall():
         slot = (clean_text(budget_uid), clean_text(period))
         amounts.setdefault(slot, []).append(_amount(amount))
     budgets: list[BackupBudget] = []
-    for record in connection.execute(_BUDGETS_SQL).fetchall():
+    for record in bounded_query(connection, _BUDGETS_SQL, most=MAX_LOOKUP_ROWS).fetchall():
         uid, period, total, trans, kind, category, subcategory = record
         key, name = clean_text(uid), clean_text(category)
         limits = amounts.get((key, month)) or amounts.get((key, "0"), [])

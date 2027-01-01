@@ -21,13 +21,21 @@ import time
 import zipfile
 import zlib
 from collections import Counter
-from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
 from ledger_sync.core.ledger_clock import IST_OFFSET
+from ledger_sync.ingest.money_manager_guards import (
+    MAX_LOOKUP_ROWS,
+    bounded_query,
+    check_table,
+    stored_columns,
+)
+from ledger_sync.ingest.money_manager_guards import (
+    MoneyManagerBackupError as MoneyManagerBackupError,
+)
 from ledger_sync.ingest.money_manager_labels import category_labels, clean_text
 from ledger_sync.ingest.money_manager_planning import BackupPlanning, read_planning
 from ledger_sync.schemas.upload import MAX_UPLOAD_ROWS
@@ -36,8 +44,10 @@ SOURCE_SYSTEM = "money_manager"
 # The largest SQLite store accepted after decompression.
 MAX_DATABASE_BYTES = 64 * 1024 * 1024
 _QUERY_DEADLINE_SECONDS = 10.0
-# What one record counts for besides its text.
-_RECORD_BYTES = 100
+# Reading the table definitions takes milliseconds unless there are far too many.
+_SCHEMA_DEADLINE_SECONDS = 1.0
+# The longest text, blob or table definition SQLite may build, in bytes.
+_MAX_VALUE_BYTES = 1_000_000
 
 _SQLITE_MAGIC = b"SQLite format 3\x00"
 _GZIP_MAGIC = b"\x1f\x8b"
@@ -89,10 +99,6 @@ LEFT JOIN ZASSETGROUP g ON g.ZUID = a.ZGROUPUID
 WHERE COALESCE(a.ZISDEL, 0) = 0 AND TRIM(COALESCE(a.ZNICNAME, '')) <> ''
 ORDER BY a.ZORDER, a.ZUID
 """
-
-
-class MoneyManagerBackupError(ValueError):
-    """The upload is not a readable Money Manager backup."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -217,38 +223,34 @@ def _unzip(body: bytes) -> bytes:
 
 def _connect(database: bytes) -> sqlite3.Connection:
     """An in-memory, query-only copy that refuses untrusted schema features."""
-    connection = sqlite3.connect(":memory:")
+    connection = sqlite3.connect(":memory:", isolation_level=None)
     try:
+        connection.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, _MAX_VALUE_BYTES)
+        _limit_time(connection, _SCHEMA_DEADLINE_SECONDS)
         connection.deserialize(database)
         connection.setconfig(sqlite3.SQLITE_DBCONFIG_DEFENSIVE, True)
         connection.execute("PRAGMA trusted_schema = OFF")
+        connection.execute("PRAGMA ignore_check_constraints = ON")
+        _forget_statistics(connection)
         connection.execute("PRAGMA query_only = ON")
-        connection.row_factory = _bounded_records()
-        deadline = time.monotonic() + _QUERY_DEADLINE_SECONDS
-        connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 10_000)
-        status = connection.execute("PRAGMA quick_check").fetchone()
+        _limit_time(connection, _QUERY_DEADLINE_SECONDS)
     except sqlite3.Error as error:
         connection.close()
         raise MoneyManagerBackupError(_unreadable(error)) from error
-    if status is None or status[0] != "ok":
-        connection.close()
-        raise MoneyManagerBackupError("The backup file is damaged. Export a new backup.")
     return connection
 
 
-def _bounded_records() -> Callable[[sqlite3.Cursor, tuple[Any, ...]], tuple[Any, ...]]:
-    """Cap what all queries return: a join can copy one name or row many times over."""
-    left = MAX_DATABASE_BYTES
+def _limit_time(connection: sqlite3.Connection, seconds: float) -> None:
+    deadline = time.monotonic() + seconds
+    connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 10_000)
 
-    def check(_cursor: sqlite3.Cursor, record: tuple[Any, ...]) -> tuple[Any, ...]:
-        nonlocal left
-        text = sum(len(value) for value in record if isinstance(value, str | bytes))
-        left -= _RECORD_BYTES + text
-        if left < 0:
-            raise MoneyManagerBackupError("The backup holds too much data to read.")
-        return record
 
-    return check
+def _forget_statistics(connection: sqlite3.Connection) -> None:
+    """Drop the file's own table statistics: false ones make SQLite pick slow joins."""
+    if connection.execute("SELECT 1 FROM sqlite_master WHERE name = 'sqlite_stat1'").fetchone():
+        connection.execute("DELETE FROM sqlite_stat1")
+        # Load the table definitions again, now without statistics.
+        connection.execute("PRAGMA writable_schema = RESET")
 
 
 def _unreadable(error: sqlite3.Error) -> str:
@@ -259,20 +261,18 @@ def _unreadable(error: sqlite3.Error) -> str:
 
 def _check_schema(connection: sqlite3.Connection) -> None:
     for table, required in _REQUIRED_COLUMNS.items():
-        kind = connection.execute(
-            "SELECT type FROM sqlite_master WHERE name = ?", (table,)
-        ).fetchone()
-        if kind is None or kind[0] != "table":
+        columns = stored_columns(connection, table)
+        if not columns:
             raise MoneyManagerBackupError(
                 "This SQLite file is not a Money Manager backup (missing its transaction tables)."
             )
-        columns = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
         missing = sorted(required - columns)
         if missing:
             raise MoneyManagerBackupError(
                 f"This Money Manager backup has an unsupported layout ({table} lacks "
                 f"{', '.join(missing)})."
             )
+        check_table(connection, table, lookup=table != "ZINOUTCOME")
 
 
 def _read_rows(connection: sqlite3.Connection) -> tuple[list[dict[str, Any]], int]:
@@ -281,7 +281,9 @@ def _read_rows(connection: sqlite3.Connection) -> tuple[list[dict[str, Any]], in
     outs: set[str] = set()
     pending_ins: list[dict[str, Any]] = []
     problems: Counter[str] = Counter()
-    for record in connection.execute(_TRANSACTIONS_SQL):
+    # A transfer has two records, and kinds that are not imported count too.
+    records = bounded_query(connection, _TRANSACTIONS_SQL, most=3 * MAX_UPLOAD_ROWS)
+    for record in records:
         row, problem = _row_from_record(record)
         if problem:
             problems[problem] += 1
@@ -372,6 +374,7 @@ def _amount(value: object) -> Decimal | None:
 
 
 def _read_accounts(connection: sqlite3.Connection) -> list[BackupAccount]:
+    records = bounded_query(connection, _ACCOUNTS_SQL, most=MAX_LOOKUP_ROWS)
     return [
         BackupAccount(
             uid=str(uid),
@@ -381,7 +384,7 @@ def _read_accounts(connection: sqlite3.Connection) -> list[BackupAccount]:
             payment_day=_day_of_month(payment),
             paid_from_uid=clean_text(paid_from) or None,
         )
-        for uid, name, group, statement, payment, paid_from in connection.execute(_ACCOUNTS_SQL)
+        for uid, name, group, statement, payment, paid_from in records
     ]
 
 
