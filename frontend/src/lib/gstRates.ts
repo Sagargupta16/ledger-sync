@@ -42,6 +42,7 @@ export const DEFAULT_GST_RATES: Record<string, number> = {
   'Friends': 0,              // money transfers to friends
   'Charity': 0,              // donations (no GST on charity)
   'Donations': 0,
+  'Gifts': 0,                // mostly money given away, which is not a supply
   'Religious Offerings': 0,
   'Rent': 0,                 // residential rent is GST-exempt
   'Domestic Help': 0,        // unorganized sector, no GST
@@ -152,6 +153,7 @@ export const DEFAULT_GST_RATES: Record<string, number> = {
   'Flight': 18,
   'Air Travel': 18,
   'Professional Services': 18,
+  'General Insurance': 18,   // vehicle, home, travel cover: not in the Nil rate
   // Single words tie with "Tax" and the higher rate wins a tie; "Income Tax" is
   // two words, so its filing labels need longer keys.
   'Filing': 18,
@@ -167,7 +169,6 @@ export const DEFAULT_GST_RATES: Record<string, number> = {
   'Shopping': 18,
   'Miscellaneous': 18,       // default for unclassified
   'Software Subscriptions': 18,
-  'Gifts': 18,
   'General': 18,
   'Other': 18,
 
