@@ -13,7 +13,6 @@
 
 import { usePreferencesStore } from '@/store/preferencesStore'
 import { getCurrencyMeta, BASE_CURRENCY, effectiveCurrencyCode } from '@/constants/currencies'
-import { formatChartPeriod } from './chartDateLabels'
 import { dateFormat, numberFormat } from './intlCache'
 
 // Get current preferences (for non-React contexts)
@@ -179,17 +178,6 @@ export const formatPercent = (value: number, showSign = false, digits = 1): stri
 export const percentChange = (current: number, previous: number): number | null => {
   if (previous === 0) return null
   return ((current - previous) / Math.abs(previous)) * 100
-}
-
-/**
- * Format a YYYY-MM-DD date string for chart axis ticks.
- * Every date includes a year, even in sparse or short cross-year series.
- * @param dateStr - Date string in YYYY-MM-DD format
- * @param totalPoints - Total number of data points in the chart (for adaptive formatting)
- * @returns Formatted date string
- */
-export const formatDateTick = (dateStr: string, totalPoints: number): string => {
-  return formatChartPeriod(dateStr, totalPoints > 365)
 }
 
 /**

@@ -1,3 +1,5 @@
+import { readable } from '@/constants/colors'
+
 interface InsightRowProps {
   icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>
   label: string
@@ -11,7 +13,7 @@ export default function InsightRow({ icon: Icon, label, value, subtitle, color }
   return (
     <div className="flex items-center gap-3">
       <div className="p-2 rounded-lg" style={{ backgroundColor: `color-mix(in srgb, ${color} 8%, transparent)` }}>
-        <Icon className="w-4 h-4" style={{ color }} />
+        <Icon className="w-4 h-4" style={{ color: readable(color) }} />
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-xs text-text-tertiary">{label}</p>

@@ -7,7 +7,7 @@ import { useLocation } from 'react-router'
 import { DURATION, EASING } from '@/constants/animations'
 import { useMotionStore } from '@/store/motionStore'
 
-import { ALERT_BADGE_ROUTES, dashboardItem, transactionsItem, utilityItems, type NavSection } from './navConfig'
+import { ALERT_BADGE_ROUTES, alertCount, dashboardItem, transactionsItem, utilityItems, type NavSection } from './navConfig'
 import RailAccount, { type RailAccountInfo } from './RailAccount'
 import RailFlyout from './RailFlyout'
 import RailItem, { RailIcon, RailTip } from './RailItem'
@@ -58,9 +58,7 @@ export default function NavRail({ sections, badgeCounts, account, onExpand }: Re
         <RailItem to={transactionsItem.path} icon={transactionsItem.icon} label={transactionsItem.label} />
         <Divider />
         {sections.map(({ title, icon, items }) => {
-          const badge = items.reduce(
-            (sum, item) => sum + (ALERT_BADGE_ROUTES.has(item.path) ? badgeCounts[item.path] ?? 0 : 0), 0,
-          )
+          const badge = alertCount(items, badgeCounts)
           if (items.length === 1) {
             return <RailItem key={title} to={items[0].path} icon={icon} label={items[0].label} badge={badge} />
           }

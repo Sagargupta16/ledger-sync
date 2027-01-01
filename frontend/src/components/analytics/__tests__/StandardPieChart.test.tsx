@@ -116,18 +116,18 @@ describe('StandardPieChart', () => {
 describe('StandardPieChart slice colours', () => {
   it('refreshes a cached slice palette when the theme tokens change', () => {
     const rows = buildPieSlices([{ name: 'A', value: 3 }], 7)
-    const previous = document.documentElement.style.getPropertyValue('--color-app-purple')
+    const previous = document.documentElement.style.getPropertyValue('--mark-blue')
 
     try {
-      document.documentElement.style.setProperty('--color-app-purple', '#010203')
+      document.documentElement.style.setProperty('--mark-blue', '#010203')
       refreshRawColors()
 
       expect(rows[0].fill).toBe('#010203')
       // The kit data is rebuilt each render, so the wedge takes the new colour too.
       expect(toPieData(rows)[0].color).toBe('#010203')
     } finally {
-      if (previous) document.documentElement.style.setProperty('--color-app-purple', previous)
-      else document.documentElement.style.removeProperty('--color-app-purple')
+      if (previous) document.documentElement.style.setProperty('--mark-blue', previous)
+      else document.documentElement.style.removeProperty('--mark-blue')
       refreshRawColors()
     }
   })

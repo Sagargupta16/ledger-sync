@@ -57,7 +57,7 @@ Ledger Sync is built for people who want useful personal finance analysis withou
 
 ### Responsive UI
 
-- Desktop workspace with a floating icon rail (or a sidebar with names), a strip of the open group's pages, search, notifications, theme control, and AI access.
+- Desktop workspace with a sidebar of every page on wide windows and a floating icon rail on smaller ones, a strip of the open group's pages, search, notifications, theme control, and AI access.
 - Floating bottom dock on phones plus a complete More page.
 - Light and dark themes. New users start on the operating system preference.
 - Persisted Full and Reduced motion modes available from the sidebar and rail, and from Settings.

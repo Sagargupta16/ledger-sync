@@ -29,15 +29,15 @@ export default function RecurringItemsSection({
   if (items.length === 0) return null
 
   return (
-    <section className="space-y-3">
-      <div className="space-y-1">
-        <h2 className={`text-sm font-medium ${muted ? 'text-text-tertiary' : 'text-foreground'}`}>
-          {title} ({items.length})
+    <section className="ledger-panel overflow-hidden">
+      <div className="space-y-1 px-panel pb-2 pt-panel">
+        <h2 className={`text-panel-title ${muted ? 'text-text-tertiary' : 'text-foreground'}`}>
+          {title} <span className="font-normal tabular-nums text-text-tertiary">({items.length})</span>
         </h2>
         {description && <p className="text-xs text-text-tertiary">{description}</p>}
       </div>
       {items.map((item) => (
-        <div key={item.id}>
+        <div key={item.id} className="border-t border-[var(--hairline-1)] first-of-type:border-t-0">
           <RecurringCard
             item={item}
             asOfDateKey={asOfDateKey}

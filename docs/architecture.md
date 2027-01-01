@@ -891,8 +891,10 @@ can still contact the backend to leave demo mode and sign in.
 
 ### Responsive shell
 
-Desktop uses a floating icon rail with one flyout per group, which the user can
-swap for a sidebar with labels (`ledger-sync-sidebar` in `localStorage`). Above
+Desktop names every page in a sidebar from 90rem wide and uses a floating icon
+rail with one flyout per group below that. `store/sidebarStore.ts` keeps a choice
+for each size (`ledger-sync-sidebar-wide`, `ledger-sync-sidebar`) and the folded
+groups (`ledger-sync-sidebar-closed`) in `localStorage`. While the rail shows, above
 the page, a strip lists the open group's pages beside a pill with search, AI and
 notifications. Phone layouts use a floating bottom dock plus the complete More
 page. Shared page and table

@@ -21,7 +21,7 @@ export default function WeekdayStrip({ item, peakDay }: Readonly<{ item: Insight
             key={day}
             className={cn(
               'grid h-14 place-items-center rounded-full text-xs font-medium',
-              day === peakDay ? 'bg-app-orange text-[var(--color-background)]' : 'bg-[var(--overlay-3)] text-muted-foreground',
+              day === peakDay ? 'bg-app-orange text-on-warning' : 'bg-[var(--overlay-3)] text-muted-foreground',
             )}
             initial={reduced ? false : { opacity: 0, scale: 0.7 }}
             animate={{ opacity: 1, scale: 1 }}

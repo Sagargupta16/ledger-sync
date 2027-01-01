@@ -12,6 +12,7 @@ describe('SavingsPoolSummary', () => {
         netSavings={12_345_678}
         totalAllocated={9_876_543}
         goals={[]}
+        achieved={0}
         effectiveAmounts={{}}
       />,
     )

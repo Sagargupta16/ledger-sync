@@ -4,20 +4,18 @@ import CartesianChart, { type SeriesSpec } from '@/components/charts/CartesianCh
 import CartesianTooltip from '@/components/charts/CartesianTooltip'
 import ChartBrush from '@/components/charts/ChartBrush'
 import Grid from '@/components/charts/Grid'
-import LineSeries from '@/components/charts/LineSeries'
 import ChartEmptyState from '@/components/shared/ChartEmptyState'
+import Sparkline from '@/components/shared/Sparkline'
 import ChartSection from '@/components/ui/ChartSection'
 import ChartRangeControls from '@/components/ui/ChartRangeControls'
 import TooltipValueList from '@/components/ui/TooltipValueList'
 import { useChartRange } from '@/components/ui/useChartRange'
 import { chartDataTable } from '@/components/ui/chartDataTable'
-import { useIsMobile } from '@/hooks/useIsMobile'
 import { usePaletteSnapshot } from '@/hooks/usePaletteSnapshot'
 import { formatChartDate, formatChartPeriod } from '@/lib/chartDateLabels'
 import { formatCurrency } from '@/lib/formatters'
 import { rawColors } from '@/constants/colors'
 
-import { alignZeroAxes } from './returnsChartAxes'
 import ReturnsLegend from './ReturnsLegend'
 
 interface MonthlyComboDatum {
@@ -28,14 +26,8 @@ interface MonthlyComboDatum {
   readonly cumulative: number
 }
 
-/**
- * Bars on the left axis, the running total on the right. On one shared axis a
- * growing cumulative stretched the scale until the monthly bars flattened.
- */
-const SERIES: readonly SeriesSpec[] = [{ key: 'net' }, { key: 'cumulative', axis: 'right' }]
-/** Room for a seven-character right label such as -₹20.0K (mono, about 0.6em a glyph). */
-const MARGIN = { right: 60 }
-const MOBILE_MARGIN = { right: 56 }
+const SERIES: readonly SeriesSpec[] = [{ key: 'net' }]
+const MARGIN = { right: 8 }
 
 function getNetColor(net: number) {
   if (net < 0) return rawColors.app.red
@@ -83,15 +75,7 @@ export default function ReturnsMonthlyChart({
 }: Readonly<{ data: readonly MonthlyComboDatum[] }>) {
   // Resolved hex for the SVG attributes; the snapshot repaints them on a theme toggle.
   const app = usePaletteSnapshot(rawColors.app)
-  const isMobile = useIsMobile()
   const range = useChartRange(data.map((row) => row.month))
-  // Both axes fit the zoomed window, as the kit's own domains would.
-  const visible = data.slice(range.startIndex, range.endIndex + 1)
-  const [netAxis, cumulativeAxis] = alignZeroAxes(
-    visible.map((row) => row.net),
-    visible.map((row) => row.cumulative),
-    isMobile ? 3 : 4,
-  )
   const latest = data.at(-1)
   const periodNet = latest?.cumulative ?? 0
   // The grouping makes a row for every month with any transaction, so rows alone do not mean activity.
@@ -101,7 +85,7 @@ export default function ReturnsMonthlyChart({
     <ChartSection
       titleId="monthly-returns-title"
       title="Monthly Investment P&L"
-      description="Monthly profit and loss, with the running total for your selected period."
+      description="Each month's booked profit or loss, and how the total built up."
       descriptionClassName="text-pretty"
     >
       {isEmpty ? (
@@ -111,7 +95,7 @@ export default function ReturnsMonthlyChart({
         />
       ) : (
         <>
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-4 border-y border-border/70 py-4">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-y border-border/70 py-4">
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">Cumulative realised P&amp;L</p>
               <NetValue
@@ -119,6 +103,11 @@ export default function ReturnsMonthlyChart({
                 className="mt-1 break-words text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl"
               />
             </div>
+            {data.length > 1 && (
+              <div className="order-last w-full min-w-0 sm:order-none sm:w-auto sm:flex-1">
+                <Sparkline data={data.map((row) => row.cumulative)} color={app.blue} height={44} showTooltip={false} ariaLabel="Running total of realised profit and loss" />
+              </div>
+            )}
             {latest && (
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">Latest month · {formatChartPeriod(latest.month)}</p>
@@ -136,15 +125,11 @@ export default function ReturnsMonthlyChart({
             categoryKey="month"
             series={SERIES}
             categoryKind="band"
-            valueDomain={netAxis.domain}
-            valueTicks={netAxis.ticks}
-            value2Domain={cumulativeAxis.domain}
-            value2Ticks={cumulativeAxis.ticks}
             visibleRange={range}
-            margin={isMobile ? MOBILE_MARGIN : MARGIN}
+            margin={MARGIN}
             height={360}
             mobileHeight={300}
-            ariaLabel="Combo chart of monthly investment net profit or loss as bars on the left axis, with the cumulative total as a dashed line on the right axis."
+            ariaLabel="Bar chart of monthly realised investment profit or loss."
             tooltip={(
               <CartesianTooltip
                 series={[
@@ -158,14 +143,11 @@ export default function ReturnsMonthlyChart({
             )}
           >
             <Grid />
-            {/* The zero line is break-even for both axes: their zeros line up. */}
             <ValueAxis zeroLine />
-            <ValueAxis axis="right" />
             <CategoryAxis interval="preserveStartEnd" />
             {/* Green for a profitable month, red for a loss, picked per row of the
             full data so a zoomed window never borrows another month's colour. */}
             <Bars dataKey="net" color={app.green} colorFor={(_, index) => getNetColor(data[index].net)} />
-            <LineSeries dataKey="cumulative" color={app.blue} strokeWidth={2.5} dash="6 3" seriesIndex={1} />
           </CartesianChart>
           {data.length > 6 && (
             <ChartBrush range={range} values={data.map((row) => row.cumulative)} ariaLabel="Investment returns chart zoom" />

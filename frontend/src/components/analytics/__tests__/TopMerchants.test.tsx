@@ -128,7 +128,7 @@ describe('TopMerchants', () => {
     expect(screen.getAllByText('(note)')).toHaveLength(1)
     // Footer totals cover the 2 kept rows only: 837 + 195 payments, not the
     // 1,392 you would get by counting the dropped placeholder row too.
-    expect(screen.getByText('1032')).toBeInTheDocument()
+    expect(screen.getByText(/over 1032 payments/)).toBeInTheDocument()
   })
 
   it('states its all-time scope instead of accepting a date window it cannot apply', () => {

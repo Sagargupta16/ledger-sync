@@ -53,7 +53,7 @@ export function RecurringBadges({
         </span>
       )}
       {needsReview && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-app-yellow/10 px-1.5 py-0.5 text-[11px] font-medium text-warning-text">
+        <span className="inline-flex items-center gap-1 rounded-full bg-app-yellow/10 px-1.5 py-0.5 text-[11px] font-medium text-app-yellow">
           <CircleHelp aria-hidden="true" className="h-3 w-3" />
           <span>Needs review</span>
         </span>

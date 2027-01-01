@@ -12,7 +12,7 @@ import { computeSankeyLayout, type SankeyLayout, type SankeyLinkInput, type Sank
 
 /** Layout inset in px, so strokes on the outermost marks are not shaved. */
 export const PAD = 4
-export const FALLBACK = 'var(--color-app-purple)'
+export const FALLBACK = 'var(--mark-purple)'
 /** Bead spacing in px; sankeyBeads.css loops the beads' dash offset through one spacing every BEAD_SECONDS (~29 px/s). */
 export const BEAD_GAP = 20
 export const BEAD_SECONDS = 0.7

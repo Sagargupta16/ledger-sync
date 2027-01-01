@@ -1,9 +1,10 @@
 import { CalendarDays, Crown, Shapes, TrendingDown } from 'lucide-react'
 
+import ProgressBar from '@/components/shared/ProgressBar'
 import Sparkline from '@/components/shared/Sparkline'
 import { StatTile, StatTiles } from '@/components/shared/StatTiles'
 import { colors, rawColors } from '@/constants/colors'
-import { formatCurrency } from '@/lib/formatters'
+import { formatCurrency, formatPercent } from '@/lib/formatters'
 
 interface SpendingMetricGridProps {
   readonly totalSpending: number
@@ -27,6 +28,7 @@ export default function SpendingMetricGrid({
   categoriesCount,
   subcategoriesCount,
 }: SpendingMetricGridProps) {
+  const topShare = totalSpending > 0 ? (topCategoryAmount / totalSpending) * 100 : 0
   return (
     <StatTiles label="Spending summary">
       <StatTile tone="ink" label="Total Spending" value={formatCurrency(totalSpending)} note="Selected period" icon={<TrendingDown />} color={colors.app.red} />
@@ -45,10 +47,12 @@ export default function SpendingMetricGrid({
         index={2}
         label="Top Category"
         value={topCategory}
-        note={topCategoryAmount > 0 ? formatCurrency(topCategoryAmount) : undefined}
+        note={topShare > 0 ? `${formatCurrency(topCategoryAmount)}, ${formatPercent(topShare)} of spending` : undefined}
         icon={<Crown />}
         color={colors.app.orange}
-      />
+      >
+        {topShare > 0 && <ProgressBar value={topShare} color={colors.app.orange} />}
+      </StatTile>
       <StatTile
         index={3}
         label="Categories"

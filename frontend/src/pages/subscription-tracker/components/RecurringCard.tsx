@@ -77,9 +77,7 @@ export function RecurringCard({
   }
 
   return (
-    <div className={`ledger-panel p-panel ${
-      item.is_active ? '' : 'border-[var(--hairline-1)] opacity-70'
-    }`}>
+    <div className={`px-panel py-3 transition-colors hover:bg-[var(--overlay-2)] ${item.is_active ? '' : 'opacity-70'}`}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 sm:flex sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3 sm:items-center">
           <div className={`h-8 w-2 shrink-0 rounded-full ${barTone}`} />

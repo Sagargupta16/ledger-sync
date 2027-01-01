@@ -5,10 +5,9 @@ import type {
   MonthlyAggregation,
   TotalsData,
 } from '@/services/api/calculations'
-import type { BehaviorData, KPIData, OverviewData, TrendsData } from '@/services/api/analytics'
+import type { TrendsData } from '@/services/api/analytics'
 import type { Transaction } from '@/types'
 
-import { MS_PER_DAY } from '@/lib/dateUtils'
 import { capitalLossConfig, isCapitalLoss, type ExpenseClassificationConfig } from '@/lib/expenseClassification'
 import { savingsRatePercentFromNet } from '@/lib/savingsRate'
 
@@ -304,112 +303,6 @@ export function generateDemoCategoryBreakdown(
   }
 
   return { categories, total }
-}
-
-export function generateDemoKPIs(txs: Transaction[]): KPIData {
-  const totals = generateDemoTotals(txs)
-  const monthly = generateDemoMonthlyAggregation(txs)
-  const months = Object.values(monthly)
-  const avgExpense = months.length > 0 ? sum(months.map((m) => m.expense)) / months.length : 0
-
-  const catTotals: Record<string, number> = {}
-  for (const tx of txs.filter(isExpense)) {
-    catTotals[tx.category] = (catTotals[tx.category] || 0) + tx.amount
-  }
-  const totalExp = sum(Object.values(catTotals))
-  const hhi =
-    totalExp > 0
-      ? sum(Object.values(catTotals).map((v) => ((v / totalExp) * 100) ** 2)) / 10000
-      : 0
-
-  const monthlyExpenses = months.map((m) => m.expense)
-  const mean = monthlyExpenses.length > 0 ? sum(monthlyExpenses) / monthlyExpenses.length : 0
-  const variance =
-    monthlyExpenses.length > 0
-      ? sum(monthlyExpenses.map((e) => (e - mean) ** 2)) / monthlyExpenses.length
-      : 0
-  const cv = mean > 0 ? Math.sqrt(variance) / mean : 0
-
-  const dates = txs.map((t) => t.date).sort((a, b) => a.localeCompare(b))
-  const daySpan =
-    dates.length > 1
-      ? (new Date(dates.at(-1)!).getTime() - new Date(dates[0]).getTime()) / MS_PER_DAY
-      : 1
-
-  return {
-    savings_rate: totals.savings_rate,
-    daily_spending_rate: daySpan > 0 ? totals.total_expenses / daySpan : 0,
-    monthly_burn_rate: avgExpense,
-    spending_velocity: avgExpense > 0 ? avgExpense / (totals.total_income / months.length || 1) : 0,
-    // Same precondition the backend applies (`calculator.is_measurable_consistency`):
-    // a CV needs two months and a non-zero mean, and outside that the score is a
-    // flat sentinel that reads as a perfect result.
-    velocity_comparable: months.length > 1,
-    category_concentration: hhi * 100,
-    consistency_score: Math.max(0, Math.min(100, (1 - cv) * 100)),
-    consistency_measurable: monthlyExpenses.length > 1 && mean !== 0,
-    lifestyle_inflation:
-      months.length >= 6
-        ? ((months.at(-1)!.expense - months[0].expense) / (months[0].expense || 1)) * 100
-        : 0,
-    convenience_spending_pct: 0,
-  }
-}
-
-export function generateDemoOverview(txs: Transaction[]): OverviewData {
-  const totals = generateDemoTotals(txs)
-  const monthly = generateDemoMonthlyAggregation(txs)
-  const entries = Object.entries(monthly)
-  const balances = generateDemoAccountBalances(txs)
-
-  let best: { month: string; surplus: number } | null = null
-  let worst: { month: string; surplus: number } | null = null
-  for (const [mk, data] of entries) {
-    const surplus = data.income - data.expense
-    if (!best || surplus > best.surplus) best = { month: mk, surplus }
-    if (!worst || surplus < worst.surplus) worst = { month: mk, surplus }
-  }
-
-  return {
-    total_income: totals.total_income,
-    total_expenses: totals.total_expenses,
-    net_change: totals.net_savings,
-    best_month: best,
-    worst_month: worst,
-    asset_allocation: Object.entries(balances.accounts)
-      .map(([account, data]) => ({ account, balance: data.balance }))
-      .filter((a) => a.balance > 0)
-      .sort((a, b) => b.balance - a.balance),
-    transaction_count: totals.transaction_count,
-  }
-}
-
-export function generateDemoBehavior(txs: Transaction[]): BehaviorData {
-  const expenses = txs.filter(isExpense)
-  const avgSize = expenses.length > 0 ? sum(expenses.map((t) => t.amount)) / expenses.length : 0
-
-  const dates = txs.map((t) => t.date).sort((a, b) => a.localeCompare(b))
-  const daySpan =
-    dates.length > 1
-      ? (new Date(dates.at(-1)!).getTime() - new Date(dates[0]).getTime()) / MS_PER_DAY
-      : 1
-
-  const catTotals: Record<string, number> = {}
-  for (const tx of expenses) {
-    catTotals[tx.category] = (catTotals[tx.category] || 0) + tx.amount
-  }
-  const topCategories = Object.entries(catTotals)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5)
-    .map(([category, amount]) => ({ category, amount }))
-
-  return {
-    avg_transaction_size: avgSize,
-    spending_frequency: daySpan > 0 ? expenses.length / daySpan : 0,
-    convenience_spending_pct: 0,
-    lifestyle_inflation: 0,
-    top_categories: topCategories,
-  }
 }
 
 export function generateDemoTrends(txs: Transaction[]): TrendsData {

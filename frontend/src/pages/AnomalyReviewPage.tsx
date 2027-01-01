@@ -16,16 +16,16 @@ import { useAnomalyReview } from './anomaly-review/useAnomalyReview'
 
 export default function AnomalyReviewPage() {
   const review = useAnomalyReview()
-  // Counts presses of "Tune detection"; each one remounts the panel's section open.
-  const [tuneRequests, setTuneRequests] = useState(0)
+  const [tuning, setTuning] = useState(false)
   const tuneDetectionButton = (
     <Button
       variant="secondary"
       className="self-start"
       icon={<Settings2 className="size-4" />}
-      onClick={() => setTuneRequests((count) => count + 1)}
+      aria-expanded={tuning}
+      onClick={() => setTuning((open) => !open)}
     >
-      Tune detection
+      {tuning ? 'Close tuning' : 'Tune detection'}
     </Button>
   )
 
@@ -43,7 +43,9 @@ export default function AnomalyReviewPage() {
         action={tuneDetectionButton}
       />
 
-      <AnomalyDetectionPanel openRequests={tuneRequests} />
+      <div hidden={!tuning}>
+        <AnomalyDetectionPanel />
+      </div>
 
       {status.kind === 'loading' && <PageSkeleton />}
 

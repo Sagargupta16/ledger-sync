@@ -29,12 +29,9 @@ import { QueryClient, QueryClientProvider, hashKey } from '@tanstack/react-query
 
 import {
   useAccountBalances,
-  useBehavior,
   useCategoryBreakdown,
-  useKPIs,
   useMasterCategories,
   useMonthlyAggregation,
-  useOverview,
   useTotals,
   useTrends,
 } from '@/hooks/api/useAnalytics'
@@ -223,38 +220,6 @@ describe('seedDemoCache reader contract', () => {
     const hashes = seededHashes(seededClient())
     expect(hashes.has(hashKey(['calculations', 'category-breakdown', undefined]))).toBe(false)
     expect(hashes.has(hashKey(['calculations', 'category-breakdown', { transaction_type: 'expense' }]))).toBe(false)
-  })
-
-  it('does not seed the v1 endpoints that lost their consumers', () => {
-    const hashes = seededHashes(seededClient())
-    expect(hashes.has(hashKey(['kpis', undefined]))).toBe(false)
-    expect(hashes.has(hashKey(['analytics', 'overview', 'all_time']))).toBe(false)
-    expect(hashes.has(hashKey(['analytics', 'behavior', 'all_time']))).toBe(false)
-  })
-
-  it('keeps the consumerless v1 hooks unmounted-but-serviceable', () => {
-    // If someone wires `useKPIs` / `useOverview` / `useBehavior` into a page,
-    // removing their seeds must not have broken them -- DEMO_ROUTES still
-    // answers, so the hooks resolve, just not synchronously. Asserting they are
-    // pending (not errored) at mount documents the tradeoff the removal made.
-    useDemoStore.getState().enterDemo()
-    const qc = seededClient()
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
-    )
-    // Narrowed to the two fields under assertion so the three differently-typed
-    // query results share one signature -- `renderHook` otherwise unifies the
-    // callbacks against whichever data type comes first in the array.
-    const consumerless: ReadonlyArray<() => { isError: boolean; data: unknown }> = [
-      () => useKPIs(),
-      () => useOverview(),
-      () => useBehavior(),
-    ]
-    for (const use of consumerless) {
-      const { result } = renderHook(use, { wrapper })
-      expect(result.current.isError).toBe(false)
-      expect(result.current.data).toBeUndefined()
-    }
   })
 
   it('serves the dropped seeds from the demo interceptor instead', async () => {

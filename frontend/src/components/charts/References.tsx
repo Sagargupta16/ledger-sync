@@ -23,7 +23,7 @@ const VARIANTS: Record<ReferenceLineVariant, { stroke: string; dash?: string; la
   peak: { stroke: 'var(--chart-reference-line)', dash: '3 5' },
   avg: { stroke: 'var(--chart-reference-line)', dash: '3 5' },
   target: { stroke: 'var(--chart-reference-line-strong)', dash: '6 3' },
-  goal: { stroke: 'var(--color-app-green)', dash: '6 3', label: 'var(--color-app-green)' },
+  goal: { stroke: 'var(--mark-green)', dash: '6 3', label: 'var(--color-app-green)' },
   zero: { stroke: 'var(--chart-reference-line-strong)' },
 }
 
@@ -141,7 +141,7 @@ export interface ReferenceDotProps extends MarkProps {
 
 /** A marked point such as a peak, labelled above: pops in on a spring with one fading pulse ring. */
 export function ReferenceDot({
-  category, value, axis, color = 'var(--color-app-blue)', r = 4, label, labelColor = SUBTLE,
+  category, value, axis, color = 'var(--mark-blue)', r = 4, label, labelColor = SUBTLE,
 }: ReferenceDotProps) {
   const state = useCartesian()
   const frame = useChartFrame()

@@ -91,13 +91,13 @@ export default function MoneyManagerReview({
 
         {preview.planning_message && (
           <div className="flex items-start gap-3 rounded-md border border-app-yellow/30 bg-app-yellow/10 p-4">
-            <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning-text" aria-hidden="true" />
-            <p className="min-w-0 text-sm leading-6 text-warning-text">{preview.planning_message}</p>
+            <AlertTriangle className="mt-0.5 size-5 shrink-0 text-app-yellow" aria-hidden="true" />
+            <p className="min-w-0 text-sm leading-6 text-app-yellow">{preview.planning_message}</p>
           </div>
         )}
 
         <div className="flex items-start gap-3 rounded-md border border-app-yellow/30 bg-app-yellow/10 p-4">
-          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning-text" aria-hidden="true" />
+          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-app-yellow" aria-hidden="true" />
           <div className="min-w-0 space-y-2 text-sm leading-6">
             <p className="font-semibold text-foreground">Scope: your entire ledger</p>
             <p className="text-muted-foreground">

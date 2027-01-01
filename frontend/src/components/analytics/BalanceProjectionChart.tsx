@@ -144,7 +144,7 @@ export default function BalanceProjectionChart({ days = 30, embedded = false }: 
               <ReferenceDot
                 category={breach.on}
                 value={breach.item.source?.balances[data.dates.indexOf(breach.on)] ?? 0}
-                color="var(--color-app-red)"
+                color="var(--mark-red)"
                 label={formatChartPeriod(breach.on)}
               />
             )}

@@ -73,7 +73,7 @@ export default function MerchantConcentration({
                     value={row.total_spent}
                     max={maxSpend}
                     color={
-                      index < stats.vitalFewCount ? colors.app.orange : colors.text.tertiary
+                      index < stats.vitalFewCount ? colors.app.blue : colors.text.tertiary
                     }
                     ariaLabel={`${row.merchant} spend relative to the largest payee`}
                   />

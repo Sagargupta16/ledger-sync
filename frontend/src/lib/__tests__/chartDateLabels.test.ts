@@ -2,15 +2,14 @@ import { describe, expect, it } from 'vitest'
 
 import { chartDateKey, formatChartDate, formatChartPeriod } from '../chartDateLabels'
 import { formatBucketLabel } from '../chartPeriodUtils'
-import { formatDateTick } from '../formatters'
 
 describe('year-aware chart labels', () => {
   it('distinguishes repeated months across years, including sparse series', () => {
     expect(formatChartPeriod('2025-01')).toBe('Jan ’25')
     expect(formatChartPeriod('2026-01')).toBe('Jan ’26')
-    expect(formatDateTick('2025-12-31', 2)).toBe('Dec 31 ’25')
-    expect(formatDateTick('2026-01-01', 2)).toBe('Jan 1 ’26')
-    expect(formatDateTick('2026-01-01', 700)).toBe('Jan ’26')
+    expect(formatChartPeriod('2025-12-31', false)).toBe('Dec 31 ’25')
+    expect(formatChartPeriod('2026-01-01', false)).toBe('Jan 1 ’26')
+    expect(formatChartPeriod('2026-01-01', true)).toBe('Jan ’26')
   })
 
   it('keeps the local calendar day, month and leap day', () => {

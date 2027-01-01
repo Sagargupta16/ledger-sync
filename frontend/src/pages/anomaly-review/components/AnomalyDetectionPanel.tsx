@@ -1,27 +1,25 @@
-import { Save, SlidersHorizontal } from 'lucide-react'
+import { Save } from 'lucide-react'
 
 import ErrorState from '@/components/shared/ErrorState'
 import LoadingSkeleton from '@/components/shared/LoadingSkeleton'
-import { Button, CollapsibleSection } from '@/components/ui'
+import { Button } from '@/components/ui'
 import AnomalyDetectionSubsection from '@/pages/settings/sections/AnomalyDetectionSubsection'
 
 import { useAnomalyDetectionSettings } from '../useAnomalyDetectionSettings'
 import AnomalyTypeToggles from './AnomalyTypeToggles'
 
-export default function AnomalyDetectionPanel({ openRequests }: Readonly<{ openRequests: number }>) {
+export default function AnomalyDetectionPanel() {
   const settings = useAnomalyDetectionSettings()
   const { preferencesQuery, localPrefs } = settings
 
   if (preferencesQuery.isError) {
     return (
-      <CollapsibleSection title="Anomaly Detection" icon={SlidersHorizontal} defaultExpanded>
-        <ErrorState
-          variant="compact"
-          title="Unable to load detection settings"
-          message="Retry before changing anomaly detection thresholds."
-          onRetry={() => void preferencesQuery.refetch()}
-        />
-      </CollapsibleSection>
+      <ErrorState
+        variant="card"
+        title="Unable to load detection settings"
+        message="Retry before changing anomaly detection thresholds."
+        onRetry={() => void preferencesQuery.refetch()}
+      />
     )
   }
 
@@ -38,12 +36,8 @@ export default function AnomalyDetectionPanel({ openRequests }: Readonly<{ openR
   if (!localPrefs) return null
 
   return (
-    <CollapsibleSection
-      key={openRequests}
-      title="Anomaly Detection"
-      icon={SlidersHorizontal}
-      defaultExpanded={openRequests > 0}
-    >
+    <section className="ledger-panel p-panel" aria-labelledby="anomaly-detection-title">
+      <h2 id="anomaly-detection-title" className="mb-4 text-panel-title text-foreground">Anomaly Detection</h2>
       <div className="space-y-tile">
         <AnomalyDetectionSubsection
           embedded
@@ -79,6 +73,6 @@ export default function AnomalyDetectionPanel({ openRequests }: Readonly<{ openR
           Save
         </Button>
       </div>
-    </CollapsibleSection>
+    </section>
   )
 }

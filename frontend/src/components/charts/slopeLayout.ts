@@ -53,7 +53,7 @@ export interface SlopeLayout {
 
 type Size = { readonly width: number; readonly height: number }
 
-const [GOOD, BAD, FLAT] = ['var(--color-income)', 'var(--color-expense)', 'var(--chart-neutral)']
+const [GOOD, BAD, FLAT] = ['var(--mark-green)', 'var(--mark-red)', 'var(--chart-neutral)']
 /** Average Inter advance, and JetBrains Mono's fixed one with a little room, as shares of the font size. */
 const [SANS_EM, MONO_EM] = [0.58, 0.62]
 /** The plot keeps this width (px, and share of the frame) before names give way, and stops growing at MAX_PLOT. */

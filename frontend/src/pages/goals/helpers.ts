@@ -39,6 +39,6 @@ export function computeGoalProjection(
     ...projection,
     statusLabel: presentation.statusLabel,
     // var() reference, so the DOM status text follows a theme toggle.
-    statusColor: colors.app[presentation.color],
+    statusColor: colors.appText[presentation.color],
   }
 }

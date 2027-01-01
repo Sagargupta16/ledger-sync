@@ -46,9 +46,9 @@ export default function TaxSummaryGrid({
             target={30}
             color={colors.app.orange}
             bands={[
-              { upTo: (15 / 35) * 100, color: 'color-mix(in srgb, var(--color-app-green) 10%, transparent)' },
-              { upTo: (25 / 35) * 100, color: 'color-mix(in srgb, var(--color-app-orange) 10%, transparent)' },
-              { upTo: 100, color: 'color-mix(in srgb, var(--color-app-red) 10%, transparent)' },
+              { upTo: (15 / 35) * 100, color: 'color-mix(in srgb, var(--mark-green) 10%, transparent)' },
+              { upTo: (25 / 35) * 100, color: 'color-mix(in srgb, var(--mark-orange) 10%, transparent)' },
+              { upTo: 100, color: 'color-mix(in srgb, var(--mark-red) 10%, transparent)' },
             ]}
             ariaLabel={`Effective tax rate ${formatPercent(effectiveTaxRate)} of gross taxable income`}
             className="mt-3"
@@ -74,9 +74,9 @@ export default function TaxSummaryGrid({
               target={20}
               color={colors.app.purple}
               bands={[
-                { upTo: 20, color: 'color-mix(in srgb, var(--color-app-red) 10%, transparent)' },
-                { upTo: 30, color: 'color-mix(in srgb, var(--color-app-orange) 10%, transparent)' },
-                { upTo: 100, color: 'color-mix(in srgb, var(--color-app-green) 10%, transparent)' },
+                { upTo: 20, color: 'color-mix(in srgb, var(--mark-red) 10%, transparent)' },
+                { upTo: 30, color: 'color-mix(in srgb, var(--mark-orange) 10%, transparent)' },
+                { upTo: 100, color: 'color-mix(in srgb, var(--mark-green) 10%, transparent)' },
               ]}
               ariaLabel={`Savings rate ${formatPercent(savingsRate)} of total income`}
               className="mt-3"

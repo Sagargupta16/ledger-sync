@@ -7,7 +7,7 @@ import {
   DEFAULT_SUBCATEGORY_FOCUS,
   expenseCategoryDailySeriesOptions,
 } from '@/components/analytics/categoryDailySeriesQueries'
-import { CHART_COLORS_WARM } from '@/constants/chartColors'
+import { CHART_COLORS } from '@/constants/chartColors'
 import { granularityAdverb, type Granularity } from '@/lib/chartPeriodUtils'
 import { buildMonthGrid, buildTrendLines, monthGridRows } from '@/components/analytics/categoryTrendModel'
 import MonthGridHeatmap from '@/components/analytics/MonthGridHeatmap'
@@ -23,7 +23,7 @@ import { Button, Select } from '@/components/ui'
 import { exportChartAsCsv } from '@/lib/exportCsv'
 import { formatCurrency } from '@/lib/formatters'
 
-const COLORS = CHART_COLORS_WARM
+const COLORS = CHART_COLORS
 
 interface EnhancedSubcategoryAnalysisProps {
   readonly dateRange?: { readonly start_date?: string; readonly end_date?: string }

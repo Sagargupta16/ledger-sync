@@ -44,7 +44,7 @@ export default function FloatingSaveBar({
           className="fixed inset-x-0 z-40 flex justify-center px-4 bottom-[calc(var(--dock-space)+0.75rem)] lg:bottom-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]"
         >
           <div className="flex w-full items-center justify-between gap-3 rounded-full border border-[var(--hairline-2)] bg-surface-dropdown py-2 pl-4 pr-2 shadow-sm sm:w-auto">
-            <span className="flex items-center gap-1.5 text-sm text-warning-text">
+            <span className="flex items-center gap-1.5 text-sm text-app-yellow">
               <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-app-yellow" />
               {status}
             </span>

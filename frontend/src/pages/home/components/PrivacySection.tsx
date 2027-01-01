@@ -42,7 +42,7 @@ function VaultDial({ show, reduce }: Readonly<{ show: boolean; reduce: boolean }
             transform={`rotate(${angle} 120 120)`}
           />
         ))}
-        <circle cx={120} cy={120} r={76} fill="var(--color-app-blue)" />
+        <circle cx={120} cy={120} r={76} fill="var(--mark-blue)" />
         <circle cx={120} cy={58} r={6} fill="var(--ink-bg)" />
       </motion.g>
       <motion.path

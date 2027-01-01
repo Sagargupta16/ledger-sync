@@ -350,7 +350,7 @@ export default function CreditCardHealth() {
 
       {/* Coverage gap -- only when there is a measured ratio to qualify */}
       {measured.length > 0 && unmeasuredCount > 0 && (
-        <output className="mt-4 flex items-start gap-2.5 border-l-2 border-app-blue bg-app-blue/10 px-3 py-2.5 text-sm">
+        <output className="mt-4 flex items-start gap-2.5 rounded-2xl bg-app-blue/10 px-3.5 py-3 text-sm">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-app-blue" aria-hidden />
           <p className="min-w-0 text-foreground">
             {unmeasuredCount} of {creditCards.length} cannot be rated: {gapReason(gap)}. Those balances
@@ -367,7 +367,7 @@ export default function CreditCardHealth() {
 
       {/* Recommendations */}
       {measured.some((c) => c.status === 'critical' || c.status === 'high') && (
-        <div className="mt-4 border-l-2 border-app-yellow bg-app-yellow/10 p-4">
+        <div className="mt-4 rounded-2xl bg-app-yellow/10 px-3.5 py-3">
           <div className="flex items-start gap-2">
             <AlertTriangle className="w-5 h-5 text-app-yellow flex-shrink-0 mt-0.5" />
             <div>

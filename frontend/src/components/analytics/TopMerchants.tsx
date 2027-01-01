@@ -5,8 +5,9 @@ import { motion } from 'motion/react'
 import ChartEmptyState from '@/components/shared/ChartEmptyState'
 import ErrorState from '@/components/shared/ErrorState'
 import { ChartSkeleton } from '@/components/shared/LoadingSkeleton'
+import ProgressBar from '@/components/shared/ProgressBar'
 import { Money } from '@/components/ui'
-import { CHART_COLORS } from '@/constants/chartColors'
+import { colors } from '@/constants/colors'
 import { useMerchantIntelligence } from '@/hooks/api/useAnalyticsV2'
 import { formatCurrency, formatDate } from '@/lib/formatters'
 import {
@@ -27,7 +28,6 @@ interface TopMerchantsProps {
   readonly categoryFilter?: string | null
 }
 
-const COLORS = CHART_COLORS
 const TOP_N = 10
 
 /** Rollup floor: the backend already drops single-payment labels. */
@@ -119,11 +119,9 @@ export default function TopMerchants({ categoryFilter }: TopMerchantsProps) {
       className="ledger-panel p-panel"
     >
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div>
-            <h3 className="text-panel-title">Top merchants</h3>
-            <p className="mt-0.5 max-w-2xl text-xs text-muted-foreground">{subtitle}</p>
-          </div>
+        <div className="min-w-0">
+          <h3 className="text-panel-title">Top merchants</h3>
+          <p className="mt-1 max-w-2xl text-xs text-muted-foreground">{subtitle}</p>
         </div>
         <div className="pill-group flex">
           <button
@@ -151,31 +149,16 @@ export default function TopMerchants({ categoryFilter }: TopMerchantsProps) {
         // A ranked list with an inline proportional bar per row reads merchant
         // magnitudes more accurately than a >7-slice donut did -- and it keeps
         // the rich per-merchant detail (visits, avg) the donut couldn't show.
-        <div className="space-y-2">
+        <ol className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
           {merchants.map((merchant, index) => {
             const metric = viewMode === 'amount' ? merchant.total_spent : merchant.transaction_count
-            const barWidth = maxMetric > 0 ? (metric / maxMetric) * 100 : 0
             const isNote = toLabelKind(merchant.label_kind) === 'descriptor'
             return (
-              <div
-                key={`${merchant.merchant}-${merchant.label_kind ?? 'unclassified'}`}
-                className="relative flex items-center gap-3 overflow-hidden rounded-md bg-[var(--overlay-1)] p-3"
-              >
-                {/* Proportional bar behind the row content */}
-                <div
-                  aria-hidden
-                  className="absolute inset-y-0 left-0 opacity-15"
-                  style={{ width: `${barWidth}%`, backgroundColor: COLORS[index % COLORS.length] }}
-                />
-                {/* The series colour is a ring: no one text colour reads on all of them. */}
-                <div
-                  className="relative flex size-8 shrink-0 items-center justify-center rounded-full border-2 bg-background text-sm font-bold text-foreground"
-                  style={{ borderColor: COLORS[index % COLORS.length] }}
-                >
-                  {index + 1}
-                </div>
-                <div className="relative min-w-0 flex-1">
-                  <p className="line-clamp-2 break-words font-medium">{merchant.merchant}</p>
+              <li key={`${merchant.merchant}-${merchant.label_kind ?? 'unclassified'}`} className="min-w-0">
+              <div className="flex items-baseline gap-3">
+                <span aria-hidden="true" className="w-5 shrink-0 text-right text-xs tabular-nums text-text-tertiary">{index + 1}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 break-words text-sm font-medium">{merchant.merchant}</p>
                   <p className="text-xs text-muted-foreground">
                     {viewMode === 'amount'
                       ? `${merchant.transaction_count} payments`
@@ -192,35 +175,24 @@ export default function TopMerchants({ categoryFilter }: TopMerchantsProps) {
                   </p>
                 </div>
                 {viewMode === 'amount' ? (
-                  <Money value={merchant.total_spent} bold className="relative" />
+                  <Money value={merchant.total_spent} bold className="text-sm" />
                 ) : (
-                  <span className="relative shrink-0 whitespace-nowrap font-medium tabular-nums">
+                  <span className="shrink-0 whitespace-nowrap text-sm font-medium tabular-nums">
                     {merchant.transaction_count} payments
                   </span>
                 )}
               </div>
+              <ProgressBar value={metric} max={maxMetric} color={colors.app.blue} className="ml-8 mt-1.5 w-[calc(100%-2rem)]" />
+              </li>
             )
           })}
-        </div>
+        </ol>
       )}
 
       {merchants.length > 0 && (
-        <div className="mt-4 grid grid-cols-1 border-t border-[var(--hairline-1)] text-center sm:grid-cols-3">
-          <div className="py-4 sm:border-r sm:border-[var(--hairline-1)]">
-            <p className="ledger-figure text-xl font-semibold text-app-orange">{merchants.length}</p>
-            <p className="text-xs text-muted-foreground">Payees Shown</p>
-          </div>
-          <div className="border-t border-[var(--hairline-1)] py-4 sm:border-t-0 sm:border-r">
-            <p className="ledger-figure break-all text-xl font-semibold">
-              {formatCurrency(totalAtTop)}
-            </p>
-            <p className="text-xs text-muted-foreground">Total at Top {merchants.length}</p>
-          </div>
-          <div className="border-t border-[var(--hairline-1)] py-4 sm:border-t-0">
-            <p className="ledger-figure text-xl font-semibold">{visitsAtTop}</p>
-            <p className="text-xs text-muted-foreground">Payments</p>
-          </div>
-        </div>
+        <p className="mt-5 border-t border-[var(--hairline-1)] pt-3 text-xs tabular-nums text-muted-foreground">
+          Top {merchants.length} together: <span className="font-medium text-foreground">{formatCurrency(totalAtTop)}</span> over {visitsAtTop} payments
+        </p>
       )}
     </motion.div>
   )

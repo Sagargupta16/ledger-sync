@@ -31,15 +31,17 @@ If the dialog says it could not reach the sign-in service, use Try again once. I
 
 ### Desktop
 
-A floating icon rail on the left contains:
+On a window 1440px or wider, a sidebar on the left names every page. Its groups (Analytics, Wealth, Commitments, Planning, Tax) fold, and a folded group shows its alert count. Search is at the top; Upload, Settings, display currency, theme, notifications, Ask AI, your profile and sign out are at the bottom.
+
+On a smaller window, a floating icon rail takes its place and contains:
 
 - Dashboard and Transactions at the top.
 - Analytics, Wealth, Commitments, Planning, and Tax group icons. Hover or select one to open a panel with its pages.
 - Upload and Sync, Settings, and the theme control.
-- **Show names**, which swaps the rail for a full sidebar with labels and a search box. **Show icons only** swaps back. The choice is remembered on this device.
+- **Show names**, which swaps the rail for the full sidebar. **Show icons only** swaps back. Wide and smaller windows each remember their own choice on this device.
 - Your avatar, whose panel holds the profile, display currency, motion control, and sign out (**Exit demo** in the demo).
 
-Above the page, a floating strip lists the pages of the group you are in, with counts on Budgets and Anomaly Review when items need attention. On pages outside a group, the page name appears there once the page title scrolls away. A second pill beside it holds Search, Ask AI, and notifications when available.
+While the rail shows, a floating strip above the page lists the pages of the group you are in, with counts on Budgets and Anomaly Review when items need attention. On pages outside a group, the page name appears there once the page title scrolls away. A second pill beside it holds Search, Ask AI, and notifications when available.
 
 A page's short description sits behind the info button beside its title.
 

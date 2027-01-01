@@ -1,5 +1,3 @@
-import { TrendingUp, TrendingDown, Minus } from 'lucide-react'
-
 import LoadingSkeleton from '@/components/shared/LoadingSkeleton'
 import { Money } from '@/components/ui'
 import { formatPercent } from '@/lib/formatters'
@@ -20,24 +18,6 @@ interface Props {
   secondStatLabel?: string
   secondStatClassName?: string
   className?: string
-}
-
-function getTrendIcon(direction: TrendDirection, positiveGood: boolean) {
-  if (direction === 'stable') {
-    return <Minus className="size-5 text-muted-foreground" aria-hidden="true" />
-  }
-  if (direction === 'up') {
-    return positiveGood ? (
-      <TrendingUp className="size-5 text-app-green" aria-hidden="true" />
-    ) : (
-      <TrendingUp className="size-5 text-app-red" aria-hidden="true" />
-    )
-  }
-  return positiveGood ? (
-    <TrendingDown className="size-5 text-app-red" aria-hidden="true" />
-  ) : (
-    <TrendingDown className="size-5 text-app-green" aria-hidden="true" />
-  )
 }
 
 function getTrendColor(direction: TrendDirection, positiveGood: boolean) {
@@ -65,17 +45,16 @@ export default function TrendCard({
   return (
     <article className={`ledger-panel min-w-0 p-panel ${className}`}>
       <div className="mb-4">
-        <div className="flex items-center gap-2.5">
-          <div className={`shrink-0 rounded-full p-2 ${iconBgClass}`}>
+        <div className="flex items-start justify-between gap-2">
+          <p className="min-w-0 text-xs font-medium leading-5 text-muted-foreground">{label}</p>
+          <div className={`grid size-8 shrink-0 place-items-center rounded-full ${iconBgClass}`}>
             <Icon className={`size-4 ${iconColorClass}`} aria-hidden="true" />
           </div>
-          <p className="min-w-0 flex-1 text-xs font-medium text-muted-foreground">{label}</p>
-          {!isLoading && getTrendIcon(metrics.direction, isPositiveGood)}
         </div>
         {isLoading ? (
-          <LoadingSkeleton className="mt-3 h-7 w-28" />
+          <LoadingSkeleton className="mt-2 h-7 w-28" />
         ) : (
-          <p className={`mt-3 text-2xl font-semibold tracking-tight tabular-nums ${valueClassName}`}>
+          <p className={`mt-2 text-2xl font-semibold tracking-tight tabular-nums ${valueClassName}`}>
             <Money value={metrics.current} compactBelowSm bold className={`text-left ${valueClassName}`} />
           </p>
         )}

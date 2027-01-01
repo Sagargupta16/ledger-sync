@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, type ReactNode } from 'react'
 
 import {
   useTable,
@@ -34,6 +34,8 @@ interface TransactionTableProps {
   onSortingChange: (sorting: SortingState) => void
   /** Facet tag names, offered as checkable options in the TagEditor popover. */
   availableTags?: string[]
+  /** The pager, on the table's own card. */
+  footer?: ReactNode
 }
 
 function getAmountColor(type: string): string {
@@ -72,6 +74,7 @@ export default function TransactionTable({
   sorting,
   onSortingChange,
   availableTags = [],
+  footer,
 }: Readonly<TransactionTableProps>) {
   const tableMeta: TransactionTableMeta = { availableTags }
   // One layout mounted at a time; hiding one with CSS still rendered every row twice.
@@ -371,6 +374,7 @@ export default function TransactionTable({
           }
         </ul>
       )}
+      {footer}
     </motion.div>
   )
 }

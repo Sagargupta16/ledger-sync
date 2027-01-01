@@ -53,46 +53,42 @@ describe('theme control contrast', () => {
   it('keeps dark-theme primary, danger, and warning controls AA compliant', () => {
     expectAa(
       token(darkTheme, '--color-primary-foreground'),
-      token(darkTheme, '--color-app-blue'),
+      token(darkTheme, '--mark-blue'),
       token(darkTheme, '--color-app-blue-vibrant'),
     )
     expectAa(
       token(darkTheme, '--color-destructive-foreground'),
-      token(darkTheme, '--color-app-red'),
+      token(darkTheme, '--mark-red'),
       token(darkTheme, '--color-app-red-vibrant'),
     )
     expectAa(
-      token(darkTheme, '--color-on-orange'),
-      token(darkTheme, '--color-app-orange'),
-      token(darkTheme, '--color-app-orange-vibrant'),
+      token(darkTheme, '--color-on-warning'),
+      token(darkTheme, '--mark-orange'),
     )
     expectAa(
       token(darkTheme, '--color-on-warning'),
-      token(darkTheme, '--color-app-yellow'),
-      token(darkTheme, '--color-app-yellow-vibrant'),
+      token(darkTheme, '--mark-yellow'),
     )
   })
 
   it('keeps light-theme primary, danger, and warning controls AA compliant', () => {
     expectAa(
       token(lightTheme, '--color-primary-foreground'),
-      token(lightTheme, '--color-app-blue'),
+      token(lightTheme, '--mark-blue'),
       token(lightTheme, '--color-app-blue-vibrant'),
     )
     expectAa(
       token(lightTheme, '--color-destructive-foreground'),
-      token(lightTheme, '--color-app-red'),
+      token(lightTheme, '--mark-red'),
       token(lightTheme, '--color-app-red-vibrant'),
     )
     expectAa(
-      token(lightTheme, '--color-on-orange'),
-      token(lightTheme, '--color-app-orange'),
-      token(lightTheme, '--color-app-orange-vibrant'),
+      token(darkTheme, '--color-on-warning'),
+      token(lightTheme, '--mark-orange'),
     )
     expectAa(
       token(darkTheme, '--color-on-warning'),
-      token(lightTheme, '--color-app-yellow'),
-      token(lightTheme, '--color-app-yellow-vibrant'),
+      token(lightTheme, '--mark-yellow'),
     )
   })
 

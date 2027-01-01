@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 
 import ProgressBar from '@/components/shared/ProgressBar'
 import { EASING } from '@/constants/animations'
+import { readable } from '@/constants/colors'
 import { useMotionStore } from '@/store/motionStore'
 
 interface HealthIndicatorProps {
@@ -28,7 +29,7 @@ export default function HealthIndicator({
     >
       <div className="flex items-start justify-between gap-3">
         <h4 className="min-w-0 text-xs font-medium leading-5 text-foreground">{name}</h4>
-        <p className="shrink-0 text-sm font-semibold leading-5 tabular-nums" style={{ color }}>
+        <p className="shrink-0 text-sm font-semibold leading-5 tabular-nums" style={{ color: readable(color, 62) }}>
           {value ?? roundedScore}
           {!value && <span className="ml-0.5 text-[10px] font-normal text-text-tertiary">/100</span>}
         </p>

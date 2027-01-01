@@ -35,9 +35,9 @@ export function GrowthArea({ show, reduce, className = 'h-36' }: GrowthAreaProps
         animate={{ clipPath: shown }}
         transition={{ duration: 1.3, ease: EASING.cinematic }}
       >
-        <path d={`${VALUE}V${HEIGHT}H0Z`} fill="var(--color-app-blue)" fillOpacity={0.28} />
-        <path d={`M0 ${HEIGHT}L${WIDTH} ${paidTop}V${HEIGHT}Z`} fill="var(--color-app-blue)" />
-        <path d={VALUE} fill="none" stroke="var(--color-app-blue)" strokeWidth={3} vectorEffect="non-scaling-stroke" />
+        <path d={`${VALUE}V${HEIGHT}H0Z`} fill="var(--mark-blue)" fillOpacity={0.28} />
+        <path d={`M0 ${HEIGHT}L${WIDTH} ${paidTop}V${HEIGHT}Z`} fill="var(--mark-blue)" />
+        <path d={VALUE} fill="none" stroke="var(--mark-blue)" strokeWidth={3} vectorEffect="non-scaling-stroke" />
       </motion.svg>
       <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
         {[

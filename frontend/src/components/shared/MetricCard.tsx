@@ -6,7 +6,7 @@ import type { LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { DURATION, EASING, TAP_FEEDBACK } from '@/constants/animations'
-import { colors, cssVar, type MetricColor } from '@/constants/colors'
+import { colors, cssVar, readable, type MetricColor } from '@/constants/colors'
 import { useAnimatedValue } from '@/hooks/useAnimatedValue'
 import { cn } from '@/lib/cn'
 import { useMotionStore } from '@/store/motionStore'
@@ -21,6 +21,8 @@ interface MetricCardProps {
   color?: MetricColor
   isLoading?: boolean
   trend?: ReactNode
+  /** A share or progress bar under the figure, at full strength inside the card's padding. */
+  meter?: ReactNode
   subtitle?: string
   href?: string
   onClick?: () => void
@@ -40,7 +42,7 @@ function getChangePresentation(change: number | undefined, invertChange?: boolea
   const isGood = invertChange ? !isPositive : isPositive
 
   return {
-    changeColor: isGood ? colors.app.green : colors.app.red,
+    changeColor: isGood ? colors.appText.green : colors.appText.red,
     ChangeIcon: isPositive ? ArrowUpRight : ArrowDownRight,
   }
 }
@@ -55,6 +57,7 @@ export default function MetricCard({
   color = 'blue',
   isLoading,
   trend,
+  meter,
   subtitle,
   href,
   onClick,
@@ -107,7 +110,7 @@ export default function MetricCard({
           <span
             aria-hidden="true"
             className="float-right ml-2 flex size-8 items-center justify-center rounded-full"
-            style={{ color: tint, backgroundColor: `color-mix(in srgb, ${tint} 14%, transparent)` }}
+            style={{ color: readable(tint), backgroundColor: `color-mix(in srgb, ${tint} 14%, transparent)` }}
           >
             <Icon className="size-4" />
           </span>
@@ -153,6 +156,7 @@ export default function MetricCard({
             </div>
           )}
         </div>
+        {meter && <div className="mt-auto pt-1">{meter}</div>}
         {/* Its own row, so the line never runs through the text or the badge. */}
         {trend && <div className="pointer-events-none -mx-panel -mb-panel mt-auto opacity-60">{trend}</div>}
       </div>

@@ -123,7 +123,7 @@ export default function MonthlyTrendPanel({
           </h3>
           <dl className="mt-3">
             <dt className="text-xs text-muted-foreground">Peak month</dt>
-            <dd className="mt-1 break-words text-lg font-semibold tabular-nums" style={{ color }}>
+            <dd className="mt-1 break-words text-lg font-semibold tabular-nums text-foreground">
               {formatCurrency(peak)}
             </dd>
           </dl>

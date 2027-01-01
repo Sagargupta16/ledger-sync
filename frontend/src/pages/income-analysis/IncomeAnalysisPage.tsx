@@ -4,6 +4,7 @@ import AnalyticsTimeFilter from '@/components/shared/AnalyticsTimeFilter'
 import { FilterBanner } from '@/components/shared/FilterBanner'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import PageErrorState from '@/components/shared/PageErrorState'
+import PageNotice from '@/components/shared/PageNotice'
 import PartialPeriodNotice from '@/components/shared/PartialPeriodNotice'
 import { PeriodSettlingBar, PeriodSettlingContent } from '@/components/shared/PeriodSettling'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
@@ -96,11 +97,12 @@ export default function IncomeAnalysisPage() {
           cashbacksTotal={cashbacksTotal}
           cashbackShare={cashbackShare}
         />
-        <p className="text-xs leading-5 text-muted-foreground">
-          {noCompleteMonthBasis ? 'Income average: month so far; growth unavailable.' : `Income average and growth: ${earningsPeriodLabel}.`}
-          {' '}{earningStart.date ? `Employment start: ${formatDate(earningStart.date)}, ${earningStart.source === 'saved' ? 'from your settings' : 'from your first salary or freelance entry'}.` : 'Employment start unconfirmed.'}
-          {' '}Zero-income months after employment are included.{monthlyTrendData.length > 1 && ' Chart history follows the selected period.'}
-        </p>
+        <PageNotice
+          tone="info"
+          detail={`${earningStart.date ? `Employment start: ${formatDate(earningStart.date)}, ${earningStart.source === 'saved' ? 'from your settings' : 'from your first salary or freelance entry'}.` : 'Employment start unconfirmed.'} Zero-income months after employment are included.${monthlyTrendData.length > 1 ? ' Chart history follows the selected period.' : ''}`}
+        >
+          {noCompleteMonthBasis ? 'Income average: month so far; growth unavailable' : `Income average and growth: ${earningsPeriodLabel}`}
+        </PageNotice>
         <IncomeTrendSection
           data={monthlyTrendData}
           monthSoFar={monthSoFar}

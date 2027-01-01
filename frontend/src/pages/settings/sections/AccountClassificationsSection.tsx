@@ -48,7 +48,7 @@ export default function AccountClassificationsSection({
       {/* Unassigned accounts highlight */}
       {unclassifiedAccounts.length > 0 && (
         <div className="rounded-lg border border-app-yellow/30 bg-app-yellow/10 p-4">
-          <p className="mb-1 text-sm font-medium text-warning-text">
+          <p className="mb-1 text-sm font-medium text-app-yellow">
             {unclassifiedAccounts.length}{' '}Unassigned Account{unclassifiedAccounts.length !== 1 && 's'}
           </p>
           <p className="text-xs text-muted-foreground mb-3">

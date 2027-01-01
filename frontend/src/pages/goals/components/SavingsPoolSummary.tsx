@@ -19,11 +19,13 @@ export default function SavingsPoolSummary({
   netSavings,
   totalAllocated,
   goals,
+  achieved,
   effectiveAmounts,
 }: Readonly<{
   netSavings: number
   totalAllocated: number
   goals: FinancialGoal[]
+  achieved: number
   effectiveAmounts: Record<number, number>
 }>) {
   const unallocated = netSavings - totalAllocated
@@ -60,7 +62,10 @@ export default function SavingsPoolSummary({
       animate={{ opacity: 1, y: 0 }}
       className="ledger-panel ink-surface p-panel"
     >
-      <h3 className="mb-4 text-panel-title text-foreground">Savings Pool</h3>
+      <div className="mb-4 flex items-baseline justify-between gap-3">
+        <h3 className="text-panel-title text-foreground">Savings Pool</h3>
+        <p className="text-xs tabular-nums text-muted-foreground">{achieved} of {goals.length} goals achieved</p>
+      </div>
 
       <div className="mb-4 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-4">
         <div className="min-w-0">

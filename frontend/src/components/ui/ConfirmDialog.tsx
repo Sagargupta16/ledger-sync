@@ -109,7 +109,7 @@ function ConfirmDialogContent({
 
   const warningClasses =
     variant === 'warning'
-      ? 'border-app-orange bg-app-orange/90 text-on-orange hover:border-app-orange hover:bg-app-orange'
+      ? 'border-app-orange bg-app-orange/90 text-on-warning hover:border-app-orange hover:bg-app-orange'
       : undefined
 
   return (

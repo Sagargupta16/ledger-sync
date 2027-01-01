@@ -119,7 +119,7 @@ export function GoalsArt({ show, reduce }: ArtProps) {
         <motion.path
           d={ARC}
           fill="none"
-          stroke="var(--color-app-purple)"
+          stroke="var(--mark-purple)"
           strokeWidth={22}
           strokeLinecap="round"
           initial={reduce ? false : { pathLength: 0 }}

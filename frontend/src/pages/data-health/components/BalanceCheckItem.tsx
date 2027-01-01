@@ -72,7 +72,7 @@ export default function BalanceCheckItem({ check, tolerance, today, actions }: B
             </p>
           )}
           {looksSignFlipped(check, tolerance) && (
-            <p className="text-xs text-warning-text">
+            <p className="text-xs text-app-yellow">
               The two agree with the sign flipped. Edit the check and switch Owed on or off.
             </p>
           )}

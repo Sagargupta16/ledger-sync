@@ -1,10 +1,10 @@
 import { motion } from 'motion/react'
-import { CalendarClock, CreditCard, Info, Landmark, Receipt, Wallet } from 'lucide-react'
+import { CreditCard } from 'lucide-react'
 
 import EmptyState from '@/components/shared/EmptyState'
 import ErrorState from '@/components/shared/ErrorState'
 import { PanelSkeleton } from '@/components/shared/LoadingSkeleton'
-import MetricCard from '@/components/shared/MetricCard'
+import PageNotice from '@/components/shared/PageNotice'
 import { ROUTES } from '@/constants'
 import { SCROLL_FADE_UP } from '@/constants/animations'
 import { useCardCycles } from '@/hooks/api/useCardCycles'
@@ -41,11 +41,9 @@ function payingLine(paying: CardCyclesResponse['paying_accounts']): string {
 
 function Header({ subtitle }: Readonly<{ subtitle: string }>) {
   return (
-    <div className="flex items-center gap-3">
-      <div className="min-w-0">
-        <h3 className="text-panel-title text-foreground">{TITLE}</h3>
-        <p className="text-xs text-muted-foreground">{subtitle}</p>
-      </div>
+    <div className="min-w-0">
+      <h3 className="text-panel-title text-foreground">{TITLE}</h3>
+      <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p>
     </div>
   )
 }
@@ -53,16 +51,9 @@ function Header({ subtitle }: Readonly<{ subtitle: string }>) {
 function Notes({ notes }: Readonly<{ notes: readonly string[] }>) {
   if (notes.length === 0) return null
   return (
-    <output className="flex items-start gap-2.5 border-l-2 border-app-blue bg-app-blue/10 px-3 py-2.5 text-sm">
-      <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-app-blue" />
-      <span className="min-w-0 space-y-1 text-foreground">
-        {notes.map((note) => (
-          <span key={note} className="block">
-            {note}
-          </span>
-        ))}
-      </span>
-    </output>
+    <div className="space-y-2">
+      {notes.map((note) => <PageNotice key={note} tone="info">{note}</PageNotice>)}
+    </div>
   )
 }
 
@@ -84,6 +75,16 @@ function MissingCardDays({ count }: Readonly<{ count: number }>) {
   )
 }
 
+function Figure({ label, value, note, alert = false }: Readonly<{ label: string; value: string; note: string; alert?: boolean }>) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className={`ledger-figure mt-1 text-lg font-semibold tracking-tight [overflow-wrap:anywhere] ${alert ? 'text-app-red' : 'text-foreground'}`}>{value}</dd>
+      <dd className="mt-1 text-pretty text-xs leading-5 text-text-tertiary">{note}</dd>
+    </div>
+  )
+}
+
 function KpiGrid({ data }: Readonly<{ data: CardCyclesResponse }>) {
   const summary = summarizeCardCycles(data)
   const { next, cashAfterDues } = summary
@@ -92,36 +93,31 @@ function KpiGrid({ data }: Readonly<{ data: CardCyclesResponse }>) {
       ? `${summary.overdueCount} overdue, ${summary.unpaidCount} unpaid in all`
       : `${summary.unpaidCount} of ${countLabel(data.cards.length)} unpaid`
   return (
-    <div className="grid grid-cols-2 gap-tile lg:grid-cols-4">
-      <MetricCard
-        title="Due on statements"
+    <dl className="grid grid-cols-2 gap-tile lg:grid-cols-4">
+      <Figure
+        label="Due on statements"
         value={formatCurrency(summary.dueTotal)}
-        subtitle={summary.unpaidCount > 0 ? unpaidLine : 'Every statement is paid'}
-        icon={Receipt}
-        color={summary.overdueCount > 0 ? 'red' : 'purple'}
+        note={summary.unpaidCount > 0 ? unpaidLine : 'Every statement is paid'}
+        alert={summary.overdueCount > 0}
       />
-      <MetricCard
-        title="Unbilled so far"
+      <Figure
+        label="Unbilled so far"
         value={formatCurrency(summary.unbilledTotal)}
-        subtitle="Open cycles, billed at the next statement"
-        icon={Wallet}
-        color="blue"
+        note="Open cycles, billed at the next statement"
       />
-      <MetricCard
-        title="Next due"
+      <Figure
+        label="Next due"
         value={next ? dueInLabel(next.days) : 'Nothing due'}
-        subtitle={nextLine(next)}
-        icon={CalendarClock}
-        color={next && next.days < 0 ? 'red' : 'orange'}
+        note={nextLine(next)}
+        alert={next !== null && next.days < 0}
       />
-      <MetricCard
-        title="Cash after dues"
+      <Figure
+        label="Cash after dues"
         value={cashAfterDues === null ? 'Not set' : formatCurrency(cashAfterDues)}
-        subtitle={payingLine(data.paying_accounts)}
-        icon={Landmark}
-        color={cashAfterDues !== null && cashAfterDues < 0 ? 'red' : 'green'}
+        note={payingLine(data.paying_accounts)}
+        alert={cashAfterDues !== null && cashAfterDues < 0}
       />
-    </div>
+    </dl>
   )
 }
 

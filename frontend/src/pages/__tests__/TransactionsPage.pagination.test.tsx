@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
@@ -13,7 +14,7 @@ const { mockGet } = vi.hoisted(() => ({
 vi.mock('@/services/api/client', () => ({ apiClient: { get: mockGet } }))
 vi.mock('@/components/transactions/TransactionFilters', () => ({ default: () => null }))
 vi.mock('@/components/transactions/SavedViewsMenu', () => ({ default: () => null }))
-vi.mock('@/components/transactions/TransactionTable', () => ({ default: () => <div>Ledger rows</div> }))
+vi.mock('@/components/transactions/TransactionTable', () => ({ default: ({ footer }: { footer: ReactNode }) => <div>Ledger rows{footer}</div> }))
 
 afterEach(cleanup)
 

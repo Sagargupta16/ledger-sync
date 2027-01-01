@@ -1,3 +1,4 @@
+import { readable } from '@/constants/colors'
 import { formatCurrency, formatPercent } from '@/lib/formatters'
 import type { SpendingBucket, SpendingRuleBucket, SpendingRuleCategoryRow } from '@/services/api/analyticsV2'
 
@@ -45,7 +46,7 @@ export function BucketCard({ bucket, figures, rows, months, hasIncome }: Props) 
           </div>
           <span
             className="grid size-8 shrink-0 place-items-center rounded-full"
-            style={{ color: fill, backgroundColor: `color-mix(in srgb, ${fill} 14%, transparent)` }}
+            style={{ color: readable(fill), backgroundColor: `color-mix(in srgb, ${fill} 14%, transparent)` }}
             aria-hidden="true"
           >
             <Icon className="size-4" />

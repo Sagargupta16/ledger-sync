@@ -4,6 +4,7 @@ import { CreditCardHealth } from '@/components/analytics'
 import AnalyticsTimeFilter from '@/components/shared/AnalyticsTimeFilter'
 import MetricCard from '@/components/shared/MetricCard'
 import PartialPeriodNotice from '@/components/shared/PartialPeriodNotice'
+import ProgressBar from '@/components/shared/ProgressBar'
 import Sparkline from '@/components/shared/Sparkline'
 import { colors, rawColors } from '@/constants/colors'
 import { PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
@@ -112,6 +113,7 @@ export default function NetWorthPage() {
           icon={PiggyBank}
           color="green"
           subtitle={assetAccountSubtitle}
+          meter={m.totalAssets > 0 && <ProgressBar value={m.netWorth} max={m.totalAssets} color={colors.app.green} ariaLabel="Share of assets owned outright" />}
           isLoading={m.isLoading}
         />
         <MetricCard
@@ -120,6 +122,7 @@ export default function NetWorthPage() {
           icon={CreditCard}
           color="red"
           subtitle={liabilityAccountSubtitle}
+          meter={m.totalAssets > 0 && <ProgressBar value={m.totalLiabilities} max={m.totalAssets} color={colors.app.red} ariaLabel="Liabilities as a share of assets" />}
           isLoading={m.isLoading}
         />
       </div>

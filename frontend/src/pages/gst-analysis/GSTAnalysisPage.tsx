@@ -1,9 +1,10 @@
-import { Info, Landmark } from 'lucide-react'
+import { Landmark } from 'lucide-react'
 import { motion } from 'motion/react'
 
 import EmptyState from '@/components/shared/EmptyState'
 import LoadingSkeleton from '@/components/shared/LoadingSkeleton'
 import PageErrorState from '@/components/shared/PageErrorState'
+import PageNotice from '@/components/shared/PageNotice'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
 import { HeaderLink, PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
 import { ROUTES } from '@/constants'
@@ -65,17 +66,12 @@ export default function GSTAnalysisPage() {
     <HeaderLink to={ROUTES.TAX_PLANNING} icon={Landmark} label="View Income Tax" title="View Income Tax planning" phoneOnly />
   )
   const disclaimer = (
-    <details className="rounded-lg border border-app-orange/20 bg-app-orange/5 text-sm text-muted-foreground">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)]">
-        <Info className="size-4 shrink-0 text-app-orange" aria-hidden="true" />
-        <strong className="text-foreground">Estimates only, not for filing.</strong>
-        <span className="ml-auto text-xs text-app-orange">How this works</span>
-      </summary>
-      <p className="border-t border-app-orange/15 px-4 py-3 leading-6">
-        Bank statements do not itemize GST, so Ledger Sync applies typical category slab rates
-        to inclusive-of-tax spending. Use these figures for awareness of indirect tax paid.
-      </p>
-    </details>
+    <PageNotice
+      tone="warning"
+      detail="Bank statements do not itemize GST, so Ledger Sync applies typical category slab rates to inclusive-of-tax spending. Use these figures for awareness of indirect tax paid."
+    >
+      <strong className="font-medium">Estimates only, not for filing</strong>
+    </PageNotice>
   )
 
   if (analysis.isError) {

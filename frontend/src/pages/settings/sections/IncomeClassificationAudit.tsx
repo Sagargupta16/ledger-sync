@@ -42,7 +42,7 @@ export default function IncomeClassificationAudit({
         <div className="rounded-lg border border-app-yellow/30 bg-app-yellow/10 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="flex items-center gap-1.5 text-sm font-medium text-warning-text">
+              <p className="flex items-center gap-1.5 text-sm font-medium text-app-yellow">
                 <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {audit.unclassified.length}{' '}unclassified income{' '}
                 {audit.unclassified.length === 1 ? 'category' : 'categories'}

@@ -12,11 +12,15 @@ A new look for the whole app: floating navigation, rounded panels, one set of ga
 
 ### Added
 
-- **A floating icon rail on desktop.** The sidebar is a slim dark rail. Each group opens a panel with its pages, and **Show names** brings back the full sidebar with labels. The choice is remembered on the device. Phones get a floating bottom bar with the same four entries.
-- **A page strip above every page on desktop.** It lists the other pages of the group you are in, with their alert counts, so moving between them is one click. Search, Ask AI and notifications float beside it.
+- **A side nav that fits the window.** From 1440px wide the sidebar names every page, in groups that fold, with search, Ask AI and notifications in it. On a smaller window it is a slim rail whose groups open a panel with their pages. Either can be switched by hand, and each size remembers its own choice. Phones get a floating bottom bar with the same four entries.
+- **A page strip above every page while the rail shows.** It lists the other pages of the group you are in, with their alert counts, so moving between them is one click. Search, Ask AI and notifications float beside it.
 
 ### Changed
 
+- **The colours are regraded.** Each of the nine hues now has a strong tone for bars, lines and buttons and a darker or lighter one for words, so charts are vivid and text keeps a contrast of at least 4.5 to 1 in both themes. Chart colours are ordered so that neighbours stay apart for colour-blind readers, and every grey leans the same blue.
+- **Page notices are one line.** The month in progress, cost-basis and estimate banners are small pills that open to their explanation.
+- **Lists are lists.** Recurring items share one card per group instead of a card each, Expense and Income categories are plain rows, and the Transactions pager sits on its table. Top merchants are ranked bars in one colour.
+- **One scale per chart.** Tax per year and Monthly Investment P&L no longer draw a running total against a second axis. The total is a figure, with its own small line on Returns.
 - **One period filter.** All time, FY, Year and Month are one control. The chosen one holds the arrows for the previous and next period and a list to jump to any of them. Income Tax, GST, Foreign Assets, Bill Calendar and both sides of Comparison use the same arrows, and GST, Foreign Assets and Comparison the same list. On wide screens the filter shares the title's row, and it stays in reach while the page scrolls.
 - **Filters are buttons, not dropdowns, on Anomaly Review.** Severity is a switch and every type with findings is a chip with its count. On Transactions the search, Smart search, Views and Filters share one row.
 - **Cards show their numbers in a form that fits them.** Budgets, asset mix, the budget rule and where income went are split bars. Expense Analysis opens its categories as a heatmap with a switch to lines. Comparison sets both periods side by side in every tile and joins them in every category row. Net Worth climbs its milestones as steps, Returns is a waterfall, Trends & Forecasts shows the savings rate as bars, and Income Tax compares the regimes as bars and lists the filing dates on a timeline. Anomalies say how many times the usual amount they are.
@@ -27,6 +31,7 @@ A new look for the whole app: floating navigation, rounded panels, one set of ga
 ### Removed
 
 - **Cards that repeated another card**: the overview and mirrored bars on Comparison, the totals strip on Projections and the 80/20 bar chart on Merchant Intelligence, whose point is now marked on the payee curve.
+- **Code nothing used**: three first-version analytics reads with their demo data, and unused helpers, colour tokens and styles.
 
 ### Fixed
 
@@ -47,7 +52,7 @@ A new look for the whole app: floating navigation, rounded panels, one set of ga
 - **Phone tables** that scroll in a box on desktop show 10 rows plus **Show all**. The GST category table does the same.
 - **Recurring**: transfers are left out of the headline and named beside it, income cards lose the Not a bill button, and form errors show under their fields.
 - **Bill Calendar**: the day panel scrolls into view, and the next-bill tile says how many more fall on that day.
-- **Anomaly Review**: **Tune detection** opens the panel on the page.
+- **Anomaly Review**: **Tune detection** opens and closes the panel on the page, which no longer takes room above the findings.
 - **Settings**: accounts with a zero balance are listed, anomaly thresholds can be typed, the Advanced section is now **Anomalies and Accounts**, and the floating Save bar shows only once the header button is out of view.
 - **Income Tax**: old section numbers are marked as old from Tax Year 2026-27, a deduction over its limit says how much is counted, and amounts use ₹.
 - **Foreign Assets**: once the FAST-DS 2026 deadline has passed, its card sits collapsed at the bottom, marked Closed.

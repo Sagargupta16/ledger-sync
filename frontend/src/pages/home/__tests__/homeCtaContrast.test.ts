@@ -53,7 +53,7 @@ describe('home CTA contrast', () => {
   ])('keeps %s-theme primary CTA text AA compliant by default and on hover', (_, theme) => {
     const foreground = token(theme, '--color-primary-foreground')
     const backgrounds = [
-      token(theme, '--color-app-blue'),
+      token(theme, '--mark-blue'),
       token(theme, '--color-app-blue-vibrant'),
     ]
 

@@ -2,6 +2,7 @@ import { CashFlowForecast } from '@/components/analytics'
 import AnalyticsTimeFilter from '@/components/shared/AnalyticsTimeFilter'
 import PageErrorState from '@/components/shared/PageErrorState'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
+import PageNotice from '@/components/shared/PageNotice'
 import PartialPeriodNotice from '@/components/shared/PartialPeriodNotice'
 import { PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
 import { rollingAvgCaption } from '@/lib/chartUtils'
@@ -60,12 +61,16 @@ export default function TrendsForecastsPage() {
 
       <TrendSummaryGrid metrics={trends.metrics} isLoading={trends.isLoading} />
       {!trends.isLoading && trends.monthlyTrendWithAvg.length > 0 && (
-        <p className="ledger-panel px-panel py-3 text-xs leading-relaxed text-text-tertiary">
-          Averages: {trends.earningsPeriodLabel}.{' '}
-          {employmentStart(trends.earningStart)}{' '}
-          Zero-income months after employment are included. Chart history follows the selected period.{' '}
-          {rollingAvgCaption(trends.rollingAvgPointCount, trends.rollingAvgMonths)}
-        </p>
+        <PageNotice
+          tone="info"
+          detail={[
+            employmentStart(trends.earningStart),
+            'Zero-income months after employment are included. Chart history follows the selected period.',
+            rollingAvgCaption(trends.rollingAvgPointCount, trends.rollingAvgMonths),
+          ].filter(Boolean).join(' ')}
+        >
+          Averages: {trends.earningsPeriodLabel}
+        </PageNotice>
       )}
       <MonthlyTrendSection
         isLoading={trends.isLoading}

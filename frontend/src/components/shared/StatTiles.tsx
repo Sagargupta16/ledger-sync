@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
 
 import { DURATION, EASING } from '@/constants/animations'
+import { readable } from '@/constants/colors'
 import { cn } from '@/lib/cn'
 import { useMotionStore } from '@/store/motionStore'
 
@@ -62,7 +63,7 @@ export function StatTile({
           <span
             aria-hidden="true"
             className="grid size-8 shrink-0 place-items-center rounded-full [&>svg]:size-4"
-            style={{ color, backgroundColor: `color-mix(in srgb, ${color} 14%, transparent)` }}
+            style={{ color: readable(color), backgroundColor: `color-mix(in srgb, ${color} 14%, transparent)` }}
           >
             {icon}
           </span>

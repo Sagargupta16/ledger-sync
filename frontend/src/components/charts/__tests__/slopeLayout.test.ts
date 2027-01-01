@@ -130,13 +130,13 @@ describe('slopeItems', () => {
   it('orders items by end value and colours spending rises as expenses', () => {
     const items = slopeItems(DATA, 'spending', rupees)
     expect(items.map((item) => item.key)).toEqual(['food', 'rent', 'fuel'])
-    expect(items.map((item) => item.color)).toEqual(['var(--color-expense)', 'var(--color-income)', 'var(--chart-neutral)'])
+    expect(items.map((item) => item.color)).toEqual(['var(--mark-red)', 'var(--mark-green)', 'var(--chart-neutral)'])
     expect(items.map((item) => item.change)).toEqual(['+₹50.00 (+25.0%)', '-₹200.00 (-66.7%)', 'no change'])
     expect(items.map((item) => item.rank.move)).toEqual([1, -1, 0])
   })
 
   it('flips the colours for income and plots a missing value as zero', () => {
-    expect(slopeItems(DATA, 'income', rupees).map((item) => item.color).slice(0, 2)).toEqual(['var(--color-income)', 'var(--color-expense)'])
+    expect(slopeItems(DATA, 'income', rupees).map((item) => item.color).slice(0, 2)).toEqual(['var(--mark-green)', 'var(--mark-red)'])
     const [item] = slopeItems([{ key: 'new', label: 'New', start: Number.NaN, end: 100 }], 'spending', rupees)
     expect([item.start, item.change]).toEqual([0, '+₹100.00'])
   })

@@ -111,7 +111,7 @@ export default function SettingsPage() {
           action={
             <div className="flex flex-wrap items-center gap-3">
               {s.hasChanges && !isPending && (
-                <span className="flex items-center gap-1.5 text-sm text-warning-text">
+                <span className="flex items-center gap-1.5 text-sm text-app-yellow">
                   <span className="w-2 h-2 rounded-full bg-app-yellow animate-pulse" /> Unsaved
                 </span>
               )}

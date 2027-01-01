@@ -50,7 +50,7 @@ export function RecurringEditForm({
   }
 
   return (
-    <div role="group" aria-label={`Edit ${item.name}`} onKeyDown={cancelOnEscape} className="ledger-panel space-y-3 border-app-blue/30 p-panel">
+    <div role="group" aria-label={`Edit ${item.name}`} onKeyDown={cancelOnEscape} className="space-y-3 bg-[var(--overlay-2)] p-panel">
       <div className="grid grid-cols-1 gap-tile sm:grid-cols-3">
         <div className="sm:col-span-2">
           <Input

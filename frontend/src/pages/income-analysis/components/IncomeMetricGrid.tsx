@@ -1,5 +1,6 @@
 import { Activity, BadgePercent, Briefcase, TrendingUp } from 'lucide-react'
 
+import ProgressBar from '@/components/shared/ProgressBar'
 import Sparkline from '@/components/shared/Sparkline'
 import { StatTile, StatTiles } from '@/components/shared/StatTiles'
 import { colors, rawColors } from '@/constants/colors'
@@ -52,7 +53,9 @@ export default function IncomeMetricGrid({
         note={primaryShare > 0 ? `${formatPercent(primaryShare)} of income` : undefined}
         icon={<Briefcase />}
         color={colors.app.blue}
-      />
+      >
+        {primaryShare > 0 && <ProgressBar value={primaryShare} color={colors.app.blue} />}
+      </StatTile>
       <StatTile
         index={2}
         label="Growth Rate"
@@ -79,7 +82,9 @@ export default function IncomeMetricGrid({
         note={cashbacksTotal > 0 ? `${formatPercent(cashbackShare)} of income` : undefined}
         icon={<BadgePercent />}
         color={colors.app.teal}
-      />
+      >
+        {cashbacksTotal > 0 && <ProgressBar value={cashbackShare} color={colors.app.teal} />}
+      </StatTile>
     </StatTiles>
   )
 }

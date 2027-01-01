@@ -156,12 +156,12 @@ describe('goal projection presentation', () => {
   })
 
   it.each([
-    [TARGET_AMOUNT, null, 'achieved', 'Achieved', colors.app.green, null],
-    [0, 0, 'no_data', 'No savings data', colors.app.yellow, null],
-    [0, 240_000, 'on_track', 'On Track', colors.app.green, 1],
-    [0, 120_000, 'on_track', 'On Track', colors.app.green, 0],
-    [0, 30_000, 'slightly_behind', 'Slightly Behind', colors.app.yellow, -3],
-    [0, 24_000, 'behind', 'Behind', colors.app.red, -4],
+    [TARGET_AMOUNT, null, 'achieved', 'Achieved', colors.appText.green, null],
+    [0, 0, 'no_data', 'No savings data', colors.appText.yellow, null],
+    [0, 240_000, 'on_track', 'On Track', colors.appText.green, 1],
+    [0, 120_000, 'on_track', 'On Track', colors.appText.green, 0],
+    [0, 30_000, 'slightly_behind', 'Slightly Behind', colors.appText.yellow, -3],
+    [0, 24_000, 'behind', 'Behind', colors.appText.red, -4],
   ] as const)('preserves status and presentation with %s saved and %s monthly', (
     currentAmount, savings, status, statusLabel, statusColor, monthsDelta,
   ) => {

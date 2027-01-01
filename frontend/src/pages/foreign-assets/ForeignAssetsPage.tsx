@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import EmptyState from '@/components/shared/EmptyState'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import PageErrorState from '@/components/shared/PageErrorState'
+import PageNotice from '@/components/shared/PageNotice'
 import { Button, HeaderLink, PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
 import { ROUTES } from '@/constants'
 
@@ -55,7 +56,7 @@ export default function ForeignAssetsPage() {
       <PageHeader title={TITLE} subtitle={SUBTITLE} action={settingsLink} />
 
       {model.hasLots && (
-        <StickyToolbar label="Schedule FA year and export" className="flex flex-wrap items-center gap-3">
+        <StickyToolbar inline label="Schedule FA year and export" className="flex flex-wrap items-center gap-3">
           <YearPicker
             years={model.years}
             year={model.year}
@@ -97,15 +98,15 @@ export default function ForeignAssetsPage() {
 
       {model.hasLots && lots.data && (
         <div className="space-y-tile">
-          <div className="space-y-2 border-b border-[var(--hairline-1)] pb-4">
-            <p className="text-xs leading-5 text-muted-foreground">
-              Schedule FA covers the calendar year (1 Jan to 31 Dec), not the financial year. For AY
-              2026-27 that is 2025, under the Income-tax Act 1961. {COMPUTATION_NOTE}
-            </p>
-            {lots.data.warnings.map((warning, index) => (
-              <p key={`${index}-${warning}`} className="text-xs text-app-orange">{warning}</p>
-            ))}
-          </div>
+          <PageNotice
+            tone="info"
+            detail={`For AY 2026-27 that is 2025, under the Income-tax Act 1961. ${COMPUTATION_NOTE}`}
+          >
+            Schedule FA covers the calendar year (1 Jan to 31 Dec), not the financial year
+          </PageNotice>
+          {lots.data.warnings.map((warning, index) => (
+            <PageNotice key={`${index}-${warning}`} tone="warning">{warning}</PageNotice>
+          ))}
           {fastDsOpen && <FastDsCard query={fastDs} />}
           <ScheduleFaSection query={schedule} year={model.year} />
           <LotLedgerTable lots={lots.data.lots} />

@@ -24,16 +24,16 @@ export default function GSTRateMix({ totalGST, taxableSlabs }: Props) {
       </p>
       <SplitBar
         className="mt-5"
-        height={48}
+        height={96}
         parts={taxableSlabs.map((slab) => ({
           label: `${slab.slab}%`,
           value: slab.gstAmount,
           fill: gstSlabCssColor(slab.slab),
         }))}
       />
-      <ul aria-label="GST by tax rate" className="mt-3 flex grow flex-col divide-y divide-border/60">
+      <ul aria-label="GST by tax rate" className="mt-4 flex grow flex-col divide-y divide-border/60">
         {taxableSlabs.map((slab) => (
-          <li key={slab.slab} className="flex grow items-center gap-3 py-3">
+          <li key={slab.slab} className="flex items-center gap-3 py-3">
             <span aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ backgroundColor: gstSlabCssColor(slab.slab) }} />
             <span className="text-sm font-medium tabular-nums text-foreground">{slab.slab}% slab</span>
             <span className="ml-auto text-xs tabular-nums text-muted-foreground">

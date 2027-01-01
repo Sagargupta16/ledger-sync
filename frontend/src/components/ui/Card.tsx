@@ -1,7 +1,7 @@
 import { memo, type ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { DURATION, fadeUpWithDelay } from '@/constants/animations'
-import { colors } from '@/constants/colors'
+import { colors, readable } from '@/constants/colors'
 import { cn } from '@/lib/cn'
 import { useMotionStore } from '@/store/motionStore'
 
@@ -86,7 +86,7 @@ export const StatCard = memo(function StatCard({
   value,
   subtitle,
   icon,
-  iconColor = colors.app.blueVibrant,
+  iconColor = colors.app.blue,
   delay = 0
 }: StatCardProps) {
   return (
@@ -96,7 +96,7 @@ export const StatCard = memo(function StatCard({
           {icon && (
             <div
               className="float-right ml-2 grid size-8 place-items-center rounded-full [&>svg]:size-4"
-              style={{ color: iconColor, backgroundColor: `color-mix(in srgb, ${iconColor} 14%, transparent)` }}
+              style={{ color: readable(iconColor), backgroundColor: `color-mix(in srgb, ${iconColor} 14%, transparent)` }}
             >
               {icon}
             </div>

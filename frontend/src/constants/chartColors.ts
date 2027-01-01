@@ -13,28 +13,13 @@ import { rawColors, onRawColorsRefresh } from './colors'
 // what keeps series colors tracking the active theme.
 const buildChartColors = () => {
   const c = rawColors.app
-  return [
-    // Neighbours differ in hue: no purple beside indigo, no blue beside teal.
-    c.purple, c.teal, c.orange, c.green, c.blue, c.pink,
-    c.yellow, c.indigo, c.red, c.purpleVibrant, c.blueVibrant,
-  ]
+  // The order is measured: neighbours stay apart for red-green and blue-yellow
+  // colour blindness in both themes, and red comes last because it means spending.
+  return [c.blue, c.pink, c.yellow, c.teal, c.orange, c.purple, c.green, c.indigo, c.red]
 }
 
-const buildChartColorsWarm = () => {
-  const c = rawColors.app
-  return [
-    c.red, c.orange, c.yellow, c.green, c.blue, c.purple,
-    c.teal, c.indigo, c.pink, c.purpleVibrant, c.blueVibrant,
-  ]
-}
-
-// Mutable arrays (stable identity for importers) rebuilt in place on theme
-// toggle. Spread-fill is via refreshChartConstants() -> rebuildPalette().
-// Primary chart color palette
+// Mutable array (stable identity for importers), rebuilt in place on theme toggle.
 export const CHART_COLORS: string[] = buildChartColors()
-
-// Alternative palette with warmer tones
-export const CHART_COLORS_WARM: string[] = buildChartColorsWarm()
 
 // Semantic colors for charts. Values resolve from rawColors at module load and
 // are rebuilt in place by refreshChartConstants() on theme toggle, so the keys
@@ -102,7 +87,6 @@ function rebuildPalette(target: string[], next: string[]): void {
 
 function refreshChartConstants(): void {
   rebuildPalette(CHART_COLORS, buildChartColors())
-  rebuildPalette(CHART_COLORS_WARM, buildChartColorsWarm())
 
   SEMANTIC_COLORS.income = rawColors.financial.income
   SEMANTIC_COLORS.expense = rawColors.financial.expense

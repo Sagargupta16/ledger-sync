@@ -239,10 +239,10 @@ export default function ComparisonPage() {
           <div className="flex items-center gap-2 mb-4">
             <h2 className="text-panel-title">Key Insights</h2>
           </div>
-          <div className="space-y-2">
+          <div className="divide-y divide-[var(--hairline-1)]">
             {insights.map((insight, i) => (
-              <motion.div key={insight} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: Math.min(i * 0.015, 0.1), duration: 0.18 }} className="flex items-start gap-3 rounded-lg bg-[var(--overlay-2)] p-3">
-                <div className="w-1.5 h-1.5 rounded-full bg-app-orange mt-1.5 shrink-0" />
+              <motion.div key={insight} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: Math.min(i * 0.015, 0.1), duration: 0.18 }} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
+                <div className="w-1.5 h-1.5 rounded-full bg-app-blue mt-1.5 shrink-0" />
                 <p className="text-sm text-foreground">{insight}</p>
               </motion.div>
             ))}

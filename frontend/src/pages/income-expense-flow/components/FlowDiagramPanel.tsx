@@ -95,7 +95,7 @@ function legendItems(drawn: ReadonlySet<string>) {
   const optional = (id: string, key: string, label: string, color: string) => (drawn.has(id) ? [{ key, label, color }] : [])
   return [
     { key: 'income', label: 'Income sources', color: colors.app.green },
-    { key: 'pool', label: 'Income total', color: colors.app.indigoVibrant },
+    { key: 'pool', label: 'Income total', color: colors.app.indigo },
     ...optional(OVERVIEW_NODE.savings, 'savings', 'Savings', colors.app.purple),
     ...optional(OVERVIEW_NODE.expenses, 'expense', 'Expenses', colors.app.red),
     ...optional(OVERVIEW_NODE.tax, 'tax', 'Tax', colors.app.orange),

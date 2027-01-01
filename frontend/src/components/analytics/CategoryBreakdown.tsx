@@ -171,14 +171,17 @@ export default function CategoryBreakdown({
         </p>
       </div>
 
-      <SplitBar
-        className="mb-4"
-        parts={categories.map((cat) => ({ label: cat.name, value: cat.total, fill: cat.color }))}
-        ariaLabel={`${headerTitle} by share: ${categories.map((cat) => `${cat.name} ${formatPercent(cat.percent)}`).join(', ')}`}
-      />
+      {/* Expense Analysis draws the same shares as a map right above this list. */}
+      {transactionType === 'income' && (
+        <SplitBar
+          className="mb-4"
+          parts={categories.map((cat) => ({ label: cat.name, value: cat.total, fill: cat.color }))}
+          ariaLabel={`${headerTitle} by share: ${categories.map((cat) => `${cat.name} ${formatPercent(cat.percent)}`).join(', ')}`}
+        />
+      )}
 
       {/* Category rows */}
-      <div className="space-y-1.5">
+      <div className="space-y-1">
         {categories.map((cat, index) => (
           <Fragment key={cat.name}>
             <CategoryBreakdownRow

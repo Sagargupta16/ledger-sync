@@ -5,6 +5,7 @@ import { colors } from '@/constants/colors'
 import EmptyState from '@/components/shared/EmptyState'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import PageErrorState from '@/components/shared/PageErrorState'
+import PageNotice from '@/components/shared/PageNotice'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
 import { useAuthStore } from '@/store/authStore'
 import { useDemoStore } from '@/store/demoStore'
@@ -24,7 +25,7 @@ const DEFAULT_PROJECTION = {
   monthsToComplete: null,
   status: 'no_data' as const,
   statusLabel: 'No data',
-  statusColor: colors.app.yellow,
+  statusColor: colors.appText.yellow,
   monthsDelta: null,
 }
 
@@ -78,13 +79,9 @@ function GoalsContent() {
       {state.refreshFailed && <RefreshFailedNotice onRetry={state.retry} />}
 
       {state.isDemoMode && (
-        <output
-          aria-live="polite"
-          aria-atomic="true"
-          className="block rounded-lg border border-app-blue/20 bg-[color-mix(in_srgb,var(--color-app-blue)_6%,var(--color-card))] px-4 py-3 text-sm text-text-secondary"
-        >
-          Try creating, editing, or deleting a goal. Demo changes are temporary and reset when you leave this page or reload.
-        </output>
+        <PageNotice tone="info">
+          Try creating, editing or deleting a goal. Demo changes reset when you leave or reload.
+        </PageNotice>
       )}
 
       {!state.isDemoMode && (
@@ -95,36 +92,12 @@ function GoalsContent() {
         />
       )}
 
-      {/* Achieved goals over an empty track (reuses summary counts) */}
-      {state.summary.total > 0 && (
-        <div
-          className="flex items-center gap-3"
-          role="img"
-          aria-label={`${state.summary.achieved} of ${state.summary.total} goals achieved`}
-        >
-          <div className="flex-1 h-2 rounded-full overflow-hidden bg-[var(--overlay-5)]">
-            {state.summary.achieved > 0 && (
-              <div
-                className="h-full rounded-full"
-                style={{
-                  width: `${(state.summary.achieved / state.summary.total) * 100}%`,
-                  backgroundColor: colors.app.green,
-                }}
-                title={`Achieved: ${state.summary.achieved}`}
-              />
-            )}
-          </div>
-          <span className="text-xs font-medium text-text-secondary whitespace-nowrap">
-            {state.summary.achieved} of {state.summary.total} achieved
-          </span>
-        </div>
-      )}
-
       {!state.totalsLoading && state.totals && state.goals.length > 0 && (
         <SavingsPoolSummary
           netSavings={state.netSavings}
           totalAllocated={state.totalAllocated}
           goals={state.goals}
+          achieved={state.summary.achieved}
           effectiveAmounts={state.effectiveAmounts}
         />
       )}

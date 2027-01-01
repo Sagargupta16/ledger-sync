@@ -27,7 +27,7 @@ export function cellPaint(strength: number): { backgroundColor: string; color: s
   if (strength <= 0) return { backgroundColor: 'var(--overlay-2)', color: 'var(--color-muted-foreground)' }
   const mix = Math.round(LIGHTEST + (DARKEST - LIGHTEST) * Math.min(1, strength))
   return {
-    backgroundColor: `color-mix(in srgb, var(--color-app-blue) ${mix}%, var(--color-surface-1))`,
+    backgroundColor: `color-mix(in srgb, var(--mark-blue) ${mix}%, var(--color-surface-1))`,
     color: strength >= INVERT_FROM ? 'var(--color-surface-1)' : 'var(--color-foreground)',
   }
 }

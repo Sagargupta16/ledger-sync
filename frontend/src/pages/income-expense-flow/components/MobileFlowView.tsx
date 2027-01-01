@@ -3,7 +3,7 @@ import { ArrowDown, ChevronRight } from 'lucide-react'
 
 // CSS var() references, not rawColors: every color here lands in a DOM style,
 // and a var() follows a theme toggle where a resolved hex keeps the old theme.
-import { colors } from '@/constants/colors'
+import { colors, readable } from '@/constants/colors'
 import { formatCurrency, formatPercent } from '@/lib/formatters'
 
 import type { DrillCrumb, FlowEntry, SankeyView } from '../sankeyDrilldown'
@@ -266,7 +266,7 @@ function Section({
         </h4>
         <span
           className="break-words text-sm font-semibold tabular-nums"
-          style={{ color: totalColor }}
+          style={{ color: readable(totalColor, 62) }}
           title={formatCurrency(total)}
         >
           {formatCurrency(total)}
@@ -431,7 +431,7 @@ function SplitCard({
 }>) {
   const content = (
     <>
-      <p className="flex items-center gap-2 text-xs font-medium" style={{ color }}>
+      <p className="flex items-center gap-2 text-xs font-medium" style={{ color: readable(color, 62) }}>
         <span className="size-1.5 rounded-full" style={{ background: color }} aria-hidden="true" />
         {label}
         {onDrill && <ChevronRight className="ml-auto size-3.5" aria-hidden="true" />}

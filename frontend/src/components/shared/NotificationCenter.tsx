@@ -72,7 +72,8 @@ function emptyView(failed: boolean, loading: boolean) {
 // Component
 // ---------------------------------------------------------------------------
 
-export default function NotificationCenter() {
+/** `align` is the side of the bell the panel lines up with. */
+export default function NotificationCenter({ align = 'end' }: Readonly<{ align?: 'start' | 'end' }>) {
   const [isOpen, setIsOpen] = useState(false)
   // AppLayout is keyed by user, so this remounts (and reloads) per identity.
   const storageKey = useAuthStore((state) => dismissedStorageKey(sessionIdentity(state)))
@@ -216,7 +217,8 @@ export default function NotificationCenter() {
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
             className={cn(
-              'absolute right-0 top-full z-50 mt-2 max-h-[70vh] w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-lg',
+              align === 'start' ? 'left-0' : 'right-0',
+              'absolute top-full z-50 mt-2 max-h-[70vh] w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-lg',
               'border border-[var(--hairline-2)] bg-surface-dropdown shadow-[var(--glass-shadow-strong)]',
             )}
           >

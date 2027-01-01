@@ -105,8 +105,8 @@ type SankeyPalette = typeof rawColors.app
 const cycleColor = (palette: SankeyPalette, flow: 'income' | 'expense', i: number): string => {
   const cycle =
     flow === 'income'
-      ? [palette.green, palette.green, palette.greenVibrant, palette.teal, palette.tealVibrant]
-      : [palette.red, palette.redVibrant, palette.pink, palette.pinkVibrant]
+      ? [palette.green, palette.teal, palette.blue]
+      : [palette.red, palette.pink, palette.orange]
   return cycle[i % cycle.length]
 }
 
@@ -232,7 +232,7 @@ function buildParentChildView(
   total: number,
   palette: SankeyPalette,
 ): SankeyView {
-  const parentColor = crumb.flow === 'income' ? palette.greenVibrant : palette.red
+  const parentColor = crumb.flow === 'income' ? palette.green : palette.red
   const parentMeta: SankeyNodeMeta = { value: total, pct: 100, color: parentColor, drill: null }
 
   const nodes: Array<{ name: string }> = []
@@ -330,7 +330,7 @@ export function buildOverviewView(args: {
 
   const totalIncomeIndex = nodes.length
   nodes.push({ name: tdsAtSource > 0 ? 'Gross Income' : 'Total Income' })
-  meta.push({ value: grossIncome, pct: 100, color: palette.indigoVibrant, drill: null })
+  meta.push({ value: grossIncome, pct: 100, color: palette.indigo, drill: null })
 
   // Tax leaves income before anything else -- its own branch, not an expense
   // category, so "Expenses" reads as living costs and "Savings" stays honest.

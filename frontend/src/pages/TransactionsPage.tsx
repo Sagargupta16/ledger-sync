@@ -323,19 +323,15 @@ function TransactionsView() {
               sorting={sorting}
               onSortingChange={setSorting}
               availableTags={availableTags}
-            />
-          </div>
-        )}
-
-        {/* Pagination */}
-        {total > 0 && !smartActive && (
-          <div>
-            <Pagination
-              currentPage={currentPage}
-              totalItems={total}
-              itemsPerPage={itemsPerPage}
-              onPageChange={handlePageChange}
-              onItemsPerPageChange={handleItemsPerPageChange}
+              footer={total > 0 && (
+                <Pagination
+                  currentPage={currentPage}
+                  totalItems={total}
+                  itemsPerPage={itemsPerPage}
+                  onPageChange={handlePageChange}
+                  onItemsPerPageChange={handleItemsPerPageChange}
+                />
+              )}
             />
           </div>
         )}

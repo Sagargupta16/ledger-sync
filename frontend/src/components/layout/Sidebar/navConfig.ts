@@ -165,3 +165,7 @@ export const utilityItems: NavItem[] = [
 
 // Alert-level badge routes (shown with red variant)
 export const ALERT_BADGE_ROUTES: Set<string> = new Set([ROUTES.ANOMALIES, ROUTES.BUDGETS])
+
+/** Alerts waiting on the pages of a group. */
+export const alertCount = (items: readonly NavItem[], counts: Record<string, number>): number =>
+  items.reduce((sum, { path }) => sum + (ALERT_BADGE_ROUTES.has(path) ? counts[path] ?? 0 : 0), 0)

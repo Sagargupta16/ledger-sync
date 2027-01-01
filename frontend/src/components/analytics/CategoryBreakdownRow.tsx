@@ -5,6 +5,7 @@ import ProgressBar from '@/components/shared/ProgressBar'
 import Sparkline from '@/components/shared/Sparkline'
 import { Money } from '@/components/ui'
 import { DISCLOSURE_TRANSITION } from '@/constants/animations'
+import { readable } from '@/constants/colors'
 import { formatPercent } from '@/lib/formatters'
 
 import type { buildCategories } from './categoryBreakdownUtils'
@@ -26,19 +27,19 @@ export default function CategoryBreakdownRow({ category: cat, avgLabel, icon: Ic
 
   return (
     <motion.div layout="position" className="relative">
-      <div className={`flex items-stretch rounded-lg border bg-[var(--overlay-2)] transition-colors duration-150 ${expanded ? 'border-[var(--hairline-2)]' : 'border-border hover:border-[var(--hairline-3)]'}`}>
+      <div className={`-mx-2 flex items-stretch rounded-2xl transition-colors duration-150 ${expanded ? 'bg-[var(--overlay-3)]' : 'hover:bg-[var(--overlay-2)]'}`}>
         <button
           type="button"
           onClick={onToggle}
           disabled={!hasSubcategories}
           aria-expanded={hasSubcategories ? expanded : undefined}
-          className={`group min-h-11 min-w-0 flex-1 rounded-lg px-4 py-3 text-left disabled:opacity-100 ${hasSubcategories ? 'cursor-pointer' : 'cursor-default'}`}
+          className={`group min-h-11 min-w-0 flex-1 rounded-2xl px-2 py-3 text-left disabled:opacity-100 ${hasSubcategories ? 'cursor-pointer' : 'cursor-default'}`}
         >
           <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_1rem] items-center gap-x-3 gap-y-1 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] sm:gap-tile">
             {Icon ? (
               <span
                 className="row-span-2 flex size-8 shrink-0 items-center justify-center rounded-full sm:row-span-1"
-                style={{ backgroundColor: `color-mix(in srgb, ${cat.color} 16%, transparent)`, color: cat.color }}
+                style={{ backgroundColor: `color-mix(in srgb, ${cat.color} 16%, transparent)`, color: readable(cat.color) }}
               >
                 <Icon className="size-4" aria-hidden="true" />
               </span>

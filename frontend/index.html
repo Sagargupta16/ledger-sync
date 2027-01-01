@@ -17,7 +17,7 @@
       }
     </script>
     <meta charset="UTF-8" />
-    <meta name="theme-color" content="#f7f7f5" />
+    <meta name="theme-color" content="#eaf0f9" />
     <meta name="color-scheme" content="light dark" />
     <!-- Apply the saved theme before first paint to avoid a flash of the wrong theme. -->
     <script>
@@ -34,7 +34,7 @@
           document.documentElement.dataset.motion =
             localStorage.getItem('ledger-sync-motion') === 'reduced' ? 'reduced' : 'full';
           // Keep the mobile browser chrome in step with the selected theme.
-          var bar = resolved === 'light' ? '#eaf0f7' : '#0b1012';
+          var bar = resolved === 'light' ? '#eaf0f9' : '#0a0e16';
           var setMeta = function (name, content) {
             var el = document.querySelector('meta[name="' + name + '"]');
             if (el) el.setAttribute('content', content);

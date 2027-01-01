@@ -43,26 +43,12 @@ const CLIENT_SOURCE = import.meta.glob('/src/services/api/analytics.ts', {
  * line: `analytics.py` was being edited while this was written and every line
  * number in it moved, which is exactly how a citation rots into a lie.
  *
- *  - `/api/analytics/kpis` -> `get_kpis` in
- *    `backend/src/ledger_sync/api/analytics.py`
- *  - `/api/analytics/overview` -> `get_overview`, same file
- *  - `/api/analytics/behavior` -> `get_behavior`, same file
- *  - `/api/analytics/trends` -> `get_trends`, same file
- *    (all four declare exactly one param, `time_range`, defaulted to
- *    `TimeRange.ALL_TIME`; none takes a date window)
- *  - `/api/transactions` -> `get_transactions`,
- *    `backend/src/ledger_sync/api/transactions.py:328-336`. Ordering is NOT a
- *    param: line 359 is a hardcoded
- *    `query.order_by(Transaction.date.desc())`. The endpoint that does sort is
- *    `GET /api/transactions/search` (`sort_by` / `sort_order`, same file, lines
- *    501-515), which this client does not call.
+ *  - `/api/analytics/trends` -> `get_trends` in
+ *    `backend/src/ledger_sync/api/analytics.py` (one param, `time_range`,
+ *    defaulted to `TimeRange.ALL_TIME`; no date window)
  */
 const DECLARED_PARAMS: Readonly<Record<string, readonly string[]>> = {
-  '/api/analytics/kpis': ['time_range'],
-  '/api/analytics/overview': ['time_range'],
-  '/api/analytics/behavior': ['time_range'],
   '/api/analytics/trends': ['time_range'],
-  '/api/transactions': ['start_date', 'end_date', 'limit', 'offset'],
 }
 
 interface ClientCall {
@@ -214,26 +200,5 @@ describe('analytics client param contract', () => {
     // A citation for an endpoint the client no longer touches is a claim nothing
     // verifies, which is how the dead chart methods rotted in the first place.
     expect(Object.keys(DECLARED_PARAMS).filter((url) => !called.has(url))).toEqual([])
-  })
-
-  it('asks /api/transactions for nothing but a page size', async () => {
-    // The specific regression: `sort` and `sort_order` here read as a sort
-    // contract the endpoint does not have. Newest-first comes from the handler's
-    // own `order_by(Transaction.date.desc())`.
-    const call = clientCalls(await analyticsClientSource()).find(
-      (c) => c.method === 'getRecentTransactions',
-    )
-
-    expect(call?.url).toBe('/api/transactions')
-    expect(call?.params).toEqual(['limit'])
-  })
-
-  it('types the KPI params as time_range, not a date window', async () => {
-    // `{ start_date, end_date }` type-checked and was dropped on the wire, so a
-    // date-filtered KPI read silently answered with all-time figures.
-    const call = clientCalls(await analyticsClientSource()).find((c) => c.method === 'getKPIs')
-
-    expect(call?.url).toBe('/api/analytics/kpis')
-    expect(call?.params).toEqual(['time_range'])
   })
 })

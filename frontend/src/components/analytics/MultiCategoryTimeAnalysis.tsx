@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { motion } from 'motion/react'
 import { Download } from 'lucide-react'
 import { expenseDailySeriesOptions } from '@/components/analytics/categoryDailySeriesQueries'
-import { CHART_COLORS_WARM } from '@/constants/chartColors'
+import { CHART_COLORS } from '@/constants/chartColors'
 import { usePaletteSnapshot } from '@/hooks/usePaletteSnapshot'
 import { granularityAdverb, type Granularity } from '@/lib/chartPeriodUtils'
 import { buildMonthGrid, buildTrendLines, monthGridRows } from '@/components/analytics/categoryTrendModel'
@@ -33,8 +33,8 @@ export default function MultiCategoryTimeAnalysis({ dateRange }: MultiCategoryTi
   const [cumulative, setCumulative] = useState(false)
   const [granularityOverride, setGranularityOverride] = useState<Granularity | 'auto'>('auto')
   // Sliced per theme: a module-level slice copied the load-time hex and froze it.
-  const warmColors = usePaletteSnapshot(CHART_COLORS_WARM)
-  const seriesColors = useMemo(() => warmColors.slice(0, SERIES_COLOR_COUNT), [warmColors])
+  const chartColors = usePaletteSnapshot(CHART_COLORS)
+  const seriesColors = useMemo(() => chartColors.slice(0, SERIES_COLOR_COUNT), [chartColors])
 
   // Daily per-category sums, aggregated server-side (date-range applied in SQL).
   // The client keeps its own day/week/month bucketing so the ISO-week + label
