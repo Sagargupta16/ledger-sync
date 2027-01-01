@@ -31,7 +31,8 @@ const TABS: readonly TabItem[] = [
 /**
  * Floating dock for phone-sized viewports.
  *
- * Hidden at lg+ (1024px) where the rail owns primary navigation. `--dock-gap`
+ * Hidden at lg+ (1024px) where the sidebar (icons or
+ * names) owns primary navigation. `--dock-gap`
  * lifts it clear of the iOS home indicator, and everything that has to stay
  * above it (page padding, toasts, chat button) reads `--dock-space`.
  *

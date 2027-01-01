@@ -72,7 +72,7 @@ export default function WatchTiles() {
     )
   } else {
     body = (
-      <ul className="grid grid-cols-2 gap-tile lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-tile max-lg:[&>li:last-child:nth-child(odd)]:col-span-2 lg:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
         {tiles.map((tile, index) => (
           <WatchTileCard
             key={tile.view_id}

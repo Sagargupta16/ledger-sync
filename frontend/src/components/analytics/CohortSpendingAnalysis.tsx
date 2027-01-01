@@ -1,15 +1,15 @@
 import { useMemo, useState, type ReactNode } from 'react'
 
 import { motion } from 'motion/react'
-import { TrendingUp } from 'lucide-react'
 import { useCohortSpending } from '@/hooks/api/useAnalyticsV2'
 import { rawColors } from '@/constants/colors'
+import CohortInsights from '@/components/analytics/CohortInsights'
 import StandardBarChart from '@/components/analytics/StandardBarChart'
 import ChartEmptyState from '@/components/shared/ChartEmptyState'
 import ErrorState from '@/components/shared/ErrorState'
 import LoadingSkeleton from '@/components/shared/LoadingSkeleton'
 import { medianOf } from '@/lib/distribution'
-import { formatCurrencyShort, formatPercent } from '@/lib/formatters'
+import { formatCurrencyShort } from '@/lib/formatters'
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -87,19 +87,17 @@ export default function CohortSpendingAnalysis() {
     const total = nonzero.reduce((sum, d) => sum + d.avg, 0)
     const mean = total / nonzero.length
     const peak = sorted[0]
-    const peakDelta = mean > 0 ? (peak.avg - mean) / mean : 0
+    const dip = sorted[sorted.length - 1]
+    const fromMean = (amount: number) => (mean > 0 ? (amount - mean) / mean : 0)
     return {
-      peakName: peak.name,
-      peakAmount: peak.avg,
-      peakDelta,
-      dipName: sorted.at(-1)?.name,
+      peak: { name: peak.name, amount: peak.avg, delta: fromMean(peak.avg) },
+      dip: { name: dip.name, amount: dip.avg, delta: fromMean(dip.avg) },
     }
   }, [currentData, hasData])
 
-  const peakName = insights?.peakName
   // Significance framing: without a baseline a reader sees only how tall each bar
   // is, not which buckets are unusual. The MEDIAN over every bucket, while the
-  // "% above avg" below is a MEAN over nonzero ones, so the two deliberately
+  // "% above avg" in CohortInsights is a MEAN over nonzero ones, so the two deliberately
   // differ (2.4x apart on the 31-date view for the real ledger) -- hence
   // "Typical ..." rather than a shared "average".
   const typical = medianOf(currentData.map((d) => d.avg))
@@ -204,40 +202,7 @@ export default function CohortSpendingAnalysis() {
             // Named in the line above the chart: on the plot its label sat inside the bars.
             referenceLines={[{ y: typical, variant: 'avg' }]}
           />
-          {insights && (
-            <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="mt-4 grid grid-cols-1 border-t border-[var(--hairline-1)] sm:grid-cols-2"
-            >
-              <div className="flex items-start gap-2.5 py-3 sm:border-r sm:border-[var(--hairline-1)] sm:pr-4">
-                <TrendingUp className="w-4 h-4 text-app-teal mt-0.5 shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-[10px] text-text-quaternary font-semibold">
-                    Peak {viewLabel(view, 'singular')}
-                  </p>
-                  <p className="text-sm font-semibold text-foreground mt-0.5 truncate">
-                    <span className="text-app-teal">{peakName}</span>
-                    <span className="text-text-tertiary text-xs font-normal">
-                      {' '}· {formatCurrencyShort(insights.peakAmount)}
-                      {insights.peakDelta > 0.05 && (
-                        <> ({formatPercent(insights.peakDelta * 100, false, 0)} above avg)</>
-                      )}
-                    </span>
-                  </p>
-                </div>
-              </div>
-              <div className="border-t border-[var(--hairline-1)] py-3 sm:border-t-0 sm:pl-4">
-                <p className="text-[10px] text-text-quaternary font-semibold">
-                  Quietest {viewLabel(view, 'singular')}
-                </p>
-                <p className="text-sm font-semibold text-foreground mt-0.5 truncate">
-                  {insights.dipName}
-                </p>
-              </div>
-            </motion.div>
-          )}
+          {insights && <CohortInsights noun={viewLabel(view, 'singular')} {...insights} />}
         </>
       ) : (
         <ChartEmptyState height={260} message="No expense data available" />

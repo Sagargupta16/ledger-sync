@@ -1,8 +1,11 @@
+import { useState } from 'react'
+
 import { motion } from 'motion/react'
 import { ArrowRight } from 'lucide-react'
 
-import { DataTable, Money, type DataTableColumn } from '@/components/ui'
+import { Button, DataTable, Money, type DataTableColumn } from '@/components/ui'
 import { getSemanticBadgeClass } from '@/constants/chartColors'
+import { useIsMobile } from '@/hooks/useIsMobile'
 import { cn } from '@/lib/cn'
 import { formatInr } from '@/lib/rsuTaxFx'
 
@@ -80,6 +83,11 @@ const COLUMNS: readonly DataTableColumn<SampleTransaction>[] = [
 ]
 
 export default function UploadFormatPreview() {
+  // Stacked sample cards run long on a phone, so one shows until asked.
+  const isMobile = useIsMobile()
+  const [showAll, setShowAll] = useState(false)
+  const rows = isMobile && !showAll ? SAMPLE_EXCEL_DATA.slice(0, 1) : SAMPLE_EXCEL_DATA
+
   return (
     <motion.section
       initial={{ opacity: 0, y: 20 }}
@@ -100,16 +108,28 @@ export default function UploadFormatPreview() {
       <div>
         <DataTable
           columns={COLUMNS}
-          rows={SAMPLE_EXCEL_DATA}
+          rows={rows}
           rowKey={(row) => `${row.date}-${row.amount}-${row.note}`}
           ariaLabel="Example transaction import spreadsheet with supported columns"
           animateRows={false}
           mobileCards
         />
+        {isMobile && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowAll(!showAll)}
+            aria-expanded={showAll}
+            className="mt-2 w-full"
+          >
+            {showAll ? 'Show one' : `See all ${SAMPLE_EXCEL_DATA.length} samples`}
+          </Button>
+        )}
         <div className="flex items-start mt-2 gap-2 rounded-xl bg-[var(--overlay-2)] px-4 py-3">
           <ArrowRight className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
           <p className="text-pretty text-xs text-muted-foreground">
-            Column names are flexible -- <span className="text-foreground">"Period"</span> or{' '}
+            Column names are flexible: <span className="text-foreground">"Period"</span> or{' '}
             <span className="text-foreground">"Date"</span> both work. Export from Money Manager
             Pro for best results, or upload its .mmbak backup directly.
             {' '}Dates must be real calendar days. Use plain numbers for amounts;

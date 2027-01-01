@@ -89,7 +89,7 @@ export default function WatchTileCard({
       subtitle={tile.other_types_present
         ? `${facts}. Counts expenses only; this view also lists income or transfers.`
         : facts}
-      titleInfo={`${tile.name}: this saved view's ${measure.rows} rows from ${current}, against ${previous}. Background line: the last 6 complete months. A computation aid, not advice.`}
+      titleInfo={`${tile.name}: this saved view's ${measure.rows} rows from ${current}, against ${previous}. The line: the last 6 complete months. A computation aid, not advice.`}
       trend={amounts.some((amount) => amount > 0) ? (
         <Sparkline
           data={amounts}

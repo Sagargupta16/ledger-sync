@@ -64,6 +64,7 @@ export default function Sidebar() {
   }, [])
 
   const openSearch = useCallback(() => {
+    setIsMobileOpen(false)
     document.dispatchEvent(new CustomEvent('open-command-palette'))
   }, [])
 
@@ -155,7 +156,7 @@ export default function Sidebar() {
             >
               <Search className="size-3.5 shrink-0" />
               <span className="flex-1 text-left">Search workspace</span>
-              <kbd className="rounded border border-[var(--hairline-2)] px-1 py-0.5 text-[9px]">
+              <kbd className="rounded border border-[var(--hairline-2)] px-1 py-0.5 text-[9px] pointer-coarse:hidden">
                 Ctrl K
               </kbd>
             </Button>

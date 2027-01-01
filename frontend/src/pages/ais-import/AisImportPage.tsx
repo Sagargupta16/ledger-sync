@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+
 import { AlertTriangle, ArrowLeft, X } from 'lucide-react'
 
 import { Button, HeaderLink, PageContainer, PageHeader, Select, StickyToolbar } from '@/components/ui'
@@ -18,12 +20,18 @@ const taxLink = (
 export default function AisImportPage() {
   const model = useAisImport()
   const { statement } = model
+  // The unlock form above "Saved AIS totals" goes away on open, which leaves the page near its end.
+  useEffect(() => {
+    if (!statement) return
+    document.getElementById('main-content')?.scrollTo({ top: 0, behavior: 'instant' })
+    document.getElementById('ais-totals-title')?.focus({ preventScroll: true })
+  }, [statement])
   const yearMismatch = statement?.taxYear && statement.taxYear !== model.taxYear ? statement.taxYear : null
 
   return (
     <PageContainer>
       <PageHeader
-        title="AIS import"
+        title="AIS Import"
         subtitle="Read your Annual Information Statement in this browser: actual TDS, interest and dividends, checked against your ledger."
         action={taxLink}
       />

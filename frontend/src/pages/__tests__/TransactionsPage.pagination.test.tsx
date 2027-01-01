@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MemoryRouter } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import TransactionsPage from '../TransactionsPage'
@@ -28,7 +29,7 @@ it('the real numbered pagination sends a cursor on Next and an offset on an unca
       data: [], total: 100, offset, limit: 10, has_more: true, next_cursor: 'first-cursor',
     } })
   })
-  const view = render(<QueryClientProvider client={client}><TransactionsPage /></QueryClientProvider>)
+  const view = render(<MemoryRouter><QueryClientProvider client={client}><TransactionsPage /></QueryClientProvider></MemoryRouter>)
   await screen.findByRole('button', { name: 'Next page' })
   fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
   await waitFor(() => expect(screen.getByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page'))

@@ -38,10 +38,10 @@ const BAR_OPACITY = 0.9
 
 export default function MonthlyBreakdownChart({ monthlyBarData, dims }: MonthlyBreakdownChartProps) {
   const isPhone = dims.breakpoint === 'mobile'
-  // Angle the month labels only when the density check says so (mobile/tablet)
-  // and there are enough months to collide -- keeps the desktop chart's flat
-  // labels untouched. Rotated labels hang lower, so the bottom margin grows.
-  const angled = dims.angleXLabels && monthlyBarData.length > 6
+  // Phones print one-letter months, all twelve and flat. Tablets angle the full
+  // names when there are enough to collide; rotated labels hang lower, so the
+  // bottom margin grows.
+  const angled = !isPhone && dims.angleXLabels && monthlyBarData.length > 6
   const showBarLabels = dims.showBarLabels && monthlyBarData.length <= 6
   const barLabel = showBarLabels ? formatCurrencyShort : undefined
   const margin = useMemo(
@@ -72,7 +72,7 @@ export default function MonthlyBreakdownChart({ monthlyBarData, dims }: MonthlyB
               height={340}
               mobileHeight={280}
               margin={margin}
-              ariaLabel="Monthly breakdown -- income and spending bars with a net cash flow line per month, against a break-even baseline"
+              ariaLabel="Monthly breakdown: income and spending bars with a net cash flow line per month, against a break-even baseline"
               tooltip={<CartesianTooltip series={FLOWS} />}
             >
               <Grid />
@@ -80,7 +80,8 @@ export default function MonthlyBreakdownChart({ monthlyBarData, dims }: MonthlyB
                 the Net line's sign crossing (saving above, overspending below)
                 reads at a glance against the income/spend bars. */}
               <ValueAxis />
-              <CategoryAxis angle={angled ? -45 : 0} />
+              <CategoryAxis angle={angled ? -45 : 0} interval={isPhone ? 0 : undefined}
+                tickFormatter={isPhone ? (name) => name.charAt(0) : undefined} />
               {/* Each month's pair grows together, month by month. */}
               <Bars dataKey="Earning" color={colors.app.green} groupIndex={0} groupCount={2}
                 barSize={BAR_SIZE} fillOpacity={BAR_OPACITY} label={barLabel} />

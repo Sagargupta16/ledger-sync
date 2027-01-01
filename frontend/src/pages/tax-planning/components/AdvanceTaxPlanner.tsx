@@ -3,6 +3,7 @@ import { useId, useMemo, useState } from 'react'
 import { Button, Input, Money } from '@/components/ui'
 import { useDebounce } from '@/hooks/useDebounce'
 import { formatFYLabel, getTodayKey } from '@/lib/dateUtils'
+import { formatCurrency } from '@/lib/formatters'
 import { numberFormat } from '@/lib/intlCache'
 import { buildAdvanceTaxPlan } from '@/lib/tax/advanceTax'
 import { FIRST_ADVANCE_TAX_YEAR, advanceTaxLaw } from '@/lib/tax/advanceTaxRules'
@@ -59,6 +60,7 @@ export default function AdvanceTaxPlanner({ planning }: Readonly<Props>) {
   const [tdsDraft, setTdsDraft] = useState<string | null>(null)
   const settledDraft = useDebounce(tdsDraft, TDS_SETTLE_MS)
   const fy = planning.fyYear
+  const { professionalTax } = planning.display
   const payments = useMemo(
     () => advanceTaxPayments(planning.currentFYData?.transactions ?? []),
     [planning.currentFYData],
@@ -101,7 +103,7 @@ export default function AdvanceTaxPlanner({ planning }: Readonly<Props>) {
         <span className="text-xs text-muted-foreground">{law.act}</span>
       </div>
       <p className="mt-1 text-xs leading-5 text-muted-foreground">
-        Tax that TDS and TCS do not cover is paid in four dated instalments once it reaches INR 10,000.
+        Tax that TDS and TCS do not cover is paid in four dated instalments once it reaches ₹10,000.
         A computation aid built from the estimate above, not tax advice.
       </p>
 
@@ -109,13 +111,14 @@ export default function AdvanceTaxPlanner({ planning }: Readonly<Props>) {
         <Figure
           label="Income tax for the year"
           value={estimate.projectedTax}
-          hint={planning.useSalaryProjection ? 'Full-year forecast, with surcharge and cess' : 'On recorded income, with surcharge and cess'}
+          hint={`${planning.useSalaryProjection ? 'Full-year forecast' : 'On recorded income'}, with surcharge and cess${professionalTax > 0
+            ? `. Leaves out ${formatCurrency(professionalTax)} professional tax, a state levy` : ''}`}
         />
         <Figure label="TDS and TCS" value={tdsTcs} hint={typeof settledTds === 'number' ? 'Your figure' : 'Estimate: tax on salary alone'} />
         <Figure
           label="Advance tax for the year"
           value={plan.netLiability}
-          hint={plan.applies ? 'INR 10,000 or more, so instalments apply' : 'Under INR 10,000, so not required'}
+          hint={plan.applies ? '₹10,000 or more, so instalments apply' : 'Under ₹10,000, so not required'}
         />
         <Figure label="Paid as advance tax" value={plan.totalPaid} hint={rowsLabel} />
       </dl>
@@ -124,7 +127,7 @@ export default function AdvanceTaxPlanner({ planning }: Readonly<Props>) {
         <div className="w-full sm:max-w-xs">
           <Input
             id={inputId}
-            label="TDS and TCS for the year (INR)"
+            label="TDS and TCS for the year (₹)"
             type="number"
             inputMode="decimal"
             min={0}

@@ -1,15 +1,21 @@
+import { useState } from 'react'
+
 import { TrendingUp } from 'lucide-react'
 
 import EmptyState from '@/components/shared/EmptyState'
 import { TableSkeleton } from '@/components/shared/LoadingSkeleton'
-import { DataTable, type DataTableColumn } from '@/components/ui'
+import { Button, DataTable, type DataTableColumn } from '@/components/ui'
 import { formatMonthKey } from '@/lib/dateUtils'
 import { formatCurrency, formatPercent } from '@/lib/formatters'
 
 import type { MonthlyTrendRow } from '../types'
 
+/** Months listed before "Show all". */
+const RECENT = 8
+
 interface Props {
   readonly isLoading: boolean
+  /** Every complete month of the selected range, oldest first. */
   readonly chartData: readonly MonthlyTrendRow[]
 }
 
@@ -17,6 +23,7 @@ const COLUMNS: DataTableColumn<MonthlyTrendRow>[] = [
   {
     key: 'month',
     header: 'Month',
+    sortable: true,
     mobilePrimary: true,
     cell: (row) => <span className="font-medium text-foreground">{formatMonthKey(row.month)}</span>,
   },
@@ -72,20 +79,38 @@ const COLUMNS: DataTableColumn<MonthlyTrendRow>[] = [
 ]
 
 export default function MonthlyBreakdownTable({ isLoading, chartData }: Readonly<Props>) {
+  const [showAll, setShowAll] = useState(false)
+  const rows = showAll ? chartData : chartData.slice(-RECENT)
+  const count = `${rows.length} complete ${rows.length === 1 ? 'month' : 'months'}`
   return (
     <section
       className="ledger-panel min-w-0 p-panel [&_thead_button]:min-h-11"
       aria-labelledby="monthly-breakdown-title"
     >
-      <h2 id="monthly-breakdown-title" className="mb-4 text-panel-title text-foreground">
-        Month-on-Month Breakdown
-      </h2>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 id="monthly-breakdown-title" className="text-panel-title text-foreground">
+            Month-on-Month Breakdown
+          </h2>
+          {rows.length > 0 && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              {rows.length < chartData.length ? `The last ${count}` : `All ${count} in this range`}
+            </p>
+          )}
+        </div>
+        {chartData.length > RECENT && (
+          <Button variant="secondary" size="sm" aria-expanded={showAll} onClick={() => setShowAll((open) => !open)}>
+            {showAll ? `Show last ${RECENT}` : `Show all ${chartData.length}`}
+          </Button>
+        )}
+      </div>
       {isLoading && <TableSkeleton rows={5} />}
       {!isLoading && chartData.length > 0 && (
         <DataTable<MonthlyTrendRow>
           columns={COLUMNS}
-          rows={chartData}
+          rows={rows}
           rowKey={(row) => row.month}
+          initialSort={{ key: 'month', dir: 'desc' }}
           ariaLabel="Month on month breakdown"
           mobileCards
         />

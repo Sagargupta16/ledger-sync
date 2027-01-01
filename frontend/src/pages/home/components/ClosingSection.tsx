@@ -21,8 +21,8 @@ export function ClosingSection({ isAuthenticated, onStart, onTryDemo }: ClosingS
   return (
     <section className={HOME_SECTION}>
       <div className={`${HOME_MEASURE} pb-10 pt-6`}>
-        <div className="ledger-panel fill-blue relative overflow-hidden rounded-[2rem] px-6 py-14 sm:rounded-[2.5rem] sm:px-12 sm:py-20 lg:px-16">
-          <svg viewBox="0 0 300 300" className="absolute bottom-0 right-0 h-2/5 sm:h-full" aria-hidden="true">
+        <div className="ledger-panel fill-blue relative overflow-hidden rounded-[2rem] px-6 pb-28 pt-14 sm:rounded-[2.5rem] sm:px-12 sm:py-20 lg:px-16">
+          <svg viewBox="0 0 300 300" className="absolute bottom-0 right-0 h-24 sm:h-full" aria-hidden="true">
             {ARCS.map((radius, i) => (
               <motion.path
                 key={radius}

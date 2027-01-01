@@ -118,7 +118,7 @@ export default function IncomeClassificationAudit({
             {audit.deadKeys.length === 1 ? 'category matches' : 'categories match'} no transactions
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            These keys contribute zero to their bucket -- usually a renamed or misspelled category
+            These keys contribute zero to their bucket, usually a renamed or misspelled category
             left behind after an import. Harmless, but they hide the fact that nothing is counted.
           </p>
           <ul className="mt-3 flex flex-col gap-2">

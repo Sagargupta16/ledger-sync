@@ -16,6 +16,7 @@ import { SEMANTIC_COLORS } from '@/constants/chartColors'
 import { formatCurrency, formatCurrencyShort, formatDate } from '@/lib/formatters'
 import ChartRangeControls from '@/components/ui/ChartRangeControls'
 import { useChartRange } from '@/components/ui/useChartRange'
+import { useIsMobile } from '@/hooks/useIsMobile'
 import { formatChartDate, formatChartPeriod } from '@/lib/chartDateLabels'
 import type { MonthlyFlowDatum } from '@/hooks/useDashboardMetrics'
 
@@ -27,7 +28,8 @@ interface Props {
 
 export default function MonthlyFlowChart({ data, soFar }: Props) {
   const rows = soFar ? [...data, soFar] : data
-  const range = useChartRange(rows.map((row) => row.month))
+  // A phone cannot draw years of bar pairs, so it opens on the last 12 months.
+  const range = useChartRange(rows.map((row) => row.month), useIsMobile() ? 12 : undefined)
   const showBrush = rows.length > 6
   const income = data.reduce((sum, month) => sum + month.income, 0)
   const spending = data.reduce((sum, month) => sum + month.expense, 0)

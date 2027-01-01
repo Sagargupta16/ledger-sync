@@ -73,6 +73,8 @@ export default function ExpenseTrendSection({
   const rows = useMemo(() => withMonthSoFar(monthlyTrendData, 'expense', monthSoFar), [monthlyTrendData, monthSoFar])
   const hasSoFar = rows.length > monthlyTrendData.length
   const range = useChartRange(rows.map((row) => row.month))
+  // One month is a single dot with no trend, average line or second point to read.
+  if (rows.length === 1) return null
   const tooltipSeries: TooltipSeries[] = [
     { key: 'expense', label: 'Spending', color: TOTAL_COLOR },
     { key: 'expenseAvg', label: `Spending (${rollingAvgMonths}m avg)`, color: AVERAGE_COLOR },
@@ -92,15 +94,14 @@ export default function ExpenseTrendSection({
               Expense Trend
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Monthly spending with a {rollingAvgMonths}-month rolling average.{' '}
               {rollingAvgCaption(rollingAvgPointCount, rollingAvgMonths)}
             </p>
           </div>
           {monthlyTrendData.length > 0 && (
             <dl className="shrink-0 border-t border-border pt-3 sm:border-0 sm:pt-0 sm:text-right">
-              <dt className="text-xs text-muted-foreground">Peak monthly spending</dt>
+              <dt className="text-xs text-muted-foreground">Average monthly spending</dt>
               <dd className="mt-1 text-xl font-semibold tabular-nums text-app-red">
-                {formatCurrency(peakExpense)}
+                {formatCurrency(monthlyAvgSpending)}
               </dd>
             </dl>
           )}
@@ -120,9 +121,12 @@ export default function ExpenseTrendSection({
                 </li>
                 {hasSoFar && <SoFarLegendItem color={TOTAL_COLOR} label="This month so far" />}
               </ul>
-              <p className="text-xs tabular-nums text-muted-foreground">
-                {formatChartPeriod(monthlyTrendData[0].month)} to {formatChartPeriod(rows.at(-1)!.month)}{hasSoFar && ' (so far)'}
-              </p>
+              {/* The range controls below name the dates themselves. */}
+              {rows.length <= 6 && (
+                <p className="text-xs tabular-nums text-muted-foreground">
+                  {formatChartPeriod(monthlyTrendData[0].month)} to {formatChartPeriod(rows.at(-1)!.month)}{hasSoFar && ' (so far)'}
+                </p>
+              )}
             </div>
             {rows.length > 6 && <ChartRangeControls range={range} label="Spending chart range" />}
             <CartesianChart
@@ -153,9 +157,13 @@ export default function ExpenseTrendSection({
             {rows.length > 6 && (
               <ChartBrush range={range} values={rows.map((row) => row.expense ?? row.soFar ?? 0)} ariaLabel="Spending chart zoom" />
             )}
-            <p className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-              <span className="mt-2 w-5 shrink-0 border-t border-dotted border-text-secondary" aria-hidden="true" />
-              Reference lines: peak monthly spending and {monthlyAvgLineLabel}
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs leading-relaxed text-muted-foreground">
+              <span className="flex items-center gap-2">
+                <span className="w-5 border-t border-dotted border-text-secondary" aria-hidden="true" />{' '}
+                Reference lines
+              </span>
+              <span>Peak: <span className="tabular-nums text-foreground">{formatCurrency(peakExpense)}</span></span>
+              <span className="tabular-nums">{monthlyAvgLineLabel}</span>
             </p>
             {chartDataTable(
               rows,

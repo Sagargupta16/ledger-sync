@@ -102,7 +102,7 @@ export default function SpendingRuleFields({ localPrefs, updateLocalPref }: Read
       </div>
       <FieldHint>
         Scores the Budget Rule page. Savings % here means income moved into
-        investment accounts, not income left over -- a harder bar at the same
+        investment accounts, not income left over, so it is a harder bar at the same
         number. For the leftover-income target, use Savings Goal above.
       </FieldHint>
     </div>

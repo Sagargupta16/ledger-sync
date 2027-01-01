@@ -41,7 +41,7 @@ function rangePresets(labels: readonly string[]): ChartRangePreset[] {
  * Plot-only zoom. Pass the chart every row plus `visibleRange` and its data table
  * every row; never use the selected indices to recompute a financial result.
  */
-export function useChartRange(labels: readonly string[]) {
+export function useChartRange(labels: readonly string[], initialLast?: number) {
   // A new array with the same dates (FX, motion, or value refresh) keeps zoom.
   // A changed date domain resets to All without an effect or a stale render.
   const domain = JSON.stringify(labels)
@@ -49,7 +49,7 @@ export function useChartRange(labels: readonly string[]) {
   const endIndex = Math.max(0, labels.length - 1)
   const range: ChartRange = selection?.domain === domain
     ? selection
-    : { startIndex: 0, endIndex }
+    : { startIndex: initialLast ? Math.max(0, labels.length - initialLast) : 0, endIndex }
   const setRange = (next: Partial<ChartRange>) => {
     const clamp = (value: number) => Math.max(0, Math.min(endIndex, Math.round(value)))
     const start = clamp(Number.isFinite(next.startIndex) ? next.startIndex! : range.startIndex)
@@ -61,7 +61,7 @@ export function useChartRange(labels: readonly string[]) {
     ...range,
     presets: rangePresets(labels),
     setRange,
-    reset: () => setSelection(null),
+    reset: () => setSelection({ domain, startIndex: 0, endIndex }),
     isAll: range.startIndex === 0 && range.endIndex === endIndex,
   }
 }

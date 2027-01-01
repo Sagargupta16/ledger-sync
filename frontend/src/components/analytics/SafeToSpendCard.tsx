@@ -42,7 +42,7 @@ function headline(data: SafeToSpend): string {
     const net = data.liquid.liabilities > 0 ? ' less card dues and overdrafts' : ''
     return `Bills and reserves before payday come to more than your cash, bank and wallet balances${net}.`
   }
-  const typical = data.typical_daily_spend > 0 ? ` A typical day costs ${formatCurrencyCompact(data.typical_daily_spend)}.` : ''
+  const typical = data.typical_daily_spend > 0 ? ` Leaving out bills, a typical day in the last 90 cost ${formatCurrencyCompact(data.typical_daily_spend)}.` : ''
   return `${formatCurrencyCompact(data.per_day)} a day for ${days(data.cycle.days_left)}.${typical}`
 }
 

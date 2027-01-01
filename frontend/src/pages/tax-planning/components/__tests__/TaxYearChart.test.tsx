@@ -59,9 +59,7 @@ describe('TaxYearChart', () => {
       }),
     ).toBeInTheDocument()
 
-    const scale = screen.getByText('Cumulative: ₹0-₹6.1L')
-    expect(scale).toHaveClass('min-w-0', 'truncate')
-    expect(scale.parentElement).toHaveClass('min-w-0', 'max-w-full')
+    expect(screen.getByText('Cumulative: ₹0-₹6.1L')).toBeInTheDocument()
 
     // The right scale is hidden, gives its margin back, and spans exactly 0 to the total,
     // so the line peaks at the plot top as the caption's stated range says.

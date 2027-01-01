@@ -60,9 +60,9 @@ describe('CategorySlopeChart', () => {
 
   it('marks each rank move beside its end value with a hidden glyph', () => {
     const chart = renderChart()
-    const marker = within(chart).getByText((_, element) => element?.tagName === 'tspan' && element.textContent === '▲+4')
+    const marker = within(chart).getByText((_, element) => element?.tagName === 'tspan' && element.textContent === '▲4')
     expect(marker.firstElementChild).toHaveAttribute('aria-hidden', 'true')
-    expect(within(chart).getByText((_, element) => element?.tagName === 'tspan' && element.textContent === '▼-4')).toBeInTheDocument()
+    expect(within(chart).getByText((_, element) => element?.tagName === 'tspan' && element.textContent === '▼4')).toBeInTheDocument()
   })
 
   it('reads the items in end order from the keyboard and clears on Escape', () => {

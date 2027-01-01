@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { ProgressBar } from '@/components/shared'
 import { Input } from '@/components/ui'
 import { colors } from '@/constants/colors'
@@ -30,6 +32,16 @@ export default function DeductionInput({
 }: Readonly<Props>) {
   // To the paisa, so a remainder under a rupee is shown rather than read as zero.
   const left = Math.max(0, Math.round((max - value) * 100) / 100)
+  // What was typed when it is over the cap: it stays in the field while the cap is what counts.
+  const [typed, setTyped] = useState<number | null>(null)
+  const over = value === max ? typed : null
+  const describedBy = [`${id}-help`, over !== null && `${id}-over`, showHeadroom && `${id}-left`].filter(Boolean).join(' ')
+  const change = (text: string) => {
+    // Whole paise: saved amounts keep two decimal places.
+    const amount = Math.max(0, Math.round((Number(text) || 0) * 100) / 100)
+    setTyped(amount > max ? amount : null)
+    onChange(Math.min(max, amount))
+  }
 
   return (
     <div>
@@ -47,20 +59,22 @@ export default function DeductionInput({
         type="number"
         inputMode="decimal"
         min={0}
-        max={max}
         step="0.01"
         disabled={disabled}
-        value={value || ''}
-        // Whole paise: saved amounts keep two decimal places.
-        onChange={(e) =>
-          onChange(Math.min(max, Math.max(0, Math.round((Number(e.target.value) || 0) * 100) / 100)))}
+        value={over ?? (value || '')}
+        onChange={(e) => change(e.target.value)}
         placeholder="0"
-        aria-describedby={showHeadroom ? `${id}-help ${id}-left` : `${id}-help`}
+        aria-describedby={describedBy}
         className="text-sm"
       />
       <span id={`${id}-help`} className="text-caption text-text-quaternary mt-0.5 block">
         {sublabel}
       </span>
+      {over !== null && (
+        <span id={`${id}-over`} className="mt-1 block text-xs text-app-orange">
+          Counted up to {formatCurrency(max)}
+        </span>
+      )}
       {showHeadroom && (
         <div className="mt-1.5">
           <ProgressBar

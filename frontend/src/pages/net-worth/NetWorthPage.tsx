@@ -167,7 +167,6 @@ export default function NetWorthPage() {
           filterFn={(b) => b > 0}
           total={m.totalAssets}
           balanceColorClass="text-app-green"
-          headerBalanceColorClass="text-app-green/70"
           barColor={colors.app.green}
           expandedCategories={m.expandedAssetCategories}
           onToggleCategory={(cat) => m.toggleCategory(m.setExpandedAssetCategories, cat)}
@@ -189,7 +188,6 @@ export default function NetWorthPage() {
           filterFn={(b) => b < 0}
           total={m.totalLiabilities}
           balanceColorClass="text-app-red"
-          headerBalanceColorClass="text-app-red/70"
           barColor={colors.app.red}
           expandedCategories={m.expandedLiabilityCategories}
           onToggleCategory={(cat) => m.toggleCategory(m.setExpandedLiabilityCategories, cat)}

@@ -1,7 +1,7 @@
 import { getTodayKey } from '@/lib/dateUtils'
 
 import type { DayCell } from './DayOfWeekChart'
-import { getHeatmapSwatch } from '../heatmapUtils'
+import { getHeatmapSwatch, type HeatmapScale } from '../heatmapUtils'
 import { heatmapNeutral, heatmapRamps, type HeatmapMode } from '../types'
 
 type HeatmapSign = ReturnType<typeof getHeatmapSwatch>['sign']
@@ -27,7 +27,7 @@ const LEVEL_WORDS = ['low', 'medium', 'high', 'highest']
 
 const LEVEL_NOUNS: Record<HeatmapMode, Record<RampSign, string>> = {
   expense: { surplus: 'spending', deficit: 'spending' },
-  income: { surplus: 'earning', deficit: 'earning' },
+  income: { surplus: 'income', deficit: 'income' },
   net: { surplus: 'surplus', deficit: 'deficit' },
 }
 
@@ -39,8 +39,8 @@ export function heatmapCellValue(cell: DayCell, mode: HeatmapMode): number {
 }
 
 /** The legend stop a value falls on, from the same scale that paints the cell. */
-export function heatmapLevelKey(mode: HeatmapMode, value: number, max: number): HeatmapLevelKey {
-  const { sign, level } = getHeatmapSwatch(mode, value, max)
+export function heatmapLevelKey(mode: HeatmapMode, value: number, scale: HeatmapScale): HeatmapLevelKey {
+  const { sign, level } = getHeatmapSwatch(mode, value, scale)
   return `${sign}:${level}`
 }
 
@@ -61,12 +61,12 @@ export function heatmapHighlight(
 export function countHeatmapLevel(
   grid: readonly DayCell[],
   mode: HeatmapMode,
-  max: number,
+  scale: HeatmapScale,
   key: HeatmapLevelKey,
 ): number {
   const today = getTodayKey()
   return grid.filter(
-    (cell) => cell.date <= today && heatmapLevelKey(mode, heatmapCellValue(cell, mode), max) === key,
+    (cell) => cell.date <= today && heatmapLevelKey(mode, heatmapCellValue(cell, mode), scale) === key,
   ).length
 }
 

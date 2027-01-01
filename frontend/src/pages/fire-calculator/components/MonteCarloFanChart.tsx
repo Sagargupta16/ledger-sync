@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 
 import AreaSeries from '@/components/charts/AreaSeries'
 import { CategoryAxis, ValueAxis } from '@/components/charts/Axis'
@@ -9,12 +9,14 @@ import Grid from '@/components/charts/Grid'
 import LineSeries from '@/components/charts/LineSeries'
 import { ReferenceLine } from '@/components/charts/References'
 import { chartDataTable } from '@/components/ui/chartDataTable'
+import { useIsMobile } from '@/hooks/useIsMobile'
 import { usePaletteSnapshot } from '@/hooks/usePaletteSnapshot'
 import type { FanRow } from '@/lib/finance/monteCarlo'
 import { formatCurrencyShort } from '@/lib/formatters'
 import { colors, hexToRgba, rawColors } from '@/constants/colors'
 
 import { formatRunShare } from '../monteCarloFormat'
+import MonteCarloFanReadout from './MonteCarloFanReadout'
 
 interface MonteCarloFanChartProps {
   readonly fan: readonly FanRow[]
@@ -32,6 +34,8 @@ const ageTick = (key: string) => key
 
 /** Percentile fan of the portfolio by age: the 10th to 90th and 25th to 75th bands with the median run. */
 export default function MonteCarloFanChart({ fan, retireAge }: MonteCarloFanChartProps) {
+  const isMobile = useIsMobile()
+  const [readoutSlot, setReadoutSlot] = useState<HTMLElement | null>(null)
   const app = usePaletteSnapshot(rawColors.app)
   // String ages: the category scale keys on text.
   const rows = useMemo(() => fan.map((row) => ({ ...row, age: String(row.age) })), [fan])
@@ -64,6 +68,7 @@ export default function MonteCarloFanChart({ fan, retireAge }: MonteCarloFanChar
         </ul>
         <p>Today&apos;s money</p>
       </div>
+      {isMobile && <div ref={setReadoutSlot} className="mb-3 min-h-20" />}
       <CartesianChart
         data={rows}
         categoryKey="age"
@@ -71,7 +76,8 @@ export default function MonteCarloFanChart({ fan, retireAge }: MonteCarloFanChar
         height={340}
         mobileHeight={280}
         ariaLabel={`Monte Carlo fan of the portfolio by age in today's money: the 10th to 90th and 25th to 75th percentile bands and the median run, with retirement at ${retireAge}`}
-        tooltip={(
+        // A five-row box would cover most of a phone's plot, so there the figures sit above it.
+        tooltip={isMobile ? <MonteCarloFanReadout slot={readoutSlot} restAge={retireAge} /> : (
           <CartesianTooltip
             series={tooltip}
             formatLabel={(label) => `Age ${label}`}

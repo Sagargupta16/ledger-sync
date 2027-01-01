@@ -1,4 +1,5 @@
 import { Download, Globe, RefreshCw, Settings2 } from 'lucide-react'
+import { toast } from 'sonner'
 
 import EmptyState from '@/components/shared/EmptyState'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
@@ -20,7 +21,7 @@ const SUBTITLE =
   'Schedule FA worksheet for RSU shares of a foreign employer: lots, peak and closing values per calendar year, and the FAST-DS 2026 check.'
 
 const settingsLink = (
-  <HeaderLink to={ROUTES.SETTINGS} icon={Settings2} label="RSU grants" />
+  <HeaderLink to={`${ROUTES.SETTINGS}#rsu-grants`} icon={Settings2} label="RSU grants" />
 )
 
 export default function ForeignAssetsPage() {
@@ -28,9 +29,13 @@ export default function ForeignAssetsPage() {
   const { lots, schedule, fastDs } = model
   const refreshing = lots.isFetching || schedule.isFetching || fastDs.isFetching
   // Market data is cached for the session, so a partial report stays partial until refetched.
-  const refreshMarketData = () => {
-    void Promise.all([lots.refetch(), schedule.refetch(), fastDs.refetch()])
+  const refreshMarketData = async () => {
+    const reads = await Promise.all([lots.refetch(), schedule.refetch(), fastDs.refetch()])
+    if (reads.every((read) => read.isSuccess)) toast.success('Market data updated just now.')
+    else toast.error('Some market data did not refresh. Try again.')
   }
+  // The FAST-DS declaration leads the page only while it can still be made.
+  const fastDsOpen = (fastDs.data?.days_left ?? -1) >= 0
 
   if (lots.isError && !lots.data) {
     return (
@@ -71,7 +76,7 @@ export default function ForeignAssetsPage() {
             size="sm"
             icon={<RefreshCw className="size-4" aria-hidden="true" />}
             isLoading={refreshing}
-            onClick={refreshMarketData}
+            onClick={() => void refreshMarketData()}
           >
             Refresh market data
           </Button>
@@ -86,7 +91,7 @@ export default function ForeignAssetsPage() {
           title="No vested RSU lots yet"
           description="Add your RSU grants and vest dates in Settings, under Income and Salary Structure. Each vest that has happened becomes a lot here."
           actionLabel="Open Settings"
-          actionHref={ROUTES.SETTINGS}
+          actionHref={`${ROUTES.SETTINGS}#rsu-grants`}
         />
       )}
 
@@ -101,10 +106,11 @@ export default function ForeignAssetsPage() {
               <p key={`${index}-${warning}`} className="text-xs text-app-orange">{warning}</p>
             ))}
           </div>
-          <FastDsCard query={model.fastDs} />
+          {fastDsOpen && <FastDsCard query={fastDs} />}
           <ScheduleFaSection query={schedule} year={model.year} />
           <LotLedgerTable lots={lots.data.lots} />
           <EventsPanel ledger={lots.data} readOnly={model.isDemoMode} />
+          {!fastDsOpen && <FastDsCard query={fastDs} />}
         </div>
       )}
     </PageContainer>

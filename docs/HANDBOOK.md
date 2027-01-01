@@ -251,7 +251,7 @@ button is disabled while an upload is running or a review is open.
 
 **Route:** `/transactions`
 
-The transaction ledger is server-paginated. Search, Smart search, Views and Filters sit in one row above it.
+The transaction ledger is server-paginated. Search, Smart search, Views and Filters sit in one row above it. Applied filters show under it as chips that you can remove one by one, and on phones Filters opens a sheet from the bottom. Choosing a transaction in the command palette opens this page searched for its note, or filtered to its category when it has none.
 
 Columns:
 
@@ -324,7 +324,7 @@ Quick Insights include configurable items such as:
 - Days of Buffering from classified liquid accounts.
 - Weekend and weekday spending context.
 
-Dashboard settings control which available items appear.
+Dashboard settings control which available items appear in the Full view.
 
 ### Financial Health Score
 
@@ -363,7 +363,9 @@ It combines:
 - Needs, Wants, and Savings context, as one bar split between the three with a card for each.
 - Category and subcategory breakdown, as a treemap above the list. Tap or click a category to zoom into its subcategories, and use the breadcrumb (or Escape) to zoom out.
 - Monthly trend.
-- Category and subcategory trends as a month-by-month heatmap, with a **Lines** switch for a line chart.
+- Category and subcategory trends as a month-by-month heatmap, with a **Lines** switch for a line chart (hidden when the range is one month).
+
+Under a category filter the Needs, Wants and Savings card, the category trends card and the cohort card are hidden.
 - Cohort analysis.
 
 Category deep links keep the selected category visible until cleared, and open the treemap on that category.
@@ -402,12 +404,12 @@ There is no custom date-range comparison.
 
 **Route:** `/year-in-review`
 
-Choose a calendar year or fiscal year.
+Choose a calendar year or fiscal year. In the first 14 days of a new one, the page opens on the previous one when your data reaches back before it.
 
 The page includes:
 
 - Total Spending
-- Total Earning
+- Total Income
 - Savings Rate
 - Daily Average
 - Spending heatmap
@@ -452,6 +454,7 @@ It includes:
 - Compound projection band, with the previous straight line kept beside it
 - Milestone staircase: steps already reached are solid, expected ones dashed, and every milestone with its date is listed below
 - One bar with each asset group's share, when there are two or more groups
+- A **By asset type** view of the trend, which splits it by your accounts' mix today and shows shares, not past balances
 - Expandable account groups
 - Credit-card health
 
@@ -463,7 +466,7 @@ The projection compounds your saving, not market returns. Your average monthly s
 
 **Route:** `/forecasts`
 
-Review filtered monthly income, expenses, savings, rolling context, the savings rate (a bar for each completed month against your goal, with the running rate as a line), and monthly breakdowns. Historical charts stop at today.
+Review filtered monthly income, expenses, savings, rolling context, the savings rate (a bar for each completed month against your goal, with the running rate as a line), and monthly breakdowns (the last 8 months, with **Show all** for the whole selected range). Historical charts stop at today.
 
 ### Investment Analytics
 
@@ -478,7 +481,7 @@ Settings map accounts into four display categories:
 
 The page shows book-value contributions, portfolio asset count, recorded
 investment P and L, the largest holding, an optional monthly target,
-allocation, growth, and an account table. These are cost-basis figures. The page explains why portfolio
+allocation, growth, and an account table. The cards and allocation are as of today and use the same account balances as Net Worth and Returns; the time range changes the growth chart only. These are cost-basis figures. The page explains why portfolio
 return and XIRR require market valuations that the imported statements do not
 contain.
 
@@ -525,7 +528,7 @@ A bar at the top shows how much of your recurring income the recurring bills tak
 - Repeat spending that is not a bill.
 - Paused commitments.
 
-You can confirm detected items, add one manually, change its cadence or amount, deactivate it, or delete it.
+You can confirm detected items, add one manually, change its cadence or amount, pause it, or delete it. Transfers are left out of the headline figures, and the page says how much they come to each month.
 
 Tap an amount to change it in place; Enter saves and Escape cancels. On a detected commitment, the amount you set is kept beside the detected one: each refresh still updates the detected amount from your history but never replaces yours. Such an item shows an Edited chip and its detected amount, with Reset to go back to it. Setting the detected amount itself clears the edit. An item you added by hand has no detected amount, so its amount is always the one you typed. Amounts typed on this page are in INR, the currency the ledger stores, whatever the display currency. Changing a detected bill's amount also confirms it, and un-confirming a bill clears an amount you set. Totals, sorting, the Bill Calendar, reminders and Safe to spend use your amount.
 
@@ -782,7 +785,7 @@ For RSU shares of a foreign employer, this page builds the worksheet for Schedul
 - **Schedule FA** shows Table A3 (foreign equity interest) rows per lot: the initial value (the lot's tax value), peak and closing values from the stock's daily closes at the ECB rate of the day, dividends credited and sale proceeds. The CSV adds the figures behind each value.
 - **Lot ledger** lists each lot with its cost per vest share, the shares still held and its initial value, plus a flag where a figure is an estimate, such as received units that are not entered yet or a stock split since the vest.
 - **Sales and dividends** are entered from your broker statement. A sale links to the vest it sold from, a dividend to its stock, with the foreign tax withheld and an optional SBI TT buying rate for that entry; without a rate the ECB rate of the day is used. A record the worksheet cannot place (no vest linked, dated before its vest, no shares held that day) is listed with the reason and an action to link it.
-- **FAST-DS 2026 check.** Values each lot held on 31 March 2026 at the higher of cost and that day's average high-low quote, and counts down to 31 December 2026. It is only relevant if an earlier return left the shares out of Schedule FA.
+- **FAST-DS 2026 check.** Values each lot held on 31 March 2026 at the higher of cost and that day's average high-low quote. It counted down to the 31 December 2026 deadline; now that it has passed, the card sits collapsed at the bottom of the page, marked Closed. It is only relevant if an earlier return left the shares out of Schedule FA.
 
 Every figure is a computation aid, not tax advice: confirm with a CA before filing. Demo mode shows a synthetic stock and is read-only.
 
@@ -854,7 +857,7 @@ Remove a device in the list to stop its alerts; signing out removes the device y
 
 ### Advanced
 
-12. **Advanced** - anomaly detection threshold, excluded accounts, closed accounts, credit-card limits, and other power-user controls.
+12. **Anomalies and Accounts** - anomaly detection threshold, excluded accounts, closed accounts, credit-card limits, and other power-user controls.
 13. **Access Tokens** - single-purpose tokens for an iPhone Shortcut, Claude Code and bank alerts.
 
 Both sections start collapsed.

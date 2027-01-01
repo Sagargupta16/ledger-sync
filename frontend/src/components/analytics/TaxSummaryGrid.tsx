@@ -5,7 +5,7 @@ import { ProgressBar } from '@/components/shared'
 import { colors } from '@/constants/colors'
 
 interface TaxSummaryGridProps {
-  selectedFY: string
+  yearLabel: string
   grossTaxableIncome: number
   totalTax: number
   totalIncome: number
@@ -14,7 +14,7 @@ interface TaxSummaryGridProps {
 }
 
 export default function TaxSummaryGrid({
-  selectedFY,
+  yearLabel,
   grossTaxableIncome,
   totalTax,
   totalIncome,
@@ -31,7 +31,7 @@ export default function TaxSummaryGrid({
       className="ledger-panel overflow-hidden"
     >
       <div className="border-b border-[var(--hairline-1)] p-4 sm:px-5">
-        <h3 className="text-panel-title text-foreground">Tax summary for {selectedFY}</h3>
+        <h3 className="text-panel-title text-foreground">Tax summary for {yearLabel}</h3>
       </div>
       <div className={`grid grid-cols-1 ${isProjecting ? '' : 'sm:grid-cols-2'}`}>
         <div className="p-panel">
@@ -53,6 +53,11 @@ export default function TaxSummaryGrid({
             ariaLabel={`Effective tax rate ${formatPercent(effectiveTaxRate)} of gross taxable income`}
             className="mt-3"
           />
+          {/* Six sevenths of the 0 to 35 track is the 30% tick, where the first cell ends. */}
+          <div aria-hidden="true" className="mt-1 grid grid-cols-[6fr_1fr] text-caption tabular-nums text-muted-foreground">
+            <span className="flex justify-between"><span>0%</span><span>30% top slab</span></span>
+            <span className="text-right">35%</span>
+          </div>
           <p className="text-overline text-text-tertiary mt-2">
             {formatCurrency(totalTax)} on {formatCurrency(grossTaxableIncome)} gross
           </p>

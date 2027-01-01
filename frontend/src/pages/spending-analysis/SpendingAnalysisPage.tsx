@@ -49,6 +49,10 @@ export default function SpendingAnalysisPage() {
 
   if (isLoading) return <PageSkeleton />
 
+  // The budget rule is hidden under a category filter, so the notice must not name it.
+  const paced = categoryFilter ? 'the monthly average covers' : 'the budget-rule shares and the monthly average cover'
+  const averaged = categoryFilter ? 'The monthly average covers' : 'The budget-rule shares and the monthly average cover'
+
   return (
     <PageContainer>
       <PageHeader
@@ -73,8 +77,8 @@ export default function SpendingAnalysisPage() {
             daysTotal={partialPeriod.daysTotal}
             treatment={
               noCompleteMonthBasis
-                ? 'There is no completed month in this range, so the budget-rule shares, the monthly average and the expense trend cover the month so far -- read them as a running pace, not a result.'
-                : `Total Spending includes it. The budget-rule shares and the monthly average cover completed months only, so a month with rent paid but salary pending cannot read as overspending.${monthSoFar ? ' The expense trend shows it faded, up to today.' : ''}`
+                ? `There is no completed month in this range, so ${paced} the month so far. Read ${categoryFilter ? 'it' : 'them'} as a running pace, not a result.`
+                : `Total Spending includes it. ${averaged} completed months only${categoryFilter ? '.' : ', so a month with rent paid but salary pending cannot read as overspending.'}${monthSoFar ? ' The expense trend shows it faded, up to today.' : ''}`
             }
           />
         )}
@@ -100,15 +104,19 @@ export default function SpendingAnalysisPage() {
           rollingAvgMonths={rollingAvgMonths}
         />
 
-        <BudgetRuleAnalysis
-          needsTarget={needsTarget}
-          wantsTarget={wantsTarget}
-          savingsTarget={savingsTarget}
-          spendingChartData={spendingChartData}
-          spendingBreakdown={spendingBreakdown}
-          budgetRuleMetrics={budgetRuleMetrics}
-          savings={savings}
-        />
+        {/* Shares of income mean nothing for one category: the only income
+            booked "in" it is none, which scored every leg 0% and on target. */}
+        {!categoryFilter && (
+          <BudgetRuleAnalysis
+            needsTarget={needsTarget}
+            wantsTarget={wantsTarget}
+            savingsTarget={savingsTarget}
+            spendingChartData={spendingChartData}
+            spendingBreakdown={spendingBreakdown}
+            budgetRuleMetrics={budgetRuleMetrics}
+            savings={savings}
+          />
+        )}
 
         <motion.div {...SCROLL_FADE_UP}>
           <ExpenseTreemap dateRange={dateRangeCompat} categoryFilter={categoryFilter} />
@@ -119,9 +127,12 @@ export default function SpendingAnalysisPage() {
               apply. */}
           <TopMerchants categoryFilter={categoryFilter} />
         </motion.div>
-        <motion.div {...SCROLL_FADE_UP}>
-          <MultiCategoryTimeAnalysis dateRange={dateRangeCompat} />
-        </motion.div>
+        {/* Neither this card nor Spending patterns can narrow to one category. */}
+        {!categoryFilter && (
+          <motion.div {...SCROLL_FADE_UP}>
+            <MultiCategoryTimeAnalysis dateRange={dateRangeCompat} />
+          </motion.div>
+        )}
         <motion.div {...SCROLL_FADE_UP}>
           <EnhancedSubcategoryAnalysis
             key={categoryFilter ?? 'all'}
@@ -129,9 +140,11 @@ export default function SpendingAnalysisPage() {
             categoryFilter={categoryFilter}
           />
         </motion.div>
-        <motion.div {...SCROLL_FADE_UP}>
-          <CohortSpendingAnalysis />
-        </motion.div>
+        {!categoryFilter && (
+          <motion.div {...SCROLL_FADE_UP}>
+            <CohortSpendingAnalysis />
+          </motion.div>
+        )}
       </PeriodSettlingContent>
     </PageContainer>
   )

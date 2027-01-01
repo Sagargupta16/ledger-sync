@@ -30,48 +30,51 @@ export default function BillCalendarPage() {
 
   return (
     <PageContainer className="space-y-tile">
-      <PageHeader title={PAGE_TITLE} subtitle={PAGE_SUBTITLE} />
-      <StickyToolbar inline label="Calendar month">
-        <BillMonthNavigator
+      {/* The month switch pins only while its calendar is on screen: card statements do not follow it. */}
+      <div className="space-y-tile xl:has-[>[data-inline]]:flex xl:has-[>[data-inline]]:flex-col">
+        <PageHeader title={PAGE_TITLE} subtitle={PAGE_SUBTITLE} />
+        <StickyToolbar inline label="Calendar month">
+          <BillMonthNavigator
+            viewYear={calendar.viewYear}
+            viewMonth={calendar.viewMonth}
+            isCurrentViewToday={calendar.isCurrentViewToday}
+            onPreviousMonth={calendar.goToPrevMonth}
+            onNextMonth={calendar.goToNextMonth}
+            onToday={calendar.goToToday}
+          />
+        </StickyToolbar>
+        {calendar.refreshFailed && <RefreshFailedNotice onRetry={calendar.retry} />}
+        <BillSummaryGrid summary={calendar.summary} isLoading={calendar.isLoading} />
+        {calendar.unscheduledBills.length > 0 && (
+          <p className="text-sm text-muted-foreground">
+            Awaiting a due date: {calendar.unscheduledBills.map((bill) => bill.name).join(', ')}.{' '}
+            These bills are not included in the calendar total.{' '}
+            <Link className="text-primary underline underline-offset-4" to="/subscriptions">
+              Review recurring items
+            </Link>
+          </p>
+        )}
+        <BillCalendarGrid
+          now={calendar.now}
           viewYear={calendar.viewYear}
           viewMonth={calendar.viewMonth}
+          selectedDay={calendar.selectedDay}
+          billMap={calendar.billMap}
+          calendarGrid={calendar.calendarGrid}
+          maxBillAmount={calendar.summary.maxBillAmount}
+          isLoading={calendar.isLoading}
+          hasAnyData={calendar.hasAnyData}
           isCurrentViewToday={calendar.isCurrentViewToday}
-          onPreviousMonth={calendar.goToPrevMonth}
-          onNextMonth={calendar.goToNextMonth}
-          onToday={calendar.goToToday}
+          onSelectDay={calendar.setSelectedDay}
         />
-      </StickyToolbar>
-      {calendar.refreshFailed && <RefreshFailedNotice onRetry={calendar.retry} />}
-      <BillSummaryGrid summary={calendar.summary} isLoading={calendar.isLoading} />
-      {calendar.unscheduledBills.length > 0 && (
-        <p className="text-sm text-muted-foreground">
-          Awaiting a due date: {calendar.unscheduledBills.map((bill) => bill.name).join(', ')}.{' '}
-          These bills are not included in the calendar total.{' '}
-          <Link className="text-primary underline underline-offset-4" to="/subscriptions">
-            Review recurring items
-          </Link>
-        </p>
-      )}
-      <BillCalendarGrid
-        now={calendar.now}
-        viewYear={calendar.viewYear}
-        viewMonth={calendar.viewMonth}
-        selectedDay={calendar.selectedDay}
-        billMap={calendar.billMap}
-        calendarGrid={calendar.calendarGrid}
-        maxBillAmount={calendar.summary.maxBillAmount}
-        isLoading={calendar.isLoading}
-        hasAnyData={calendar.hasAnyData}
-        isCurrentViewToday={calendar.isCurrentViewToday}
-        onSelectDay={calendar.setSelectedDay}
-      />
-      <SelectedDayPanel
-        viewYear={calendar.viewYear}
-        viewMonth={calendar.viewMonth}
-        selectedDay={calendar.selectedDay}
-        bills={calendar.selectedDayBills}
-        onClose={() => calendar.setSelectedDay(null)}
-      />
+        <SelectedDayPanel
+          viewYear={calendar.viewYear}
+          viewMonth={calendar.viewMonth}
+          selectedDay={calendar.selectedDay}
+          bills={calendar.selectedDayBills}
+          onClose={() => calendar.setSelectedDay(null)}
+        />
+      </div>
       <CardCyclesPanel />
     </PageContainer>
   )

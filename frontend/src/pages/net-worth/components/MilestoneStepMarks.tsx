@@ -22,7 +22,7 @@ interface PlacedLabel {
 }
 
 /** A dot at the corner of each step with its target beside it; the next target also gets its date. */
-export default function MilestoneStepMarks({ steps }: Readonly<{ steps: readonly StairStep[] }>) {
+export default function MilestoneStepMarks({ steps, anchorMonth }: Readonly<{ steps: readonly StairStep[]; anchorMonth: string }>) {
   const { category, value, plot } = useCartesian()
   const { animate, entered } = useChartFrame()
 
@@ -78,7 +78,7 @@ export default function MilestoneStepMarks({ steps }: Readonly<{ steps: readonly
                 {row.label}
               </text>
             )}
-            {isNext && row.date && <NextLabel label={row.label} when={formatMonthKey(row.date)} distance={row.distance} x={x} y={y} right={plot.x + plot.width} />}
+            {isNext && row.date && <NextLabel label={row.label} when={formatMonthKey(row.date)} away={formatMonthsAway(anchorMonth, row.date.slice(0, 7))} x={x} y={y} right={plot.x + plot.width} />}
           </motion.g>
         )
       })}
@@ -89,7 +89,7 @@ export default function MilestoneStepMarks({ steps }: Readonly<{ steps: readonly
 interface NextLabelProps {
   readonly label: string
   readonly when: string
-  readonly distance: number | null
+  readonly away: string
   readonly x: number
   readonly y: number
   /** Right edge of the plot. */
@@ -97,10 +97,8 @@ interface NextLabelProps {
 }
 
 /** Target, month and distance under the next step, where the stairs leave room to its right; narrow plots stack them. */
-function NextLabel({ label, when, distance, x, y, right }: NextLabelProps) {
-  const away = distance === null ? '' : formatMonthsAway(distance)
-  const distanceText = away === 'this month' || away === '' ? '' : `in ${away}`
-  const details = distanceText ? [when, distanceText] : [when]
+function NextLabel({ label, when, away, x, y, right }: NextLabelProps) {
+  const details = away === 'this month' ? [when] : [when, `in ${away}`]
   const oneLine = details.join(', ')
   const at = x + GAP + 2
   const lines = at + oneLine.length * CHAR <= right ? [oneLine] : details

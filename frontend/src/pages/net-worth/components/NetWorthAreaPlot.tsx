@@ -26,7 +26,6 @@ interface NetWorthAreaPlotProps {
   showProjectionLine: boolean
   /** Also draw the previous straight-line projection beside the compound one. */
   showLinearLine: boolean
-  spansYears: boolean
   anchor: NetWorthPoint | null
   anchorDateIso: string
   milestoneRows?: readonly MilestoneRow[]
@@ -51,7 +50,6 @@ export function NetWorthAreaPlot({
   effectiveStacked,
   showProjectionLine,
   showLinearLine,
-  spansYears,
   anchor,
   anchorDateIso,
   milestoneRows,
@@ -71,6 +69,8 @@ export function NetWorthAreaPlot({
     [effectiveStacked, allCategories, config],
   )
   const stackSeries = useMemo(() => layers.map(({ key }) => ({ key, stackId: 'categories' })), [layers])
+  // Daily rows name the day too: the month alone would repeat along the axis.
+  const monthly = useMemo(() => new Set(rows.map((row) => String(row.date).slice(0, 7))).size === rows.length, [rows])
   const totalSeries = showProjectionLine ? PROJECTION_SERIES : TOTAL_SERIES
   // The next three targets above today; the whole ladder crowded the top with
   // lines a saver will not reach for decades. Rows arrive sorted by value.
@@ -104,7 +104,7 @@ export function NetWorthAreaPlot({
         <ValueAxis zeroLine />
         <CategoryAxis
           interval="preserveStartEnd"
-          tickFormatter={showProjectionLine || spansYears ? monthLabel : undefined}
+          tickFormatter={monthly ? monthLabel : undefined}
         />
         {/* Layers wipe in bottom to top, each 0.12s after the one beneath it. */}
         {layers.map((layer, index) => (

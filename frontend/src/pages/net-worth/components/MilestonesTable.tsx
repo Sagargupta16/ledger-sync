@@ -1,7 +1,7 @@
 import { CheckCircle2, Circle, Target } from 'lucide-react'
 
 import { DataTable, type DataTableColumn } from '@/components/ui'
-import { formatMonthKey } from '@/lib/dateUtils'
+import { formatMonthKey, getTodayKey } from '@/lib/dateUtils'
 import { formatCurrency } from '@/lib/formatters'
 
 import { formatMonthsAway } from '../milestoneStairs'
@@ -20,7 +20,7 @@ function StatusCell({ row }: Readonly<{ row: MilestoneRow }>) {
     return (
       <span className="inline-flex items-center gap-1.5 text-app-yellow text-sm">
         <Circle className="w-4 h-4" aria-hidden />
-        Reached
+        Dipped below
       </span>
     )
   }
@@ -32,11 +32,10 @@ function StatusCell({ row }: Readonly<{ row: MilestoneRow }>) {
   )
 }
 
-const COLUMNS: DataTableColumn<MilestoneRow>[] = [
+const buildColumns = (anchorMonth: string): DataTableColumn<MilestoneRow>[] => [
   {
     key: 'label',
     header: 'Target',
-    widthClass: 'w-28',
     mobilePrimary: true,
     cell: (row) => (
       <div>
@@ -50,7 +49,6 @@ const COLUMNS: DataTableColumn<MilestoneRow>[] = [
   {
     key: 'status',
     header: 'Status',
-    widthClass: 'w-32',
     mobileLabel: 'Status',
     cell: (row) => <StatusCell row={row} />,
   },
@@ -58,7 +56,6 @@ const COLUMNS: DataTableColumn<MilestoneRow>[] = [
     key: 'firstReached',
     header: 'First Reached',
     align: 'right',
-    widthClass: 'w-36',
     mobileLabel: 'First reached',
     cell: (row) => {
       if (row.date === null || row.status !== 'achieved') {
@@ -75,13 +72,9 @@ const COLUMNS: DataTableColumn<MilestoneRow>[] = [
     key: 'stableSince',
     header: 'Stable Since',
     align: 'right',
-    widthClass: 'w-36',
     mobileLabel: 'Stable since',
     cell: (row) => {
       if (row.stableSince === null) {
-        if (row.status === 'achieved') {
-          return <span className="text-app-yellow text-xs">dipped below</span>
-        }
         return <span className="text-muted-foreground">-</span>
       }
       return (
@@ -100,16 +93,17 @@ const COLUMNS: DataTableColumn<MilestoneRow>[] = [
       if (row.status === 'achieved') {
         return <span className="text-muted-foreground">-</span>
       }
-      if (row.date === null || row.distance === null) {
+      if (row.date === null) {
         return <span className="text-muted-foreground text-xs">need positive growth</span>
       }
+      const away = formatMonthsAway(anchorMonth, row.date.slice(0, 7))
       return (
         <div className="text-right">
           <div className="text-sm font-semibold text-app-blue">
             {formatMonthKey(row.date)}
           </div>
           <div className="text-xs text-muted-foreground">
-            in {formatMonthsAway(row.distance)}
+            {away === 'this month' ? away : `in ${away}`}
           </div>
         </div>
       )
@@ -118,10 +112,10 @@ const COLUMNS: DataTableColumn<MilestoneRow>[] = [
 ]
 
 /** Every milestone with its dates, for the reader who wants the exact months behind the staircase. */
-export default function MilestonesTable({ rows }: Readonly<{ rows: readonly MilestoneRow[] }>) {
+export default function MilestonesTable({ rows, anchorDate }: Readonly<{ rows: readonly MilestoneRow[]; anchorDate: string | null }>) {
   return (
     <DataTable<MilestoneRow>
-      columns={COLUMNS}
+      columns={buildColumns((anchorDate ?? getTodayKey()).slice(0, 7))}
       rows={rows}
       rowKey={(row) => String(row.value)}
       rowClassName={(row) => {

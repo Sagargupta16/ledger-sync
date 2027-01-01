@@ -3,8 +3,8 @@ import { toast } from 'sonner'
 import {
   Trash2,
   Pencil,
-  Power,
-  PowerOff,
+  Pause,
+  Play,
   RefreshCw,
   Calendar,
   CheckCircle2,
@@ -50,6 +50,9 @@ export function RecurringCard({
   const isHabit = item.pattern_kind === 'habit'
   const freshness = getRecurringFreshness(item, asOfDateKey)
 
+  let barTone = isIncome ? 'bg-app-green' : 'bg-app-red'
+  if (item.type === 'Transfer') barTone = 'bg-[var(--chart-neutral)]'
+
   if (editing) {
     return (
       <RecurringEditForm
@@ -77,12 +80,12 @@ export function RecurringCard({
     <div className={`ledger-panel p-panel ${
       item.is_active ? '' : 'border-[var(--hairline-1)] opacity-70'
     }`}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 sm:flex sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3 sm:items-center">
-          <div className={`h-8 w-2 shrink-0 rounded-full ${isIncome ? 'bg-app-green' : 'bg-app-red'}`} />
+          <div className={`h-8 w-2 shrink-0 rounded-full ${barTone}`} />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-medium text-foreground truncate" title={item.name}>
+              <h3 className="min-w-0 break-words font-medium text-foreground sm:truncate" title={item.name}>
                 {item.name}
               </h3>
               <RecurringBadges item={item} needsReview={freshness === 'needs-review'} />
@@ -107,9 +110,9 @@ export function RecurringCard({
             </div>
           </div>
         </div>
-        <div className="flex w-full shrink-0 flex-wrap items-center justify-between gap-3 sm:w-auto sm:justify-end">
+        <div className="contents sm:flex sm:shrink-0 sm:items-center sm:justify-end sm:gap-3">
           <RecurringAmount item={item} />
-          <div className="flex w-full items-center justify-between gap-0.5 sm:w-auto sm:justify-start">
+          <div className="col-span-2 -mb-2 flex items-center justify-end gap-0.5 sm:mb-0">
             {!item.is_confirmed && !isHabit && (
               <Button
                 type="button"
@@ -122,7 +125,8 @@ export function RecurringCard({
                 className="text-app-green hover:bg-app-green/10"
               />
             )}
-            <Button
+            {/* Income is never a bill, so there is nothing to exclude it from. */}
+            {(isHabit || !isIncome) && <Button
               type="button"
               variant="ghost"
               size="sm"
@@ -142,7 +146,7 @@ export function RecurringCard({
               title={isHabit ? 'Treat as a bill (count in fixed costs)' : 'Not a bill (exclude from fixed costs)'}
               aria-label={isHabit ? 'Treat as a bill' : 'Mark as not a bill'}
               className="text-text-tertiary hover:text-foreground"
-            />
+            />}
             <Button
               type="button"
               variant="ghost"
@@ -158,13 +162,12 @@ export function RecurringCard({
               size="sm"
               icon={
                 item.is_active
-                  ? <Power className="h-3.5 w-3.5" />
-                  : <PowerOff className="h-3.5 w-3.5" />
+                  ? <Pause className="h-3.5 w-3.5" />
+                  : <Play className="h-3.5 w-3.5" />
               }
               onClick={() => onUpdate({ is_active: !item.is_active })}
-              title={item.is_active ? 'Deactivate' : 'Activate'}
-              aria-label={item.is_active ? 'Pause recurring item' : 'Activate recurring item'}
-              className={item.is_active ? 'text-app-green hover:bg-app-green/10' : undefined}
+              title={item.is_active ? 'Pause' : 'Resume'}
+              aria-label={item.is_active ? 'Pause recurring item' : 'Resume recurring item'}
             />
             <Button
               type="button"

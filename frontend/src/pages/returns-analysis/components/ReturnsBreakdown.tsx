@@ -33,7 +33,7 @@ export default function ReturnsBreakdown(props: ReturnsBreakdownProps) {
       amount: totalIncome,
       tone: 'text-app-green',
       rows: [
-        ['Investment Profit', props.investmentProfit],
+        ['Profit', props.investmentProfit],
         ['Dividend Income', props.dividendIncome],
         ['Interest Income', props.interestIncome],
       ],

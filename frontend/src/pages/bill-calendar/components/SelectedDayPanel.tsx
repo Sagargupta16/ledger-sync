@@ -16,6 +16,9 @@ interface SelectedDayPanelProps {
   readonly onClose: () => void
 }
 
+/** The panel opens below the calendar, often past the fold, so bring it into view. */
+const reveal = (node: HTMLElement | null) => node?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+
 export default function SelectedDayPanel({
   viewYear,
   viewMonth,
@@ -31,13 +34,14 @@ export default function SelectedDayPanel({
       {selectedDay !== null && (
         <motion.section
           key={`detail-${selectedDay}`}
+          ref={reveal}
           aria-live="polite"
           aria-label={`Bills for ${selectedDate}`}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
-          className="ledger-panel overflow-hidden p-panel"
+          className="ledger-panel scroll-mb-4 overflow-hidden p-panel"
         >
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="text-panel-title text-foreground">

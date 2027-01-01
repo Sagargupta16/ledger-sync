@@ -30,7 +30,7 @@ export default function EffectiveTaxRateFooter({
 }: EffectiveTaxRateFooterProps) {
   const reduced = useMotionStore((state) => state.mode === 'reduced')
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-3 pt-3 border-t border-border">
+    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mt-3 pt-3 border-t border-border">
       <div className="flex w-full min-w-0 flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground sm:w-auto">
         {newRegimeAvailable && (
           <div className="flex items-center gap-1.5">

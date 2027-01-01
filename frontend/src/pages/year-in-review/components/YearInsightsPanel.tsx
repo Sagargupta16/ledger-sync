@@ -1,12 +1,11 @@
 import { motion } from 'motion/react'
 import { Flame, Sun, Moon, TrendingDown, TrendingUp, BarChart3 } from 'lucide-react'
 
-import ProgressBar from '@/components/shared/ProgressBar'
 import { formatCurrencyCompact, formatDate } from '@/lib/formatters'
 import { colors } from '@/constants/colors'
 
 import InsightRow from './InsightRow'
-import { getStreakColor } from '../heatmapUtils'
+import { MONTHS_SHORT } from '../types'
 import type { useYearInReview } from '../useYearInReview'
 
 type Stats = ReturnType<typeof useYearInReview>['stats']
@@ -20,6 +19,11 @@ function formatDayLabel(date: string): string {
 }
 
 export default function YearInsightsPanel({ stats }: YearInsightsPanelProps) {
+  const monthSpend = (month: string) => {
+    const index = MONTHS_SHORT.indexOf(month)
+    return index < 0 ? undefined : formatCurrencyCompact(stats.monthlyExpense[index])
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -35,12 +39,14 @@ export default function YearInsightsPanel({ stats }: YearInsightsPanelProps) {
         icon={Sun}
         label="Best Month (lowest spend)"
         value={stats.bestMonth}
+        subtitle={monthSpend(stats.bestMonth)}
         color={colors.app.green}
       />
       <InsightRow
         icon={Moon}
         label="Worst Month (highest spend)"
         value={stats.worstMonth}
+        subtitle={monthSpend(stats.worstMonth)}
         color={colors.app.red}
       />
       <InsightRow
@@ -64,7 +70,7 @@ export default function YearInsightsPanel({ stats }: YearInsightsPanelProps) {
       />
       <InsightRow
         icon={TrendingUp}
-        label="Biggest earning day"
+        label="Biggest income day"
         value={
           stats.biggestIncomeDay.date
             ? `${formatCurrencyCompact(stats.biggestIncomeDay.amount)}`
@@ -86,29 +92,6 @@ export default function YearInsightsPanel({ stats }: YearInsightsPanelProps) {
         }
         color={colors.app.blue}
       />
-
-      {stats.maxStreak > 0 && (
-        <div className="pt-3 mt-3 border-t border-border">
-          <p className="text-xs text-text-tertiary mb-2">No-Spend Streak Record</p>
-          <div className="flex items-baseline gap-2">
-            <span
-              className="text-2xl font-bold tabular-nums"
-              style={{ color: getStreakColor(stats.maxStreak) }}
-            >
-              {stats.maxStreak}
-            </span>
-            <span className="text-sm text-text-tertiary">days in a row</span>
-          </div>
-          {/* Single accent bar -- streak length relative to a 30-day mark
-              (replaces 30 identical dots that redundantly encoded one number). */}
-          <ProgressBar
-            value={stats.maxStreak}
-            max={30}
-            color={getStreakColor(stats.maxStreak)}
-            className="mt-2"
-          />
-        </div>
-      )}
 
       <div className="pt-3 mt-3 border-t border-border">
         <p className="text-xs text-text-tertiary mb-1">Total Savings</p>

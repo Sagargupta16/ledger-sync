@@ -170,7 +170,10 @@ export default function CommandPalette() {
       if (result.kind === 'page') {
         void navigate(result.entry.path)
       } else {
-        void navigate(ROUTES.TRANSACTIONS)
+        // The page has no by-id filter: search for the note, else show the category.
+        const { note, category } = result.transaction
+        const params = new URLSearchParams(note ? { query: note } : { category })
+        void navigate(`${ROUTES.TRANSACTIONS}?${params}`)
       }
       close()
     },
@@ -268,7 +271,7 @@ export default function CommandPalette() {
                 autoComplete="off"
                 spellCheck={false}
               />
-              <kbd className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--overlay-3)] border border-[var(--hairline-2)] text-xs font-medium text-text-tertiary">
+              <kbd className="hidden sm:flex pointer-coarse:hidden items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--overlay-3)] border border-[var(--hairline-2)] text-xs font-medium text-text-tertiary">
                 ESC
               </kbd>
             </div>
@@ -290,7 +293,7 @@ export default function CommandPalette() {
               </p>
             )}
 
-            <div className="flex items-center justify-between px-5 py-3 border-t border-[var(--hairline-2)] bg-[var(--overlay-2)]">
+            <div className="flex items-center justify-between px-5 py-3 border-t border-[var(--hairline-2)] bg-[var(--overlay-2)] pointer-coarse:hidden">
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1 text-xs text-text-tertiary">
                   <kbd className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[var(--overlay-3)] border border-[var(--hairline-2)] text-[10px] text-text-tertiary">

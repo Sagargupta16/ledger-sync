@@ -57,6 +57,7 @@ export default function InvestmentAnalyticsPage() {
       <PageHeader
         title="Investment Analytics"
         subtitle="Review cost-basis contributions, allocation, and investment activity"
+        note="Cards and allocation are as of today. The time range changes the growth chart only."
       />
 
       <StickyToolbar inline label="Time range">

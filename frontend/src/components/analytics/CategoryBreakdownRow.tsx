@@ -96,8 +96,8 @@ export default function CategoryBreakdownRow({ category: cat, avgLabel, icon: Ic
           {/* Proportional bar + 12-month sparkline.
               Bar answers "how much of total?" (and respects the active
               date filter), sparkline answers "trending up or down across
-              the last year?". The sparkline is ALWAYS the trailing 12
-              months from today regardless of the selected range -- the
+              the last year?". The sparkline is ALWAYS the last 12
+              completed months regardless of the selected range -- the
               title says so, so a filtered amount + full-year trend don't
               read as contradicting each other. */}
           <div className="mt-2 flex items-center gap-3">
@@ -106,14 +106,17 @@ export default function CategoryBreakdownRow({ category: cat, avgLabel, icon: Ic
               color={cat.color}
               className="flex-1"
             />
-            {cat.monthlyHistory.length >= 2 && (
+            {cat.monthlyHistory.length >= 2 ? (
               <Sparkline
                 variant="compact"
                 data={cat.monthlyHistory}
                 color={cat.color}
                 ariaLabel={`${cat.name} trend over the last 12 months`}
-                title={`${cat.name} -- last 12 months (independent of the selected date range)`}
+                title={`${cat.name}: last 12 completed months, whatever period is selected`}
               />
+            ) : (
+              // Holds the sparkline's width, so every bar is on the same scale.
+              <span aria-hidden="true" className="w-20 shrink-0" />
             )}
           </div>
         </button>
@@ -165,7 +168,7 @@ export default function CategoryBreakdownRow({ category: cat, avgLabel, icon: Ic
                   </div>
 
                   <span className="text-xs text-text-tertiary tabular-nums shrink-0 w-10 text-right">
-                    {formatPercent(sub.percent, false, 0)}
+                    {sub.percent > 0 && sub.percent < 1 ? '<1%' : formatPercent(sub.percent, false, 0)}
                   </span>
                   <Money value={sub.amount} width="md" className="text-xs" />
                 </div>

@@ -1,9 +1,10 @@
-import { AnimatePresence, motion } from 'motion/react'
 import { Save, RotateCcw } from 'lucide-react'
+import { useLocation } from 'react-router'
 import PageErrorState from '@/components/shared/PageErrorState'
 import { Button, PageContainer, PageHeader } from '@/components/ui'
 import ConfirmDialog from '@/components/ui/ConfirmDialog'
 import { useSettingsState } from './useSettingsState'
+import FloatingSaveBar from './FloatingSaveBar'
 import { GroupHeader } from './sectionPrimitives'
 import { isSpendingSplitValid, spendingSplitMessage, spendingSplitTotal } from './spendingSplit'
 import DisplayPreferencesSection from './sections/DisplayPreferencesSection'
@@ -21,6 +22,7 @@ import AdvancedSection from './sections/AdvancedSection'
 import UploadTokensSection from './sections/UploadTokensSection'
 
 export default function SettingsPage() {
+  const { hash } = useLocation()
   const s = useSettingsState()
   const isPending = s.isSaving || s.isResetting || s.applyingRules
   const splitTotal = s.localPrefs ? spendingSplitTotal(s.localPrefs) : 100
@@ -85,6 +87,7 @@ export default function SettingsPage() {
   }
 
   let sectionIndex = 0
+  const openRsuGrants = hash === '#rsu-grants'
 
   let statusMessage = 'Save changes when you are ready to apply your preferences.'
   if (s.isSaving) {
@@ -181,7 +184,8 @@ export default function SettingsPage() {
           updateRsuGrants={s.updateRsuGrants}
           localGrowthAssumptions={s.localGrowthAssumptions}
           updateGrowthAssumptions={s.updateGrowthAssumptions}
-          defaultCollapsed
+          defaultCollapsed={!openRsuGrants}
+          scrollToRsuGrants={openRsuGrants}
         />
 
         {/* Group: Categories & Classification -- collapsed until the user needs detailed setup */}
@@ -302,39 +306,15 @@ export default function SettingsPage() {
           onConfirm={s.handleReset}
         />
 
-        {/* Floating save bar: settings sections run several screens deep, so
-            saving must not require scrolling back to the header. Appears only
-            with unsaved changes; sits above the mobile tab bar. */}
-        <AnimatePresence>
-          {s.hasChanges && (
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 16 }}
-              transition={{ duration: 0.18 }}
-              className="fixed inset-x-0 z-40 flex justify-start bottom-[calc(var(--dock-space)+0.75rem)] pl-4 pr-24 sm:justify-center sm:px-4 lg:bottom-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]"
-            >
-              <div className="flex items-center gap-3 rounded-lg border border-[var(--hairline-2)] bg-surface-dropdown/95 px-4 py-2.5 shadow-sm">
-                <span className="hidden items-center gap-1.5 text-sm text-warning-text sm:flex">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-app-yellow" />
-                  {' '}{s.isSaving ? 'Saving changes' : unsavedLabel}
-                </span>
-                <Button
-                  id="save-settings-floating"
-                  type="button"
-                  onClick={() => void s.handleSave()}
-                  disabled={isPending || splitBlocked}
-                  isLoading={s.isSaving}
-                  aria-busy={s.isSaving}
-                  aria-describedby={saveBlockedBy}
-                  icon={<Save className="h-4 w-4" />}
-                >
-                  <span>{saveLabel}</span>
-                </Button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <FloatingSaveBar
+          visible={s.hasChanges}
+          status={s.isSaving ? 'Saving changes' : unsavedLabel}
+          label={saveLabel}
+          saving={s.isSaving}
+          disabled={isPending || splitBlocked}
+          describedBy={saveBlockedBy}
+          onSave={() => void s.handleSave()}
+        />
     </PageContainer>
   )
 }

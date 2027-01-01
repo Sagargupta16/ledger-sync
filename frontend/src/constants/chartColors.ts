@@ -14,16 +14,17 @@ import { rawColors, onRawColorsRefresh } from './colors'
 const buildChartColors = () => {
   const c = rawColors.app
   return [
-    c.purple, c.indigo, c.blue, c.teal, c.green, c.greenVibrant,
-    c.yellow, c.orange, c.red, c.pink, c.blueVibrant, c.purpleVibrant,
+    // Neighbours differ in hue: no purple beside indigo, no blue beside teal.
+    c.purple, c.teal, c.orange, c.green, c.blue, c.pink,
+    c.yellow, c.indigo, c.red, c.purpleVibrant, c.blueVibrant,
   ]
 }
 
 const buildChartColorsWarm = () => {
   const c = rawColors.app
   return [
-    c.red, c.orange, c.yellow, c.greenVibrant, c.green, c.teal,
-    c.blue, c.indigo, c.purple, c.purpleVibrant, c.pink, c.blueVibrant,
+    c.red, c.orange, c.yellow, c.green, c.blue, c.purple,
+    c.teal, c.indigo, c.pink, c.purpleVibrant, c.blueVibrant,
   ]
 }
 

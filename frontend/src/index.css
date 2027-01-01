@@ -979,18 +979,44 @@ output {
     background: var(--color-surface-1);
   }
 
+  /* The pill is drawn behind each cell's content, so the card colour can fill the corners outside it.
+     One height for every head, sortable or not. */
   .table-head th {
+    position: relative;
+    isolation: isolate;
+    height: 3.25rem;
+    background: var(--color-surface-1);
+  }
+
+  .table-head th::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background: var(--color-surface-3);
   }
 
   .table-head th:first-child {
-    border-radius: 9999px 0 0 9999px;
     padding-left: 1rem;
   }
 
+  .table-head th:first-child::before {
+    border-radius: 9999px 0 0 9999px;
+  }
+
   .table-head th:last-child {
-    border-radius: 0 9999px 9999px 0;
     padding-right: 1rem;
+  }
+
+  .table-head th:last-child::before {
+    border-radius: 0 9999px 9999px 0;
+  }
+
+  /* On a phone the round end moves to the last column still showing. */
+  @media (width < 40rem) {
+    .table-head th:has(~ th.sm\:table-cell):not(:has(~ th:not(.sm\:table-cell)))::before {
+      border-radius: 0 9999px 9999px 0;
+    }
   }
 }
 

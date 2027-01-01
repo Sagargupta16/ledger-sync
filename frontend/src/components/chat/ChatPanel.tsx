@@ -147,7 +147,7 @@ export default function ChatPanel({
                 <p className="text-sm font-semibold text-foreground">Hey there!</p>
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">
                   Ask me anything about your spending, recurring bills, savings, taxes, or
-                  investments -- I read your ledger, so answers use your real numbers.
+                  investments. I read your ledger, so answers use your real numbers.
                 </p>
               </div>
               <div className="space-y-1.5">

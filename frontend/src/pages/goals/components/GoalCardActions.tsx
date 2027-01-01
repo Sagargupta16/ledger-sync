@@ -62,7 +62,7 @@ export default function GoalCardActions({
           aria-expanded={isEditing}
           aria-label={`Update progress: ${goal.name}`}
           icon={<Pencil className="h-3.5 w-3.5" />}
-          className="min-h-11 min-w-0 flex-1 px-3 lg:pointer-fine:min-h-11"
+          className="min-h-11 min-w-0 flex-1 px-4 sm:flex-none lg:pointer-fine:min-h-11"
         >
           Update Progress
         </Button>

@@ -11,12 +11,14 @@ interface InstrumentResultProps {
   readonly years: number
   /** The instrument's own figure: its rate, or what goes in each month. */
   readonly aside: { readonly label: string; readonly value: string; readonly note?: string }
+  /** What the growth is called: interest at a set rate, or returns from the market. */
+  readonly gainLabel?: string
 }
 
-/** An instrument's maturity value, split into what was put in and the interest on it. */
-export default function InstrumentResult({ result, balance, years, aside }: InstrumentResultProps) {
+/** An instrument's maturity value, split into what was put in and what it earned. */
+export default function InstrumentResult({ result, balance, years, aside, gainLabel = 'Interest earned' }: InstrumentResultProps) {
   const contributed = formatCurrency(result.totalContributed)
-  const interest = formatCurrency(result.totalReturns)
+  const gain = formatCurrency(result.totalReturns)
   return (
     <div className="border-b border-border pb-4">
       <SplitFigure
@@ -26,9 +28,9 @@ export default function InstrumentResult({ result, balance, years, aside }: Inst
         aside={aside}
         parts={[
           { label: 'Total contributed', value: result.totalContributed, fill: colors.app.blue },
-          { label: 'Interest earned', value: result.totalReturns, fill: colors.app.green },
+          { label: gainLabel, value: result.totalReturns, fill: colors.app.green },
         ]}
-        barLabel={`Maturity value: ${contributed} contributed and ${interest} interest`}
+        barLabel={`Maturity value: ${contributed} contributed and ${gain} ${gainLabel.toLowerCase()}`}
         legend={[
           {
             label: 'Total contributed',
@@ -36,7 +38,7 @@ export default function InstrumentResult({ result, balance, years, aside }: Inst
             note: balance > 0 ? `Includes ${formatCurrency(balance)} balance today` : undefined,
             fill: colors.app.blue,
           },
-          { label: 'Interest earned', value: interest, fill: colors.app.green },
+          { label: gainLabel, value: gain, fill: colors.app.green },
         ]}
       />
     </div>

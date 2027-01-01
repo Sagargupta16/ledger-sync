@@ -18,6 +18,7 @@ export default function ChartRangeControls({ range, label = 'Chart range' }: Pro
   if (labels.length < 2) return null
   const count = endIndex - startIndex + 1
   const activePreset = presets.find((preset) => preset.startIndex === startIndex && preset.endIndex === endIndex)
+  const isCustom = !activePreset && !isAll
   const move = (direction: number) => {
     const nextStart = Math.max(0, Math.min(labels.length - count, startIndex + direction * count))
     setRange({ startIndex: nextStart, endIndex: nextStart + count - 1 })
@@ -41,19 +42,22 @@ export default function ChartRangeControls({ range, label = 'Chart range' }: Pro
             </Button>
           ))}
           <Button
-            variant="ghost"
+            variant={isCustom ? 'selected' : 'ghost'}
             size="sm"
+            aria-pressed={isCustom}
             aria-expanded={customOpen}
             aria-controls={`${id}-custom`}
             onClick={() => setCustomOpen(!customOpen)}
           >
             Custom
           </Button>
-          <Button variant="ghost" size="sm" onClick={reset} disabled={isAll}>
+          {/* "All" does the same job, and a phone has no room for both. */}
+          <Button variant="ghost" size="sm" onClick={reset} disabled={isAll} className="max-sm:hidden">
             Reset
           </Button>
         </div>
-        <div className="flex gap-1">
+        {/* With every date on screen there is nothing to page through. */}
+        <div className={isAll ? 'flex gap-1 max-sm:hidden' : 'flex gap-1'}>
           <Button variant="ghost" size="sm" aria-label="Show earlier dates" disabled={startIndex === 0} onClick={() => move(-1)}>
             <ChevronLeft className="size-4" aria-hidden="true" />
           </Button>

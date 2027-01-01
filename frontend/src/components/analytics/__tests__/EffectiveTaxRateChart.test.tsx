@@ -49,7 +49,7 @@ describe('historical effective tax chart', () => {
     expect(screen.queryByText('New Regime')).not.toBeInTheDocument()
     expect(screen.queryByText('Crossover')).not.toBeInTheDocument()
     expect(screen.getByText(/^Old regime at /)).toBeInTheDocument()
-    expect(screen.getByText('You, old (24.26%)')).toBeInTheDocument()
+    expect(screen.getByText('You, old (24.3%)')).toBeInTheDocument()
     expect(container.querySelector('[data-marker="you"] circle')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /for the old regime, with your-income marker/ })).toBeInTheDocument()
 
@@ -65,7 +65,7 @@ describe('historical effective tax chart', () => {
       <EffectiveTaxRateChart fyYear={2019} isNewRegime={false} currentIncome={3_000_000} currentTax={600_000} />,
     )
 
-    expect(screen.getByText('You, old (20%)')).toBeInTheDocument()
+    expect(screen.getByText('You, old (20.0%)')).toBeInTheDocument()
     expect(screen.getByText(/^Old regime at /)).toBeInTheDocument()
     expect(container.querySelector('[data-marker="you"] circle')).toBeInTheDocument()
   })

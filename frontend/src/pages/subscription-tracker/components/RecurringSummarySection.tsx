@@ -38,9 +38,10 @@ const FRESHNESS_COLUMNS: readonly DataTableColumn<FreshnessRow>[] = [
 interface RecurringSummarySectionProps {
   readonly isLoading: boolean
   readonly summary: RecurringSummary
+  readonly monthlyTransfers: number
 }
 
-export default function RecurringSummarySection({ isLoading, summary }: RecurringSummarySectionProps) {
+export default function RecurringSummarySection({ isLoading, summary, monthlyTransfers }: RecurringSummarySectionProps) {
   if (isLoading) return <PanelSkeleton blockClassName="h-24" />
 
   const freshnessRows = [
@@ -53,7 +54,7 @@ export default function RecurringSummarySection({ isLoading, summary }: Recurrin
 
   return (
     <>
-      {(summary.count > 0 || summary.pausedExpenseCount > 0) && <RecurringMix summary={summary} />}
+      {(summary.count > 0 || summary.pausedExpenseCount > 0) && <RecurringMix summary={summary} monthlyTransfers={monthlyTransfers} />}
 
       {(summary.needsReview.count > 0 || summary.unassessed.count > 0) && (
         <section className="ledger-panel space-y-3 p-panel">

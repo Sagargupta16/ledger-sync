@@ -17,7 +17,7 @@ interface YearReviewControlsProps {
 
 const MODE_OPTIONS = [
   ['expense', 'Spending', TrendingDown],
-  ['income', 'Earning', TrendingUp],
+  ['income', 'Income', TrendingUp],
   ['net', 'Savings', DollarSign],
 ] as const
 

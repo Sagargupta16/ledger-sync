@@ -78,7 +78,7 @@ export default function Tile({
     >
       <Link
         to={to}
-        className="group mb-1.5 flex min-h-11 items-center justify-between gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+        className="group mb-1.5 flex min-h-11 items-start justify-between gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
       >
         <span className="min-w-0">
           <span className="block text-[13px] font-medium leading-5 text-foreground">{title}</span>

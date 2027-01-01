@@ -14,6 +14,13 @@ import { PanelSkeleton } from '@/components/shared/LoadingSkeleton'
 import CashFlowForecastChart from './CashFlowForecastChart'
 import { buildForecast } from './cashFlowUtils'
 
+/** "↑ 1.2% monthly trend"; a slope that rounds to 0.0% has no direction to point at. */
+function trendText(growth: number): string {
+  const size = formatPercent(Math.abs(growth))
+  if (size === formatPercent(0)) return 'Flat monthly trend'
+  return `${growth > 0 ? '↑' : '↓'} ${size} monthly trend`
+}
+
 export default function CashFlowForecast() {
   const { data: monthlyData, isLoading, isError, refetch } = useMonthlyAggregation()
 
@@ -102,14 +109,14 @@ export default function CashFlowForecast() {
           <p className="ledger-meta mb-1 text-text-quaternary">Avg monthly income</p>
           <p className="ledger-figure break-words text-lg font-semibold text-app-green sm:text-xl">{formatCurrency(insights.avgIncome)}</p>
           <p className="mt-1 text-xs text-text-tertiary">
-            {insights.incomeGrowth >= 0 ? '↑' : '↓'} {formatPercent(Math.abs(insights.incomeGrowth))} monthly trend
+            {trendText(insights.incomeGrowth)}
           </p>
         </div>
         <div className="border-[var(--hairline-1)] p-panel xl:border-r">
           <p className="ledger-meta mb-1 text-text-quaternary">Avg living expenses</p>
           <p className="ledger-figure break-words text-lg font-semibold text-app-red sm:text-xl">{formatCurrency(insights.avgExpense)}</p>
           <p className="mt-1 text-xs text-text-tertiary">
-            {insights.expenseGrowth >= 0 ? '↑' : '↓'} {formatPercent(Math.abs(insights.expenseGrowth))} monthly trend
+            {trendText(insights.expenseGrowth)}
           </p>
         </div>
         <div className="border-r border-t border-[var(--hairline-1)] p-panel xl:border-t-0">

@@ -31,6 +31,27 @@ A new look for the whole app: floating navigation, rounded panels, one set of ga
 ### Fixed
 
 - **Budget rows are visible again.** Since 2.31.0 the rows of the Budgets page could stay invisible after the page opened.
+- **Expense Analysis**: under a category filter the Budget Rule card, the category trends card and the spending patterns card are hidden, as they scored or showed the wrong thing for one category.
+- **Category rows on Expense and Income Analysis**: the monthly average and sparkline use the last 12 completed months, not the month in progress. Small subcategory shares read <1%.
+- **Charts**: a range of one month no longer shows a lone-dot trend chart or a Lines switch. On phones income against spending opens on the last 12 months. On Expense Analysis, trend legends show period totals.
+- **Investment Analytics** reads the same account balances as Net Worth and Returns, and its growth chart ends on those figures.
+- **Net Worth**: the view by asset type shows shares, not amounts. Milestone distances count calendar months.
+- **Returns and Trends**: a net of zero is neutral, not a gain. The monthly breakdown lists the last 8 months with **Show all**, over the whole selected range.
+- **Year in Review** opens on the previous year for the first 14 days of a new one. Heatmap colours rank your days in four groups, so one large day no longer fades the rest. "Earning" reads Income, and a week must pass before weekends are compared.
+- **Budgets**: each bucket says whether it is over or under its limit or minimum, Savings lists its categories, and money taken out of investments is explained.
+- **Transactions**: picking a transaction in search filters the page to its note, or its category. Phones get filters in a bottom sheet, applied filters show as removable chips, and the pages have First and Last buttons.
+- **Phone tables** that scroll in a box on desktop show 10 rows plus **Show all**. The GST category table does the same.
+- **Recurring**: transfers are left out of the headline and named beside it, income cards lose the Not a bill button, and form errors show under their fields.
+- **Bill Calendar**: the day panel scrolls into view, and the next-bill tile says how many more fall on that day.
+- **Anomaly Review**: **Tune detection** opens the panel on the page.
+- **Settings**: accounts with a zero balance are listed, anomaly thresholds can be typed, the Advanced section is now **Anomalies and Accounts**, and the floating Save bar shows only once the header button is out of view.
+- **Income Tax**: old section numbers are marked as old from Tax Year 2026-27, a deduction over its limit says how much is counted, and amounts use ₹.
+- **Foreign Assets**: once the FAST-DS 2026 deadline has passed, its card sits collapsed at the bottom, marked Closed.
+- **Imports and demo**: the AIS sample and your own statement open at their top. Closing the sample data notice hides it without leaving the demo.
+- **Cash Flow on phones** includes computed TDS at source, as the desktop Sankey does, so both give the same shares.
+- **Comparison** names each period's top expense, reads New where there was nothing to compare against, and draws a change under 1% as flat.
+- **Dashboard, GST and Income Tax charts**: Where it went shares add to 100%, the GST month in progress is drawn faded, and the effective-rate lines start where the slabs do.
+- **Landing page**: the money flow picture draws with the cards beside it, including at 1024px wide.
 
 ## 2.40.1 - 2027-01-01
 

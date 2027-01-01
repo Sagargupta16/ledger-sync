@@ -37,16 +37,21 @@ function HoldingsBalanceBar({
 
   const negative = balance < 0
   const ratio = maxMagnitude > 0 ? Math.abs(balance) / maxMagnitude : 0
+  // Clipped rather than scaled, as in ProgressBar, so a short bar keeps its round end.
+  const clip = (share: number) => {
+    const cut = `${100 - share * 100}%`
+    return `inset(0 ${negative ? 0 : cut} 0 ${negative ? cut : 0} round 9999px)`
+  }
 
   return (
     <motion.span
-      className={`absolute inset-y-0 rounded-sm ${negative ? 'origin-right bg-app-red' : 'origin-left bg-app-blue'}`}
+      className={`absolute inset-y-0 rounded-full ${negative ? 'bg-app-red' : 'bg-app-blue'}`}
       style={{
         width: hasNegativeBalance ? '50%' : '100%',
         ...(negative ? { right: '50%' } : { left: positiveStart }),
       }}
-      initial={motionEnabled ? { scaleX: 0 } : false}
-      whileInView={{ scaleX: ratio }}
+      initial={motionEnabled ? { clipPath: clip(0) } : false}
+      whileInView={{ clipPath: clip(ratio) }}
       viewport={{ once: true }}
       transition={{ duration: motionEnabled ? 0.65 : 0, delay: motionEnabled ? index * 0.035 : 0, ease: [0.22, 1, 0.36, 1] }}
     />
@@ -108,7 +113,7 @@ export default function ReturnsHoldingsChart({
                         {formatCurrency(account.balance)}
                       </span>
                     </div>
-                    <div className="relative my-2.5 h-2.5 rounded-sm bg-[var(--overlay-5)]" aria-hidden="true">
+                    <div className="relative my-2.5 h-2.5 rounded-full bg-[var(--overlay-5)]" aria-hidden="true">
                       {hasNegativeBalance && (
                         <span className="absolute bottom-[-3px] left-1/2 top-[-3px] w-px bg-border-strong" />
                       )}

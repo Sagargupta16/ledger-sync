@@ -1,10 +1,10 @@
 import { useState } from 'react'
 
-import { Check, ChevronDown, X, type LucideIcon } from 'lucide-react'
+import { ChevronDown, type LucideIcon } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 
 import ProgressBar from '@/components/shared/ProgressBar'
-import { Money } from '@/components/ui'
+import { Button, Money } from '@/components/ui'
 import { DISCLOSURE_TRANSITION } from '@/constants/animations'
 import { cn } from '@/lib/cn'
 import type { Anomaly } from '@/hooks/api/useAnalyticsV2'
@@ -61,9 +61,9 @@ interface Props {
 }
 
 const ICON_BUTTON =
-  'inline-flex size-11 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50 lg:pointer-fine:size-9'
+  'inline-flex size-11 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:size-9'
 
-/** One line per finding: how serious, what, how far off, and the two decisions. The rest unfolds. */
+/** One line per finding from `xl`: how serious, what, how far off, and the two decisions. The rest unfolds. */
 export default function AnomalyCard({
   anomaly,
   scaleMax,
@@ -91,24 +91,24 @@ export default function AnomalyCard({
       animate={{ opacity: anomaly.is_reviewed ? 0.6 : 1, y: 0 }}
       className="px-panel py-2"
     >
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 lg:grid-cols-[auto_minmax(0,1fr)_3.5rem_6rem_6rem_auto_auto]">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 xl:grid-cols-[auto_minmax(0,1fr)_3.5rem_6rem_6rem_18rem_auto]">
         <span title={`${anomaly.severity} severity`} className={`inline-flex rounded-lg p-2 ${severity.bg}`}>
           <AnomalyIcon icon={severityIcon(anomaly.severity)} className={`size-4 ${severity.text}`} />
           <span className="sr-only">{anomaly.severity}</span>
         </span>
-        <p className={cn('min-w-0 text-sm text-foreground', open ? 'break-words' : 'line-clamp-2 lg:line-clamp-1')}>
+        <p className={cn('min-w-0 text-sm text-foreground', 'break-words', !open && 'sm:line-clamp-2')}>
           {anomaly.description}
         </p>
-        {/* One line under the title on phones, three columns of the row from `lg` up. */}
-        <span className="col-start-2 row-start-2 flex items-center gap-2.5 lg:contents">
-          <span className="order-2 lg:order-none lg:justify-self-end">
+        {/* One line under the title on narrow screens, three columns of the row from `xl` up. */}
+        <span className="col-start-2 row-start-2 flex items-center gap-2.5 xl:contents">
+          <span className="order-2 xl:order-none xl:justify-self-end">
             {multiple !== null && (
               <span className={`block rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${severity.bg} ${severity.text}`}>
                 {formatSkewFactor(multiple)}
               </span>
             )}
           </span>
-          <span className="order-3 w-16 lg:order-none lg:w-auto">
+          <span className="order-3 w-16 xl:order-none xl:w-auto">
             {multiple !== null && actual != null && expected != null && (
               <ProgressBar
                 value={Math.log(Math.max(1, multiple))}
@@ -118,37 +118,29 @@ export default function AnomalyCard({
               />
             )}
           </span>
-          <span className="order-1 lg:order-none lg:text-right">
+          <span className="order-1 xl:order-none xl:text-right">
             {actual != null && <Money value={actual} formatter={formatCurrencyCompact} className="text-sm" />}
           </span>
         </span>
-        <span className="col-start-3 row-start-2 flex justify-end lg:col-auto lg:row-auto">
+        <span className="col-span-2 col-start-2 row-start-3 flex flex-wrap items-center gap-2 xl:col-span-1 xl:col-start-auto xl:row-start-auto xl:justify-end">
           {anomaly.is_reviewed && (
-            <span className="px-2 text-xs text-app-green">{anomaly.is_dismissed ? 'Dismissed' : 'Reviewed'}</span>
+            <span className="text-xs text-app-green">{anomaly.is_dismissed ? 'Dismissed' : 'Reviewed'}</span>
           )}
-          {/* Opened, the same two decisions stand below in words. */}
+          {/* Opened, the same two decisions stand below. */}
           {!anomaly.is_reviewed && !open && (
             <>
-              <button
-                type="button"
-                title={copy.review}
-                aria-label={copy.review}
+              <Button
+                variant="outline"
+                size="sm"
                 disabled={isReviewPending}
                 onClick={() => onReview(anomaly.id, false)}
-                className={`${ICON_BUTTON} text-app-green hover:bg-app-green/15`}
+                className="text-app-green"
               >
-                <Check className="size-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                title={copy.dismiss}
-                aria-label={copy.dismiss}
-                disabled={isReviewPending}
-                onClick={() => onReview(anomaly.id, true)}
-                className={`${ICON_BUTTON} text-muted-foreground hover:bg-[var(--overlay-3)] hover:text-foreground`}
-              >
-                <X className="size-4" aria-hidden="true" />
-              </button>
+                {copy.review}
+              </Button>
+              <Button variant="outline" size="sm" disabled={isReviewPending} onClick={() => onReview(anomaly.id, true)}>
+                {copy.dismiss}
+              </Button>
             </>
           )}
         </span>
@@ -158,7 +150,7 @@ export default function AnomalyCard({
           aria-expanded={open}
           aria-controls={detailsId}
           onClick={() => setOpen((shown) => !shown)}
-          className={`${ICON_BUTTON} col-start-3 row-start-1 justify-self-end text-text-tertiary hover:text-foreground lg:col-auto lg:row-auto`}
+          className={`${ICON_BUTTON} col-start-3 row-start-1 justify-self-end text-text-tertiary hover:text-foreground xl:col-auto xl:row-auto`}
         >
           <ChevronDown className={cn('size-4 transition-transform duration-200', open && 'rotate-180')} aria-hidden="true" />
         </button>

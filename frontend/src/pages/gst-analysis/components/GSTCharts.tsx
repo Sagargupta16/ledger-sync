@@ -1,28 +1,20 @@
 import { useMemo } from 'react'
 import { motion } from 'motion/react'
 
-import { CategoryAxis, ValueAxis } from '@/components/charts/Axis'
-import Bars from '@/components/charts/Bars'
-import CartesianChart, { type SeriesSpec } from '@/components/charts/CartesianChart'
-import CartesianTooltip from '@/components/charts/CartesianTooltip'
-import Crosshair from '@/components/charts/Crosshair'
-import Grid from '@/components/charts/Grid'
+import StandardBarChart from '@/components/analytics/StandardBarChart'
+import { soFarHeading } from '@/components/analytics/standardBarChartParts'
 import ChartEmptyState from '@/components/shared/ChartEmptyState'
 import ChartSeriesLegend from '@/components/ui/ChartSeriesLegend'
-import { chartDataTable } from '@/components/ui/chartDataTable'
 import { fadeUpItem } from '@/constants/animations'
 import { rawColors } from '@/constants/colors'
 import { useIsMobile } from '@/hooks/useIsMobile'
 import { usePaletteSnapshot } from '@/hooks/usePaletteSnapshot'
 import { formatChartDate } from '@/lib/chartDateLabels'
-import { capSeriesToToday } from '@/lib/dateUtils'
+import { capSeriesToToday, getTodayKey } from '@/lib/dateUtils'
 import { formatCurrency } from '@/lib/formatters'
 import type { GSTSlabBreakdown, GSTSummary } from '@/lib/gstCalculator'
 
 import GSTRateMix from './GSTRateMix'
-
-/** The one series the bars draw; CartesianChart sizes the value axis from it. */
-const SERIES: readonly SeriesSpec[] = [{ key: 'gstAmount' }]
 
 interface Props {
   data: GSTSummary
@@ -36,6 +28,12 @@ export default function GSTCharts({ data, taxableSlabs }: Readonly<Props>) {
   // Future-dated rows (scheduled bills) would otherwise draw months that have not happened yet.
   const monthly = useMemo(() => capSeriesToToday(data.monthlyTrend, 'month'), [data.monthlyTrend])
   const latestMonth = monthly.at(-1)
+  // Spending is read up to today, so this month's bar is a part of a month.
+  const currentMonth = getTodayKey().slice(0, 7)
+  const bars = useMemo(
+    () => [{ key: 'gstAmount', label: 'Estimated GST', color: app.indigo, fillOpacity: 0.85, barSize: 32 }],
+    [app.indigo],
+  )
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-tile xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
@@ -51,7 +49,7 @@ export default function GSTCharts({ data, taxableSlabs }: Readonly<Props>) {
         {latestMonth && (
           <ChartSeriesLegend
             items={[{ key: 'gst', label: 'Estimated GST', color: app.indigo, value: formatCurrency(latestMonth.gstAmount) }]}
-            caption={`Latest: ${formatChartDate(latestMonth.month)}`}
+            caption={`Latest: ${soFarHeading(latestMonth.month, currentMonth, formatChartDate)}`}
           />
         )}
         {monthly.length <= 1 ? (
@@ -62,31 +60,15 @@ export default function GSTCharts({ data, taxableSlabs }: Readonly<Props>) {
         ) : (
           // Bars grow out of the zero line in sequence when the panel scrolls into view;
           // a month below zero (refunds) gets the axis's zero rule.
-          <CartesianChart
+          <StandardBarChart
             data={monthly}
-            categoryKey="month"
-            series={SERIES}
-            categoryKind="band"
+            dataKey="month"
+            rowHeaderLabel="Month"
+            bars={bars}
             height={270}
             ariaLabel="Estimated GST paid each month across the selected fiscal year"
-            tooltip={<CartesianTooltip series={[{ key: 'gstAmount', label: 'Estimated GST', color: app.indigo }]} />}
-          >
-            <Grid />
-            <Crosshair />
-            <ValueAxis />
-            <CategoryAxis />
-            {/* The Crosshair already draws the active band. */}
-            <Bars dataKey="gstAmount" color={app.indigo} fillOpacity={0.85} barSize={32} highlightBand={false} />
-          </CartesianChart>
-        )}
-        {monthly.length > 1 && chartDataTable(
-          monthly,
-          [
-            { header: 'Month', rowHeader: true, value: (row) => formatChartDate(row.month) },
-            { header: 'Estimated GST', value: (row) => formatCurrency(row.gstAmount) },
-          ],
-          'Monthly estimated GST: exact amounts',
-          (row) => row.month,
+            soFarCategory={currentMonth}
+          />
         )}
       </motion.div>
     </div>

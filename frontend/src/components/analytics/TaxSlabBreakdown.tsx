@@ -1,5 +1,4 @@
 import { Money } from '@/components/ui'
-import { formatFYLabel } from '@/lib/dateUtils'
 import { formatCurrency, formatPercent } from '@/lib/formatters'
 import type { TaxSlab, SlabBreakdownEntry } from '@/lib/taxCalculator'
 
@@ -9,7 +8,7 @@ interface TaxSlabBreakdownProps {
   slabBreakdown: SlabBreakdownEntry[]
   grossTaxableIncome: number
   standardDeduction: number
-  fyYear: number
+  yearLabel: string
   baseTax: number
   rebate87A?: number
   surcharge?: number
@@ -17,8 +16,6 @@ interface TaxSlabBreakdownProps {
   professionalTax: number
   totalTax: number
   isProjecting?: boolean
-  /** 1-indexed FY start month; labels a January year "FY 2024". */
-  fiscalYearStartMonth?: number
 }
 
 export default function TaxSlabBreakdown({
@@ -27,7 +24,7 @@ export default function TaxSlabBreakdown({
   slabBreakdown,
   grossTaxableIncome,
   standardDeduction,
-  fyYear,
+  yearLabel,
   baseTax,
   rebate87A = 0,
   surcharge = 0,
@@ -35,12 +32,11 @@ export default function TaxSlabBreakdown({
   professionalTax,
   totalTax,
   isProjecting = false,
-  fiscalYearStartMonth = 4,
 }: Readonly<TaxSlabBreakdownProps>) {
   return (
     <div>
       <p className="text-sm font-medium text-muted-foreground mb-4">
-        {isNewRegime ? 'New' : 'Old'} regime slabs for {formatFYLabel(fyYear, fiscalYearStartMonth)}
+        {isNewRegime ? 'New' : 'Old'} regime slabs for {yearLabel}
       </p>
 
       {/* Standard Deduction Info */}

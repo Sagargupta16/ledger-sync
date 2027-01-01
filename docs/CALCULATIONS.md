@@ -1048,6 +1048,10 @@ without a start-date bound. A period redemption must reduce earlier principal,
 not become a positive holding after an absolute-value conversion. These remain
 signed ledger book balances, without a live market valuation.
 
+Investment Analytics reads the same closing balances as of today for its cards
+and allocation (`useAccountBalances`). Its growth chart is built from recorded
+flows and shifted so that the last day equals those balances.
+
 ## Net Worth
 
 Account balances are classified with `account_classifications` and investment

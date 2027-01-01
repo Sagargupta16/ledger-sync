@@ -114,7 +114,7 @@ export default function BillCalendarGrid({
           <EmptyState
             icon={CalendarDays}
             title="No recurring transactions found"
-            description="Once recurring payment patterns are detected from your transactions, they will appear on the calendar. You can also add manual subscriptions from the Subscription Tracker page."
+            description="Once recurring payment patterns are detected from your transactions, they will appear on the calendar. You can also add manual subscriptions from the Recurring page."
             variant="card"
           />
         </div>

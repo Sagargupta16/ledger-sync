@@ -316,7 +316,7 @@ export default function AIAssistantSection({ index }: Readonly<Props>) {
       if (!isCurrentSession(sessionSignal)) return
       setTestError(err instanceof DOMException && err.name === 'TimeoutError'
         ? err.message
-        : 'Network error -- check your connection')
+        : 'Network error, check your connection')
       setTestStatus('error')
     }
   }

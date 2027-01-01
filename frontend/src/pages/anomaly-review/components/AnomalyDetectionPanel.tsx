@@ -8,7 +8,7 @@ import AnomalyDetectionSubsection from '@/pages/settings/sections/AnomalyDetecti
 import { useAnomalyDetectionSettings } from '../useAnomalyDetectionSettings'
 import AnomalyTypeToggles from './AnomalyTypeToggles'
 
-export default function AnomalyDetectionPanel() {
+export default function AnomalyDetectionPanel({ openRequests }: Readonly<{ openRequests: number }>) {
   const settings = useAnomalyDetectionSettings()
   const { preferencesQuery, localPrefs } = settings
 
@@ -38,9 +38,15 @@ export default function AnomalyDetectionPanel() {
   if (!localPrefs) return null
 
   return (
-    <CollapsibleSection title="Anomaly Detection" icon={SlidersHorizontal} defaultExpanded={false}>
+    <CollapsibleSection
+      key={openRequests}
+      title="Anomaly Detection"
+      icon={SlidersHorizontal}
+      defaultExpanded={openRequests > 0}
+    >
       <div className="space-y-tile">
         <AnomalyDetectionSubsection
+          embedded
           localPrefs={localPrefs}
           updateLocalPref={settings.updateLocalPref}
         />

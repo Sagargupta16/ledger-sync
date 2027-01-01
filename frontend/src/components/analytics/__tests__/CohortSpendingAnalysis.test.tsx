@@ -125,7 +125,7 @@ describe('CohortSpendingAnalysis', () => {
     const peakLine = screen.getByText('Sun', { selector: 'span' })
     expect(peakLine).toBeInTheDocument()
     expect(peakLine.parentElement?.textContent).toContain('2.3K')
-    expect(screen.getByText('Thu', { selector: 'p' })).toBeInTheDocument()
+    expect(screen.getByText('Thu', { selector: 'span' })).toBeInTheDocument()
   })
 
   it('still discloses scope when the rollup has not resolved yet', () => {

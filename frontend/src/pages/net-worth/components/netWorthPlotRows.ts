@@ -31,6 +31,12 @@ export function toNetWorthPlotRows(rows: readonly NetWorthChartRow[]): NetWorthP
   return [...byDate.values()]
 }
 
+/** One class's share of the row's stacked classes, as a percent; the bands split the trend, they are not balances. */
+export function classShare(row: Readonly<Record<string, unknown>>, category: string, categories: readonly string[]): number {
+  const total = categories.reduce((sum, key) => sum + Number(row[key] ?? 0), 0)
+  return total > 0 ? (Number(row[category] ?? 0) / total) * 100 : 0
+}
+
 /** The row's recorded trend, or its projected median; NaN where it has neither. */
 export function trendValue(row: NetWorthPlotRow): number {
   const value = typeof row.netWorth === 'number' ? row.netWorth : row.projected

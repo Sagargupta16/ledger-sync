@@ -116,7 +116,7 @@ export function SalaryFieldsGrid(props: Readonly<SalaryFieldsGridProps>) {
             ))}
           </div>
 
-          <div className="flex items-center justify-between border-y border-primary/20 bg-primary/5 py-4">
+          <div className="flex items-center justify-between rounded-2xl border border-primary/20 bg-primary/5 px-4 py-4">
             <div>
               <p className="text-xs text-muted-foreground">Annual Cash Earnings (before deductions)</p>
               <p className="text-lg font-semibold text-foreground">{formatCurrency(cashEarnings.annual)}</p>

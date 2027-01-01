@@ -27,7 +27,7 @@ const ROWS: Array<{
   { label: 'Employee EPF', key: 'epf', colorClass: 'text-muted-foreground', trendHue: 'teal' },
   { label: 'Other', key: 'otherTaxable', colorClass: 'text-muted-foreground', trendHue: 'teal' },
   { label: 'Gross Taxable', key: 'grossTaxable', colorClass: 'text-foreground', trendHue: 'blue' },
-  { label: 'Total Tax', key: 'totalTax', colorClass: 'text-expense', trendHue: 'red' },
+  { label: 'Tax on configured salary only', key: 'totalTax', colorClass: 'text-expense', trendHue: 'red' },
   { label: 'Share tax withholding', key: 'rsuWithholding', colorClass: 'text-expense', trendHue: 'red' },
   { label: 'Cash take-home', key: 'cashTakeHome', colorClass: 'text-income', trendHue: 'green' },
   { label: 'Retained share value', key: 'netShareValue', colorClass: 'text-income', trendHue: 'teal' },
@@ -59,8 +59,9 @@ export default function MultiYearProjectionTable({ projections }: Readonly<Props
         </div>
       </div>
 
+      {/* On phones the right edge fades while years lie beyond it; the blank strip after the table is what it covers at the end. */}
       <section
-        className="relative overflow-x-auto overscroll-x-contain rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+        className="relative overflow-x-auto overscroll-x-contain rounded-md max-sm:flex max-sm:mask-r-from-[calc(100%-2.5rem)] max-sm:after:w-8 max-sm:after:shrink-0 max-sm:after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         aria-label="Multi-year salary and tax projection"
       >
         <table
@@ -145,7 +146,7 @@ export default function MultiYearProjectionTable({ projections }: Readonly<Props
                 scope="row"
                 className="py-2.5 px-3 text-left font-medium text-foreground max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-surface-dropdown max-sm:max-w-28 max-sm:text-xs max-sm:whitespace-normal"
               >
-                Effective Tax Rate
+                Tax rate on that salary
               </th>
               {projections.map((p) => (
                 <td
@@ -166,7 +167,7 @@ export default function MultiYearProjectionTable({ projections }: Readonly<Props
                     data={rates}
                     variant="compact"
                     color={app.orange}
-                    ariaLabel={`Effective tax rate trend across ${projections.length} fiscal years`}
+                    ariaLabel={`Salary tax rate trend across ${projections.length} fiscal years`}
                   />
                 </div>
               </td>

@@ -125,6 +125,7 @@ function NPSTab({ rates }: Readonly<{ rates: InstrumentRates }>) {
         balance={balance}
         years={years}
         aside={{ label: 'Weighted Return', value: `${formatPercent(weightedReturn)} p.a.` }}
+        gainLabel="Projected returns"
       />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-tile">
         <SliderInput id="nps-balance" label="Current Balance" value={balance} onChange={setBalance} min={0} max={10000000} step={10000} formatValue={formatCurrencyCompact} />
@@ -190,7 +191,7 @@ export default function InstrumentProjections() {
           </h2>
           <StaleDataBadge
             isFallback={isFallback}
-            reason="Couldn't fetch the latest instrument rates -- using compiled-in defaults until the next refresh."
+            reason="Could not load the latest rates, so these are the ones that ship with the app."
           />
         </div>
         <div className="pill-group grid w-full grid-cols-3 sm:flex sm:w-auto">

@@ -92,7 +92,7 @@ export default function MilestoneStaircase({ rows, currentNetWorth, anchorDate }
         {undatedNext && (
           <ReferenceLine value={undatedNext.value} variant="target" label={`Next ${undatedNext.label}`} labelPosition="insideTopLeft" labelColor={colors.text.primary} />
         )}
-        <MilestoneStepMarks steps={stairs.steps} />
+        <MilestoneStepMarks steps={stairs.steps} anchorMonth={anchorMonth} />
         <ReferenceDot category={anchorMonth} value={currentNetWorth} color={colors.text.primary} />
       </CartesianChart>
     </div>

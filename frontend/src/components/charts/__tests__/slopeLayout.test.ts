@@ -112,7 +112,7 @@ describe('rankMoves', () => {
   })
 
   it('reads moves as text and words', () => {
-    expect([moveText(2), moveText(-1), moveText(0)]).toEqual(['+2', '-1', ''])
+    expect([moveText(2), moveText(-1), moveText(0)]).toEqual(['2', '1', ''])
     expect(rankWords({ start: 3, end: 1, move: 2 })).toBe('3 to 1, up 2')
     expect(rankWords({ start: 1, end: 3, move: -2 })).toBe('1 to 3, down 2')
     expect(rankWords({ start: 2, end: 2, move: 0 })).toBe('2, unchanged')

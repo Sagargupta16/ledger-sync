@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 
+import { useAccountBalances } from '@/hooks/api/useAnalytics'
 import { useTransactions } from '@/hooks/api/useTransactions'
 import { usePreferences } from '@/hooks/api/usePreferences'
 import { useAnalyticsTimeFilter } from '@/hooks/useAnalyticsTimeFilter'
@@ -18,25 +19,28 @@ import { resolveIncomeClassification } from '@/store/preferencesStore'
 import {
   CATEGORY_COLORS,
   INVESTMENT_CATEGORIES,
+  alignGrowthToBalances,
   buildDailyGrowthSeries,
   computeNetInvestmentPL,
   mapToCategory,
-  processInvestmentTransaction,
   type InvestmentCategory,
 } from './investmentUtils'
 
 export function useInvestmentAnalytics() {
   const transactionsQuery = useTransactions()
   const preferencesQuery = usePreferences()
+  // The closing balances Returns and Net Worth show, read as of today.
+  const dateParams = { end_date: getTodayKey() }
+  const balancesQuery = useAccountBalances(dateParams)
+  const accounts = balancesQuery.data?.accounts
   const transactions = useMemo(
     () => transactionsQuery.data ?? [],
     [transactionsQuery.data],
   )
   /**
    * Rows dated today or earlier. The ledger carries forward-dated accruals (a
-   * month-end EPF booking entered days ahead), and the portfolio value is a
-   * position AS OF TODAY: counting a contribution that has not happened yet
-   * inflated the total, and the XIRR terminal value built on it.
+   * month-end EPF booking entered days ahead), and the cards are a position AS
+   * OF TODAY: a contribution that has not happened yet inflated them.
    */
   const pastTransactions = useMemo(() => {
     const today = getTodayKey()
@@ -51,8 +55,8 @@ export function useInvestmentAnalytics() {
   const investmentAccounts = useMemo(() => Object.keys(investmentMappings), [investmentMappings])
   const isInvestment = useMemo(() => investmentAccountTest(investmentAccounts), [investmentAccounts])
 
-  const statusReads = [transactionsQuery, preferencesQuery]
-  const isLoading = transactionsQuery.isLoading || preferencesQuery.isLoading
+  const statusReads = [transactionsQuery, preferencesQuery, balancesQuery]
+  const isLoading = transactionsQuery.isLoading || preferencesQuery.isLoading || balancesQuery.isLoading
   // Only a read with nothing to show blocks the page; one that failed but kept
   // its data raises `refreshFailed`.
   const isError = blockingError(statusReads)
@@ -69,7 +73,7 @@ export function useInvestmentAnalytics() {
   }, [investmentMappings])
 
   const filteredInvestmentTotals = useMemo(() => {
-    if (!pastTransactions.length || !investmentAccounts.length) {
+    if (!accounts || !investmentAccounts.length) {
       return {
         byAccount: {},
         byCategory: {} as Record<InvestmentCategory, number>,
@@ -78,10 +82,6 @@ export function useInvestmentAnalytics() {
     }
 
     const byAccount: Record<string, number> = {}
-    investmentAccounts.forEach((acc) => {
-      byAccount[acc] = 0
-    })
-
     const byCategory: Record<InvestmentCategory, number> = {
       'FD/Bonds': 0,
       'Mutual Funds': 0,
@@ -89,20 +89,12 @@ export function useInvestmentAnalytics() {
       Stocks: 0,
     }
 
-    pastTransactions.forEach((tx) => {
-      processInvestmentTransaction(
-        tx,
-        isInvestment,
-        accountToCategory,
-        byAccount,
-        byCategory,
-      )
-    })
-
     // Paise precision: float accumulation leaves ~1e-11 on a fully redeemed
     // account, which would pass the `> 0` checks below and list a 0.00 row.
-    for (const account of Object.keys(byAccount)) {
-      byAccount[account] = Math.round(byAccount[account] * 100) / 100
+    for (const [account, { balance }] of Object.entries(accounts)) {
+      if (!isInvestment(account)) continue
+      byAccount[account] = Math.round(balance * 100) / 100
+      byCategory[accountToCategory[account] || 'Mutual Funds'] += balance
     }
     for (const category of INVESTMENT_CATEGORIES) {
       byCategory[category] = Math.round(byCategory[category] * 100) / 100
@@ -110,7 +102,7 @@ export function useInvestmentAnalytics() {
 
     const total = Object.values(byCategory).reduce((sum, val) => sum + val, 0)
     return { byAccount, byCategory, total }
-  }, [pastTransactions, investmentAccounts, isInvestment, accountToCategory])
+  }, [accounts, investmentAccounts, isInvestment, accountToCategory])
 
   const totalInvestmentValue = filteredInvestmentTotals.total
 
@@ -208,12 +200,15 @@ export function useInvestmentAnalytics() {
 
   // HISTORICAL series, so it stops at today. The all-time view has no end date
   // to clip it, and a forward-dated accrual otherwise drew a point in the future.
-  const dailyGrowthData = useMemo(
-    () => capSeriesToToday(
-      buildDailyGrowthSeries(transactions, investmentAccounts, accountToCategory, getTodayKey()),
-      'fullDate',
+  const { series: dailyGrowthData, opening: openingPosition } = useMemo(
+    () => alignGrowthToBalances(
+      capSeriesToToday(
+        buildDailyGrowthSeries(transactions, investmentAccounts, accountToCategory, getTodayKey()),
+        'fullDate',
+      ),
+      filteredInvestmentTotals.byCategory,
     ),
-    [transactions, investmentAccounts, accountToCategory],
+    [transactions, investmentAccounts, accountToCategory, filteredInvestmentTotals],
   )
 
   const { dateRange, timeFilterProps } = useAnalyticsTimeFilter(transactions, {
@@ -253,9 +248,9 @@ export function useInvestmentAnalytics() {
       : undefined
     const openingBalance = before
       ? INVESTMENT_CATEGORIES.reduce((sum, category) => sum + Number(before[category] ?? 0), 0)
-      : 0
+      : openingPosition
     return [{ ...plotted[0], openingBalance }, ...plotted.slice(1)]
-  }, [dailyGrowthData, dateRange])
+  }, [dailyGrowthData, openingPosition, dateRange])
 
   return {
     isLoading,

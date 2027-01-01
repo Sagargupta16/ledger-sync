@@ -172,8 +172,10 @@ Displays:
 - 50/30/20 context, as one split bar with a card per leg.
 - Category and subcategory breakdowns.
 - Monthly expense trend, with the month in progress faded up to today.
-- Category and subcategory trends, as a month heatmap by default with a Lines switch.
+- Category and subcategory trends, as a month heatmap by default with a Lines switch (not offered for a one-month range).
 - Cohort views.
+
+Under a category filter the 50/30/20 card, the category trends and the cohort views are not rendered.
 
 Category deep links use the `category` query parameter. Calculations combine the filtered ledger with user preferences such as essential categories.
 
@@ -257,18 +259,18 @@ There is no custom-range mode, net-worth delta, or normalized trend overlay.
 
 **Source:** `frontend/src/pages/year-in-review/YearInReviewPage.tsx`
 
-Supports Yearly and FY views.
+Supports Yearly and FY views. In the first 14 days of a new period it opens on the previous one when the ledger reaches back before it.
 
 Headline metrics:
 
 - Total Spending
-- Total Earning
+- Total Income
 - Savings Rate
 - Daily Average
 
 Also displays a spending heatmap, monthly breakdown, day-of-week analysis, and generated year insights. It does not include merchant-growth, category-growth, net-worth, or milestone sections.
 
-The heatmap is desktop-only; phones get month tiles, because day cells are far below a 44px touch target. It waves in week by week and retints in a sweep when the year changes. Legend swatches highlight one level, and the grid is one tab stop: arrow keys move, Enter or Space selects a day, and Escape clears.
+Day colours rank the elapsed days into four groups by amount (`quartileCuts`). The heatmap is desktop-only; phones get month tiles, because day cells are far below a 44px touch target. It waves in week by week and retints in a sweep when the year changes. Legend swatches highlight one level, and the grid is one tab stop: arrow keys move, Enter or Space selects a day, and Escape clears.
 
 ### AI Canvas
 
@@ -337,7 +339,7 @@ Primary sources:
 
 **Source:** `frontend/src/pages/trends-forecasts/TrendsForecastsPage.tsx`
 
-Displays filtered monthly income, expenses, and savings with rolling context, the month in progress faded up to today, trend metrics, a savings-rate bar for each completed month against the goal with the running rate as a line, and monthly breakdown tables.
+Displays filtered monthly income, expenses, and savings with rolling context, the month in progress faded up to today, trend metrics, a savings-rate bar for each completed month against the goal with the running rate as a line, and monthly breakdown tables (the last 8 months, with Show all for the whole selected range).
 
 Historical data is capped at today. Projection pages build their own future ranges.
 
@@ -361,9 +363,11 @@ Displays:
 - Recorded investment P and L
 - Largest holding and its share of invested value
 - Optional Monthly Target
-- Asset allocation and growth charts
+- Asset allocation and growth charts. The cards and allocation are as of today; the time filter changes the growth chart only
 - Account, value, and allocation table
 - Mutual funds from a CAS: market value with XIRR beside it, split into cost and gain or loss, a NAV status line (AMFI date, last check, stale message, a Check for new NAVs button), the imported statements, a holdings table (stacked cards on phones) and a CAS import panel (`components/MutualFundsSection.tsx`). The section also shows when no ledger accounts are classified.
+
+Balances come from `/api/calculations/account-balances` with `end_date` set to today (`useAccountBalances`), and the growth series is shifted so its last day equals them (`alignGrowthToBalances`).
 
 The ledger figures above are cost basis, and the page says so. Portfolio return and
 XIRR for those need market values absent from the imported statements; mutual
@@ -562,7 +566,7 @@ Actions:
 - Add Note
 - A link to the page that owns the fix: commitments, budgets, closed accounts in Settings, or Spending on the category
 
-Filters are severity pills, a Show reviewed toggle, and one chip per type with its count (pressing it again clears it). The type filter lives in the `type` URL parameter. Rows with an expected amount show how many times it was seen, with a bar on a log scale. The Anomaly Detection panel saves `anomaly_expense_threshold`, `anomaly_types_enabled` and `auto_dismiss_recurring_anomalies` with `PUT /api/preferences/anomaly-settings`, then calls `POST /api/analytics/v2/refresh`. Demo mode builds the list from the demo transactions (`lib/demo/demoAnomalies.ts`, without the missing-entry check) and blocks saves and reviews.
+Filters are severity pills, a Show reviewed toggle, and one chip per type with its count (pressing it again clears it). The type filter lives in the `type` URL parameter. Rows with an expected amount show how many times it was seen, with a bar on a log scale. The header's Tune detection button opens the Anomaly Detection panel, which saves `anomaly_expense_threshold`, `anomaly_types_enabled` and `auto_dismiss_recurring_anomalies` with `PUT /api/preferences/anomaly-settings`, then calls `POST /api/analytics/v2/refresh`. Demo mode builds the list from the demo transactions (`lib/demo/demoAnomalies.ts`, without the missing-entry check) and blocks saves and reviews.
 
 ### Review Queue
 
@@ -650,7 +654,7 @@ Estimates indirect tax from categorized expenses and date-aware GST slab rules. 
 
 Lazy and protected, in the Tax nav group. Displays, under a `StickyToolbar` with the calendar-year stepper and Export CSV:
 
-- The FAST-DS 2026 check card.
+- The FAST-DS 2026 check card, while declarations are open. After the deadline it moves below the other sections as a collapsed section marked Closed.
 - Schedule FA (Table A3 rows per lot, `DataTable` with `mobileCards`).
 - The lot ledger (`DataTable` with `mobileCards`).
 - Sales and dividends, with an add form (an optional SBI TT buying rate per entry), an action to link a record the worksheet cannot place, and delete.
@@ -697,7 +701,7 @@ Filters:
 - Amount range
 - Saved view
 
-Search, Smart search, Views and Filters share one row without a card. The table uses server pagination. Sorting is supported for Date and Amount. There is no inline edit, split, delete, or client virtualization workflow; the Review Queue changes a row's category.
+Search, Smart search, Views and Filters share one row without a card. Applied filters show as removable chips (`ActiveFilterChips`), and on phones the filter fields open in a bottom sheet (`FilterSheet`). The table uses server pagination. Sorting is supported for Date and Amount. There is no inline edit, split, delete, or client virtualization workflow; the Review Queue changes a row's category.
 
 The Views menu pins a saved view to the Dashboard Watchlist (`PUT` and `DELETE /api/saved-views/{view_id}/pin`, up to 8 pins). It reads the same tiles query the Dashboard uses (`components/transactions/useSavedViewPins.ts`).
 
@@ -802,7 +806,7 @@ Thirteen sections:
 9. Notifications (alerts for budgets, anomalies and upcoming bills, with an Alerts on this device panel for phone and browser push)
 10. Dashboard Widgets
 11. AI Assistant
-12. Advanced
+12. Anomalies and Accounts
 13. Access Tokens (list, create and revoke the single-purpose `lsu_` tokens: Money Manager upload, Claude MCP read access and Bank alert inbox; up to five active per purpose; actions apply immediately, outside Save)
 
 Only Financial Settings starts expanded. The other twelve sections start collapsed to keep the initial desktop and phone scan compact.
@@ -872,13 +876,13 @@ Phone navigation mirror grouped as:
 - Tax
 - Data (ending with Admin for an `is_admin` account)
 
-The page includes sign-out and exposes every route that is not a dedicated bottom-tab destination.
+The page includes sign-out (Exit demo in the demo) and exposes every route that is not a dedicated bottom-tab destination.
 
 ## Cross-Page Mechanics
 
 ### Responsive tables
 
-`DataTable.mobileCards` switches below the `sm` breakpoint, 640px. Tables with genuinely different shapes use responsive column visibility or a purpose-built mobile layout.
+`DataTable.mobileCards` switches below the `sm` breakpoint, 640px. A card table with a `maxHeightClass` shows its first 10 rows on phones, then a Show all button. Tables with genuinely different shapes use responsive column visibility or a purpose-built mobile layout.
 
 ### Themes
 

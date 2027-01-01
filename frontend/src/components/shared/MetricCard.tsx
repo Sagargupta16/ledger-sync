@@ -102,12 +102,6 @@ export default function MetricCard({
       )}
       style={{ transition: 'none' }}
     >
-      {trend && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 opacity-20">
-          {trend}
-        </div>
-      )}
-
       <div className="relative flex h-full min-w-0 flex-col gap-2">
         <div className="flow-root min-h-8">
           <span
@@ -159,6 +153,8 @@ export default function MetricCard({
             </div>
           )}
         </div>
+        {/* Its own row, so the line never runs through the text or the badge. */}
+        {trend && <div className="pointer-events-none -mx-panel -mb-panel mt-auto opacity-60">{trend}</div>}
       </div>
     </motion.div>
   )

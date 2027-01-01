@@ -25,7 +25,9 @@ export default function HeatmapRowCells({
   row, columns, index, count, template, isMobile, showValues, activeColumn, shown, animate,
 }: HeatmapRowCellsProps) {
   const peak = Math.max(...row.values, 0)
-  const reading = activeColumn === null ? null : `${columns[activeColumn].name}: ${formatCurrency(row.values[activeColumn])}`
+  const reading = activeColumn === null
+    ? null
+    : { month: columns[activeColumn].name, amount: formatCurrency(row.values[activeColumn]) }
   return (
     <motion.div
       className="grid items-center gap-1"
@@ -38,7 +40,7 @@ export default function HeatmapRowCells({
         <div className="sticky left-0 col-span-full flex w-[100cqw] items-baseline justify-between gap-3 pt-2 text-xs">
           <span className="min-w-0 truncate font-medium text-foreground">{row.name}</span>
           {reading
-            ? <span className="shrink-0 font-medium tabular-nums text-app-blue">{reading}</span>
+            ? <span className="shrink-0 font-medium tabular-nums text-app-blue">{reading.month}: {reading.amount}</span>
             : <Money value={row.total} className="text-xs" />}
         </div>
       ) : (
@@ -60,7 +62,13 @@ export default function HeatmapRowCells({
       ))}
       {!isMobile && (
         <span className="sticky right-0 z-10 flex h-full items-center justify-end bg-[var(--color-surface-1)] pl-2">
-          <Money value={row.total} className="text-xs" />
+          {/* The amount being pointed at, in the same row: a tall grid's footer is off screen. */}
+          {reading ? (
+            <span className="text-right text-[10px] leading-3 tabular-nums text-app-blue">
+              {reading.month}
+              <span className="block text-xs font-semibold">{reading.amount}</span>
+            </span>
+          ) : <Money value={row.total} className="text-xs" />}
         </span>
       )}
     </motion.div>

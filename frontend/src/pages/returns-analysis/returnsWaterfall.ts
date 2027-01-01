@@ -14,7 +14,7 @@ interface ReturnsParts {
  */
 export function returnsWaterfall(parts: ReturnsParts, short: boolean): ChartSpec {
   const steps: ReadonlyArray<readonly [string, number]> = [
-    [short ? 'Gain' : 'Profit', parts.investmentProfit],
+    ['Profit', parts.investmentProfit],
     [short ? 'Div.' : 'Dividends', parts.dividendIncome],
     [short ? 'Int.' : 'Interest', parts.interestIncome],
     [short ? 'Loss' : 'Losses', -parts.investmentLoss],

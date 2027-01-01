@@ -17,7 +17,7 @@ const cell = (date: string, expense: number, income: number): DayCell => ({
 })
 
 function renderCell(day: DayCell) {
-  const { container } = render(<HeatmapCell cell={day} mode="net" modeMax={50_000} />)
+  const { container } = render(<HeatmapCell cell={day} mode="net" modeScale={50_000} />)
   return container.querySelector<HTMLElement>(`[data-cell-date="${day.date}"]`)
 }
 
@@ -51,7 +51,7 @@ describe('HeatmapCell in net mode', () => {
   it('only enters the tab order when selected as the keyboard anchor', () => {
     const day = cell('2026-01-05', 0, 0)
     const { rerender } = render(
-      <HeatmapCell cell={day} mode="net" modeMax={50_000} />,
+      <HeatmapCell cell={day} mode="net" modeScale={50_000} />,
     )
 
     expect(screen.getByRole('button')).toHaveAttribute('tabindex', '-1')
@@ -60,7 +60,7 @@ describe('HeatmapCell in net mode', () => {
       <HeatmapCell
         cell={day}
         mode="net"
-        modeMax={50_000}
+        modeScale={50_000}
         isKeyboardAnchor
       />,
     )

@@ -74,6 +74,8 @@ export default function AppLayout({ pendingTitle }: Readonly<{ pendingTitle?: st
           <span className="workspace-motion-beam workspace-motion-beam-y" />
         </div>
 
+        <CurrencyAtmosphere />
+
         {/* Skip to main content link for keyboard users */}
         <a
           href="#main-content"
@@ -85,7 +87,6 @@ export default function AppLayout({ pendingTitle }: Readonly<{ pendingTitle?: st
 
         <Sidebar />
         <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-          <CurrencyAtmosphere />
           <WorkspaceHeader title={pageTitle} pendingTitle={pendingTitle} />
           {/*
             Above the scroll container, not inside it: a warning that the numbers

@@ -21,6 +21,7 @@ import ErrorState from '@/components/shared/ErrorState'
 import LoadingSkeleton, { ChartSkeleton } from '@/components/shared/LoadingSkeleton'
 import { Button, Select } from '@/components/ui'
 import { exportChartAsCsv } from '@/lib/exportCsv'
+import { formatCurrency } from '@/lib/formatters'
 
 const COLORS = CHART_COLORS_WARM
 
@@ -95,7 +96,10 @@ export default function EnhancedSubcategoryAnalysis({ dateRange, categoryFilter 
     () => buildTrendLines(rows, { granularity: granularityOverride, cumulative, foldRest: true }),
     [rows, granularityOverride, cumulative],
   )
-  const showLines = view === 'lines'
+  // One month draws as ranked bars whatever the switch says, so it is not offered.
+  const oneMonth = grid.months.length === 1
+  const showLines = view === 'lines' && !oneMonth
+  const periodTotal = grid.rows.reduce((sum, row) => sum + row.total, 0)
 
   const handleExport = () => {
     const filename = `subcategory-analysis-${activeCategory}.csv`
@@ -121,6 +125,7 @@ export default function EnhancedSubcategoryAnalysis({ dateRange, categoryFilter 
       chartData={chartData}
       seriesKeys={names}
       colors={[...COLORS]}
+      legendTotals={!cumulative}
       legendFormatter={(value) => value.length > 20 ? `${value.substring(0, 17)}...` : value}
       emptyMessage={`No data available for ${activeCategory}`}
       ariaLabel={`Line chart of subcategory spending over time within ${activeCategory}`}
@@ -168,7 +173,7 @@ export default function EnhancedSubcategoryAnalysis({ dateRange, categoryFilter 
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <TrendViewSwitch view={view} onChange={setView} />
+            {!oneMonth && <TrendViewSwitch view={view} onChange={setView} />}
             <Button
               variant="secondary"
               size="sm"
@@ -218,6 +223,8 @@ export default function EnhancedSubcategoryAnalysis({ dateRange, categoryFilter 
 
           <span className="text-xs text-muted-foreground">
             {series?.transaction_count ?? 0} transactions
+            <span className="text-text-quaternary"> · </span>
+            <span className="tabular-nums">{formatCurrency(periodTotal)} total</span>
             <span className="text-text-quaternary"> · </span>
             <span className="text-text-tertiary">
               {showLines ? `bucketed ${granularityAdverb(granularity)}` : 'by month'}

@@ -40,7 +40,7 @@ export function HeroBoard({ onOpenFlow, flowAction }: HeroBoardProps) {
       className="grid gap-tile lg:grid-cols-12"
     >
       <motion.div variants={tile} className="min-w-0 lg:col-span-7">
-        <MoneyFlow onOpen={onOpenFlow} action={flowAction} />
+        <MoneyFlow onOpen={onOpenFlow} action={flowAction} show={show} />
       </motion.div>
       <div className="grid min-w-0 content-start gap-tile lg:col-span-5 lg:grid-rows-[auto_1fr]">
         <div className="grid grid-cols-2 gap-tile">

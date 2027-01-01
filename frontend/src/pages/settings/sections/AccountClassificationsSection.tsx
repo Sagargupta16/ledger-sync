@@ -114,7 +114,8 @@ export default function AccountClassificationsSection({
             <div className="mb-2 rounded-md border border-[var(--hairline-1)] bg-[var(--overlay-2)] px-3 py-1.5">
               <h4 className="text-xs font-semibold text-foreground">{category}</h4>
               <p className="text-[10px] text-foreground/70">
-                {accountsByCategory[category]?.length || 0}{' '}accounts
+                {accountsByCategory[category]?.length || 0}{' '}
+                {accountsByCategory[category]?.length === 1 ? 'account' : 'accounts'}
               </p>
             </div>
             <div className="flex flex-col gap-2">

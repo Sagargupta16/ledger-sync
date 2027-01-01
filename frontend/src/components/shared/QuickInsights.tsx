@@ -46,7 +46,7 @@ export default function QuickInsights(props: QuickInsightsProps) {
             Income, spending, and retained cash for this period.
           </p>
         </div>
-        <div className="ledger-band grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))]">
+        <div className="ledger-band grid-cols-2 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))]">
           {moneyFlow.map((item, index) => (
             <InsightCard key={item.title} item={item} index={index} emphasis />
           ))}
@@ -66,9 +66,9 @@ export default function QuickInsights(props: QuickInsightsProps) {
               Liquidity, commitments, and short-term resilience.
             </p>
           </div>
-          <div className="ledger-band grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))]">
+          <div className="ledger-band grid-cols-2 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] max-sm:[&>*:last-child:nth-child(odd)]:col-span-2">
             {operating.map((item, index) => (
-              <InsightCard key={item.title} item={item} index={index} />
+              <InsightCard key={item.title} item={item} index={index} stackBelowSm />
             ))}
           </div>
         </section>

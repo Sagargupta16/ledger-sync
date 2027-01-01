@@ -80,11 +80,11 @@ export default function TdsScheduleChart({ schedule, paidMonthIndices, paidEstim
           </p>
         </div>
         <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">Projected annual tax liability</p>
+          <p className="text-xs text-muted-foreground">Tax on configured salary only</p>
           <p className="mt-1.5 break-words text-2xl font-semibold tracking-tight tabular-nums text-foreground">
             {formatCurrency(summary.totalTax)}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">Salary, bonus, and gross RSU vesting value</p>
+          <p className="mt-1 text-xs text-muted-foreground">Salary, bonus and gross RSU vesting value, without other income</p>
         </div>
       </div>
 

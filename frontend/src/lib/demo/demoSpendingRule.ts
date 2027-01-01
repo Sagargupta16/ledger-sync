@@ -23,24 +23,29 @@ const bucketOf = (t: Transaction): SpendingBucket =>
   isEssentialExpense(t.category, t.subcategory, ESSENTIAL_CATEGORIES) ? 'needs' : 'wants'
 
 /**
- * Net change in the investment perimeter: allocations in, minus redemptions out.
+ * What one row moves the investment perimeter by: allocations in, redemptions out.
  *
  * Reuses the app's existing perimeter predicates rather than adding a fourth
  * definition of "is this an investment movement" -- the health panel already
  * decides it this way, over the shared `investmentAccountTest` perimeter.
- * Can be negative (a net-withdrawal window), which is a real outcome and is not
- * clamped, matching the endpoint's signed `bucket_totals["savings"]`.
+ * The sum can be negative (a net-withdrawal window), which is a real outcome and
+ * is not clamped, matching the endpoint's signed `bucket_totals["savings"]`.
  */
-function netInvestmentPerimeterFlow(rows: readonly Transaction[]): number {
-  let net = 0
-  for (const t of rows) {
-    if (checkIsInvestmentTransaction(t, isInvestmentAccount)) net += Math.abs(t.amount)
-    else if (checkIsInvestmentWithdrawal(t, isInvestmentAccount)) net -= Math.abs(t.amount)
-    // Income landing directly inside the perimeter (an EPF contribution, an RSU
-    // vest) never crosses it as a Transfer, so the endpoint counts it here too.
-    else if (isIncome(t) && isInvestmentAccount(t.account)) net += Math.abs(t.amount)
-  }
-  return net
+function investmentDelta(t: Transaction): number {
+  if (checkIsInvestmentTransaction(t, isInvestmentAccount)) return Math.abs(t.amount)
+  if (checkIsInvestmentWithdrawal(t, isInvestmentAccount)) return -Math.abs(t.amount)
+  // Income landing directly inside the perimeter (an EPF contribution, an RSU
+  // vest) never crosses it as a Transfer, so the endpoint counts it here too.
+  return isIncome(t) && isInvestmentAccount(t.account) ? Math.abs(t.amount) : 0
+}
+
+/** One row's signed amount, booked under the bucket it moves. */
+interface Entry {
+  readonly date: string
+  readonly category: string
+  readonly subcategory?: string
+  readonly bucket: SpendingBucket
+  readonly amount: number
 }
 
 /** 50/30/20 rule over the trailing window, computed from the demo ledger. */
@@ -63,16 +68,26 @@ export function generateDemoSpendingRule(
   // money that merely stayed in a bank account as invested, and it makes the
   // residual identically zero, so demo mode could never show an Unallocated
   // figure at all.
-  const savings = netInvestmentPerimeterFlow(rows)
+  // Income has no transfer category to show, so its row is named after the account.
+  const investments = rows
+    .map((t): Entry => ({
+      date: t.date,
+      category: isIncome(t) ? t.account : t.category,
+      subcategory: isIncome(t) ? undefined : t.subcategory,
+      bucket: 'savings',
+      amount: investmentDelta(t),
+    }))
+    .filter((entry) => entry.amount !== 0)
+  const savings = investments.reduce((s, t) => s + t.amount, 0)
 
   // One row per (category, bucket), like the endpoint's `category_rows`: the
   // Needs rule reads the subcategory too, so one category can feed both buckets.
-  const byCategory = new Map<string, { category: string; bucket: SpendingBucket; list: Transaction[] }>()
-  for (const t of expenses) {
-    const bucket = bucketOf(t)
-    const key = `${bucket}:${t.category}`
-    const group = byCategory.get(key) ?? { category: t.category, bucket, list: [] }
-    group.list.push(t)
+  // Savings rows are the investment movements, net per category.
+  const byCategory = new Map<string, { category: string; bucket: SpendingBucket; list: Entry[] }>()
+  for (const entry of [...expenses.map((t): Entry => ({ ...t, bucket: bucketOf(t) })), ...investments]) {
+    const key = `${entry.bucket}:${entry.category}`
+    const group = byCategory.get(key) ?? { category: entry.category, bucket: entry.bucket, list: [] }
+    group.list.push(entry)
     byCategory.set(key, group)
   }
 
@@ -94,7 +109,7 @@ export function generateDemoSpendingRule(
       .filter((t) => t.date.slice(0, 7) !== inProgress)
       .reduce((s, t) => s + t.amount, 0)
     if (bucket === 'needs') needs += total
-    else wants += total
+    else if (bucket === 'wants') wants += total
     const subTotals = new Map<string, number>()
     for (const t of list) {
       const sub = t.subcategory ?? '(no subcategory)'

@@ -1,3 +1,4 @@
+import { SEMANTIC_COLORS } from '@/constants/chartColors'
 import { addMonthsToMonthKey, getCurrentMonth } from '@/lib/dateUtils'
 
 interface CategoryData {
@@ -5,21 +6,22 @@ interface CategoryData {
   total: number
   percent: number
   color: string
-  /** Last-12-months total spending in this category, oldest -> newest. */
+  /** Last 12 completed months' total spending in this category, oldest -> newest. */
   monthlyHistory: number[]
   subcategories: { name: string; amount: number; percent: number }[]
 }
 
 /**
- * The last 12 calendar-month keys (YYYY-MM), oldest first, ending in the
- * current month. Built from LOCAL date components so the keys match
+ * The last 12 completed calendar-month keys (YYYY-MM), oldest first, ending in
+ * the previous month: the month in progress would read as a collapse on the
+ * sparkline and drag the average down. Built from LOCAL date components so the keys match
  * ``tx.date.substring(0, 7)`` for the viewer's timezone -- the same window the
  * backend ``/category-monthly-history`` endpoint buckets into.
  */
 export function trailingMonthKeys(count = 12): string[] {
   const currentMonth = getCurrentMonth()
   const keys: string[] = []
-  for (let i = count - 1; i >= 0; i--) keys.push(addMonthsToMonthKey(currentMonth, -i))
+  for (let i = count - 1; i >= 0; i--) keys.push(addMonthsToMonthKey(currentMonth, -i - 1))
   return keys
 }
 
@@ -71,6 +73,9 @@ export function monthlyAvgLabel(
     : `${formatMoney(average)}/mo over ${total} mo`
 }
 
+/** Categories that get a colour of their own; the smaller ones share grey. */
+const COLORED_CATEGORIES = 8
+
 export function buildCategories(
   categoryData: { categories?: Record<string, Record<string, unknown>> } | undefined,
   colorMap: Record<string, string> | undefined,
@@ -83,13 +88,9 @@ export function buildCategories(
   const total = Object.values(categoryData.categories)
     .reduce((sum, catData: Record<string, unknown>) => sum + Math.abs(catData.total as number), 0)
 
-  let colorIdx = 0
   const cats: CategoryData[] = Object.entries(categoryData.categories)
     .map(([category, catData]: [string, Record<string, unknown>]) => {
       const catTotal = Math.abs(catData.total as number)
-      const color = colorMap?.[category] ?? defaultColors[colorIdx % defaultColors.length]
-      colorIdx++
-
       // Build subcategory list
       const subs: CategoryData['subcategories'] = []
       if (catData.subcategories) {
@@ -108,12 +109,33 @@ export function buildCategories(
         name: category,
         total: catTotal,
         percent: total > 0 ? (catTotal / total) * 100 : 0,
-        color,
+        color: '',
         monthlyHistory: monthlyHistoryByCategory.get(category) ?? [],
         subcategories: subs,
       }
     })
     .sort((a, b) => b.total - a.total)
+
+  // The largest categories get a colour each and the rest are grey. Mapped
+  // colours are handed out first, so a filler cannot take one that belongs to a
+  // smaller category; of two that map to the same colour, the larger keeps it.
+  const used = new Set<string>()
+  cats.forEach((cat, index) => {
+    const mapped = colorMap?.[cat.name]
+    if (index < COLORED_CATEGORIES && mapped && !used.has(mapped)) {
+      cat.color = mapped
+      used.add(mapped)
+    }
+  })
+  cats.forEach((cat, index) => {
+    if (cat.color) return
+    if (index >= COLORED_CATEGORIES) {
+      cat.color = SEMANTIC_COLORS.neutral
+      return
+    }
+    cat.color = defaultColors.find((c) => !used.has(c)) ?? defaultColors[index % defaultColors.length]
+    used.add(cat.color)
+  })
 
   // When a category filter is active, narrow the visible set to that
   // single category. Falls back to full list if the filter doesn't

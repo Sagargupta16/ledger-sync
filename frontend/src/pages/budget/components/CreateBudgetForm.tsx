@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import { Button, Input, Select } from '@/components/ui'
 import { BASE_CURRENCY } from '@/constants/currencies'
@@ -25,6 +25,7 @@ export default function CreateBudgetForm({
   onCreated,
 }: Readonly<CreateBudgetFormProps>) {
   const formId = useId()
+  const categoryRef = useRef<HTMLSelectElement>(null)
   const isDemoMode = useDemoStore((state) => state.isDemoMode)
   const categoryQuery = useCategoryBreakdown({ transaction_type: 'expense' })
   const budgetsQuery = useBudgets({ active_only: true })
@@ -43,6 +44,11 @@ export default function CreateBudgetForm({
   const isLoading = categoryQuery.isPending || budgetsQuery.isPending
   const isError = categoryQuery.isError || budgetsQuery.isError
   const isUnavailable = isLoading || isError || availableCategories.length === 0
+
+  // Not `autoFocus`: the fieldset is still disabled while the categories load.
+  useEffect(() => {
+    if (!isUnavailable) categoryRef.current?.focus()
+  }, [isUnavailable])
 
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -105,11 +111,11 @@ export default function CreateBudgetForm({
         <legend className="sr-only">Monthly budget details</legend>
         <div className="grid grid-cols-1 gap-tile sm:grid-cols-2 lg:grid-cols-3">
           <Select
+            ref={categoryRef}
             id={`${formId}-category`}
             label="Expense category"
             value={category}
             required
-            autoFocus
             onChange={(event) => setCategory(event.target.value)}
             options={[
               { value: '', label: 'Select an expense category' },

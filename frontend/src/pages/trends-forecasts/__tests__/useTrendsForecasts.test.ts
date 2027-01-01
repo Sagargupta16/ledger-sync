@@ -193,7 +193,7 @@ describe('useTrendsForecasts -- monthly average divisors', () => {
     })
     // The excluded month must not reach the chart or the breakdown table.
     expect(result.current.monthlyTrendWithAvg.map((d) => d.month)).not.toContain('2026-07')
-    expect(result.current.recentChartData.map((d) => d.month)).not.toContain('2026-07')
+    expect(result.current.chartData.map((d) => d.month)).not.toContain('2026-07')
   })
 
   it('excludes a FUTURE month bucket from the average and the MoM basis', () => {
@@ -296,7 +296,7 @@ describe('useTrendsForecasts -- monthly average divisors', () => {
       expect(metric.changePercent).toBeNull()
     }
     expect(result.current.monthlyTrendWithAvg).toEqual([])
-    expect(result.current.recentChartData).toEqual([])
+    expect(result.current.chartData).toEqual([])
     expect(result.current.dailySavingsData).toEqual([])
     expect(result.current.peakIncome).toBe(0)
     expect(result.current.peakSavings).toBe(0)

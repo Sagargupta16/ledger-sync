@@ -3,7 +3,9 @@ import type { ReactNode } from 'react'
 import CartesianTooltip, { type TooltipSeries } from '@/components/charts/CartesianTooltip'
 import type { ChartRow } from '@/components/charts/chartContext'
 import { formatChartDate } from '@/lib/chartDateLabels'
-import { formatCurrency } from '@/lib/formatters'
+import { formatCurrency, formatPercent } from '@/lib/formatters'
+
+import { classShare } from './netWorthPlotRows'
 
 interface NetWorthTooltipProps {
   /** Stacked category layers, bottom to top; empty in the total view. */
@@ -34,8 +36,8 @@ const isForecast = (row: ChartRow) => amount(row, 'netWorth') === null && amount
 const bandText = (high: number, row: ChartRow) => `${formatCurrency(amount(row, 'projectionLow') ?? high)} to ${formatCurrency(high)}`
 
 /**
- * The trend chart's readout. The stacked view lists its layers top to bottom
- * with their total; the total view reads the recorded trend, or on a projected
+ * The trend chart's readout. The stacked view lists each layer's share, top to
+ * bottom, over the trend they split; the total view reads the recorded trend, or on a projected
  * row an Estimate tag with the compound median, the low to high band and, when
  * it is drawn, the previous straight line.
  */
@@ -43,7 +45,10 @@ export function NetWorthTooltip({ layers, color, projection, linear }: Readonly<
   if (layers.length > 0) {
     return (
       <CartesianTooltip
-        series={[...layers].reverse()}
+        series={[...layers].reverse().map((layer) => ({
+          ...layer,
+          format: (_, row) => formatPercent(classShare(row, layer.key, layers.map(({ key }) => key))),
+        }))}
         footer={stackTotal(layers)}
       />
     )
@@ -105,7 +110,7 @@ function Readout({ row, series }: Readonly<{ row: ChartRow; series: readonly Too
 function Total({ value }: Readonly<{ value: number }>) {
   return (
     <div className="flex items-baseline justify-between gap-x-5">
-      <span>Total</span>
+      <span>Net worth trend</span>
       <span className="font-semibold tabular-nums text-foreground">{formatCurrency(value)}</span>
     </div>
   )

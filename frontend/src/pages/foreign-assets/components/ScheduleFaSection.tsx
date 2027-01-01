@@ -9,7 +9,7 @@ import { formatDate } from '@/lib/formatters'
 import { formatInrWhole } from '@/lib/rsuTaxFx'
 import type { ScheduleFaReport, ScheduleFaRow } from '@/services/api/rsuTax'
 
-import { COMPUTATION_NOTE, flagLabels, formatShares } from '../foreignAssetsLabels'
+import { flagLabels, formatShares } from '../foreignAssetsLabels'
 
 function rupees(value: number | null) {
   return value == null ? <span className="text-muted-foreground">--</span> : <Money value={value} formatter={formatInrWhole} />
@@ -123,12 +123,12 @@ export default function ScheduleFaSection({ query, year }: Readonly<ScheduleFaSe
             </div>
           </dl>
           <p className="mt-4 text-xs leading-5 text-muted-foreground">
-            Peak and closing values use the stock&apos;s daily closes at the {report.rate_basis},
-            with share counts as on each day, so a stock split never shrinks a lot&apos;s value.
+            Peak and closing values use the stock&apos;s daily closes, with share counts as on each
+            day, so a stock split never shrinks a lot&apos;s value. Conversion: {report.rate_basis}.
             Initial value is each lot&apos;s tax value (its cost) for the shares held. Foreign tax
             credit on dividends is claimed through Schedules FSI and TR with Form 67 for AY 2026-27
             (Form 44 from tax year 2026-27). If the shares sit in a broker account, a CA may also
-            report that account in Table A2. {COMPUTATION_NOTE}
+            report that account in Table A2.
           </p>
         </div>
       )}

@@ -51,7 +51,7 @@ interface Props {
   readonly months: number
 }
 
-/** The categories of one bucket by monthly average, with their sum on top. */
+/** The categories of one bucket by monthly average, with their sum on top; their totals when no month is complete. */
 export function BucketCategories({ label, rows, months }: Props) {
   const [expandedOther, setExpandedOther] = useState(false)
 
@@ -61,56 +61,60 @@ export function BucketCategories({ label, rows, months }: Props) {
     [visible],
   )
   // Same basis as the row averages (complete months only); see buildBucketRows.
-  const bucketAvg = rows.reduce((sum, r) => sum + r.avg_monthly, 0)
+  const amountOf = (row: SpendingRuleCategoryRow) => (months === 0 ? row.total_amount : row.avg_monthly)
+  const bucketAmount = rows.reduce((sum, r) => sum + amountOf(r), 0)
+
+  if (rows.length === 0) {
+    return (
+      <p className="mx-panel border-t border-[var(--hairline-1)] py-4 text-xs leading-5 text-muted-foreground">
+        {label === 'Savings' ? 'No money moved into or out of investments in this period.' : `Nothing spent on ${label} in this period.`}
+      </p>
+    )
+  }
 
   return (
     <>
       <div className="mx-panel flex items-baseline justify-between gap-3 border-t border-[var(--hairline-1)] pt-3 text-xs text-muted-foreground">
         <span>
-          {rows.length} {rows.length === 1 ? 'category' : 'categories'}, {months === 0 ? 'no complete month yet' : 'monthly average'}
+          {rows.length} {rows.length === 1 ? 'category' : 'categories'}, {months === 0 ? 'total, no complete month in this range' : 'monthly average'}
         </span>
-        <Money value={bucketAvg} bold className="text-sm" />
+        <Money value={bucketAmount} bold className="text-sm" />
       </div>
 
-      {rows.length === 0 ? (
-        <div className="px-panel py-6 text-xs text-muted-foreground">
-          No categories in {label}.
-        </div>
-      ) : (
-        <div className="p-2 pt-1 flex flex-col gap-0.5">
-          {visible.map((row) => {
-            const key = row._isOther ? '__other__' : `${row.category}::${row.subcategory ?? ''}`
-            return (
-              <CategoryRow
-                key={key}
-                row={row}
-                isOther={!!row._isOther}
-                expanded={expandedOther}
-                onToggle={row._isOther ? () => setExpandedOther((v) => !v) : undefined}
-              />
-            )
-          })}
+      <div className="p-2 pt-1 flex flex-col gap-0.5">
+        {visible.map((row) => {
+          const key = row._isOther ? '__other__' : `${row.category}::${row.subcategory ?? ''}`
+          return (
+            <CategoryRow
+              key={key}
+              row={row}
+              amount={amountOf(row)}
+              isOther={!!row._isOther}
+              expanded={expandedOther}
+              onToggle={row._isOther ? () => setExpandedOther((v) => !v) : undefined}
+            />
+          )
+        })}
 
-          {/* "Other" expanded contents: full list of rolled-up categories */}
-          {expandedOther && rollupRow?._rollup && (
-            <div className="mt-1 ml-6 pl-3 border-l border-[var(--hairline-2)] space-y-1">
-              {rollupRow._rollup.map((r) => (
-                <div
-                  key={`${r.category}::${r.subcategory ?? ''}`}
-                  className="flex items-baseline gap-2"
-                >
-                  <span className="min-w-0 flex-1 break-words text-xs text-foreground/70">
-                    {r.category}
-                  </span>
-                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums whitespace-nowrap">
-                    {formatCurrency(r.avg_monthly)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+        {/* "Other" expanded contents: full list of rolled-up categories */}
+        {expandedOther && rollupRow?._rollup && (
+          <div className="mt-1 ml-6 pl-3 border-l border-[var(--hairline-2)] space-y-1">
+            {rollupRow._rollup.map((r) => (
+              <div
+                key={`${r.category}::${r.subcategory ?? ''}`}
+                className="flex items-baseline gap-2"
+              >
+                <span className="min-w-0 flex-1 break-words text-xs text-foreground/70">
+                  {r.category}
+                </span>
+                <span className="shrink-0 text-xs text-muted-foreground tabular-nums whitespace-nowrap">
+                  {formatCurrency(amountOf(r))}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </>
   )
 }

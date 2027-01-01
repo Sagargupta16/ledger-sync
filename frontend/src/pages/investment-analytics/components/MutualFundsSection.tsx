@@ -68,6 +68,9 @@ export function MutualFundsSection() {
           </Button>
         </div>
       )}
+      {!query.isPending && (!hasHoldings || showImport) && (
+        <CasUploadPanel onImported={handleImported} />
+      )}
       {data && hasHoldings && (
         <>
           <MfSummary
@@ -77,9 +80,6 @@ export function MutualFundsSection() {
           />
           <MfHoldingsTable holdings={data.holdings} />
         </>
-      )}
-      {!query.isPending && (!hasHoldings || showImport) && (
-        <CasUploadPanel onImported={handleImported} />
       )}
     </section>
   )

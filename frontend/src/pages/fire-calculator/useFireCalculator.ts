@@ -37,6 +37,7 @@ export function useFireAssumptions(autoValues: FIREInputDefaults) {
   }
 }
 
+/** `swr` is the FIRE tab's rate: both tabs turn yearly spending into a corpus with it. */
 export function useRetirementAssumptions(autoValues: FIREInputDefaults, swr: number) {
   const [inflation, setInflation] = useState(6.5)
   const [expectedReturn, setExpectedReturn] = useState(12)
@@ -51,7 +52,7 @@ export function useRetirementAssumptions(autoValues: FIREInputDefaults, swr: num
   }), [autoValues.monthlyExpenses, inflation, expectedReturn, retirementYears, swr])
 
   return {
-    inflation, setInflation, expectedReturn, setExpectedReturn,
+    swr, inflation, setInflation, expectedReturn, setExpectedReturn,
     retirementYears, setRetirementYears, result,
   }
 }

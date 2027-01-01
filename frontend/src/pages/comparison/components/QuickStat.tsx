@@ -7,6 +7,9 @@ interface QuickStatProps {
   valueA: number
   valueB: number
   isCurrency?: boolean
+  /** What each period's value belongs to, e.g. its top category. */
+  nameA?: string
+  nameB?: string
 }
 
 function getDeltaPrefix(delta: number): string {
@@ -16,12 +19,12 @@ function getDeltaPrefix(delta: number): string {
 }
 
 export function QuickStat({
-  label, valueA, valueB, isCurrency,
+  label, valueA, valueB, isCurrency, nameA, nameB,
 }: Readonly<QuickStatProps>) {
   const fmt = (v: number) => (isCurrency ? formatCurrencyShort(v) : String(Math.round(v)))
 
   // Signed delta vs Period A. These stats (counts, daily spend) have no
-  // universal "good" direction, so the badge stays neutral -- it only names
+  // universal "good" direction, so the badge stays neutral: it only names
   // magnitude + direction, not a win/loss.
   const change = pctChange(valueB, valueA)
   const absDelta = valueB - valueA
@@ -41,6 +44,12 @@ export function QuickStat({
         <span className="text-xl font-semibold tracking-tight">{fmt(valueB)}</span>
         <span className="text-xs text-muted-foreground">was {fmt(valueA)}</span>
       </p>
+      {nameB && (
+        <p className="mt-0.5 break-words text-xs text-muted-foreground">
+          {nameB}
+          {nameA && nameA !== nameB ? `, was ${nameA}` : ''}
+        </p>
+      )}
       <div className={`mt-1 flex items-center gap-1 text-xs font-medium ${isFlat ? 'text-muted-foreground' : 'text-text-secondary'}`}>
         <ChangeIcon change={change} size="w-3 h-3" />
         <span className="tabular-nums">{deltaText}</span>

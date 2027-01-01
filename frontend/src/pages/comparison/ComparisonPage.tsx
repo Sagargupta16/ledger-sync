@@ -17,6 +17,15 @@ import { QuickStat } from './components/QuickStat'
 import { CategorySlopeChart } from './components/CategorySlopeChart'
 import { CategorySection } from './components/CategorySection'
 
+/** The category with the most spend in a period. */
+function topExpense(categories: Record<string, { expense: number }>) {
+  const [name, value] = Object.entries(categories).reduce<[string, number]>(
+    (top, [category, totals]) => (totals.expense > top[1] ? [category, totals.expense] : top),
+    ['', 0],
+  )
+  return { name, value }
+}
+
 const COMPARISON_MODES = [
   ['month', 'Month'],
   ['year', 'Year'],
@@ -97,6 +106,9 @@ export default function ComparisonPage() {
     )
   }
 
+  const topA = topExpense(periodA.categories)
+  const topB = topExpense(periodB.categories)
+
   return (
     <PageContainer>
       {/* Header */}
@@ -168,7 +180,7 @@ export default function ComparisonPage() {
           label={partialPeriod.label}
           daysElapsed={partialPeriod.daysElapsed}
           daysTotal={partialPeriod.daysTotal}
-          treatment={`Both periods are cut to the first ${partialPeriod.daysElapsed} days so the comparison is like-for-like.`}
+          treatment={`Both periods are cut to the first ${partialPeriod.daysElapsed === 1 ? 'day' : `${partialPeriod.daysElapsed} days`} so the comparison is like-for-like.`}
         />
       )}
 
@@ -217,7 +229,7 @@ export default function ComparisonPage() {
           <QuickStat label="Transactions" valueA={periodA.transactions} valueB={periodB.transactions} />
           <QuickStat label="Avg Daily Spend" valueA={periodA.expense / periodA.days} valueB={periodB.expense / periodB.days} isCurrency />
           <QuickStat label="Categories Used" valueA={Object.keys(periodA.categories).length} valueB={Object.keys(periodB.categories).length} />
-          <QuickStat label="Top Expense" valueA={Math.max(...Object.values(periodA.categories).map((c) => c.expense), 0)} valueB={Math.max(...Object.values(periodB.categories).map((c) => c.expense), 0)} isCurrency />
+          <QuickStat label="Top Expense" valueA={topA.value} valueB={topB.value} nameA={topA.name} nameB={topB.name} isCurrency />
         </div>
       </motion.div>
 

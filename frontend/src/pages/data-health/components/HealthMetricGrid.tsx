@@ -15,16 +15,21 @@ interface HealthMetricGridProps {
   readonly lastImportFileName: string | null
 }
 
-/** "Apr 22" -- keeps the range readable inside a two-column phone card. */
-const SHORT_MONTH: Intl.DateTimeFormatOptions = { month: 'short', year: '2-digit' }
+/** "Apr 2022" -- keeps the range readable inside a two-column phone card. */
+const SHORT_MONTH: Intl.DateTimeFormatOptions = { month: 'short', year: 'numeric' }
 
 function formatCount(n: number): string {
   return n.toLocaleString(getActiveLocale())
 }
 
 function gapLabel(gapDays: number): string {
-  if (gapDays === 0) return 'Current'
+  if (gapDays === 0) return '0 days'
   return gapDays === 1 ? '1 day' : `${gapDays} days`
+}
+
+function lastImportLabel(daysSince: number | null): string {
+  if (daysSince === null) return 'Never'
+  return daysSince === 0 ? 'Today' : gapLabel(daysSince)
 }
 
 /**
@@ -65,7 +70,7 @@ export default function HealthMetricGrid({
       <motion.div variants={fadeUpItem}>
         <MetricCard
           title="Last import"
-          value={daysSince === null ? 'Never' : gapLabel(daysSince)}
+          value={lastImportLabel(daysSince)}
           icon={FileClock}
           color={daysSince === null ? 'red' : 'blue'}
           subtitle={lastImportFileName ?? 'No file on record'}

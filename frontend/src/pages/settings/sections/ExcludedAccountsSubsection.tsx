@@ -2,8 +2,9 @@
  * Excluded Accounts sub-section within Advanced settings.
  */
 
-import { EyeOff, Check } from 'lucide-react'
+import { EyeOff } from 'lucide-react'
 import type { LocalPrefs, LocalPrefKey } from '../types'
+import { Toggle } from '../sectionPrimitives'
 
 interface Props {
   accounts: string[]
@@ -48,40 +49,27 @@ export default function ExcludedAccountsSubsection({
         <p className="text-sm text-muted-foreground">No accounts found.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
-           {allNames.map((account) => {
-             const isExcluded = excludedAccounts.includes(account)
-             const controlId = `excluded-account-${encodeURIComponent(account)}`
-             return (
-               <label
-                 key={account}
-                 htmlFor={controlId}
-                 className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-[var(--overlay-2)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--focus-ring)]"
-               >
-                 <input
-                   id={controlId}
-                   type="checkbox"
-                   checked={isExcluded}
-                   onChange={() => toggleExcludedAccount(account)}
-                   className="sr-only"
-                 />
-                 <span
-                   aria-hidden="true"
-                   className={`flex size-4 shrink-0 items-center justify-center rounded transition-colors ${
-                     isExcluded
-                       ? 'bg-app-yellow text-on-warning'
-                       : 'bg-[var(--overlay-2)] border border-border'
-                   }`}
-                 >
-                   {isExcluded && <Check className="w-3 h-3" />}
-                 </span>
+          {allNames.map((account) => {
+            const isExcluded = excludedAccounts.includes(account)
+            return (
+              <div
+                key={account}
+                className="flex items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-[var(--overlay-2)]"
+              >
                 <span
-                  className={`text-sm truncate ${
+                  className={`flex-1 truncate text-sm ${
                     isExcluded ? 'text-muted-foreground line-through' : 'text-foreground'
                   }`}
                 >
                   {account}
                 </span>
-              </label>
+                <Toggle
+                  checked={isExcluded}
+                  onChange={() => toggleExcludedAccount(account)}
+                  id={`excluded-account-${encodeURIComponent(account)}`}
+                  aria-label={`${isExcluded ? 'Include' : 'Exclude'} ${account}`}
+                />
+              </div>
             )
           })}
         </div>

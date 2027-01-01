@@ -131,7 +131,7 @@ function RecapBody({ recap }: Readonly<{ recap: WeeklyRecap }>) {
       {explain.narrative && <ExplanationPanel narrative={explain.narrative} />}
       {!week.is_complete && week.data_through && <IncompleteWeekNotice dataThrough={week.data_through} href={ROUTES.UPLOAD} />}
       <RecapTiles recap={recap} />
-      <div className="grid gap-tile md:grid-cols-2">
+      <div className="grid items-start gap-tile md:grid-cols-2">
         <MoversPanel
           movers={recap.movers}
           averageLabel={averageLabel(week.baseline_weeks)}

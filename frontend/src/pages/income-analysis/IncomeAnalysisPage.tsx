@@ -8,6 +8,7 @@ import PartialPeriodNotice from '@/components/shared/PartialPeriodNotice'
 import { PeriodSettlingBar, PeriodSettlingContent } from '@/components/shared/PeriodSettling'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
 import { PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
+import { formatDate } from '@/lib/formatters'
 
 import IncomeMetricGrid from './components/IncomeMetricGrid'
 import IncomeSourcesSection from './components/IncomeSourcesSection'
@@ -81,7 +82,7 @@ export default function IncomeAnalysisPage() {
             daysTotal={partialPeriod.daysTotal}
             treatment={
               noCompleteMonthBasis
-                ? 'There is no completed month here to compare against, so the trend and average cover the month so far and the growth rate and peak are withheld rather than guessed.'
+                ? `There is no completed month here to compare against, so the ${monthlyTrendData.length > 1 ? 'trend and average cover' : 'average covers'} the month so far and the growth rate and peak are withheld rather than guessed.`
                 : `Total Income includes it. The average, peak and growth rate cover completed months only, so salary that has not landed yet cannot read as income collapsing.${monthSoFar ? ' The trend shows it faded, up to today.' : ''}`
             }
           />
@@ -97,8 +98,8 @@ export default function IncomeAnalysisPage() {
         />
         <p className="text-xs leading-5 text-muted-foreground">
           {noCompleteMonthBasis ? 'Income average: month so far; growth unavailable.' : `Income average and growth: ${earningsPeriodLabel}.`}
-          {' '}{earningStart.source === 'unknown' ? 'Employment start unconfirmed.' : `Employment start ${earningStart.date} (${earningStart.source}).`}
-          {' '}Zero-income months after employment are included. Chart history follows the selected period.
+          {' '}{earningStart.date ? `Employment start: ${formatDate(earningStart.date)}, ${earningStart.source === 'saved' ? 'from your settings' : 'from your first salary or freelance entry'}.` : 'Employment start unconfirmed.'}
+          {' '}Zero-income months after employment are included.{monthlyTrendData.length > 1 && ' Chart history follows the selected period.'}
         </p>
         <IncomeTrendSection
           data={monthlyTrendData}

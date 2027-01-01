@@ -55,11 +55,11 @@ function GrowthChartContent(props: Readonly<GrowthChartContentProps>) {
           <p className="mt-1 tabular-nums text-[10px] text-muted-foreground">{lastPoint?.month}</p>
         </div>
         <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">{firstProjection ? 'Recorded contributions + new SIPs' : 'Contributed principal'}</p>
-          <p className="mt-1 break-words text-lg font-semibold tabular-nums text-foreground">{formatCurrency(lastPoint?.invested ?? 0)}</p>
+          <p className="text-xs text-muted-foreground">{firstProjection ? 'Paid in so far' : 'Contributed principal'}</p>
+          <p className="mt-1 break-words text-lg font-semibold tabular-nums text-foreground">{formatCurrency(firstProjection ? paidSoFar : lastPoint?.invested ?? 0)}</p>
           {firstProjection && (
             <p className="mt-1 text-[11px] text-muted-foreground">
-              {projectionYears}-year scenario, from {formatCurrency(paidSoFar)} paid in so far rather than today&apos;s balance
+              {projectionYears}-year scenario. The invested line adds your new SIPs to this.
             </p>
           )}
         </div>

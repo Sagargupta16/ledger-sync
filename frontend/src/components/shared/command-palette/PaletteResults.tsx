@@ -1,6 +1,6 @@
 import { ArrowRight, Receipt } from 'lucide-react'
 
-import { formatCurrency } from '@/lib/formatters'
+import { formatCurrency, formatDate } from '@/lib/formatters'
 
 import type {
   PageResult,
@@ -138,7 +138,7 @@ export function PaletteResults(props: Readonly<PaletteResultsProps>) {
                         {tx.note || tx.category}
                       </p>
                       <p className="text-xs truncate text-text-tertiary">
-                        {tx.category}
+                        {formatDate(tx.date, { day: 'numeric', month: 'short', year: 'numeric' })} · {tx.category}
                         {tx.account ? ` · ${tx.account}` : ''}
                       </p>
                     </div>

@@ -8,6 +8,7 @@ import type { ReactNode } from 'react'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { ParseResult } from '@/lib/fileParser'
@@ -252,7 +253,10 @@ describe('UploadSyncPage with a Money Manager backup', () => {
   it('reviews, imports, and then reloads the import history', async () => {
     mocks.importBackup.mockResolvedValueOnce(PREVIEW).mockResolvedValueOnce(IMPORTED)
     const { wrapper } = setup()
-    render(<UploadSyncPage />, { wrapper })
+    render(<UploadSyncPage />, {
+      // The page links to Settings, so it needs a router.
+      wrapper: ({ children }) => <MemoryRouter>{wrapper({ children })}</MemoryRouter>,
+    })
     await waitFor(() => expect(mocks.getImportHistory).toHaveBeenCalledOnce())
 
     const input = document.querySelector('input[type="file"]')

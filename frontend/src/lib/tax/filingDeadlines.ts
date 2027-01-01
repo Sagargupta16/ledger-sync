@@ -81,7 +81,7 @@ export function filingDeadlines(taxYearStart: number, businessIncome = false): F
           : { key: 'due', date: `${endYear}-07-31`, label: 'Return due', basis: 's.139(1)', note: LATE_FEE_NOTE },
         {
           key: 'belated', date: `${endYear}-12-31`, label: 'Last day for a belated return', basis: 's.139(4)',
-          note: 'Late fee under s.234F: INR 5,000, or INR 1,000 when total income is up to INR 5 lakh.',
+          note: 'Late fee under s.234F: ₹5,000, or ₹1,000 when total income is up to ₹5 lakh.',
         },
         {
           key: 'revised', date: `${endYear + 1}-03-31`, label: 'Last day to revise the return', basis: 's.139(5)',
@@ -108,7 +108,7 @@ export function filingDeadlines(taxYearStart: number, businessIncome = false): F
       },
       {
         key: 'revised', date: `${endYear + 1}-03-31`, label: 'Last day to revise the return', basis: 's.263(5)',
-        note: 'Up to 12 months after the tax year; a revision after the belated-return date carries a fee of INR 1,000 or INR 5,000 (s.428(b)).',
+        note: 'Up to 12 months after the tax year; a revision after the belated-return date carries a fee of ₹1,000 or ₹5,000 (s.428(b)).',
       },
     ],
   }

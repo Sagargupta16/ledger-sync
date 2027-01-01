@@ -189,14 +189,15 @@ function Tile({ tile, label, active, dim, openable, gap, mobile, still, entered,
   )
 }
 
-/** The name on one row and, when it fits, the amount under it. */
+/** The name on its rows and, when it fits, the amount under them. */
 function TileText({ label, mobile }: Readonly<{ label: TileLabel; mobile: boolean }>) {
   const { font, line } = tileText(mobile)
   const row = (index: number) => index * line + line / 2 + font * 0.35
+  const names = label.name.split('\n')
   return (
     <text fontSize={font} className="fill-foreground">
-      <tspan x={0} y={row(0)} className="font-medium">{label.name}</tspan>
-      {label.value !== undefined && <tspan x={0} y={row(1)} className="tabular-nums">{label.value}</tspan>}
+      {names.map((name, index) => <tspan key={name} x={0} y={row(index)} className="font-medium">{name}</tspan>)}
+      {label.value !== undefined && <tspan x={0} y={row(names.length)} className="tabular-nums">{label.value}</tspan>}
     </text>
   )
 }

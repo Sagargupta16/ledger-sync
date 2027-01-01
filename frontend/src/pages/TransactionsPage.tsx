@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 
 import { ArrowLeftRight, Download, Receipt, TrendingDown, TrendingUp } from 'lucide-react'
 import type { SortingState } from '@tanstack/react-table'
+import { useLocation } from 'react-router'
 import { toast } from 'sonner'
 
 import { Button, PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
@@ -17,6 +18,7 @@ import ProgressBar from '@/components/shared/ProgressBar'
 import { StatTile, StatTiles } from '@/components/shared/StatTiles'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
+import { ROUTES } from '@/constants'
 import { colors } from '@/constants/colors'
 import { useSmartSearchMode } from '@/hooks/api/useSemanticSearch'
 import { useTransactionFacets } from '@/hooks/api/useTransactions'
@@ -34,6 +36,12 @@ const TYPE_TILES = [
   { key: 'expense', label: 'Expense', color: colors.app.red, icon: TrendingDown },
   { key: 'transfer', label: 'Transfer', color: colors.app.teal, icon: ArrowLeftRight },
 ] as const
+
+/** Same filters, ignoring key order and unset values. */
+function sameFilters(a: FilterValues, b: FilterValues): boolean {
+  const keys = Object.keys({ ...a, ...b }) as (keyof FilterValues)[]
+  return keys.every((key) => (a[key] ?? '') === (b[key] ?? ''))
+}
 
 /** Seed the filters from the query string, e.g. /transactions?type=Income&category=Salary. */
 function filtersFromUrl(): FilterValues {
@@ -73,7 +81,16 @@ function buildServerFilters(
   }
 }
 
+/** Each navigation here (a search palette result, a link) starts the page over with that URL's filters. */
 export default function TransactionsPage() {
+  const { key, pathname, hash } = useLocation()
+  const [visit, setVisit] = useState(key)
+  // The skip link (#main-content) and leaving the page also change the location; neither is a new visit.
+  if (key !== visit && pathname === ROUTES.TRANSACTIONS && !hash) setVisit(key)
+  return <TransactionsView key={visit} />
+}
+
+function TransactionsView() {
   const [filters, setFilters] = useState<FilterValues>(filtersFromUrl)
   const [currentPage, setCurrentPage] = useState(1)
   const [itemsPerPage, setItemsPerPage] = useState(10)
@@ -82,6 +99,8 @@ export default function TransactionsPage() {
   // Bumped on each saved-view apply to remount TransactionFilters, which
   // re-seeds its internal state from initialValues.
   const [filtersVersion, setFiltersVersion] = useState(0)
+  // Named while the filters still match the saved view they came from.
+  const [appliedView, setAppliedView] = useState<{ name: string; filters: FilterValues } | null>(null)
   // Smart search ranks the search box by meaning once its index can answer.
   const [smartSearchOn, setSmartSearchOn] = useState(false)
   const smart = useSmartSearchMode(smartSearchOn, filters)
@@ -136,7 +155,8 @@ export default function TransactionsPage() {
     setCurrentPage(1) // Reset to first page when filters change
   }
 
-  const handleApplyView = (viewFilters: FilterValues) => {
+  const handleApplyView = (viewFilters: FilterValues, name: string) => {
+    setAppliedView({ name, filters: viewFilters })
     setFilters(viewFilters)
     setCurrentPage(1)
     setFiltersVersion((v) => v + 1)
@@ -202,6 +222,8 @@ export default function TransactionsPage() {
         savedViewsSlot={<SavedViewsMenu currentFilters={filters} onApply={handleApplyView} />}
         smartSearch={smartSearchOn}
         onSmartSearchChange={setSmartSearchOn}
+        viewName={appliedView && sameFilters(appliedView.filters, filters) ? appliedView.name : undefined}
+        resultCount={smartActive ? undefined : total}
       />
     </StickyToolbar>
   )
@@ -266,13 +288,15 @@ export default function TransactionsPage() {
               index={index + 1}
               label={label}
               value={typeCounts[key].toLocaleString(getActiveLocale())}
+              // The server counts types over the whole ledger, whatever is filtered.
+              note={isFiltered ? 'Whole ledger' : undefined}
               icon={<Icon />}
               color={color}
             >
               <ProgressBar
                 value={typeMixTotal > 0 ? (typeCounts[key] / typeMixTotal) * 100 : 0}
                 color={color}
-                ariaLabel={`${label} share of these transactions`}
+                ariaLabel={`${label} share of all transactions`}
               />
             </StatTile>
           ))}

@@ -38,7 +38,8 @@ export function RecurringAmount({ item }: Readonly<{ item: RecurringTransaction 
   const returnFocus = useRef(false)
 
   const amount = Math.abs(item.expected_amount)
-  const tone = item.type === 'Income' ? 'text-app-green' : 'text-app-red'
+  let tone = item.type === 'Income' ? 'text-app-green' : 'text-app-red'
+  if (item.type === 'Transfer') tone = 'text-foreground'
   const detected =
     item.amount_edited && item.detected_amount != null ? Math.abs(item.detected_amount) : null
   const saving = amountMutation.isPending
@@ -85,7 +86,7 @@ export function RecurringAmount({ item }: Readonly<{ item: RecurringTransaction 
 
   if (draft !== null) {
     return (
-      <form onSubmit={handleSave} className="flex items-center gap-1">
+      <form onSubmit={handleSave} className="col-span-2 flex items-center justify-end gap-1">
         <div className="w-36">
           <Input
             id={`recurring-amount-${item.id}`}
@@ -129,8 +130,7 @@ export function RecurringAmount({ item }: Readonly<{ item: RecurringTransaction 
   }
 
   return (
-    // Phones stack this block at the card's left edge, so it aligns left there.
-    <div className="flex flex-col items-start sm:items-end">
+    <div className="flex flex-col items-end">
       <button
         ref={amountButton}
         type="button"
@@ -145,9 +145,11 @@ export function RecurringAmount({ item }: Readonly<{ item: RecurringTransaction 
         <Money value={amount} bold className={`text-base font-bold ${tone}`} />
         <PencilLine aria-hidden="true" className="h-3 w-3 shrink-0 text-text-tertiary transition-colors group-hover:text-foreground" />
       </button>
-      <p className="whitespace-nowrap text-[11px] text-muted-foreground tabular-nums">
-        {formatCurrency(toMonthlyAmount(item.expected_amount, item.frequency))}/mo
-      </p>
+      {item.frequency !== 'monthly' && (
+        <p className="whitespace-nowrap text-[11px] text-muted-foreground tabular-nums">
+          {formatCurrency(toMonthlyAmount(item.expected_amount, item.frequency))}/mo
+        </p>
+      )}
       {detected !== null && (
         <div className="flex items-center gap-1 text-[11px] text-text-tertiary">
           <span className="whitespace-nowrap">Detected</span>

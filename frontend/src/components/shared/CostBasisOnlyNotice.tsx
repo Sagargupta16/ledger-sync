@@ -26,11 +26,11 @@ export default function CostBasisOnlyNotice({
   shownInstead,
 }: CostBasisOnlyNoticeProps) {
   return (
-    <output className="flex items-start gap-2.5 rounded-lg border border-info/20 bg-info/10 px-3 py-2.5 text-sm">
+    <output className="flex items-start gap-2.5 rounded-lg border border-info/20 bg-[color-mix(in_srgb,var(--color-info)_10%,var(--color-surface-1))] px-3 py-2.5 text-sm">
       <Info className="mt-0.5 h-4 w-4 shrink-0 text-info" aria-hidden />
       <p className="text-foreground">
-        <span className="font-medium">{metricLabel}</span> needs today&apos;s market value, which
-        bank and broker statements do not carry - they only record the cash you moved in and out.
+        <span className="font-medium">{metricLabel}</span>: this needs today&apos;s market value, which
+        bank and broker statements do not carry. They only record the cash you moved in and out.
         {shownInstead ? ` ${shownInstead}` : ''}
       </p>
     </output>

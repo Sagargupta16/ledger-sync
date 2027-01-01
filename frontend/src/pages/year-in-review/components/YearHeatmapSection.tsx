@@ -24,7 +24,7 @@ const MAX_WEEK_PX = 32
 
 const MODE_LABELS = {
   expense: 'Spending',
-  income: 'Earning',
+  income: 'Income',
   net: 'Savings',
 } as const
 
@@ -72,7 +72,7 @@ export default function YearHeatmapSection({
       <div className="mb-3 flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
         <h2 className="flex items-center gap-2 text-panel-title">
           <span>
-            {modeLabel} Heatmap -- {review.periodLabel}
+            {modeLabel} Heatmap, {review.periodLabel}
           </span>
         </h2>
         {/* Phones get month tiles, not the grid (its cells are far below a 44px target), so the legend stays a key there. */}
@@ -130,7 +130,7 @@ export default function YearHeatmapSection({
               <HeatmapWeeks
                 grid={review.grid}
                 mode={review.mode}
-                modeMax={review.modeMax}
+                modeScale={review.modeScale}
                 keyboardDate={controls.keyboardDate}
                 selectedDate={controls.selectedDay?.date}
                 highlightKey={controls.highlightKey}

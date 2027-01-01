@@ -72,13 +72,14 @@ const SUMMARY = `Sample month: ${formatInr(SAMPLE_INCOME)} of income split into 
 interface MoneyFlowProps {
   readonly onOpen: () => void
   readonly action: string
+  /** The board's entrance flag, so this card starts with its neighbours. */
+  readonly show: boolean
 }
 
-export function MoneyFlow({ onOpen, action }: MoneyFlowProps) {
+export function MoneyFlow({ onOpen, action, show }: MoneyFlowProps) {
   const reduce = useMotionStore((state) => state.mode === 'reduced')
   const [frameRef, measured] = useElementWidth<HTMLDivElement>(480)
   const svgRef = useRef<SVGSVGElement>(null)
-  const entered = useInView(svgRef, { once: true, amount: 0.35 })
   const onScreen = useInView(svgRef)
   const id = useId().replaceAll(/[^\w-]/g, '')
 
@@ -89,11 +90,10 @@ export function MoneyFlow({ onOpen, action }: MoneyFlowProps) {
     height: compact ? 248 : 330,
     labelWidth: compact ? 112 : 140,
   })
-  const show = reduce || entered
   const state = show ? 'shown' : 'hidden'
   const initial = reduce ? false : 'hidden'
   // Beads only loop while the figure is on screen; Reduced mode renders none.
-  const flowing = entered && onScreen && !reduce
+  const flowing = show && onScreen && !reduce
 
   return (
     <figure className="ledger-panel ink-surface flex h-full flex-col overflow-hidden">
@@ -174,7 +174,7 @@ export function MoneyFlow({ onOpen, action }: MoneyFlowProps) {
                   strokeLinecap="round"
                   strokeDasharray={`0.1 ${BEAD_PERIOD - 0.1}`}
                   initial={{ opacity: 0 }}
-                  animate={{ opacity: entered ? 0.9 : 0 }}
+                  animate={{ opacity: show ? 0.9 : 0 }}
                   transition={{ opacity: { delay: DRAW_START + 1, duration: 0.4 } }}
                 />
               )}

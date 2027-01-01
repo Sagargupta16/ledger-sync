@@ -63,6 +63,8 @@ export default function IncomeTrendSection({
   const rows = useMemo(() => withMonthSoFar(data, 'income', monthSoFar), [data, monthSoFar])
   const hasSoFar = rows.length > data.length
   const range = useChartRange(rows.map((row) => row.month))
+  // One month is a single dot with no trend, average line or second point to read.
+  if (rows.length === 1) return null
   const tooltipSeries: TooltipSeries[] = [
     { key: 'income', label: 'Income', color: TOTAL_COLOR },
     { key: 'incomeAvg', label: `Income (${rollingAvgMonths}m avg)`, color: AVERAGE_COLOR },
@@ -84,7 +86,6 @@ export default function IncomeTrendSection({
               Income Trend
             </h2>
             <p className="mt-1 text-pretty text-sm leading-relaxed text-muted-foreground">
-              Monthly income with a {rollingAvgMonths}-month rolling average.{' '}
               {rollingAvgCaption(rollingAvgPointCount, rollingAvgMonths)}
             </p>
           </div>
@@ -112,9 +113,12 @@ export default function IncomeTrendSection({
                 </li>
                 {hasSoFar && <SoFarLegendItem color={TOTAL_COLOR} label="This month so far" />}
               </ul>
-              <p className="text-xs tabular-nums text-muted-foreground">
-                {formatChartPeriod(data[0].month)} to {formatChartPeriod(rows.at(-1)!.month)}{hasSoFar && ' (so far)'}
-              </p>
+              {/* The range controls below name the dates themselves. */}
+              {rows.length <= 6 && (
+                <p className="text-xs tabular-nums text-muted-foreground">
+                  {formatChartPeriod(data[0].month)} to {formatChartPeriod(rows.at(-1)!.month)}{hasSoFar && ' (so far)'}
+                </p>
+              )}
             </div>
             {rows.length > 6 && <ChartRangeControls range={range} label="Income chart range" />}
             <CartesianChart

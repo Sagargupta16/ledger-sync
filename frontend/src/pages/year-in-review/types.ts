@@ -23,16 +23,16 @@ export const tint = (color: string, percent: number): string =>
   `color-mix(in srgb, ${color} ${percent}%, transparent)`
 
 /**
- * Heatmap stops built from the APP palette (not tailwind-slate) at 20%, 40%,
- * 65% and 90%. Every stop is a `var()` reference mixed in CSS, and the heatmap
+ * Heatmap stops built from the APP palette (not tailwind-slate) at 35%, 52%,
+ * 70% and 90%: a fainter first stop reads like an empty cell in dark. Every stop is a `var()` reference mixed in CSS, and the heatmap
  * only paints DOM, so cells, legend and controls follow a theme toggle with no
  * re-render. Resolved hex copied at import froze the load-time theme.
  */
 const ramp = (color: string): string[] => [
   cssVar('--chart-grid'),
-  tint(color, 20),
-  tint(color, 40),
-  tint(color, 65),
+  tint(color, 35),
+  tint(color, 52),
+  tint(color, 70),
   tint(color, 90),
 ]
 

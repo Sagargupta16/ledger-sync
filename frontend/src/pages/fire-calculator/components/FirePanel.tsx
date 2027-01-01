@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { Flame } from 'lucide-react'
+import { CalendarClock, Flame, PiggyBank, Sailboat } from 'lucide-react'
 
 import MetricCard from '@/components/shared/MetricCard'
 import { formatCurrency, formatCurrencyShort, formatPercent } from '@/lib/formatters'
@@ -27,9 +27,9 @@ export default function FirePanel({ fire }: Readonly<{ fire: FireAssumptions }>)
       {/* FIRE Metrics */}
       <motion.div variants={fadeUpItem} className="grid grid-cols-1 gap-tile min-[375px]:grid-cols-2 lg:grid-cols-4">
         <MetricCard hero title="FIRE Number" value={formatCurrency(fireResult.fireNumber)} icon={Flame} color="red" subtitle={`At ${swr}% SWR`} />
-        <MetricCard title="Years to FIRE" value={formatYearsToFIRE(fireResult.yearsToFIRE)} icon={Flame} color="orange" subtitle={`At ${realReturn}% real return`} />
-        <MetricCard title="Coast FIRE" value={formatCurrency(fireResult.coastFIRE)} icon={Flame} color="teal" subtitle="Amount needed today" />
-        <MetricCard title="Savings Rate" value={formatPercent(fireResult.currentSavingsRate)} icon={Flame} color="green" subtitle={savingsRateSubtitle(fireResult.currentSavingsRate)} />
+        <MetricCard title="Years to FIRE" value={formatYearsToFIRE(fireResult.yearsToFIRE)} icon={CalendarClock} color="orange" subtitle={`At ${realReturn}% real return`} />
+        <MetricCard title="Coast FIRE" value={formatCurrency(fireResult.coastFIRE)} icon={Sailboat} color="teal" subtitle="Amount needed today" />
+        <MetricCard title="Savings Rate" value={formatPercent(fireResult.currentSavingsRate)} icon={PiggyBank} color="green" subtitle={savingsRateSubtitle(fireResult.currentSavingsRate)} />
       </motion.div>
 
       {/* One scale for the four tiers and today's portfolio, so the distance left to each reads directly. */}

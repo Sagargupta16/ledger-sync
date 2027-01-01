@@ -97,18 +97,18 @@ export default function MilestonesPanel({
           <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden="true" />
         </summary>
         <div className="pb-4 pt-2">
-          <MilestonesTable rows={rows} />
+          <MilestonesTable rows={rows} anchorDate={anchorDate} />
         </div>
       </details>
 
       <p className="max-w-4xl text-xs leading-relaxed text-muted-foreground">
         <span className="text-app-green">Stable</span> means your net worth never dropped below
         that threshold after the crossing.{' '}
-        <span className="text-app-yellow">Reached</span> means you crossed it but later dipped
-        below. ETAs follow the chart&apos;s projection: your average monthly saving over the last 12
+        <span className="text-app-yellow">Reached, then dipped below</span> means you crossed it
+        but later fell under it again. ETAs follow the chart&apos;s projection: your average monthly saving over the last 12
         months{compounding
           ? `, compounding at ${formatPercent(savingsGrowth.rate * 100)} a year (the CAGR of your yearly savings over the last ${savingsGrowth.years} years) for the ${PROJECTION_HORIZON_MONTHS / 12} years the chart shows, then held at that level`
-          : ', held flat'}. Figures are book value (cash flows in minus out) -- market gains on
+          : ', held flat'}. Figures are book value (cash flows in minus out). Market gains on
         investments aren't tracked, so treat ETAs as estimates, not advice.
       </p>
     </div>

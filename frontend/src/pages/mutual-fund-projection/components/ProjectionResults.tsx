@@ -29,7 +29,7 @@ export function ProjectionResults(props: Readonly<ProjectionResultsProps>) {
       <SplitFigure
         label="Projected value"
         value={formatCurrency(value)}
-        note={`After ${projectionYears} years`}
+        note={`After ${projectionYears} ${projectionYears === 1 ? 'year' : 'years'}`}
         aside={{
           label: 'Starting balance + new SIPs',
           value: formatCurrency(invested),

@@ -10,11 +10,12 @@ interface MerchantKpiGridProps {
   readonly stats: MerchantStats
   readonly isLoading: boolean
   readonly threshold: number
+  /** The filters left nothing, which is not the same as having no payees. */
+  readonly noMatch: boolean
 }
 
 /** "Uber" vs "Home (note)" -- never present a note as a confirmed payee. */
-function labelWithKind(row: MerchantRow | null): string {
-  if (!row) return 'None yet'
+function labelWithKind(row: MerchantRow): string {
   const kind = toLabelKind(row.label_kind)
   if (kind === 'descriptor') return `${row.merchant} (note)`
   return row.merchant
@@ -32,6 +33,7 @@ export default function MerchantKpiGrid({
   stats,
   isLoading,
   threshold,
+  noMatch,
 }: MerchantKpiGridProps) {
   const {
     merchantCount,
@@ -46,8 +48,10 @@ export default function MerchantKpiGrid({
     vitalFewShare,
   } = stats
 
-  const concentration =
-    merchantCount > 0 ? `${vitalFewCount} of ${merchantCount}` : 'No data'
+  const none = noMatch ? 'No match' : 'None yet'
+  const emptyHint = noMatch ? 'No payee matches these filters' : 'Notes are what identify a payee'
+  const noData = noMatch ? 'No match' : 'No data'
+  const concentration = merchantCount > 0 ? `${vitalFewCount} of ${merchantCount}` : noData
 
   return (
     <div className="grid grid-cols-1 gap-tile min-[360px]:grid-cols-2 lg:grid-cols-5 min-[360px]:max-lg:[&>:last-child]:col-span-2">
@@ -60,7 +64,7 @@ export default function MerchantKpiGrid({
         subtitle={
           merchantCount > 0
             ? `${trackedPayments} payments, ${formatCurrency(trackedSpend)}`
-            : 'Notes are what identify a payee'
+            : emptyHint
         }
       />
       {/* Payee NAMES go in the subtitle, never the value slot: MetricCard runs
@@ -70,21 +74,21 @@ export default function MerchantKpiGrid({
           figure the count-up is meant for. */}
       <MetricCard
         title="Biggest Payee"
-        value={topBySpend ? formatCurrency(topBySpend.total_spent) : 'None yet'}
+        value={topBySpend ? formatCurrency(topBySpend.total_spent) : none}
         icon={Crown}
         color="orange"
         isLoading={isLoading}
         subtitle={
           topBySpend
             ? `${labelWithKind(topBySpend)}, ${formatPercent(topShare)} of tracked spend`
-            : 'Notes are what identify a payee'
+            : emptyHint
         }
         titleInfo="Largest total spend across all payments that share this label."
       />
       <MetricCard
         title="Most Frequent"
         value={
-          topByFrequency ? `${topByFrequency.transaction_count} payments` : 'None yet'
+          topByFrequency ? `${topByFrequency.transaction_count} payments` : none
         }
         icon={Repeat}
         color="teal"
@@ -92,17 +96,17 @@ export default function MerchantKpiGrid({
         subtitle={
           topByFrequency
             ? `${labelWithKind(topByFrequency)}, avg ${formatCurrency(topByFrequency.avg_transaction)}`
-            : 'Notes are what identify a payee'
+            : emptyHint
         }
         titleInfo="Most payments, which is not always the most expensive payee."
       />
       <MetricCard
         title="Avg Payment"
-        value={formatCurrency(avgTicket)}
+        value={noMatch ? 'No match' : formatCurrency(avgTicket)}
         icon={Receipt}
         color="purple"
         isLoading={isLoading}
-        subtitle={`Median payee avg ${formatCurrency(medianMerchantTicket)}`}
+        subtitle={noMatch ? emptyHint : `Median payee avg ${formatCurrency(medianMerchantTicket)}`}
         titleInfo="Tracked spend divided by tracked payments. The median beside it shows how skewed the mix is."
       />
       <MetricCard

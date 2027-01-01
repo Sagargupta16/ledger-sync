@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import SplitBar from '@/components/shared/SplitBar'
 import { formatCurrency, formatDate, formatPercent } from '@/lib/formatters'
 import type { SpendingRuleResponse } from '@/services/api/analyticsV2'
@@ -21,6 +23,7 @@ export function IncomeSplitCard({ data }: { readonly data: SpendingRuleResponse 
   // Past 100 when spending plus investing outran income: the bar then runs over the income mark.
   const drawn = Math.max(100, parts.reduce((sum, part) => sum + Math.max(0, part.value), 0))
   const isOver = drawn > 100.05
+  const withdrawn = Math.max(0, -data.savings_amount)
   const targets = BUCKET_ORDER.map((bucket) => ({
     label: BUCKET_META[bucket].label,
     value: data.targets[bucket],
@@ -75,28 +78,20 @@ export function IncomeSplitCard({ data }: { readonly data: SpendingRuleResponse 
           <ul className="grid grid-cols-2 gap-x-4 gap-y-3 text-xs leading-5 text-muted-foreground lg:grid-cols-4">
             {BUCKET_ORDER.map((bucket) => {
               const { label, fill, kind } = BUCKET_META[bucket]
+              const { amount, pct_of_income: share } = data.buckets[bucket]
               return (
-                <li key={bucket} className="flex gap-2">
-                  <Swatch fill={fill} />
-                  <span>
-                    <span className="block text-sm font-medium text-foreground">{label}</span>
-                    Target {kind === 'cap' ? 'at most' : 'at least'} {data.targets[bucket]}%
-                  </span>
-                </li>
+                <LegendEntry key={bucket} label={label} amount={amount} fill={fill}>
+                  {formatPercent(share)} of income, target {kind === 'cap' ? 'at most' : 'at least'} {data.targets[bucket]}%
+                </LegendEntry>
               )
             })}
-            <li className="flex gap-2">
-              <Swatch fill={UNALLOCATED_FILL} />
-              <span>
-                <span className="block text-sm font-medium text-foreground">
-                  Unallocated <span className="tabular-nums">{formatCurrency(data.unallocated_amount)}</span>
-                </span>
-                {formatPercent(unallocated)} of income, {unallocated < 0 ? 'spent or invested past it' : 'neither spent nor invested'}
-              </span>
-            </li>
+            <LegendEntry label="Unallocated" amount={data.unallocated_amount} fill={UNALLOCATED_FILL}>
+              {formatPercent(unallocated)} of income, {unallocated < 0 ? 'spent or invested past it' : 'neither spent nor invested'}
+            </LegendEntry>
           </ul>
           <p className="text-xs leading-5 text-text-tertiary">
             The thin bar is the target split.{isOver && ' The upright mark is 100% of income.'}
+            {withdrawn > 0 && ` ${formatCurrency(withdrawn)} came out of investments, so there was more than the income to spend or keep.`}
           </p>
         </>
       )}
@@ -104,8 +99,26 @@ export function IncomeSplitCard({ data }: { readonly data: SpendingRuleResponse 
   )
 }
 
-function Swatch({ fill }: { readonly fill: string }) {
-  return <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: fill }} />
+interface LegendEntryProps {
+  readonly label: string
+  readonly amount: number
+  readonly fill: string
+  readonly children: ReactNode
+}
+
+/** One colour of the bar: its amount over its share of income. */
+function LegendEntry({ label, amount, fill, children }: LegendEntryProps) {
+  return (
+    <li className="flex gap-2">
+      <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: fill }} />
+      <span className="min-w-0">
+        <span className="flex flex-wrap gap-x-1.5 text-sm font-medium text-foreground">
+          {label} <span className="whitespace-nowrap tabular-nums">{formatCurrency(amount)}</span>
+        </span>
+        {children}
+      </span>
+    </li>
+  )
 }
 
 // The period bounds are `YYYY-MM-DD` calendar days; the string form keeps the
@@ -114,9 +127,9 @@ function formatDateShort(iso: string): string {
   return formatDate(iso, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-// Averages use complete months only, so a range inside the current month has
-// none yet -- say so instead of "0 months".
+// Averages use complete months only; a range can hold none, such as the current
+// month or half of an earlier one. Say so instead of "0 months".
 function completeMonthsLabel(months: number): string {
-  if (months === 0) return 'current month in progress'
+  if (months === 0) return 'no complete month'
   return `${months} complete ${months === 1 ? 'month' : 'months'}`
 }

@@ -47,6 +47,7 @@ export default function RegimeComparison({
     {
       name: 'New Regime',
       tax: newTax.totalTax,
+      fill: 'bg-app-orange',
       isBetter: newIsBetter,
       detail: (
         <>
@@ -58,6 +59,7 @@ export default function RegimeComparison({
     {
       name: 'Old Regime',
       tax: oldTax.totalTax,
+      fill: 'bg-app-blue',
       isBetter: oldIsBetter,
       detail: (
         <>
@@ -107,7 +109,7 @@ export default function RegimeComparison({
             <div className="grid grid-cols-1 gap-tile min-[360px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
               {OLD_REGIME_DEDUCTIONS.map((field) => (
                 <DeductionInput
-                  key={field.key}
+                  key={`${fyYear}-${field.key}`}
                   id={`${deductionFieldsId}-${field.key.replaceAll(/[^A-Za-z0-9]/g, '')}`}
                   label={deductionLabel(field, fyYear)}
                   sublabel={field.hint}

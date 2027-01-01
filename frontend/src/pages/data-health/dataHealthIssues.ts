@@ -50,10 +50,10 @@ export function buildQualityIssues(health: DataHealth): QualityIssue[] {
           shareOfLedger: 0,
           severity: health.rollups_stale ? 'critical' : 'clean',
           explanation:
-            'Your last import succeeded, but the analytics recomputation it triggers did not. Every page reads those pre-computed tables, so the totals, budgets, and net worth you see are from the previous import -- not from the data you just uploaded.',
+            'Your last import succeeded, but the analytics recomputation it triggers did not. Every page reads those pre-computed tables, so the totals, budgets, and net worth you see are from the previous import, not from the data you just uploaded.',
           passing: 'The summaries every page reads were rebuilt after your last import.',
           guidance:
-            'Nothing is re-imported and no transaction changes -- only the summaries are rebuilt.',
+            'Nothing is re-imported and no transaction changes, only the summaries are rebuilt.',
           kind: 'flag',
           actionLabel: 'Recompute analytics',
         },

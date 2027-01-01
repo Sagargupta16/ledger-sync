@@ -40,7 +40,7 @@ export default function FlowBreakdownTable({ nodes, drillInto }: FlowBreakdownTa
                   >
                     {label}<ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
                   </button>
-                ) : label}
+                ) : <span className="inline-flex min-h-11 items-center">{label}</span>}
               </th>
               <td className="py-2 text-right text-xs tabular-nums">{formatCurrency(meta.value)}</td>
               <td className="py-2 pl-4 pr-4 text-right text-xs tabular-nums text-muted-foreground">{formatPercent(meta.pct)}</td>

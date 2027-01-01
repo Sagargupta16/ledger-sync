@@ -31,6 +31,10 @@ export default function PickerSheet({ item, options, onPick, onClose }: PickerSh
     if (!dialog) return
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     if (!dialog.open) dialog.showModal()
+    // With a mouse, typing should search at once; on touch this would raise the keyboard.
+    if (window.matchMedia?.('(pointer: fine)').matches) {
+      dialog.querySelector<HTMLInputElement>('input[type="search"]')?.focus()
+    }
     return () => {
       if (dialog.open) dialog.close()
       opener?.focus()

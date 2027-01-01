@@ -340,8 +340,6 @@ export function useTrendsForecasts() {
     [monthlyTrendChartData],
   )
 
-  const recentChartData = useMemo(() => chartData.slice(-8), [chartData])
-
   const retry = () => void retryFailed(reads)
 
   return {
@@ -365,6 +363,5 @@ export function useTrendsForecasts() {
     peakIncome,
     peakExpenses,
     peakSavings,
-    recentChartData,
   }
 }

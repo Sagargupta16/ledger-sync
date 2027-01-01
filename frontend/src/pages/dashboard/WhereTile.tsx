@@ -16,6 +16,15 @@ const RANK_FILL = [
 ]
 const REST_FILL = cssVar('--overlay-6')
 
+/** Whole percents that add to 100: the points lost to rounding down go to the largest fractions. */
+function wholeShares(exact: readonly number[]): number[] {
+  const shares = exact.map(Math.floor)
+  const left = 100 - shares.reduce((sum, share) => sum + share, 0)
+  const byFraction = exact.map((_, i) => i).sort((a, b) => (exact[b] % 1) - (exact[a] % 1))
+  for (const i of byFraction.slice(0, left)) shares[i] += 1
+  return shares
+}
+
 /** The three largest spending categories as shares of one bar. */
 export default function WhereTile({ categories, period, settling, index, className }: Readonly<{
   /** Largest first. */
@@ -35,6 +44,7 @@ export default function WhereTile({ categories, period, settling, index, classNa
       name: `${rest.length} more`, value: rest.reduce((sum, row) => sum + row.value, 0), fill: REST_FILL, to: ROUTES.SPENDING_ANALYSIS,
     })
   }
+  const shares = wholeShares(parts.map((part) => (part.value / total) * 100))
 
   return (
     <Tile title="Where it went" to={ROUTES.SPENDING_ANALYSIS} period={period} index={index} className={className} settling={settling}>
@@ -44,7 +54,7 @@ export default function WhereTile({ categories, period, settling, index, classNa
         <>
           <SplitBar height={28} className="mt-1" parts={parts.map(({ name, value, fill }) => ({ label: name, value, fill }))} />
           <ul className="mt-2">
-            {parts.map(({ name, value, fill, to }) => (
+            {parts.map(({ name, fill, to }, i) => (
               <li key={name}>
                 <Link
                   to={to}
@@ -52,7 +62,7 @@ export default function WhereTile({ categories, period, settling, index, classNa
                 >
                   <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: fill }} aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate">{name}</span>
-                  <span className="font-medium text-foreground tabular-nums">{formatPercent((value / total) * 100, false, 0)}</span>
+                  <span className="font-medium text-foreground tabular-nums">{formatPercent(shares[i], false, 0)}</span>
                 </Link>
               </li>
             ))}

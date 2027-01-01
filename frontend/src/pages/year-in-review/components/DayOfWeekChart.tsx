@@ -5,6 +5,7 @@ import { motion } from 'motion/react'
 import ChartEmptyState from '@/components/shared/ChartEmptyState'
 import StandardBarChart from '@/components/analytics/StandardBarChart'
 import { rawColors } from '@/constants/colors'
+import { getTodayKey } from '@/lib/dateUtils'
 import { formatCurrency, formatCurrencyShort, formatPercent } from '@/lib/formatters'
 
 import { computeDayOfWeekAverages } from '../dayOfWeekUtils'
@@ -28,7 +29,7 @@ interface DayOfWeekChartProps {
 /**
  * Year-in-Review's spending-by-day-of-week chart.
  *
- * A grouped 7-day bar (Sun→Sat) with avg Spending and avg Earning side by
+ * A grouped 7-day bar (Sun→Sat) with avg Spending and avg Income side by
  * side. Bars compare magnitudes far more accurately than a radar -- and the
  * two series are different currencies (spend vs earn), which a radar's shared
  * area encoding would misrepresent. The insights row below calls out the
@@ -40,6 +41,11 @@ export default function DayOfWeekChart({ grid }: Readonly<DayOfWeekChartProps>) 
   const hasData = grid.some((c) => c.hasTx)
   if (!hasData) return <ChartEmptyState height={260} />
 
+  // Until a week has passed some weekdays (the weekend among them) have not
+  // happened, and comparing with them would claim "-100%".
+  const today = getTodayKey()
+  const fullWeek = grid.filter((c) => c.date <= today).length >= 7
+
   return (
     <div className="space-y-tile">
       <StandardBarChart
@@ -48,11 +54,11 @@ export default function DayOfWeekChart({ grid }: Readonly<DayOfWeekChartProps>) 
         height={300}
         bars={[
           { key: 'spending', color: rawColors.app.red, label: 'Avg Spending' },
-          { key: 'earning', color: rawColors.app.green, label: 'Avg Earning' },
+          { key: 'earning', color: rawColors.app.green, label: 'Avg Income' },
         ]}
         tooltipFormatter={(v) => formatCurrency(v)}
         yTickFormatter={(v) => formatCurrencyShort(v as number)}
-        ariaLabel="Grouped bar chart of average spending and earning by day of the week, Sunday through Saturday"
+        ariaLabel="Grouped bar chart of average spending and income by day of the week, Sunday through Saturday"
       />
 
       {insights && (
@@ -76,8 +82,10 @@ export default function DayOfWeekChart({ grid }: Readonly<DayOfWeekChartProps>) 
               Weekend vs Weekday
             </p>
             <p className="mt-2 text-sm font-semibold tabular-nums text-foreground">
-              {formatPercent(insights.weekendDelta * 100, true, 0)}
-              <span className="font-sans text-xs font-normal text-muted-foreground"> on weekends</span>
+              {fullWeek ? formatPercent(insights.weekendDelta * 100, true, 0) : 'Not yet'}
+              <span className="font-sans text-xs font-normal text-muted-foreground">
+                {fullWeek ? ' on weekends' : ' (needs a full week)'}
+              </span>
             </p>
           </div>
         </motion.div>

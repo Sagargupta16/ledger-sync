@@ -12,11 +12,26 @@ import { savingsRatePercentFromNet } from '@/lib/savingsRate'
 import { analyticsV2Service } from '@/services/api/analyticsV2'
 import type { DayCell } from './components/DayOfWeekChart'
 import { accumulateStats, bestWorstMonths, buildMonthlyBarData } from './heatmapStats'
-import { aggregateFromDailySummaries, buildDayCells, deriveMonthLabels } from './heatmapUtils'
+import { aggregateFromDailySummaries, buildDayCells, deriveMonthLabels, quartileCuts } from './heatmapUtils'
+import { heatmapCellValue } from './components/heatmapLevels'
 import { MONTHS_SHORT, type HeatmapMode } from './types'
 
 /** Largest page `/analytics/v2/daily-summaries` accepts (`Query(le=3000)`). */
 const MAX_DAILY_SUMMARY_ROWS = 3000
+
+/** A year this young has nothing to review yet. */
+const EARLY_DAYS = 14
+
+/**
+ * The date whose year the page opens on: a year ago during the first two weeks
+ * of a new period, when the ledger reaches back before it; otherwise today.
+ */
+function reviewDate(today: string, startMonth: number, minDate: string | null | undefined): string {
+  const year = Number(today.slice(0, 4))
+  const justStarted = Number(today.slice(5, 7)) === startMonth && Number(today.slice(8, 10)) <= EARLY_DAYS
+  const periodStart = `${year}-${String(startMonth).padStart(2, '0')}-01`
+  return justStarted && minDate && minDate < periodStart ? `${year - 1}${today.slice(4)}` : today
+}
 
 /**
  * Year in Review reads server rollups only: `/data-date-range` for the bounds
@@ -45,32 +60,22 @@ export function useYearInReview() {
 
   const prefMode = defaultTimeRange as AnalyticsViewMode
   const [viewMode, setViewMode] = useState<AnalyticsViewMode>(prefMode === 'fy' ? 'fy' : 'yearly')
-  // The ledger's IST calendar, not the browser's: a viewer in another timezone
-  // would otherwise open on a different year or month than the data's.
-  const [currentYear, setCurrentYear] = useState(Number(getTodayKey().slice(0, 4)))
-  const [currentMonth, setCurrentMonth] = useState(getCurrentMonth())
-  const [currentFY, setCurrentFY] = useState(getFYFromDate(getTodayKey(), fiscalYearStartMonth))
-
-  // currentFY is seeded once from the default start month (4) before
-  // /api/preferences resolves, and useState initializers never re-run, so a
-  // non-April fiscal year stayed on the April window. Resync during render when
-  // preferences arrive -- the same pattern as useAnalyticsTimeFilter -- but only
-  // until the user picks a period, so a deliberate choice is never overwritten.
-  const [userInteracted, setUserInteracted] = useState(false)
-  const [syncedFsm, setSyncedFsm] = useState<number | null>(null)
-  if (preferences && !userInteracted && syncedFsm !== fiscalYearStartMonth) {
-    setSyncedFsm(fiscalYearStartMonth)
-    setCurrentFY(getFYFromDate(getTodayKey(), fiscalYearStartMonth))
-  }
-  const markInteracted = <T,>(setter: (v: T) => void) => (v: T) => {
-    setUserInteracted(true)
-    setter(v)
-  }
-
   // Bounds from /data-date-range: same non-deleted, non-excluded rows as the
   // ledger, without sorting every row's date on the client.
   const { minDate, maxDate } = dateRangeQuery
   const dataDateRange = useMemo(() => ({ minDate, maxDate }), [minDate, maxDate])
+
+  // null until the user picks a period, so the default follows the preferences
+  // and data bounds when they arrive and never overwrites a deliberate choice.
+  const [pickedYear, setCurrentYear] = useState<number | null>(null)
+  const [currentMonth, setCurrentMonth] = useState(getCurrentMonth())
+  const [pickedFY, setCurrentFY] = useState<string | null>(null)
+  // The ledger's IST calendar, not the browser's: a viewer in another timezone
+  // would otherwise open on a different year or month than the data's.
+  const today = getTodayKey()
+  const currentYear = pickedYear ?? Number(reviewDate(today, 1, minDate).slice(0, 4))
+  const currentFY =
+    pickedFY ?? getFYFromDate(reviewDate(today, fiscalYearStartMonth, minDate), fiscalYearStartMonth)
 
   // `parseFYLabelStartYear` reads both label forms. The old `FY\s?(\d{4})-(\d{2})`
   // regex required the two-year form, so a January-start FY ("FY 2024") never
@@ -148,13 +153,13 @@ export function useYearInReview() {
     !isError &&
     (dateRangeQuery.isLoading || stable.isInitialLoad || preferencesQuery.isPending)
 
-  const { grid, maxExpense, maxIncome, maxNet, monthLabels } = useMemo(() => {
+  const { grid, monthLabels } = useMemo(() => {
     const { dayExpenses, dayIncomes, dayNets } = aggregateFromDailySummaries(
       dailySummaries ?? [],
       shown.period.startStr,
       shown.period.endStr,
     )
-    const { cells, mxE, mxI, mxN } = buildDayCells(
+    const { cells } = buildDayCells(
       shown.period.startDate,
       shown.period.endDate,
       dayExpenses,
@@ -163,15 +168,14 @@ export function useYearInReview() {
     )
     const labels = deriveMonthLabels(cells)
 
-    return { grid: cells, maxExpense: mxE, maxIncome: mxI, maxNet: mxN, monthLabels: labels }
+    return { grid: cells, monthLabels: labels }
   }, [dailySummaries, shown.period])
 
-  const modeMaxMap: Record<HeatmapMode, number> = {
-    expense: maxExpense,
-    income: maxIncome,
-    net: maxNet,
-  }
-  const modeMax = modeMaxMap[mode]
+  // Colour levels rank the days that have happened, not their share of the peak.
+  const modeScale = useMemo(
+    () => quartileCuts(grid.filter((c) => c.date <= today).map((c) => heatmapCellValue(c, mode))),
+    [grid, mode, today],
+  )
 
   const stats = useMemo(() => {
     const acc = accumulateStats(grid)
@@ -220,13 +224,13 @@ export function useYearInReview() {
     hoveredDay,
     setHoveredDay,
     viewMode,
-    setViewMode: markInteracted(setViewMode),
+    setViewMode,
     currentYear,
-    setCurrentYear: markInteracted(setCurrentYear),
+    setCurrentYear,
     currentMonth,
-    setCurrentMonth: markInteracted(setCurrentMonth),
+    setCurrentMonth,
     currentFY,
-    setCurrentFY: markInteracted(setCurrentFY),
+    setCurrentFY,
     dataDateRange,
     fiscalYearStartMonth,
     /** The year the figures belong to; the previous one while settling. */
@@ -235,7 +239,7 @@ export function useYearInReview() {
     /** Heading label for the shown period ("2025" or the FY label). */
     periodLabel: shown.periodLabel,
     grid,
-    modeMax,
+    modeScale,
     monthLabels,
     stats,
     monthlyBarData,

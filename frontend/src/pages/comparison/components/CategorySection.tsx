@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 
 import DataTable, { type DataTableColumn } from '@/components/ui/DataTable'
-import { formatCurrency, formatPercent } from '@/lib/formatters'
+import { formatCurrency, formatPercent, percentChange } from '@/lib/formatters'
 
 import type { PeriodSummary, CategoryDelta } from '../types'
 import { changeBadgeClass, changeTone } from '../utils'
@@ -93,7 +93,7 @@ function buildCategoryColumns({
             className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold tabular-nums ${changeBadgeClass(delta.change, isGood)}`}
           >
             <ChangeIcon change={delta.change} size="w-3 h-3" />
-            {formatPercent(delta.change, true)}
+            {percentChange(delta.periodB, delta.periodA) === null ? 'New' : formatPercent(delta.change, true)}
           </span>
         )
       },
@@ -148,7 +148,7 @@ export function CategorySection({
           ariaLabel={title}
           stickyHeader
           mobileCards
-          maxHeightClass="max-h-[300px] md:max-h-[400px] lg:max-h-[520px]"
+          maxHeightClass="max-h-[56rem]"
         />
       )}
     </motion.div>

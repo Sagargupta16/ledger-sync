@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 
 import { chartTransition, staggerDelay } from '@/components/charts/chartMotion'
 import { colors } from '@/constants/colors'
+import { cn } from '@/lib/cn'
 import type { FIREResult } from '@/lib/fireCalculator'
 import { formatCurrency, formatCurrencyShort } from '@/lib/formatters'
 import { useMotionStore } from '@/store/motionStore'
@@ -25,13 +26,16 @@ function labelShift(share: number): string {
 /** The four targets as bars on one scale, each with its amount, crossed by a line at today's portfolio. */
 export default function FireVariants({ result, baristaMonthlyIncome, currentPortfolio }: FireVariantsProps) {
   const reduced = useMotionStore((state) => state.mode === 'reduced')
+  // Without part-time income this target equals Standard, so its bar stays an outline.
+  const isBaristaSet = baristaMonthlyIncome > 0
   const tiers = [
     { name: 'Lean', note: 'essentials only (60%)', corpus: result.leanFIRE, color: colors.app.green },
     {
       name: 'Barista',
-      note: baristaMonthlyIncome > 0 ? `${formatCurrencyShort(baristaMonthlyIncome)}/mo part-time` : 'set part-time income below',
+      note: isBaristaSet ? `${formatCurrencyShort(baristaMonthlyIncome)}/mo part-time` : 'set part-time income below',
       corpus: result.baristaFIRE,
       color: colors.app.teal,
+      isGhost: !isBaristaSet,
     },
     { name: 'Standard', note: 'current lifestyle', corpus: result.fireNumber, color: colors.app.blue },
     { name: 'Fat', note: '2x with buffer', corpus: result.fatFIRE, color: colors.app.purple },
@@ -54,7 +58,7 @@ export default function FireVariants({ result, baristaMonthlyIncome, currentPort
         </div>
       )}
       <ul className="space-y-3" aria-label="Corpus needed for each FIRE variant">
-        {tiers.map(({ name, note, corpus, color }, index) => (
+        {tiers.map(({ name, note, corpus, color, isGhost = false }, index) => (
           <li key={name} className="sm:grid sm:grid-cols-[15rem_minmax(0,1fr)] sm:items-center">
             <p className="mb-1.5 text-xs text-muted-foreground sm:mb-0 sm:pr-4">
               <span className="text-sm font-medium text-foreground">{name}</span> · {note}
@@ -62,8 +66,8 @@ export default function FireVariants({ result, baristaMonthlyIncome, currentPort
             <div className="relative h-9">
               <div className={PLOT}>
                 <motion.div
-                  className="h-full rounded-full"
-                  style={{ backgroundColor: color }}
+                  className={cn('h-full rounded-full', isGhost && 'border border-dashed')}
+                  style={isGhost ? { borderColor: color, backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)` } : { backgroundColor: color }}
                   initial={reduced ? false : { width: '0%' }}
                   animate={{ width: `${shareOf(corpus)}%` }}
                   transition={chartTransition('bar', !reduced, staggerDelay(index, tiers.length))}

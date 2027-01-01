@@ -1,4 +1,4 @@
-import { BarChart3, Sparkles, TrendingUp } from 'lucide-react'
+import { BarChart3, Sparkles } from 'lucide-react'
 import { motion } from 'motion/react'
 
 import { PROJECTION_HORIZON_MONTHS } from '../netWorthCompound'
@@ -25,7 +25,7 @@ function projectTitle(monthlyGrowth: number, compounding: boolean): string {
     : 'Project forward at your average monthly saving (cash-flow trend; market gains not tracked)'
 }
 
-/** Project / stacked-view toggles; each turns the other off when enabled. */
+/** Projection and by-asset-type toggles, named for what they add; each turns the other off when enabled. */
 export function NetWorthViewToggles({
   motionEnabled,
   showProjection,
@@ -52,7 +52,7 @@ export function NetWorthViewToggles({
         className={TOGGLE_CLASS}
       >
         <Sparkles className="w-4 h-4" aria-hidden />
-        {showProjection ? 'Projecting' : 'Project'}
+        Projection
       </motion.button>
       <motion.button
         type="button"
@@ -63,15 +63,11 @@ export function NetWorthViewToggles({
         }}
         disabled={!stackedAllowed}
         aria-pressed={effectiveStacked}
-        title={stackedAllowed ? undefined : 'Stacked view is unavailable in this range: it needs asset categories and a net worth that stays above zero'}
+        title={stackedAllowed ? undefined : 'Not available in this range: it needs asset categories and a net worth that stays above zero'}
         className={TOGGLE_CLASS}
       >
-        {effectiveStacked ? (
-          <BarChart3 className="w-4 h-4" aria-hidden />
-        ) : (
-          <TrendingUp className="w-4 h-4" aria-hidden />
-        )}
-        {effectiveStacked ? 'Stacked View' : 'Total View'}
+        <BarChart3 className="w-4 h-4" aria-hidden />
+        By asset type
       </motion.button>
     </fieldset>
   )

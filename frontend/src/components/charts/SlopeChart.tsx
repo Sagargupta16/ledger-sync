@@ -1,7 +1,7 @@
 /**
  * Animated SVG slope chart: one line per item from its start-period value on the left axis to its end-period value
  * on the right, both on one value scale. Names (and start values, given room) sit left; end values and rank moves
- * sit right; crowded labels spread apart with a hairline back to their point. Once in view the lines draw left to
+ * sit right (with the name again on a wide frame); crowded labels spread apart with a hairline back to their point. Once in view the lines draw left to
  * right in turn, and new data slides every mark to its new place by item key. Hover, a tap or the arrow keys bring
  * one item forward with a readout; the arrow keys also speak it through a polite live region.
  */
@@ -197,7 +197,7 @@ function SlopeLine({ point, layout, phase, entered, move, delay, on, dimmed }: L
         <text x={-layout.nameEnd} dy="0.35em" textAnchor="end" className="fill-foreground font-medium">{point.name}</text>
         {layout.startValues && <text dy="0.35em" textAnchor="end" className="fill-muted-foreground tabular-nums">{point.startText}</text>}
       </motion.g>
-      {/* The end value, then its rank move: a glyph for the eye and "+2" or "-1" as the text. */}
+      {/* The end value, its rank move (a glyph for the direction, then the places), and the name when there is room. */}
       <motion.g initial={moving && { ...right, opacity: 0 }} animate={{ ...right, opacity }} transition={fade(arrive)}>
         <text dy="0.35em" className="fill-foreground tabular-nums">
           {point.endText}
@@ -208,6 +208,7 @@ function SlopeLine({ point, layout, phase, entered, move, delay, on, dimmed }: L
             </tspan>
           )}
         </text>
+        {layout.endName > 0 && <text x={layout.endName} dy="0.35em" className="fill-foreground font-medium">{point.name}</text>}
       </motion.g>
     </motion.g>
   )

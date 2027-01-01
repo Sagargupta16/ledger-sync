@@ -2,7 +2,8 @@ import { colors, cssVar } from '@/constants/colors'
 import { GOAL_TYPE_VALUES, type GoalTypeValue } from '@/services/api/analyticsV2'
 
 /**
- * Colour and label per goal type. Exhaustive over `GOAL_TYPE_VALUES`, so adding a
+ * Colour and label per goal type. No type is red: the ring shows how full a goal
+ * is, and red there reads as a goal in trouble. Exhaustive over `GOAL_TYPE_VALUES`, so adding a
  * type there fails type-check here instead of at render time.
  *
  * Read these through `goalTypeColor()` / `goalTypeLabel()`, never by direct index.
@@ -21,10 +22,10 @@ import { GOAL_TYPE_VALUES, type GoalTypeValue } from '@/services/api/analyticsV2
  */
 const GOAL_TYPE_COLORS: Record<GoalTypeValue, string> = {
   savings: colors.app.green,
-  debt_payoff: colors.app.red,
+  debt_payoff: colors.app.purple,
   investment: colors.app.blue,
   expense_reduction: colors.app.orange,
-  income_increase: colors.app.purple,
+  income_increase: colors.app.indigo,
   custom: colors.app.teal,
 }
 

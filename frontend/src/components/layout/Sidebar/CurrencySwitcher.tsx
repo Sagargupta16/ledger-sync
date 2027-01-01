@@ -110,7 +110,7 @@ export default function CurrencySwitcher() {
         )}
         title={
           ratesFailed
-            ? `Exchange rates could not be loaded -- showing amounts in ${BASE_CURRENCY}`
+            ? `Exchange rates could not be loaded, showing amounts in ${BASE_CURRENCY}`
             : isUnpriced
               ? `No exchange rate for ${displayCurrency} -- showing amounts in ${BASE_CURRENCY}`
               : `Display currency: ${displayCurrency}`
@@ -136,7 +136,7 @@ export default function CurrencySwitcher() {
           amounts really are rupees now, so this only names what is on screen. */}
       {ratesFailed && (
         <output className="absolute left-1/2 mt-1 block -translate-x-1/2 whitespace-nowrap rounded-full border border-warning/20 bg-warning/10 px-2 py-0.5 text-[10px] text-warning">
-          Rates could not be loaded -- in {BASE_CURRENCY}
+          Rates could not be loaded, in {BASE_CURRENCY}
         </output>
       )}
 

@@ -3,6 +3,7 @@ import { Flame } from 'lucide-react'
 import EmptyState from '@/components/shared/EmptyState'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import PageErrorState from '@/components/shared/PageErrorState'
+import PartialPeriodNotice from '@/components/shared/PartialPeriodNotice'
 import { PeriodSettlingBar, PeriodSettlingContent } from '@/components/shared/PeriodSettling'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
 import { PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
@@ -43,7 +44,7 @@ export default function YearInReviewPage() {
         <EmptyState
           icon={Flame}
           title="No transaction data yet"
-          description="Upload your bank statements to see your annual financial review -- spending heatmaps, streaks, and year-over-year highlights."
+          description="Upload your bank statements to see your annual financial review: spending heatmaps, streaks, and year-over-year highlights."
           actionLabel="Upload Data"
           actionHref="/upload"
           variant="card"
@@ -64,6 +65,12 @@ export default function YearInReviewPage() {
       </StickyToolbar>
       {review.refreshFailed && <RefreshFailedNotice onRetry={review.retry} />}
       <PeriodSettlingContent settling={review.isSettling}>
+        <PartialPeriodNotice
+          label={review.periodLabel}
+          daysElapsed={review.stats.elapsedDays}
+          daysTotal={review.grid.length}
+          treatment="Totals and averages cover the days so far."
+        />
         <YearStatsGrid stats={review.stats} />
         <MonthlyBreakdownChart monthlyBarData={review.monthlyBarData} dims={dims} />
         <YearHeatmapSection review={review} />

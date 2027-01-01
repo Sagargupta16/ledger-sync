@@ -18,6 +18,7 @@ import ErrorState from '@/components/shared/ErrorState'
 import { ChartSkeleton } from '@/components/shared/LoadingSkeleton'
 import { Button, Select } from '@/components/ui'
 import { exportChartAsCsv } from '@/lib/exportCsv'
+import { formatCurrency } from '@/lib/formatters'
 
 const SERIES_COLOR_COUNT = 6
 
@@ -51,7 +52,10 @@ export default function MultiCategoryTimeAnalysis({ dateRange }: MultiCategoryTi
     () => buildTrendLines(rows, { granularity: granularityOverride, cumulative, foldRest: false }),
     [rows, granularityOverride, cumulative],
   )
-  const showLines = view === 'lines'
+  // One month draws as ranked bars whatever the switch says, so it is not offered.
+  const oneMonth = grid.months.length === 1
+  const showLines = view === 'lines' && !oneMonth
+  const periodTotal = grid.rows.reduce((sum, row) => sum + row.total, 0)
 
   const handleExport = () => {
     if (showLines) exportChartAsCsv('multi-category-analysis.csv', names, chartData)
@@ -86,13 +90,15 @@ export default function MultiCategoryTimeAnalysis({ dateRange }: MultiCategoryTi
             <p className="text-xs text-muted-foreground mt-1">
               {series?.transaction_count ?? 0} expense transactions
               <span className="text-text-quaternary"> · </span>
+              <span className="tabular-nums">{formatCurrency(periodTotal)} total</span>
+              <span className="text-text-quaternary"> · </span>
               <span className="text-text-tertiary">
                 {showLines ? `bucketed ${granularityAdverb(granularity)}` : 'by month'}
               </span>
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <TrendViewSwitch view={view} onChange={setView} />
+            {!oneMonth && <TrendViewSwitch view={view} onChange={setView} />}
             {showLines && (
               <>
                 {/* Granularity */}
@@ -135,6 +141,7 @@ export default function MultiCategoryTimeAnalysis({ dateRange }: MultiCategoryTi
             chartData={chartData}
             seriesKeys={names}
             colors={seriesColors}
+            legendTotals={!cumulative}
             ariaLabel="Line chart of spending over time for the top expense categories"
           />
         ) : (

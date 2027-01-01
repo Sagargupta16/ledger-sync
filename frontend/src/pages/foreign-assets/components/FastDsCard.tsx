@@ -5,18 +5,24 @@ import { CalendarClock, ExternalLink, Landmark } from 'lucide-react'
 
 import MetricCard from '@/components/shared/MetricCard'
 import { PanelSkeleton } from '@/components/shared/LoadingSkeleton'
-import { Button, Money } from '@/components/ui'
+import { Button, CollapsibleSection, Money } from '@/components/ui'
 import { formatDate } from '@/lib/formatters'
 import { formatInr, formatInrWhole } from '@/lib/rsuTaxFx'
 import type { FastDsReport, FastDsRow } from '@/services/api/rsuTax'
 
-import { COMPUTATION_NOTE, flagLabels, formatShares } from '../foreignAssetsLabels'
+import { flagLabels, formatShares } from '../foreignAssetsLabels'
 
 const PORTAL_NEWS_URL = 'https://www.incometax.gov.in/iec/foportal/latest-news'
 /** FAST-DS 2026 (Finance Act 2026): category 2 cap and flat fee, and category 1's share of value. */
 const CATEGORY_2_CAP_INR = 50_000_000
 const CATEGORY_2_FEE_INR = 100_000
 const CATEGORY_1_RATE_PERCENT = 60
+
+const TITLE = 'FAST-DS 2026 check'
+
+type FastDsProps = Readonly<{ query: UseQueryResult<FastDsReport> }>
+
+const isClosed = (report: FastDsReport | undefined) => report !== undefined && report.days_left < 0
 
 /** The countdown is zero on the deadline day itself and negative after it. */
 function deadlineText(daysLeft: number): string | number {
@@ -54,22 +60,19 @@ function LotList({ report, valuedOn }: Readonly<{ report: FastDsReport; valuedOn
 }
 
 /** FAST-DS 2026: what the lots were worth on the valuation date, and the declaration deadline. */
-export default function FastDsCard({ query }: Readonly<{ query: UseQueryResult<FastDsReport> }>) {
-  const headingId = useId()
+function FastDsBody({ query }: FastDsProps) {
   const report = query.data
+  const closed = isClosed(report)
   const rate = report?.rows.find((row) => row.rate != null)
   const valuedOn = report ? formatDate(report.valuation_date) : ''
   const closesOn = report ? formatDate(report.deadline) : ''
 
   return (
-    <section aria-labelledby={headingId} className="ledger-panel space-y-tile p-panel">
-      <div className="space-y-1">
-        <h2 id={headingId} className="text-panel-title">FAST-DS 2026 check</h2>
-        <p className="text-xs leading-5 text-muted-foreground">
-          Only relevant if an earlier return left these shares out of Schedule FA.
-          {report && ` Declarations under the scheme close on ${closesOn}; holdings are valued as on ${valuedOn}.`}
-        </p>
-      </div>
+    <div className="space-y-tile">
+      <p className="text-xs leading-5 text-muted-foreground">
+        Only relevant if an earlier return left these shares out of Schedule FA.
+        {report && ` Declarations under the scheme ${closed ? 'closed' : 'close'} on ${closesOn}; holdings are valued as on ${valuedOn}.`}
+      </p>
 
       {query.isLoading && <PanelSkeleton blockClassName="h-24" />}
       {query.isError && (
@@ -90,11 +93,11 @@ export default function FastDsCard({ query }: Readonly<{ query: UseQueryResult<F
               subtitle={`${report.rows.length} ${report.rows.length === 1 ? 'lot' : 'lots'}`}
             />
             <MetricCard
-              title={`Days to ${closesOn}`}
+              title={closed ? 'Declarations' : `Days to ${closesOn}`}
               value={deadlineText(report.days_left)}
               icon={CalendarClock}
               color={report.days_left > 30 ? 'teal' : 'orange'}
-              subtitle="Declaration deadline"
+              subtitle={closed ? `Closed on ${closesOn}` : 'Declaration deadline'}
             />
           </div>
           <LotList report={report} valuedOn={valuedOn} />
@@ -108,7 +111,7 @@ export default function FastDsCard({ query }: Readonly<{ query: UseQueryResult<F
           ))}
           <p className="text-xs leading-5 text-muted-foreground">
             Each lot counts at the higher of its cost and that day&apos;s average of the high and low
-            quote{rate?.rate != null && <>, at {formatInr(rate.rate)} per {rate.currency}</>} ({report.rate_basis}).
+            quote{rate?.rate != null && <>, at {formatInr(rate.rate)} per {rate.currency}</>}. Conversion: {report.rate_basis}.
             Category 2 (assets bought from income already taxed but left out of Schedule FA, up to
             {' '}{formatInrWhole(CATEGORY_2_CAP_INR)}) carries a flat {formatInrWhole(CATEGORY_2_FEE_INR)} fee;
             category 1 costs {CATEGORY_1_RATE_PERCENT}% of the value. Whether either applies is for a CA to confirm.{' '}
@@ -117,9 +120,26 @@ export default function FastDsCard({ query }: Readonly<{ query: UseQueryResult<F
               <ExternalLink className="size-3" aria-hidden="true" />
             </a>
           </p>
-          <p className="text-xs font-medium text-text-secondary">{COMPUTATION_NOTE}</p>
         </>
       )}
+    </div>
+  )
+}
+
+/** The open scheme as a card of its own; once the deadline has passed, a collapsed record. */
+export default function FastDsCard({ query }: FastDsProps) {
+  const headingId = useId()
+  if (isClosed(query.data)) {
+    return (
+      <CollapsibleSection title={TITLE} icon={CalendarClock} defaultExpanded={false} badge="Closed">
+        <FastDsBody query={query} />
+      </CollapsibleSection>
+    )
+  }
+  return (
+    <section aria-labelledby={headingId} className="ledger-panel space-y-1 p-panel">
+      <h2 id={headingId} className="text-panel-title">{TITLE}</h2>
+      <FastDsBody query={query} />
     </section>
   )
 }

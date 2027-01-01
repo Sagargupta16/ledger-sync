@@ -71,7 +71,7 @@ export default function SavedAisYears({ summaries, isLoading, isError, isDemoMod
         open={pending !== null}
         onOpenChange={(open) => { if (!open) setPending(null) }}
         title="Remove these AIS totals?"
-        description={pending ? `/tax stops showing actual TDS for ${taxYearLabel(pending)} until you import its AIS again.` : ''}
+        description={pending ? `Income Tax stops showing actual TDS for ${taxYearLabel(pending)} until you import its AIS again.` : ''}
         confirmLabel="Remove"
         variant="danger"
         onConfirm={async () => {

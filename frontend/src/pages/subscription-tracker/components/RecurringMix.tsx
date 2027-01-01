@@ -9,7 +9,10 @@ import type { RecurringSummary } from '../types'
 const AMOUNT = { formatter: formatCurrencyCompact }
 
 /** Recurring income as one bar: what the bills take and what is left, or how far the bills run past it. */
-export default function RecurringMix({ summary }: Readonly<{ summary: RecurringSummary }>) {
+export default function RecurringMix({
+  summary,
+  monthlyTransfers,
+}: Readonly<{ summary: RecurringSummary; monthlyTransfers: number }>) {
   const { monthlyIncome: income, monthlyExpense: expense, netMonthly: net } = summary
   // Without a recurring income on record the bills are a total, not a shortfall.
   const billsOnly = income === 0 && expense > 0
@@ -73,6 +76,9 @@ export default function RecurringMix({ summary }: Readonly<{ summary: RecurringS
             <span>Paused expenses ({summary.pausedExpenseCount})</span>
             <Money value={summary.pausedMonthlyExpense} {...AMOUNT} />
           </li>
+        )}
+        {monthlyTransfers > 0 && (
+          <li>Transfers <Money value={monthlyTransfers} {...AMOUNT} /> each month, not counted</li>
         )}
         <li>{summary.count} active</li>
       </ul>

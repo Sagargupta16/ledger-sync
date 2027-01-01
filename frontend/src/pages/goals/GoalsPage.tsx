@@ -1,7 +1,7 @@
 import { AnimatePresence } from 'motion/react'
 import { Target, Plus, X } from 'lucide-react'
 import { Button, PageContainer, PageHeader } from '@/components/ui'
-import { colors, cssVar } from '@/constants/colors'
+import { colors } from '@/constants/colors'
 import EmptyState from '@/components/shared/EmptyState'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import PageErrorState from '@/components/shared/PageErrorState'
@@ -81,7 +81,7 @@ function GoalsContent() {
         <output
           aria-live="polite"
           aria-atomic="true"
-          className="block rounded-lg border border-app-blue/20 bg-app-blue/5 px-4 py-3 text-sm text-text-secondary"
+          className="block rounded-lg border border-app-blue/20 bg-[color-mix(in_srgb,var(--color-app-blue)_6%,var(--color-card))] px-4 py-3 text-sm text-text-secondary"
         >
           Try creating, editing, or deleting a goal. Demo changes are temporary and reset when you leave this page or reload.
         </output>
@@ -95,32 +95,22 @@ function GoalsContent() {
         />
       )}
 
-      {/* Achieved vs in-progress completion strip (reuses summary counts) */}
+      {/* Achieved goals over an empty track (reuses summary counts) */}
       {state.summary.total > 0 && (
         <div
           className="flex items-center gap-3"
           role="img"
           aria-label={`${state.summary.achieved} of ${state.summary.total} goals achieved`}
         >
-          <div className="flex-1 h-2 rounded-full overflow-hidden bg-[var(--overlay-3)] flex">
+          <div className="flex-1 h-2 rounded-full overflow-hidden bg-[var(--overlay-5)]">
             {state.summary.achieved > 0 && (
               <div
-                className="h-full first:rounded-l-full last:rounded-r-full"
+                className="h-full rounded-full"
                 style={{
                   width: `${(state.summary.achieved / state.summary.total) * 100}%`,
                   backgroundColor: colors.app.green,
                 }}
                 title={`Achieved: ${state.summary.achieved}`}
-              />
-            )}
-            {state.summary.inProgress > 0 && (
-              <div
-                className="h-full first:rounded-l-full last:rounded-r-full"
-                style={{
-                  width: `${(state.summary.inProgress / state.summary.total) * 100}%`,
-                  backgroundColor: cssVar('--overlay-6'),
-                }}
-                title={`In progress: ${state.summary.inProgress}`}
               />
             )}
           </div>

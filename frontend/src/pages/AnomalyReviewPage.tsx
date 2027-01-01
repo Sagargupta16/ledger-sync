@@ -1,11 +1,12 @@
+import { useState } from 'react'
+
 import { AlertTriangle, Settings2 } from 'lucide-react'
 
 import EmptyState from '@/components/shared/EmptyState'
 import ErrorState from '@/components/shared/ErrorState'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
-import { HeaderLink, PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
-import { ROUTES } from '@/constants'
+import { Button, PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
 
 import AnomalyDetectionPanel from './anomaly-review/components/AnomalyDetectionPanel'
 import AnomalyFilters from './anomaly-review/components/AnomalyFilters'
@@ -15,13 +16,17 @@ import { useAnomalyReview } from './anomaly-review/useAnomalyReview'
 
 export default function AnomalyReviewPage() {
   const review = useAnomalyReview()
-  const tuneDetectionLink = (
-    <HeaderLink
-      to={ROUTES.SETTINGS}
-      icon={Settings2}
-      label="Tune detection"
-      title="The expense threshold is also in Settings; turn checks on or off in the detection panel on this page"
-    />
+  // Counts presses of "Tune detection"; each one remounts the panel's section open.
+  const [tuneRequests, setTuneRequests] = useState(0)
+  const tuneDetectionButton = (
+    <Button
+      variant="secondary"
+      className="self-start"
+      icon={<Settings2 className="size-4" />}
+      onClick={() => setTuneRequests((count) => count + 1)}
+    >
+      Tune detection
+    </Button>
   )
 
   // The tuning link and detection panel do not depend on the failed queries,
@@ -35,10 +40,10 @@ export default function AnomalyReviewPage() {
       <PageHeader
         title="Anomaly Review"
         subtitle="Review and manage detected financial anomalies"
-        action={tuneDetectionLink}
+        action={tuneDetectionButton}
       />
 
-      <AnomalyDetectionPanel />
+      <AnomalyDetectionPanel openRequests={tuneRequests} />
 
       {status.kind === 'loading' && <PageSkeleton />}
 

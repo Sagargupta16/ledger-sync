@@ -30,11 +30,13 @@ export interface Stairs {
   readonly steps: readonly StairStep[]
 }
 
-/** "3mo" / "1y 2mo" / "2y" */
-export function formatMonthsAway(monthsAway: number): string {
-  if (monthsAway < 1) return 'this month'
-  // Round once, so 11.6 months reads 1y and 23.7 reads 2y rather than 12mo and 1y 12mo.
-  const months = Math.round(monthsAway)
+/**
+ * "3mo" / "1y 2mo" / "2y" between two `YYYY-MM` months. Calendar months, because the
+ * reader sees it beside a month name: Jan to Feb is 1mo even when the ETA is 1.9 months off.
+ */
+export function formatMonthsAway(fromMonth: string, month: string): string {
+  const months = monthKeysBetween(fromMonth, month).length - 1
+  if (months < 1) return 'this month'
   if (months < 12) return `${months}mo`
   const years = Math.floor(months / 12)
   const rem = months % 12

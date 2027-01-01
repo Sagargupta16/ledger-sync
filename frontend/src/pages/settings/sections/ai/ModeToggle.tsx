@@ -110,7 +110,7 @@ export function AppModePanel({
   usage,
 }: Readonly<{ usage: UsageResponse | undefined }>) {
   return (
-    <div className="space-y-2 border-y border-border py-4">
+    <div className="space-y-2 border-t border-border pt-4">
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium text-foreground">Today's usage</span>
         <AppMessageBadge usage={usage} />

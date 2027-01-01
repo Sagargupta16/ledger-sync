@@ -1,10 +1,9 @@
 import { motion } from 'motion/react'
-import { Calculator } from 'lucide-react'
+import { Coins, Landmark, Repeat, TrendingUp } from 'lucide-react'
 
 import StandardAreaChart from '@/components/analytics/StandardAreaChart'
 import MetricCard from '@/components/shared/MetricCard'
-import { currencyTooltipFormatter } from '@/components/ui'
-import { formatCurrency } from '@/lib/formatters'
+import { formatCurrency, formatCurrencyShort } from '@/lib/formatters'
 import { rawColors } from '@/constants/colors'
 import { fadeUpItem } from '@/constants/animations'
 
@@ -13,15 +12,15 @@ import SliderInput from './SliderInput'
 
 /** The deterministic Retirement tab: required corpus, SIP, the growth chart and its sliders. */
 export default function RetirementPanel({ retirement }: Readonly<{ retirement: RetirementAssumptions }>) {
-  const { inflation, expectedReturn, retirementYears, result: retirementResult } = retirement
+  const { swr, inflation, expectedReturn, retirementYears, result: retirementResult } = retirement
   return (
     <div role="tabpanel" id="retirement-panel" aria-labelledby="retirement-tab" className="space-y-tile">
       {/* Retirement Metrics */}
       <motion.div variants={fadeUpItem} className="grid grid-cols-1 gap-tile min-[375px]:grid-cols-2 lg:grid-cols-4">
-        <MetricCard hero title="Required Corpus" value={formatCurrency(retirementResult.requiredCorpus)} icon={Calculator} color="blue" subtitle={`In ${retirementYears} years`} />
-        <MetricCard title="Monthly SIP Needed" value={formatCurrency(retirementResult.monthlySIP)} icon={Calculator} color="green" subtitle={`At ${expectedReturn}% return`} />
-        <MetricCard title="Future Monthly Expense" value={formatCurrency(retirementResult.monthlyExpenseAtRetirement)} icon={Calculator} color="red" subtitle={`At ${inflation}% inflation`} />
-        <MetricCard title="Lump Sum Today" value={formatCurrency(retirementResult.lumpSumToday)} icon={Calculator} color="purple" subtitle="One-time investment alternative" />
+        <MetricCard hero title="Required Corpus" value={formatCurrency(retirementResult.requiredCorpus)} icon={Landmark} color="blue" subtitle={`In ${retirementYears} years, at ${swr}% withdrawal`} />
+        <MetricCard title="Monthly SIP Needed" value={formatCurrency(retirementResult.monthlySIP)} icon={Repeat} color="green" subtitle={`At ${expectedReturn}% return`} />
+        <MetricCard title="Future Monthly Expense" value={formatCurrency(retirementResult.monthlyExpenseAtRetirement)} icon={TrendingUp} color="red" subtitle={`At ${inflation}% inflation`} />
+        <MetricCard title="Lump Sum Today" value={formatCurrency(retirementResult.lumpSumToday)} icon={Coins} color="purple" subtitle="One-time investment alternative" />
       </motion.div>
 
       {/* Projection Chart */}
@@ -34,7 +33,7 @@ export default function RetirementPanel({ retirement }: Readonly<{ retirement: R
             height={320}
             xTickFormatter={(v) => `Yr ${v}`}
             tooltipLabelFormatter={(v) => `Year ${v}`}
-            tooltipFormatter={currencyTooltipFormatter}
+            tooltipFormatter={formatCurrencyShort}
             ariaLabel={`Projected retirement corpus growth over ${retirementYears} years, comparing total corpus against amount contributed`}
             areas={[
               { key: 'corpus', color: rawColors.app.blue, label: 'Total Corpus' },
@@ -58,7 +57,8 @@ export default function RetirementPanel({ retirement }: Readonly<{ retirement: R
           <SliderInput id="ret-years" label="Years to Retirement" value={retirementYears} min={5} max={40} step={1} unit=" yrs" valueText={`${retirementYears} years`} onChange={retirement.setRetirementYears} />
         </div>
         <p className="text-xs text-text-tertiary mt-4">
-          Indian defaults: 6.5% inflation (CPI avg), 12% equity return (Nifty 50 long-term CAGR)
+          Indian defaults: 6.5% inflation (CPI avg), 12% equity return (Nifty 50 long-term CAGR).
+          The {swr}% withdrawal rate is the one set on the FIRE tab.
         </p>
       </motion.div>
     </div>

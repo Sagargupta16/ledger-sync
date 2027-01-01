@@ -36,6 +36,8 @@ export interface SankeyLabel {
   readonly y: number
   readonly anchor: 'start' | 'end'
   readonly name: string
+  /** The rest of a name too long for one row. */
+  readonly nameRest?: string
   readonly value?: string
   readonly detail?: string
   readonly inline: boolean
@@ -141,11 +143,17 @@ function fitLabel(node: SankeyNode<SankeyDiagramNode>, room: number, band: numbe
   const space = Math.floor(band / line)
   if (chars < 4 || space < 1) return null
   const fits = (text: string) => text.length * font * 0.6 <= room
-  const name = node.selectable ? `${truncate(node.label, chars - 2)} ›` : truncate(node.label, chars)
+  const mark = node.selectable ? ' ›' : ''
+  const limit = chars - mark.length
   const text = format(node.displayValue ?? node.value)
-  const value = space >= 2 && fits(text) ? text : undefined
+  // A long name takes a second row when the band also holds the value under it.
+  const cut = node.label.length > limit && space >= 3 ? node.label.lastIndexOf(' ', limit) : -1
+  const name = cut > 0 ? node.label.slice(0, cut) : `${truncate(node.label, limit)}${mark}`
+  const nameRest = cut > 0 ? `${truncate(node.label.slice(cut + 1), limit)}${mark}` : undefined
+  const names = nameRest ? 2 : 1
+  const value = space > names && fits(text) ? text : undefined
   const detail = value && node.detail && fits(node.detail) ? node.detail : undefined
   const inline = detail !== undefined && fits(`${text}  ${detail}`)
-  const below = detail !== undefined && !inline && space >= 3
-  return { name, value, detail: inline || below ? detail : undefined, inline, rows: 1 + (value ? 1 : 0) + (below ? 1 : 0) }
+  const below = detail !== undefined && !inline && space >= names + 2
+  return { name, nameRest, value, detail: inline || below ? detail : undefined, inline, rows: names + (value ? 1 : 0) + (below ? 1 : 0) }
 }

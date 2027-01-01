@@ -34,7 +34,6 @@ const PROGRESS_STEPS: { phase: NonNullable<UploadPhase>; label: string }[] = [
 const UPLOAD_FEATURES = [
   { icon: CheckCircle2, text: 'Auto-detect duplicates' },
   { icon: RefreshCw, text: 'Full snapshot' },
-  { icon: FileSpreadsheet, text: '.xlsx, .xls, .csv & .mmbak' },
 ]
 
 /** The progress step a phase belongs to: a backup check reads, a refresh retry saves. */
@@ -113,9 +112,8 @@ export default function UploadDropzone({
               Import a complete ledger
             </h2>
             <p className="max-w-lg text-pretty text-sm leading-6 text-muted-foreground">
-              Choose your complete Excel or CSV export in INR, or a Money Manager backup
-              (.mmbak). You will review the dates, accounts, and row counts before any
-              existing entries are replaced.
+              Choose your complete ledger export in INR. You will review the dates, accounts,
+              and row counts before any existing entries are replaced.
             </p>
 
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
@@ -168,7 +166,7 @@ export default function UploadDropzone({
                   </div>
                   <div>
                     <p className="text-balance text-base font-semibold text-foreground">
-                      {isDragActive ? 'Drop your file here' : 'Drop Excel, CSV, or .mmbak file here'}
+                      {isDragActive ? 'Drop your file here' : 'Drop your export here'}
                     </p>
                     <p className="mt-1 text-sm text-muted-foreground">or click to browse</p>
                   </div>
@@ -202,7 +200,7 @@ export default function UploadDropzone({
               <li
                 key={step.phase}
                 aria-current={isCurrent ? 'step' : undefined}
-                className={cn('rounded-full px-3 py-2 text-center text-xs leading-5', isCurrent ? 'bg-primary/10 font-semibold text-primary' : 'bg-[var(--overlay-2)] text-muted-foreground')}
+                className={cn('text-center text-xs leading-5', isCurrent ? 'font-semibold text-primary' : 'text-muted-foreground')}
               >
                 <span className="mr-1.5 tabular-nums" aria-hidden="true">{index + 1}.</span>
                 {step.label}

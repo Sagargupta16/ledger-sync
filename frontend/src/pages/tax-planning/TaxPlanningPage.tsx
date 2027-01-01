@@ -49,7 +49,7 @@ export default function TaxPlanningPage() {
         title="Income Tax"
         subtitle={
           hasResolvedData
-            ? `Estimate your tax liability -- ${planning.regimeLabel}`
+            ? `Estimate your tax liability, ${planning.regimeLabel}`
             : 'Estimate your tax liability'
         }
         action={gstLink}

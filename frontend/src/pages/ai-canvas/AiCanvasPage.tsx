@@ -1,6 +1,9 @@
+import { useState } from 'react'
+
 import { KeyRound, Sparkles, Trash2 } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 
+import { AuthModal } from '@/components/shared/AuthModal'
 import EmptyState from '@/components/shared/EmptyState'
 import { Button, PageContainer, PageHeader } from '@/components/ui'
 import { ROUTES } from '@/constants'
@@ -21,6 +24,7 @@ import { useAiCanvas } from './useAiCanvas'
  */
 export default function AiCanvasPage() {
   const canvas = useAiCanvas()
+  const [showAuth, setShowAuth] = useState(false)
   const hasCharts = canvas.charts.length > 0
   const generating = canvas.isStreaming && canvas.startedAt !== null
   let status = ''
@@ -47,6 +51,8 @@ export default function AiCanvasPage() {
           icon={Sparkles}
           title="AI Canvas needs a signed-in account"
           description="The assistant is off in demo mode. Sign in to chart your own data."
+          actionLabel="Sign in"
+          onAction={() => setShowAuth(true)}
           variant="card"
         />
       )}
@@ -139,6 +145,7 @@ export default function AiCanvasPage() {
           </section>
         </div>
       )}
+      <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} />
     </PageContainer>
   )
 }

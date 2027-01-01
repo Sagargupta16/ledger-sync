@@ -7,7 +7,6 @@ import Grid from '@/components/charts/Grid'
 import LineSeries from '@/components/charts/LineSeries'
 import ChartEmptyState from '@/components/shared/ChartEmptyState'
 import ChartSection from '@/components/ui/ChartSection'
-import ChartSeriesLegend from '@/components/ui/ChartSeriesLegend'
 import ChartRangeControls from '@/components/ui/ChartRangeControls'
 import TooltipValueList from '@/components/ui/TooltipValueList'
 import { useChartRange } from '@/components/ui/useChartRange'
@@ -19,6 +18,7 @@ import { formatCurrency } from '@/lib/formatters'
 import { rawColors } from '@/constants/colors'
 
 import { alignZeroAxes } from './returnsChartAxes'
+import ReturnsLegend from './ReturnsLegend'
 
 interface MonthlyComboDatum {
   readonly month: string
@@ -129,14 +129,7 @@ export default function ReturnsMonthlyChart({
               </div>
             )}
           </div>
-          <ChartSeriesLegend
-            items={[
-              { key: 'gain', label: 'Monthly gain', color: app.green },
-              { key: 'loss', label: 'Monthly loss', color: app.red },
-              { key: 'cumulative', label: 'Dashed line · cumulative, right axis', color: app.blue },
-            ]}
-            caption={`Break-even at ${formatCurrency(0)}`}
-          />
+          <ReturnsLegend />
           {data.length > 6 && <ChartRangeControls range={range} label="Investment returns chart range" />}
           <CartesianChart
             data={data}

@@ -23,10 +23,10 @@ interface Props {
 }
 
 /** Recorded-income tax at the base of each year's stack, the remaining projection on top. */
-const TAX_STACK = ['paidTax', 'projected'] as const
+const TAX_STACK = ['paidTax', 'projectedBar'] as const
 const SERIES: readonly SeriesSpec[] = [
   { key: 'paidTax', stackId: 'tax' },
-  { key: 'projected', stackId: 'tax' },
+  { key: 'projectedBar', stackId: 'tax' },
   { key: 'cumulative', axis: 'right' },
 ]
 const TOOLTIP_SERIES: readonly TooltipSeries[] = [
@@ -35,6 +35,8 @@ const TOOLTIP_SERIES: readonly TooltipSeries[] = [
   { key: 'cumulative', label: 'Cumulative', color: colors.app.blue },
 ]
 const BAR_SIZE = 48
+/** A projected part under this share of the tallest year is a sliver of a few pixels, so the bar leaves it to the tooltip and the table. */
+const MIN_PROJECTED_SHARE = 0.02
 /** Four series steps (0.48s): the cumulative line sweeps in as the yearly stacks finish rising. */
 const LINE_AFTER_BARS = 4
 const fyLabel = (fy: string) => fy
@@ -54,6 +56,11 @@ export default function TaxYearChart({ planning }: Readonly<Props>) {
     planning.salaryIsNetOfTds,
   )
   const hasTaxData = yearlyTaxData.some((row) => row.paidTax !== 0 || row.projected !== 0)
+  const tallestYear = Math.max(0, ...yearlyTaxData.map((row) => row.paidTax + row.projected))
+  const chartRows = yearlyTaxData.map((row) => ({
+    ...row,
+    projectedBar: row.projected < tallestYear * MIN_PROJECTED_SHARE ? 0 : row.projected,
+  }))
   const cumulativeTaxMax = Math.max(0, ...yearlyTaxData.map((row) => row.cumulative))
   const layout = taxYearChartLayout(isMobile, cumulativeTaxMax)
   const latestYear = yearlyTaxData.at(-1)
@@ -91,7 +98,7 @@ export default function TaxYearChart({ planning }: Readonly<Props>) {
           items={[
             { key: 'paid', label: 'Recorded-income estimate', color: colors.app.red },
             { key: 'projected', label: 'Projected', color: colors.app.orange },
-            { key: 'cumulative', label: 'Cumulative total', color: colors.app.blue },
+            { key: 'cumulative', label: isMobile ? `Cumulative: ${cumulativeScaleShort}` : 'Cumulative total (right scale)', color: colors.app.blue },
           ]}
           caption={`${yearlyTaxData.length} fiscal ${yearlyTaxData.length === 1 ? 'year' : 'years'}`}
         />
@@ -100,7 +107,7 @@ export default function TaxYearChart({ planning }: Readonly<Props>) {
         <ChartEmptyState height={280} message="No tax liability found across years" />
       ) : (
         <CartesianChart
-          data={yearlyTaxData}
+          data={chartRows}
           categoryKey="fy"
           categoryKind="band"
           series={SERIES}
@@ -126,7 +133,7 @@ export default function TaxYearChart({ planning }: Readonly<Props>) {
             barSize={BAR_SIZE}
           />
           <Bars
-            dataKey="projected"
+            dataKey="projectedBar"
             color={colors.app.orange}
             fillOpacity={0.35}
             stroke={colors.app.orange}
@@ -143,17 +150,6 @@ export default function TaxYearChart({ planning }: Readonly<Props>) {
             seriesIndex={LINE_AFTER_BARS}
           />
         </CartesianChart>
-      )}
-      {hasTaxData && (
-        <div className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-2 border-t border-border pt-4 text-xs text-muted-foreground">
-          <span>Annual tax / left scale</span>
-          <span className="inline-flex min-w-0 max-w-full items-center gap-1.5">
-            <span className="h-0.5 w-4 shrink-0 bg-app-blue" aria-hidden="true" />
-            <span className="min-w-0 truncate">
-              Cumulative{isMobile ? `: ${cumulativeScaleShort}` : ' / right scale'}
-            </span>
-          </span>
-        </div>
       )}
       {hasTaxData && chartDataTable(
         yearlyTaxData,

@@ -5,6 +5,7 @@ import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
 import PartialPeriodNotice from '@/components/shared/PartialPeriodNotice'
 import { PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
 import { rollingAvgCaption } from '@/lib/chartUtils'
+import { formatDate } from '@/lib/formatters'
 
 import MonthlyBreakdownTable from './components/MonthlyBreakdownTable'
 import MonthlyTrendSection from './components/MonthlyTrendSection'
@@ -14,6 +15,12 @@ import { useTrendsForecasts } from './useTrendsForecasts'
 
 const PAGE_TITLE = 'Trends & Forecasts'
 const PAGE_SUBTITLE = 'Compare completed-month income, spending, and savings patterns'
+
+function employmentStart({ date, source }: ReturnType<typeof useTrendsForecasts>['earningStart']): string {
+  if (!date) return 'Employment start unconfirmed.'
+  const day = formatDate(date, { month: 'short', day: 'numeric', year: 'numeric' })
+  return `Employment start: ${day} (from your ${source === 'saved' ? 'settings' : 'first salary'}).`
+}
 
 export default function TrendsForecastsPage() {
   const trends = useTrendsForecasts()
@@ -53,9 +60,9 @@ export default function TrendsForecastsPage() {
 
       <TrendSummaryGrid metrics={trends.metrics} isLoading={trends.isLoading} />
       {!trends.isLoading && trends.monthlyTrendWithAvg.length > 0 && (
-        <p className="max-w-3xl text-sm leading-relaxed text-text-tertiary">
+        <p className="ledger-panel px-panel py-3 text-xs leading-relaxed text-text-tertiary">
           Averages: {trends.earningsPeriodLabel}.{' '}
-          {trends.earningStart.source === 'unknown' ? 'Employment start unconfirmed.' : `Employment start ${trends.earningStart.date} (${trends.earningStart.source}).`}{' '}
+          {employmentStart(trends.earningStart)}{' '}
           Zero-income months after employment are included. Chart history follows the selected period.{' '}
           {rollingAvgCaption(trends.rollingAvgPointCount, trends.rollingAvgMonths)}
         </p>
@@ -77,7 +84,7 @@ export default function TrendsForecastsPage() {
       />
       <MonthlyBreakdownTable
         isLoading={trends.isLoading}
-        chartData={trends.recentChartData}
+        chartData={trends.chartData}
       />
       <CashFlowForecast />
     </PageContainer>

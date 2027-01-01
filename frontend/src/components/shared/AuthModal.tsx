@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import {
-  PiggyBank,
+  Landmark,
   X,
 } from 'lucide-react'
 import * as authApi from '@/services/api/auth'
@@ -196,7 +196,7 @@ export function AuthModal({ isOpen, onClose }: Readonly<AuthModalProps>) {
               {/* Header */}
               <div className="flex flex-col items-center mb-8">
                 <div className="mb-4 grid size-16 place-items-center rounded-full bg-primary">
-                  <PiggyBank className="size-7 text-primary-foreground" />
+                  <Landmark className="size-7 text-primary-foreground" />
                 </div>
                 <h2 id="auth-modal-title" className="text-2xl font-semibold tracking-tight text-foreground">
                   Welcome to Ledger Sync
@@ -258,7 +258,7 @@ export function AuthModal({ isOpen, onClose }: Readonly<AuthModalProps>) {
                         Couldn&apos;t reach the sign-in service.
                       </p>
                       <p className="text-text-tertiary text-xs mt-1">
-                        The server may be waking up -- this usually takes a few seconds.
+                        The server may be waking up. This usually takes a few seconds.
                       </p>
                       <Button
                         type="button"
@@ -292,7 +292,6 @@ export function AuthModal({ isOpen, onClose }: Readonly<AuthModalProps>) {
 
               {/* Footer */}
               <p className="text-text-tertiary text-xs text-center mt-4 border-t border-border pt-4">
-                By signing in, you agree to our terms of service.
                 Your data stays private and secure.
               </p>
             </div>

@@ -28,7 +28,7 @@ export default function YearStatsGrid({ stats }: YearStatsGridProps) {
   return (
     <StatTiles label="Year summary">
       <StatTile tone="ink" label="Total Spending" value={formatCurrencyCompact(stats.totalExpense)} icon={<TrendingDown />} color={colors.app.red} />
-      <StatTile index={1} label="Total Earning" value={formatCurrencyCompact(stats.totalIncome)} icon={<TrendingUp />} color={colors.app.green} />
+      <StatTile index={1} label="Total Income" value={formatCurrencyCompact(stats.totalIncome)} icon={<TrendingUp />} color={colors.app.green} />
       <StatTile
         index={2}
         label="Savings Rate"

@@ -112,7 +112,8 @@ export function PeriodPicker({
 
   return (
     <>
-      <div className="w-full overflow-x-auto pb-1 sm:w-auto sm:pb-0">
+      {/* Phones scroll the row: the faded edge says there is more, and its padding lets the last option clear it. */}
+      <div className="w-full overflow-x-auto pb-1 max-sm:scroll-pr-12 max-sm:pr-12 max-sm:[mask-image:linear-gradient(to_right,black_calc(100%_-_3rem),transparent)] sm:w-auto sm:pb-0">
         <fieldset
           className="pill-group flex w-max items-center"
         >

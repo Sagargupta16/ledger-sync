@@ -19,13 +19,13 @@ function taxableShare(data: IncomeGroup): number {
 }
 
 interface TaxableIncomeTableProps {
-  selectedFY: string
+  yearLabel: string
   incomeGroups: Record<string, IncomeGroup> | undefined
   netTaxableIncome: number
 }
 
 export default function TaxableIncomeTable({
-  selectedFY,
+  yearLabel,
   incomeGroups,
   netTaxableIncome,
 }: Readonly<TaxableIncomeTableProps>) {
@@ -46,15 +46,15 @@ export default function TaxableIncomeTable({
   return (
     <div>
       <p className="text-sm font-medium text-muted-foreground mb-4">
-        Salaried Taxable Income for {selectedFY}
+        Salaried Taxable Income for {yearLabel}
       </p>
       <section
         className="overflow-x-auto"
-        aria-label={`Salaried taxable income for ${selectedFY}`}
+        aria-label={`Salaried taxable income for ${yearLabel}`}
       >
         <table className="w-full">
           <caption className="sr-only">
-            Salaried taxable income transactions grouped by source for {selectedFY}
+            Salaried taxable income transactions grouped by source for {yearLabel}
           </caption>
           <thead className="table-head">
             <tr>

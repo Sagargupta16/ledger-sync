@@ -117,7 +117,7 @@ function IssueRow({
             // Said out loud on purpose: a fix that fails quietly is the same
             // failure mode as the stale rollups themselves.
             <p className="text-xs text-app-red" role="alert">
-              That did not go through. Your data is unchanged -- try again, or re-upload your
+              That did not go through. Your data is unchanged. Try again, or re-upload your
               statement.
             </p>
           )}

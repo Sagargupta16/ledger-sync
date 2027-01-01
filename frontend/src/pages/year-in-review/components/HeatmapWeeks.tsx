@@ -2,7 +2,7 @@ import { getTodayKey } from '@/lib/dateUtils'
 
 import type { DayCell } from './DayOfWeekChart'
 import type { HeatmapMode } from '../types'
-import { weekCount } from '../heatmapUtils'
+import { weekCount, type HeatmapScale } from '../heatmapUtils'
 import HeatmapCell from './HeatmapCell'
 import type { HeatmapLevelKey } from './heatmapLevels'
 import type { HeatmapCellHandlers } from './useHeatmapControls'
@@ -11,7 +11,7 @@ import type { HeatmapMotion } from './useHeatmapMotion'
 interface Props {
   grid: DayCell[]
   mode: HeatmapMode
-  modeMax: number
+  modeScale: HeatmapScale
   keyboardDate?: string | null
   selectedDate?: string | null
   highlightKey?: HeatmapLevelKey | null
@@ -22,7 +22,7 @@ interface Props {
 export default function HeatmapWeeks({
   grid,
   mode,
-  modeMax,
+  modeScale,
   keyboardDate,
   selectedDate,
   highlightKey,
@@ -51,7 +51,7 @@ export default function HeatmapWeeks({
               key={dow}
               cell={cell}
               mode={mode}
-              modeMax={modeMax}
+              modeScale={modeScale}
               isKeyboardAnchor={cell.date === keyboardAnchor?.date}
               isSelected={cell.date === selectedDate}
               highlightKey={highlightKey}

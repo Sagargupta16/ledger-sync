@@ -90,6 +90,15 @@ export default function SubscriptionTrackerPage() {
     [items, asOfDateKey],
   )
 
+  // Transfers (savings, EPF) are neither income nor a bill, so the headline
+  // leaves them out; the card says how much that is.
+  const monthlyTransfers = useMemo(
+    () => commitments
+      .filter((i) => i.is_active && i.type === 'Transfer')
+      .reduce((sum, i) => sum + toMonthlyAmount(i.expected_amount, i.frequency), 0),
+    [commitments],
+  )
+
   const { guardDemoAction } = useDemoGuard()
 
   const handleCreate = useCallback((data: RecurringFormData) => {
@@ -154,6 +163,7 @@ export default function SubscriptionTrackerPage() {
       <RecurringSummarySection
         isLoading={isLoading}
         summary={summary}
+        monthlyTransfers={monthlyTransfers}
       />
 
       {!isLoading && summary.count > 0 && <UpcomingBills items={items} today={asOfDateKey} />}

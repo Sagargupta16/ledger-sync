@@ -25,7 +25,7 @@ export function advanceTaxVerdict(plan: AdvanceTaxPlan, yearLabel: string, yearE
   if (!plan.applies) {
     return plan.totalPaid > 0
       ? `On this estimate ${yearLabel} needs no advance tax; the ${formatCurrency(plan.totalPaid)} paid counts toward the year's tax when you file.`
-      : `No advance tax is due for ${yearLabel}: what TDS and TCS leave unpaid is under INR 10,000.`
+      : `No advance tax is due for ${yearLabel}: what TDS and TCS leave unpaid is under ₹10,000.`
   }
   const { next } = plan
   if (next) {

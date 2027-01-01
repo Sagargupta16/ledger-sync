@@ -23,11 +23,17 @@ function statusClass(scoreDelta: number): string {
   return scoreDelta > -5 ? 'text-app-orange' : 'text-app-red'
 }
 
+/** "19 pts under the limit": which side of the target, in words, as a sign reads the wrong way for a maximum. */
+function deltaLabel(scoreDelta: number, kind: 'cap' | 'floor'): string {
+  const points = Math.round(Math.abs(scoreDelta))
+  if (points === 0) return 'on target'
+  const isOver = kind === 'cap' ? scoreDelta < 0 : scoreDelta > 0
+  return `${points} ${points === 1 ? 'pt' : 'pts'} ${isOver ? 'over' : 'under'} the ${kind === 'cap' ? 'limit' : 'minimum'}`
+}
+
 /** One bucket: its amount, share and distance from target, over the categories behind it. */
 export function BucketCard({ bucket, figures, rows, months, hasIncome }: Props) {
-  const { label, description, icon: Icon, fill } = BUCKET_META[bucket]
-  const roundedDelta = Math.round(figures.score_delta)
-  const deltaLabel = roundedDelta === 0 ? 'on target' : `${roundedDelta > 0 ? '+' : ''}${roundedDelta} pts vs target`
+  const { label, description, icon: Icon, fill, kind } = BUCKET_META[bucket]
 
   return (
     <section className="ledger-panel flex h-full min-w-0 flex-col" aria-label={`${label} bucket`}>
@@ -55,7 +61,7 @@ export function BucketCard({ bucket, figures, rows, months, hasIncome }: Props) 
             </span>
             <span className={`inline-flex items-center gap-1.5 font-medium ${statusClass(figures.score_delta)}`}>
               <span className="size-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
-              {deltaLabel}
+              {deltaLabel(figures.score_delta, kind)}
             </span>
           </p>
         )}

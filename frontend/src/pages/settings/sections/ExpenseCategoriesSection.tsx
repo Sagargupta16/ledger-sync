@@ -9,6 +9,9 @@ import type { LocalPrefs, LocalPrefKey } from '../types'
 import { Section } from '../sectionPrimitives'
 import { normalizeArray } from '../helpers'
 
+const PILL =
+  'pill-toggle pill-option min-h-11 px-3 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-70 lg:pointer-fine:min-h-9'
+
 interface Props {
   index: number
   allExpenseCategories: string[]
@@ -64,20 +67,8 @@ export default function ExpenseCategoriesSection({
         />
       ) : (
         <div className="space-y-2">
-          {/* Legend */}
-          <div className="flex items-center gap-4 mb-3">
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-3 h-3 rounded-full bg-app-green/30 border border-app-green/50" />{' '}
-              Essential
-            </span>
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-3 h-3 rounded-full bg-app-orange/30 border border-app-orange/50" />{' '}
-              Fixed
-            </span>
-          </div>
-
           {/* Category grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1">
+          <div className="grid grid-cols-1 gap-1 md:grid-cols-2 xl:grid-cols-3">
             {allExpenseCategories.map((cat) => {
               const isEssential = isEssentialExpense(cat, null, localPrefs.essential_categories)
               // A built-in Needs keyword counts whatever the saved list says.
@@ -90,45 +81,28 @@ export default function ExpenseCategoriesSection({
                   className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-[var(--overlay-2)] transition-colors"
                 >
                   <span className="text-sm text-foreground flex-1 truncate">{cat}</span>
-                  <div className="flex items-center gap-1 shrink-0 -my-2.5">
+                  <div className="flex shrink-0 items-center gap-1">
                     <button
                       id={`essential-category-${encodeURIComponent(cat)}`}
                       type="button"
-                      title={isBuiltIn ? 'Essential by default' : 'Essential'}
+                      title={isBuiltIn ? 'Essential by default' : undefined}
                       aria-label={`Mark ${cat} as essential`}
                       aria-pressed={isEssential}
                       disabled={isBuiltIn}
                       onClick={() => toggleEssentialCategory(cat)}
-                      className="flex min-h-11 min-w-11 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                      className={PILL}
                     >
-                      <span
-                        className={`w-6 h-6 rounded-md flex items-center justify-center transition-colors text-xs font-bold ${
-                          isEssential
-                            ? 'bg-app-green/25 text-app-green border border-app-green/50'
-                            : 'bg-[var(--overlay-2)] text-foreground/30 border border-border hover:border-app-green/30 hover:text-app-green/60'
-                        }`}
-                      >
-                        E
-                      </span>
+                      Essential
                     </button>
                     <button
                       id={`fixed-category-${encodeURIComponent(cat)}`}
                       type="button"
-                      title="Fixed"
                       aria-label={`Mark ${cat} as a fixed monthly expense`}
                       aria-pressed={isFixed}
                       onClick={() => toggleFixedCategory(cat)}
-                      className="flex min-h-11 min-w-11 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                      className={PILL}
                     >
-                      <span
-                        className={`w-6 h-6 rounded-md flex items-center justify-center transition-colors text-xs font-bold ${
-                          isFixed
-                            ? 'bg-app-orange/25 text-app-orange border border-app-orange/50'
-                            : 'bg-[var(--overlay-2)] text-foreground/30 border border-border hover:border-app-orange/30 hover:text-app-orange/60'
-                        }`}
-                      >
-                        F
-                      </span>
+                      Fixed
                     </button>
                   </div>
                 </div>

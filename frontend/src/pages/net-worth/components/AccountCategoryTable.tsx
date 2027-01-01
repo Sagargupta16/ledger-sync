@@ -16,6 +16,10 @@ function allocationRatio(balance: number, total: number): number | null {
   return (balance / total) * 100
 }
 
+/** The two columns a phone drops, in one line under the name: "35.0% · 523 txns". */
+const phoneNote = (allocation: number | null, transactions: number) =>
+  `${allocation === null ? 'n/a' : formatPercent(allocation)} · ${transactions} ${transactions === 1 ? 'txn' : 'txns'}`
+
 /**
  * "% Allocated" cell: the number plus an inline mini-bar so each row's share
  * of the total reads at a glance. Reuses the shared ProgressBar primitive
@@ -50,7 +54,6 @@ interface AccountCategoryTableProps {
   readonly filterFn: (balance: number) => boolean
   readonly total: number
   readonly balanceColorClass: string
-  readonly headerBalanceColorClass: string
   /** Raw token color for the inline allocation mini-bars (green/red). */
   readonly barColor: string
   readonly expandedCategories: Set<string>
@@ -75,7 +78,6 @@ export function AccountCategoryTable({
   filterFn,
   total,
   balanceColorClass,
-  headerBalanceColorClass,
   barColor,
   expandedCategories,
   onToggleCategory,
@@ -145,7 +147,7 @@ export function AccountCategoryTable({
             <th
               scope="col"
               aria-sort={ariaSort(sortKey, 'balance', sortDir)}
-              className="w-[42%] px-1 py-1 text-right text-xs font-medium text-muted-foreground sm:w-auto sm:px-2"
+              className="w-[42%] px-1 py-1 text-right text-xs font-medium text-muted-foreground max-sm:rounded-r-full sm:w-auto sm:px-2"
             >
               <button
                 type="button"
@@ -226,7 +228,7 @@ export function AccountCategoryTable({
                     acc.elements.push(
                       <tr
                         key={`header-${currentCategory}`}
-                        className="bg-[var(--overlay-2)]"
+                        className="border-b border-border last:border-b-0"
                       >
                         <th
                           scope="row"
@@ -251,21 +253,17 @@ export function AccountCategoryTable({
                               </span>
                             </span>
                           </button>
-                          <span className="block sm:hidden text-xs font-normal text-text-tertiary">
-                            {catAllocation === null
-                              ? 'Allocation n/a'
-                              : `${formatPercent(catAllocation)} allocated`}
-                            {' / '}
-                            {catTransactions} transactions
+                          <span className="block whitespace-nowrap pl-6 text-xs font-normal text-text-tertiary sm:hidden">
+                            {phoneNote(catAllocation, catTransactions)}
                           </span>
                         </th>
                         <td className="px-2 py-2 text-right text-sm sm:px-4">
-                          <Money value={catBalance} className={headerBalanceColorClass} />
+                          <Money value={catBalance} bold className={balanceColorClass} />
                         </td>
-                        <td className="hidden sm:table-cell py-2 px-4 text-right text-sm font-medium text-muted-foreground/70">
+                        <td className="hidden sm:table-cell py-2 px-4 text-right text-sm font-semibold text-foreground">
                           <AllocationCell balance={catBalance} total={total} barColor={barColor} />
                         </td>
-                        <td className="hidden sm:table-cell py-2 px-4 text-right text-sm font-medium text-muted-foreground/70 tabular-nums">
+                        <td className="hidden sm:table-cell py-2 px-4 text-right text-sm font-semibold text-foreground tabular-nums">
                           {catTransactions}
                         </td>
                       </tr>,
@@ -278,11 +276,11 @@ export function AccountCategoryTable({
                     acc.elements.push(
                       <tr
                         key={accountName}
-                        className="border-b border-border"
+                        className="border-b border-border last:border-b-0"
                       >
                         <th
                           scope="row"
-                          className="py-3 pl-8 pr-2 text-left font-medium text-foreground sm:pl-10 sm:pr-4"
+                          className="py-3 pl-8 pr-2 text-left text-sm font-normal text-foreground sm:pl-10 sm:pr-4"
                         >
                           <span className="inline-flex max-w-full items-center gap-2 break-words">
                             {accountName}
@@ -292,25 +290,21 @@ export function AccountCategoryTable({
                               </span>
                             )}
                           </span>
-                          <span className="block sm:hidden text-xs font-normal text-text-tertiary">
-                            {accountAllocation === null
-                              ? 'Allocation n/a'
-                              : `${formatPercent(accountAllocation)} allocated`}
-                            {' / '}
-                            {accountData.transactions} transactions
+                          <span className="block whitespace-nowrap text-xs text-text-tertiary sm:hidden">
+                            {phoneNote(accountAllocation, accountData.transactions)}
                           </span>
                         </th>
-                        <td className="px-2 py-3 text-right sm:px-4">
-                          <Money value={accountBalance} bold className={balanceColorClass} />
+                        <td className="px-2 py-3 text-right text-sm sm:px-4">
+                          <Money value={accountBalance} className={balanceColorClass} />
                         </td>
-                        <td className="hidden sm:table-cell py-3 px-4 text-right text-muted-foreground">
+                        <td className="hidden sm:table-cell py-3 px-4 text-right text-sm text-muted-foreground">
                           <AllocationCell
                             balance={accountBalance}
                             total={total}
                             barColor={barColor}
                           />
                         </td>
-                        <td className="hidden sm:table-cell py-3 px-4 text-right text-muted-foreground tabular-nums">
+                        <td className="hidden sm:table-cell py-3 px-4 text-right text-sm text-muted-foreground tabular-nums">
                           {accountData.transactions}
                         </td>
                       </tr>,

@@ -57,13 +57,13 @@ export function Hero({ isAuthenticated, onGetStarted, onTryDemo, onOpenFlow }: H
             className="text-[clamp(1.875rem,9.7vw,5.25rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-foreground"
           >
             See where <br />
-            <span className="relative inline-block whitespace-nowrap">
+            <span className="relative isolate inline-block whitespace-nowrap">
               every rupee
               <motion.svg
                 variants={stroke}
                 viewBox="0 0 300 16"
                 preserveAspectRatio="none"
-                className="absolute inset-x-0 -bottom-[0.12em] h-[0.16em] w-full overflow-visible"
+                className="absolute inset-x-0 -bottom-[0.12em] -z-10 h-[0.16em] w-full overflow-visible"
                 aria-hidden="true"
               >
                 <path

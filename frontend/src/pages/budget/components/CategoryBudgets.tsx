@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useRef } from 'react'
 
 import { AnimatePresence } from 'motion/react'
 import { Plus, Target } from 'lucide-react'
@@ -29,6 +29,11 @@ export function CategoryBudgets() {
   const state = useCategoryBudgets()
   const titleId = useId()
   const formId = useId()
+  const addButtonRef = useRef<HTMLButtonElement>(null)
+  const closeForm = () => {
+    state.setIsAdding(false)
+    addButtonRef.current?.focus()
+  }
   const monthLabel = formatDate(`${getCurrentMonth()}-01`, { month: 'long', year: 'numeric' })
   const { query, active, paused, pendingDelete } = state
 
@@ -123,12 +128,13 @@ export function CategoryBudgets() {
             Monthly limits for {monthLabel}. Spending updates after each import.
           </p>
         </div>
+        {/* Not disabled while the form is open: that would drop the focus it holds. */}
         <Button
+          ref={addButtonRef}
           icon={<Plus className="size-4" />}
           aria-expanded={state.isAdding}
           aria-controls={formId}
-          disabled={state.isAdding}
-          onClick={() => state.setIsAdding(true)}
+          onClick={() => (state.isAdding ? closeForm() : state.setIsAdding(true))}
         >
           Add budget
         </Button>
@@ -139,9 +145,9 @@ export function CategoryBudgets() {
           <CreateBudgetForm
             defaultAlertThreshold={state.defaultAlertThreshold}
             description={ADD_DESCRIPTION}
-            onCancel={() => state.setIsAdding(false)}
+            onCancel={closeForm}
             onCreated={(category) => {
-              state.setIsAdding(false)
+              closeForm()
               toast.success(`Monthly budget saved for ${category}`)
             }}
           />

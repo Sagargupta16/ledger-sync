@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router'
 import { motion } from 'motion/react'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   Upload,
   Settings2,
@@ -35,6 +36,8 @@ import { PageContainer, PageHeader } from '@/components/ui'
 import { useIsAdmin } from '@/hooks/api/useAdminStats'
 import { useAnomalyCounts, useBudgets } from '@/hooks/api/useAnalyticsV2'
 import { useLogout } from '@/hooks/api/useAuth'
+import { exitDemoMode } from '@/lib/demo'
+import { useDemoStore } from '@/store/demoStore'
 
 interface MoreItem {
   to: string
@@ -161,6 +164,8 @@ export default function MorePage() {
   const logout = useLogout()
   const navigate = useNavigate()
   const isAdmin = useIsAdmin()
+  const isDemoMode = useDemoStore((state) => state.isDemoMode)
+  const queryClient = useQueryClient()
   // The two counts the More tab badge adds up, shown on the tiles that own them.
   const anomalyCount = useAnomalyCounts({ include_reviewed: false }).data?.count ?? 0
   const { data: budgets = [] } = useBudgets({ active_only: true })
@@ -170,6 +175,10 @@ export default function MorePage() {
   }
 
   const handleSignOut = () => {
+    if (isDemoMode) {
+      exitDemoMode(queryClient, navigate)
+      return
+    }
     // Block body + `void`: the mutate callback must return void, and navigate
     // is typed `void | Promise<void>` (returns undefined under BrowserRouter).
     // A failed logout still clears client state via useLogout's onSettled,
@@ -209,7 +218,8 @@ export default function MorePage() {
       >
         <LogOut className="size-4" aria-hidden="true" />
         <span className="text-sm font-medium">
-          {logout.isPending ? 'Signing out...' : 'Sign out'}
+          {isDemoMode && 'Exit demo'}
+          {!isDemoMode && (logout.isPending ? 'Signing out...' : 'Sign out')}
         </span>
       </button>
     </PageContainer>

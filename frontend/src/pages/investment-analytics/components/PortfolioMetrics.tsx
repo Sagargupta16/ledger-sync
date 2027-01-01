@@ -63,6 +63,7 @@ export function PortfolioMetrics(props: Readonly<PortfolioMetricsProps>) {
       <MetricCard
         title="Portfolio Assets"
         value={investmentAccountsCount}
+        subtitle="Accounts marked as investments"
         icon={Wallet}
         color="blue"
         isLoading={isLoading}
@@ -70,7 +71,7 @@ export function PortfolioMetrics(props: Readonly<PortfolioMetricsProps>) {
       <MetricCard
         title="Net Investment P&L"
         value={`${netInvestmentPL >= 0 ? '+' : ''}${formatCurrency(netInvestmentPL)}`}
-        subtitle={`${plPercent >= 0 ? '+' : ''}${formatPercent(plPercent)} of portfolio`}
+        subtitle={`Since your first transaction, ${formatPercent(plPercent, true)} of portfolio`}
         icon={DollarSign}
         color={netInvestmentPL >= 0 ? 'green' : 'red'}
         isLoading={isLoading}

@@ -22,7 +22,7 @@ function makeReview(grid: DayCell[]) {
   return {
     mode: 'expense',
     grid,
-    modeMax: 0,
+    modeScale: 0,
     isFYMode: false,
     currentFY: 'FY 2020-21',
     selectedYear: 2020,

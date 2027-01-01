@@ -32,7 +32,9 @@ export default function MobileMonthlySummary({
         // Signed value: the tile's hue comes from the sign, its intensity from
         // the magnitude, and the label names the direction.
         const val = getMonthlyValue(mode, monthlyExpense, monthlyIncome, i, monthlyNet)
-        const { color } = getHeatmapSwatch(mode, val, maxVal)
+        const { color, level } = getHeatmapSwatch(mode, val, maxVal)
+        // The strongest fill is pale in dark and deep in light, so its text flips.
+        const ink = level === 4 ? 'text-background' : 'text-foreground'
         const amount = formatCurrencyCompact(Math.abs(val))
         // Signed on screen so a deficit month is not read as a surplus one.
         const displayAmount = val < 0 ? formatCurrencyCompact(val) : amount
@@ -46,8 +48,8 @@ export default function MobileMonthlySummary({
             className="min-h-16 rounded-lg p-3 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-pressed:ring-2 aria-pressed:ring-primary"
             style={{ backgroundColor: color }}
           >
-            <div className="mb-1 text-xs text-foreground">{m}</div>
-            <div className="text-sm font-semibold text-foreground">{displayAmount}</div>
+            <div className={`mb-1 text-xs ${ink}`}>{m}</div>
+            <div className={`text-sm font-semibold ${ink}`}>{displayAmount}</div>
           </button>
         )
       })}

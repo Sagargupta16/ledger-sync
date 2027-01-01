@@ -2,8 +2,10 @@ import { useEffect, useId, useState } from 'react'
 
 import { useQueryClient } from '@tanstack/react-query'
 import { RefreshCw, Smartphone } from 'lucide-react'
+import { Link } from 'react-router'
 
 import { Button, Card } from '@/components/ui'
+import { ROUTES } from '@/constants'
 import { useDemoGuard } from '@/hooks/useDemoGuard'
 import { getSessionSignal, isCurrentSession } from '@/lib/session'
 import { purposeFor } from '@/pages/settings/sections/uploadTokenPurposes'
@@ -16,7 +18,14 @@ import {
 } from '../moneyManagerUtils'
 
 /** Where the Shortcut's token is made, named as Settings names the section and the purpose. */
-const TOKEN_SOURCE = `Settings > Advanced > Access Tokens (${purposeFor(UPLOAD_SCOPE).label})`
+const TOKEN_SOURCE = (
+  <>
+    <Link to={ROUTES.SETTINGS} className="text-primary underline underline-offset-2">
+      Settings &gt; Advanced &gt; Access Tokens
+    </Link>{' '}
+    ({purposeFor(UPLOAD_SCOPE).label})
+  </>
+)
 
 interface MoneyManagerShortcutButtonProps {
   /**

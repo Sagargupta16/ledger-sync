@@ -4,6 +4,7 @@ import { motion } from 'motion/react'
 
 import ChartEmptyState from '@/components/shared/ChartEmptyState'
 import { ChartSkeleton } from '@/components/shared/LoadingSkeleton'
+import { formatMonthKey } from '@/lib/dateUtils'
 import { formatDate, formatPercent } from '@/lib/formatters'
 import { SCROLL_FADE_UP } from '@/constants/animations'
 
@@ -29,6 +30,10 @@ export default function SavingsRateSection({
 }: SavingsRateSectionProps) {
   const rows = useMemo(() => buildSavingsRateRows(months, data), [months, data])
   const latest = data.at(-1)
+  // The headline runs to today, the line to the last completed month: when they differ, say where the line ends.
+  const lineEnd = rows.at(-1)
+  const inProgress = latest !== undefined && lineEnd !== undefined && lineEnd.running !== null
+    && latest.date.slice(0, 7) > lineEnd.month
 
   return (
     <motion.section
@@ -58,7 +63,13 @@ export default function SavingsRateSection({
             </dd>
             <dd className="mt-1 text-xs text-muted-foreground">
               {formatDate(latest.date, { month: 'short', day: 'numeric', year: 'numeric' })}
+              {inProgress && ', month in progress included'}
             </dd>
+            {inProgress && lineEnd.running !== null && (
+              <dd className="mt-0.5 text-xs tabular-nums text-muted-foreground">
+                {formatPercent(lineEnd.running)} at the end of {formatMonthKey(lineEnd.month)}, where the line stops
+              </dd>
+            )}
           </dl>
         )}
       </div>

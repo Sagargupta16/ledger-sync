@@ -18,10 +18,12 @@ export function RecurringBadges({
 }>) {
   const isIncome = item.type === 'Income'
   const isHabit = item.pattern_kind === 'habit'
+  let typeTone = isIncome ? 'bg-app-green/10 text-app-green' : 'bg-app-red/10 text-app-red'
+  if (item.type === 'Transfer') typeTone = 'bg-[var(--overlay-5)] text-muted-foreground'
 
   return (
     <>
-      <span className={`${CHIP} ${isIncome ? 'bg-app-green/10 text-app-green' : 'bg-app-red/10 text-app-red'}`}>
+      <span className={`${CHIP} ${typeTone}`}>
         {item.type}
       </span>
       <span className={`${CHIP} bg-app-blue/10 text-app-blue`}>

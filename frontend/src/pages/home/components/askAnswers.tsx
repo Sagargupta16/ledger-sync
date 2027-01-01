@@ -26,7 +26,7 @@ export function SplitAnswer({ reduce }: AnswerProps) {
           <div className="h-3 rounded-full bg-[var(--overlay-3)]">
             <motion.div
               className="h-full origin-left rounded-full"
-              style={{ width: `${(branch.value / SAMPLE_INCOME) * 200}%`, backgroundColor: branch.color }}
+              style={{ width: `${(branch.value / SAMPLE_INCOME) * 100}%`, backgroundColor: branch.color }}
               initial={reduce ? false : { scaleX: 0 }}
               animate={{ scaleX: 1 }}
               {...grow(reduce, i)}

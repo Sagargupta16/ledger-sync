@@ -336,6 +336,8 @@ const TOASTER_STYLE: React.CSSProperties = {
   background: 'var(--color-popover)',
   border: '1px solid var(--glass-border-strong)',
   color: 'var(--color-foreground)',
+  // Sonner's list sets a system font, so name the app's rather than inherit.
+  fontFamily: 'var(--font-sans)',
   boxShadow: 'var(--glass-shadow-strong)',
   borderRadius: 'var(--radius-lg)',
   padding: '0.875rem 1.125rem',

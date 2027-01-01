@@ -33,7 +33,7 @@ export default function IncomeMetricGrid({
   cashbackShare,
 }: IncomeMetricGridProps) {
   // An absent growth rate is a real state (nothing completed to compare against),
-  // not zero: it renders as a dash in a neutral colour rather than a confident 0%.
+  // not zero: it reads "Not yet" in a neutral colour rather than a confident 0%.
   let growthColor: 'green' | 'red' | 'blue' = 'blue'
   if (growthRate !== undefined && growthRate > 0) growthColor = 'green'
   else if (growthRate !== undefined && growthRate < 0) growthColor = 'red'
@@ -56,7 +56,7 @@ export default function IncomeMetricGrid({
       <StatTile
         index={2}
         label="Growth Rate"
-        value={growthRate === undefined ? '--' : formatPercent(growthRate, true)}
+        value={growthRate === undefined ? 'Not yet' : formatPercent(growthRate, true)}
         valueClass={GROWTH_TEXT_CLASS[growthColor]}
         note={growthRate === undefined ? growthUnavailableNote : 'First vs latest month'}
         icon={<Activity />}

@@ -14,6 +14,9 @@ function inr(value: number | null) {
   return value == null ? <span className="text-muted-foreground">--</span> : <Money value={value} formatter={formatInr} />
 }
 
+/** The source beside the symbol already says an ECB rate is approximate. */
+const lotFlags = (lot: ForeignAssetLot) => flagLabels(lot.flags.filter((flag) => flag !== 'fx_approximate'))
+
 const COLUMNS: readonly DataTableColumn<ForeignAssetLot>[] = [
   {
     key: 'acquired_on',
@@ -30,8 +33,8 @@ const COLUMNS: readonly DataTableColumn<ForeignAssetLot>[] = [
         {lot.splits.length > 0 && (
           <p className="text-[11px] text-text-tertiary">{splitNote(lot.splits)}</p>
         )}
-        {lot.flags.length > 0 && (
-          <p className="text-[11px] text-app-orange">{flagLabels(lot.flags).join(', ')}</p>
+        {lotFlags(lot).length > 0 && (
+          <p className="text-[11px] text-app-orange">{lotFlags(lot).join(', ')}</p>
         )}
       </div>
     ),
@@ -67,7 +70,7 @@ export default function LotLedgerTable({ lots }: Readonly<{ lots: ForeignAssetLo
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id={headingId} className="text-panel-title">Lot ledger</h2>
         <Link
-          to={ROUTES.SETTINGS}
+          to={`${ROUTES.SETTINGS}#rsu-grants`}
           className="inline-flex min-h-11 items-center text-xs text-primary hover:underline lg:pointer-fine:min-h-0"
         >
           Edit vests and tax rates in Settings

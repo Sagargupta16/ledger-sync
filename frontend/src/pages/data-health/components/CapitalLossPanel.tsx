@@ -50,7 +50,7 @@ function FailureNotice({
   if (failure === 'save') {
     return (
       <p className="text-xs text-app-red" role="alert">
-        That did not save. Nothing changed -- your totals are exactly as before. Try again.
+        That did not save. Nothing changed, your totals are exactly as before. Try again.
       </p>
     )
   }

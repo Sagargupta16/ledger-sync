@@ -7,12 +7,14 @@ import { Money } from '@/components/ui'
 import { formatCurrencyShort } from '@/lib/formatters'
 import { useMotionStore } from '@/store/motionStore'
 
-/** Below this share of the track the saving is written on the bar: the gap is too narrow for it on a phone. */
+/** Below this share of the track the saving is written beside the tax: the gap is too narrow for it on a phone. */
 const LABEL_IN_GAP = 30
 
 export interface RegimeBar {
   readonly name: string
   readonly tax: number
+  /** Background class: the colour this regime also has in the effective-rate chart. */
+  readonly fill: string
   readonly isBetter: boolean
   /** Effective rate and standard deduction under the bar. */
   readonly detail: ReactNode
@@ -31,7 +33,7 @@ export default function RegimeBars({ regimes, saving }: RegimeBarsProps) {
 
   return (
     <ul className="space-y-5" aria-label="Estimated tax by regime">
-      {regimes.map(({ name, tax, isBetter, detail }) => {
+      {regimes.map(({ name, tax, fill, isBetter, detail }) => {
         const share = longest > 0 ? (tax / longest) * 100 : 0
         const inGap = 100 - share >= LABEL_IN_GAP
         return (
@@ -45,19 +47,20 @@ export default function RegimeBars({ regimes, saving }: RegimeBarsProps) {
                   </span>
                 )}
               </span>
-              <Money value={tax} bold className="text-xl" />
+              <span className="flex items-baseline gap-2">
+                {isBetter && !inGap && share < 100 && (
+                  <span className="whitespace-nowrap text-xs font-semibold tabular-nums text-app-green">{label}</span>
+                )}
+                <Money value={tax} bold className="text-xl" />
+              </span>
             </div>
             <div aria-hidden="true" className="flex h-10 gap-1 rounded-full bg-[var(--overlay-2)]">
               <motion.div
-                className={`flex h-full min-w-0 shrink-0 items-center justify-end overflow-hidden rounded-full ${isBetter ? 'bg-app-green' : 'bg-[var(--overlay-7)]'}`}
+                className={`h-full min-w-0 shrink-0 rounded-full ${fill}`}
                 initial={reduced ? false : { width: '0%' }}
                 animate={{ width: `${share}%` }}
                 transition={chartTransition('bar', !reduced)}
-              >
-                {isBetter && !inGap && (
-                  <span className="whitespace-nowrap px-4 text-xs font-semibold tabular-nums text-[var(--color-card)]">{label}</span>
-                )}
-              </motion.div>
+              />
               {isBetter && share < 100 && (
                 <div className="flex min-w-0 flex-1 items-center justify-center rounded-full border-2 border-dashed border-app-green/60">
                   {inGap && <span className="whitespace-nowrap text-xs font-semibold tabular-nums text-app-green">{label}</span>}

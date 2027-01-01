@@ -216,8 +216,8 @@ describe('fitLabel', () => {
 
   it('shortens a long name with an ellipsis, then shows nothing once even that cannot fit', () => {
     // One 16px row plus 8px padding above and below needs 32px of height.
-    expect(fitLabel('Entertainment & Recreations', '₹1.00', 100, 40, false)).toEqual({ name: 'Entertainm…' })
-    // Six characters of room cut "Food & Dining" to "Food " and the trailing space goes before the ellipsis.
+    expect(fitLabel('Entertainment & Recreations', '₹1.00', 100, 40, false)).toEqual({ name: 'Entertainmen…' })
+    // One row of "Food & Dining" holds "Food &"; the dangling "&" goes before the ellipsis.
     expect(fitLabel('Food & Dining', '₹1.00', 60, 40, false)).toEqual({ name: 'Food…' })
     expect(fitLabel('Groceries', '₹5,000.00', 40, 60, false)).toBeNull()
     expect(fitLabel('Groceries', '₹5,000.00', 160, 30, false)).toBeNull()

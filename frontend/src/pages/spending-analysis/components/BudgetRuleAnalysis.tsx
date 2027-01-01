@@ -97,19 +97,22 @@ export default function BudgetRuleAnalysis({
           />
           {basis === 'spending' && (
             <p className="text-xs leading-5 text-muted-foreground">
-              Nothing was left to save in this period, so the bar splits spending, not income: {split}.
+              {budgetRuleMetrics
+                ? 'Nothing was left to save in this period, so the bar splits spending, not income: '
+                : 'No income is recorded in this period, so there are no shares of income to score. The bar splits spending: '}
+              {split}.
             </p>
           )}
-          <div className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-3">
+          {budgetRuleMetrics && <div className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-3">
             <BudgetRuleCard
               title={`Needs (${needsTarget}%)`}
               subtitle="Housing, Healthcare, Food, etc."
               icon={ShieldCheck}
               value={spendingBreakdown?.essential ?? 0}
-              percent={budgetRuleMetrics?.essentialPercent ?? 0}
+              percent={budgetRuleMetrics.essentialPercent}
               target={`\u2264${needsTarget}%`}
               targetPercent={needsTarget}
-              isOverBudget={budgetRuleMetrics?.isOverspendingEssential ?? false}
+              isOverBudget={budgetRuleMetrics.isOverspendingEssential}
               accentColor={colors.app.blue}
             />
             <BudgetRuleCard
@@ -117,10 +120,10 @@ export default function BudgetRuleAnalysis({
               subtitle="Entertainment, Shopping, etc."
               icon={Sparkles}
               value={spendingBreakdown?.discretionary ?? 0}
-              percent={budgetRuleMetrics?.discretionaryPercent ?? 0}
+              percent={budgetRuleMetrics.discretionaryPercent}
               target={`\u2264${wantsTarget}%`}
               targetPercent={wantsTarget}
-              isOverBudget={budgetRuleMetrics?.isOverspendingDiscretionary ?? false}
+              isOverBudget={budgetRuleMetrics.isOverspendingDiscretionary}
               accentColor={colors.app.orange}
             />
             <BudgetRuleCard
@@ -132,13 +135,13 @@ export default function BudgetRuleAnalysis({
               subtitle="Income minus Expenses, vs Savings Goal"
               icon={PiggyBank}
               value={savings}
-              percent={budgetRuleMetrics?.savingsPercent ?? 0}
+              percent={budgetRuleMetrics.savingsPercent}
               target={`\u2265${savingsTarget}%`}
               targetPercent={savingsTarget}
-              isOverBudget={budgetRuleMetrics?.isUnderSaving ?? false}
+              isOverBudget={budgetRuleMetrics.isUnderSaving}
               accentColor={colors.financial.savings}
             />
-          </div>
+          </div>}
         </div>
       ) : (
         <EmptyState

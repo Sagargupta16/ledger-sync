@@ -29,9 +29,8 @@ export function useSettingsDerived({
 }: SettingsDerivedInput) {
   const accounts = useMemo(() => {
     const acc = balanceData?.accounts ?? {}
-    return Object.keys(acc)
-      .filter((name) => acc[name].balance !== 0)
-      .sort((a, b) => a.localeCompare(b))
+    // Emptied accounts stay: they still need a type, a card limit or closing.
+    return Object.keys(acc).sort((a, b) => a.localeCompare(b))
   }, [balanceData])
 
   const allExpenseCategories = useMemo(() => {

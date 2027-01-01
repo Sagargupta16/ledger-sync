@@ -33,9 +33,9 @@ export default function TaxPageActions({
   hasSalaryData,
 }: Readonly<Props>) {
   const fyStartYear = parseFYLabelStartYear(selectedFY)
-  // Wraps instead of stacking, with the fiscal year first: on a phone the FY
-  // arrows and the regime switch share one row, so this sticky toolbar stays
-  // at two rows at most.
+  // Wraps instead of stacking, with the fiscal year first. On a phone both
+  // switches use short words to share the second row, so this sticky toolbar
+  // stays at two rows at most.
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
       <div className="pill-group min-w-0 grow text-foreground sm:grow-0">
@@ -79,12 +79,12 @@ export default function TaxPageActions({
           <Button type="button" size="sm" variant={showProjection ? 'selected' : 'ghost'}
             aria-pressed={showProjection} onClick={() => setShowProjection(true)}
             className="px-3">
-            Full-year estimate
+            <span className="sr-only sm:not-sr-only">Full-year estimate</span><span aria-hidden="true" className="sm:hidden">Full year</span>
           </Button>
           <Button type="button" size="sm" variant={showProjection ? 'ghost' : 'selected'}
             aria-pressed={!showProjection} onClick={() => setShowProjection(false)}
             className="px-3">
-            Income received
+            <span className="sr-only sm:not-sr-only">Income received</span><span aria-hidden="true" className="sm:hidden">Received</span>
           </Button>
         </fieldset>
       )}

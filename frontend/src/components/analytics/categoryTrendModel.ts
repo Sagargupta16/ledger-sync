@@ -20,6 +20,17 @@ type ChartRows = Array<Record<string, number | string>>
 /** Most lines drawn at once; more turn the chart into a tangle. */
 const TOP_LINES = 6
 
+/** Past this many months, Auto draws months: weeks make a tangle of crossing lines. */
+const AUTO_MONTHLY_ABOVE = 6
+
+function lineGranularity(rows: readonly DailyAmount[], override: Granularity | 'auto'): Granularity {
+  if (rows.length === 0) return 'day'
+  const dates = rows.map((row) => row.date)
+  const months = dates.map((date) => date.slice(0, 7)).sort((a, b) => a.localeCompare(b))
+  if (override === 'auto' && monthKeysBetween(months[0], months.at(-1)!).length > AUTO_MONTHLY_ABOVE) return 'month'
+  return resolveGranularity(dates, override)
+}
+
 /** Sums by period, and the names ranked by their total, largest first. */
 function groupByPeriod(rows: readonly DailyAmount[], granularity: Granularity) {
   const periods = new Map<string, Map<string, number>>()
@@ -72,11 +83,8 @@ interface TrendOptions {
 
 /** One line per name: the six largest, in day, week or month buckets. */
 export function buildTrendLines(rows: readonly DailyAmount[], options: TrendOptions) {
-  // Auto-pick granularity based on the actual data span so daily noise
-  // doesn't drown the trend over multi-year ranges.
-  const granularity: Granularity = rows.length === 0
-    ? 'day'
-    : resolveGranularity(rows.map((row) => row.date), options.granularity)
+  // Auto follows the data span, so daily noise doesn't drown a long trend.
+  const granularity = lineGranularity(rows, options.granularity)
   const { periods, ranked, keys } = groupByPeriod(rows, granularity)
   const top = ranked.slice(0, TOP_LINES).map(([name]) => name)
   const topSet = new Set(top)

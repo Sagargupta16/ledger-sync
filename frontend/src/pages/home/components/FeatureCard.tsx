@@ -49,7 +49,7 @@ export function FeatureCard({ title, line, action, Art, index, className, onOpen
       <button
         type="button"
         onClick={onOpen}
-        className="inline-flex min-h-11 items-center self-start text-sm font-semibold text-app-blue after:absolute after:inset-0 after:rounded-[var(--radius-lg)] after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-[var(--focus-ring)]"
+        className="inline-flex min-h-11 cursor-pointer items-center self-start text-sm font-semibold text-app-blue after:absolute after:inset-0 after:rounded-[var(--radius-lg)] after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-[var(--focus-ring)]"
       >
         {action}
       </button>

@@ -1,9 +1,10 @@
 import ChartSeriesLegend from '@/components/ui/ChartSeriesLegend'
 import { rawColors } from '@/constants/colors'
-import { formatCurrency, formatDate } from '@/lib/formatters'
+import { formatCurrency, formatDate, formatPercent } from '@/lib/formatters'
 
 import { CATEGORY_CONFIG } from '../netWorthUtils'
 import type { NetWorthTrendChartProps } from './netWorthChartView'
+import { classShare } from './netWorthPlotRows'
 
 interface NetWorthChartSummaryProps extends Pick<NetWorthTrendChartProps, 'filteredNetWorthData' | 'allCategories' | 'milestoneRows'> {
   effectiveStacked: boolean
@@ -73,7 +74,7 @@ export function NetWorthChartSummary({
             key: category,
             label: (CATEGORY_CONFIG[category] ?? CATEGORY_CONFIG.other).label,
             color: (CATEGORY_CONFIG[category] ?? CATEGORY_CONFIG.other).color,
-            value: formatCurrency(Number(lastPoint?.[category] ?? 0)),
+            value: formatPercent(classShare(lastPoint ?? {}, category, allCategories)),
           }))
           : [
             { key: 'netWorth', label: 'Net worth trend · cumulative cash flow', color: rawColors.app.blue },
@@ -85,6 +86,7 @@ export function NetWorthChartSummary({
               { key: 'linear', label: 'Grey dashed · straight line, previous model', color: rawColors.text.tertiary },
             ] : []),
           ]}
+        caption={effectiveStacked ? "Share of today's account balances, loans and card dues left out" : undefined}
       />
     </>
   )

@@ -137,7 +137,9 @@ describe('TopMerchants', () => {
     // is gone and the scope is stated unconditionally.
     renderCard()
     expect(
-      screen.getByText('All-time totals per payee, not filtered by the date range above'),
+      screen.getByText(
+        'All-time totals per payee, not filtered by the date range above. Payments from May 2023 to Jul 2026.',
+      ),
     ).toBeInTheDocument()
   })
 
@@ -148,7 +150,9 @@ describe('TopMerchants', () => {
     expect(screen.getByText('Uber')).toBeInTheDocument()
     expect(screen.queryByText('Fruits')).not.toBeInTheDocument()
     expect(
-      screen.getByText('All-time payees whose main category is Transportation, at their full spend'),
+      screen.getByText(
+        'All-time payees whose main category is Transportation, at their full spend. Payments from May 2023 to Jul 2026.',
+      ),
     ).toBeInTheDocument()
   })
 

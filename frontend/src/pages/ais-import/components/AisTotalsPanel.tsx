@@ -1,9 +1,11 @@
 import { useState } from 'react'
 
 import { BadgeIndianRupee, Landmark, PiggyBank, Receipt, Save } from 'lucide-react'
+import { Link } from 'react-router'
 
 import MetricCard from '@/components/shared/MetricCard'
 import { Button, ConfirmDialog, Money } from '@/components/ui'
+import { ROUTES } from '@/constants'
 import { formatCurrency, formatDate } from '@/lib/formatters'
 import type { AisSummary } from '@/lib/tax/aisSummary'
 import type { TaxAisSummary } from '@/services/api/taxAis'
@@ -38,7 +40,7 @@ export default function AisTotalsPanel({ summary, taxYear, savedForYear, recogni
   return (
     <section aria-labelledby="ais-totals-title" className="space-y-tile">
       <div>
-        <h2 id="ais-totals-title" className="text-panel-title">Totals for {taxYearLabel(taxYear)}</h2>
+        <h2 id="ais-totals-title" tabIndex={-1} className="text-panel-title outline-none">Totals for {taxYearLabel(taxYear)}</h2>
         <p className="mt-1 text-xs leading-5 text-muted-foreground">
           Interest and dividends count each payer once: the larger of its SFT report and its TDS
           lines, which undercounts when the two cover different accounts (both figures show under
@@ -70,8 +72,9 @@ export default function AisTotalsPanel({ summary, taxYear, savedForYear, recogni
       )}
       <div className="ledger-panel flex flex-col gap-3 p-panel sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs leading-5 text-muted-foreground">
-          Saving sends only these four totals for {taxYearLabel(taxYear)}, so /tax can show the TDS on
-          salary as actual payroll TDS.
+          Saving sends only these four totals for {taxYearLabel(taxYear)}, so{' '}
+          <Link to={ROUTES.TAX_PLANNING} className="text-app-blue underline-offset-2 hover:underline">Income Tax</Link>
+          {' '}can show the TDS on salary as actual payroll TDS while that year is running.
           {recognised && savedForYear && ` It replaces the totals saved on ${formatDate(new Date(savedForYear.updated_at))}.`}
           {!recognised && ' Nothing in this file was recognised, so there is nothing to save.'}
           {isDemoMode && ' Demo mode saves nothing; sign up to keep your own totals.'}
