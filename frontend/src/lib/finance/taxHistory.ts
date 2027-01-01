@@ -33,7 +33,7 @@ interface RecordedPayrollOptions {
   investmentAccountTypes?: Readonly<Record<string, string>>
 }
 
-const EXEMPT_INTEREST_PATTERN = /\b(?:ppf|epfo?|pf|provident fund|sukanya|ssy)\b/i
+const EXEMPT_INTEREST_PATTERN = /\b(?:ppf|epfo?|pf|provident fund|sukanya samriddhi|ssy)\b/i
 /** A shared label such as "Interest - FD/PPF" does not say which one paid. */
 const TAXED_INTEREST_PATTERN = /\b(?:fds?|rds?|deposits?|savings?)\b/i
 
@@ -228,7 +228,7 @@ function attachRecordedPayrollEstimate(
   // also holds taxable perks that never reached a bank account.
   if (data.salaryMonths.size < MONTHS_PER_YEAR) return
   const { grossTaxable, taxResult } = buildSalaryPayroll({
-    ...projection, rsuVestingEvents: paidRsuEvents,
+    ...projection, rsuVestingEvents: paidRsuEvents.filter((event) => event.vested),
     fyStartYear: tax.fyYear, fyStartMonth: fiscalYearStartMonth, regime: tax.paidRegime,
   })
   if (grossTaxable <= paidEstimate.incomeReceived) return
