@@ -19,7 +19,7 @@ import { Section } from '../sectionPrimitives'
 import { GrowthAssumptionsForm } from './salary/GrowthAssumptionsForm'
 import { RsuGrants } from './salary/RsuGrants'
 import { SalaryFieldsGrid } from './salary/SalaryFieldsGrid'
-import { currentFYLabel, nextFY, parseBareStartYear } from './salary/fyHelpers'
+import { currentFYLabel, nextFY, parseBareStartYear, previousFY } from './salary/fyHelpers'
 import { useRsuGrants } from './salary/useRsuGrants'
 
 interface SalaryStructureSectionProps {
@@ -93,6 +93,16 @@ export default function SalaryStructureSection({
     setPickedFY(next)
   }, [fyKeys, fyStartMonth, localSalaryStructure, updateSalaryStructure])
 
+  // Blank, not a copy: an earlier year's pay is known, so last year's row would only be wrong.
+  const addEarlierFY = useCallback(() => {
+    const previous = previousFY(fyKeys[0])
+    updateSalaryStructure({
+      ...localSalaryStructure,
+      [previous]: { ...DEFAULT_SALARY_COMPONENTS, epf_monthly: 0 },
+    })
+    setPickedFY(previous)
+  }, [fyKeys, localSalaryStructure, updateSalaryStructure])
+
   const goNext = useCallback(() => {
     const idx = fyKeys.indexOf(selectedFY)
     if (idx < fyKeys.length - 1) setPickedFY(fyKeys[idx + 1])
@@ -161,6 +171,7 @@ export default function SalaryStructureSection({
         onPrev={goPrev}
         onNext={goNext}
         onAddFY={addFY}
+        onAddEarlierFY={addEarlierFY}
         onUpdateField={updateField}
       />
 

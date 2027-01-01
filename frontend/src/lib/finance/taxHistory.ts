@@ -2,9 +2,10 @@ import { classifyIncomeType } from '@/lib/preferencesUtils'
 import { formatFYLabel, getFYFromDate, MONTHS_PER_YEAR } from '@/lib/dateUtils'
 import { parseFYStartYear } from '@/lib/taxCalculator'
 import { computeAnnualTaxPlanning, computeTaxForFY } from './taxPlanning'
+import { classifyInvestmentReturn, investmentReturnRules, type InvestmentReturnRules } from './investmentReturns'
 import { classifyEmploymentIncome } from './metricRules'
 import { projectFiscalYear } from '@/lib/projectionCalculator'
-import { applyProjectionTaxRegime, buildPayrollPlanning, taxPlanningDisplay } from './payrollPlanning'
+import { applyProjectionTaxRegime, buildPayrollPlanning, buildSalaryPayroll, taxPlanningDisplay } from './payrollPlanning'
 import { withIncomeClassificationDefaults } from '@/store/preferencesStore'
 import type { Transaction } from '@/types'
 import type {
@@ -28,6 +29,30 @@ interface RecordedPayrollOptions {
   salaryIsNetOfTds: boolean
   startDate?: string | null
   endDate?: string | null
+  /** Account name to investment type (Settings), to spot PPF and EPF accounts. */
+  investmentAccountTypes?: Readonly<Record<string, string>>
+}
+
+const EXEMPT_INTEREST_PATTERN = /\b(?:ppf|epfo?|pf|provident fund|sukanya samriddhi|ssy)\b/i
+/** A shared label such as "Interest - FD/PPF" does not say which one paid. */
+const TAXED_INTEREST_PATTERN = /\b(?:fds?|rds?|deposits?|savings?)\b/i
+
+/**
+ * Interest and dividends are taxed in the year received even though Settings
+ * files them under Investment Returns. PPF, EPF and Sukanya Samriddhi interest is exempt, told
+ * by the account's mapped type or by the row naming the scheme.
+ */
+function isTaxedInvestmentIncome(
+  tx: Transaction,
+  rules: InvestmentReturnRules,
+  accountTypes: Readonly<Record<string, string>>,
+): boolean {
+  const kind = classifyInvestmentReturn(tx, rules)
+  if (kind === 'dividendIncome') return true
+  if (kind !== 'interestIncome' || accountTypes[tx.account] === 'ppf_epf') return false
+  if (EXEMPT_INTEREST_PATTERN.test(tx.account)) return false
+  return ![tx.category, tx.subcategory, tx.note].some((text) =>
+    EXEMPT_INTEREST_PATTERN.test(text ?? '') && !TAXED_INTEREST_PATTERN.test(text ?? ''))
 }
 
 /** Create an empty FY data bucket */
@@ -57,12 +82,15 @@ export function createEmptyFYData(): FYData {
  *   taxable. Defaults to 0 (exempt) -- the common post-5-year-service case.
  *   The user sets this in Settings (EPF withdrawal taxable toggle + percent);
  *   the old code hardcoded 0.5, which had no basis in EPF withdrawal rules.
+ * @param isTaxedReturn  Whether a row outside the taxable list is interest or a
+ *   dividend, which are taxed all the same.
  */
 function classifyAndAccumulateIncome(
   tx: Transaction,
   fyData: FYData,
   incomeClassification: IncomeClassification,
-  epfTaxableFraction = 0,
+  epfTaxableFraction: number,
+  isTaxedReturn: (tx: Transaction) => boolean,
 ): void {
   const incomeType = classifyIncomeType(tx, incomeClassification)
   const note = tx.note?.toLowerCase() ?? ''
@@ -82,7 +110,7 @@ function classifyAndAccumulateIncome(
     return
   }
 
-  if (incomeType !== 'taxable') return
+  if (incomeType !== 'taxable' && !isTaxedReturn(tx)) return
 
   fyData.taxableIncome += tx.amount
   if (tx.category === 'Employment Income') {
@@ -126,6 +154,9 @@ export function groupTransactionsByFY(
   payrollOptions?: RecordedPayrollOptions,
 ): Record<string, FYData> {
   const resolvedClassification = withIncomeClassificationDefaults(incomeClassification)
+  const returnRules = investmentReturnRules(resolvedClassification)
+  const accountTypes = payrollOptions?.investmentAccountTypes ?? {}
+  const isTaxedReturn = (tx: Transaction) => isTaxedInvestmentIncome(tx, returnRules, accountTypes)
   const grouped: Record<string, FYData> = {}
   for (const tx of transactions) {
     const fy = getFYFromDate(tx.date, fiscalYearStartMonth)
@@ -133,7 +164,7 @@ export function groupTransactionsByFY(
     grouped[fy].transactions.push(tx)
     if (tx.type === 'Income') {
       grouped[fy].income += tx.amount
-      classifyAndAccumulateIncome(tx, grouped[fy], resolvedClassification, epfTaxableFraction)
+      classifyAndAccumulateIncome(tx, grouped[fy], resolvedClassification, epfTaxableFraction, isTaxedReturn)
     } else if (tx.type === 'Expense') {
       grouped[fy].expense += tx.amount
     }
@@ -172,8 +203,10 @@ function attachRecordedPayrollEstimate(
     fy.replace(/^FY\s+/i, ''), options.salaryStructure, options.rsuGrants,
     options.growthAssumptions, fiscalYearStartMonth,
   )
+  // A row added but not filled in says nothing about the year.
+  if (projection.cashEarnings <= 0) return
   const tax = computeGroupedTax(fy, data, null, options.preferredRegime, true)
-  const { paidEstimate } = buildPayrollPlanning({
+  const { paidEstimate, paidRsuEvents } = buildPayrollPlanning({
     projection: {
       ...projection,
       rsuVestingEvents: projection.rsuVestingEvents.filter((event) =>
@@ -191,6 +224,16 @@ function attachRecordedPayrollEstimate(
     < data.employmentTaxableIncome + (data.recordedEmploymentCashDeductions ?? 0)) return
   data.estimatedGrossEmploymentIncome = paidEstimate.incomeReceived
   data.estimatedEmploymentWithholding = paidEstimate.taxPaid
+  // With every month recorded, the year's own salary row is the year's pay. It
+  // also holds taxable perks that never reached a bank account.
+  if (data.salaryMonths.size < MONTHS_PER_YEAR) return
+  const { grossTaxable, taxResult } = buildSalaryPayroll({
+    ...projection, rsuVestingEvents: paidRsuEvents.filter((event) => event.vested),
+    fyStartYear: tax.fyYear, fyStartMonth: fiscalYearStartMonth, regime: tax.paidRegime,
+  })
+  if (grossTaxable <= paidEstimate.incomeReceived) return
+  data.estimatedGrossEmploymentIncome = grossTaxable
+  data.estimatedEmploymentWithholding = taxResult.totalTax
 }
 
 function computeGroupedTax(

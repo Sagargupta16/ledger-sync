@@ -1530,12 +1530,27 @@ has salary inputs, with a separate received-income view. The withholding panel
 separates estimated cash payroll TDS, share withholding, and actual tax paid;
 unknown actual TDS is `null`, displayed as a blank value rather than zero.
 
+When all 12 months have recorded pay, the gross is the larger of the receipts
+estimate and that year's own salary row plus its vests (valued as in that estimate), because taxable perks such
+as a meal card never reach a bank account. Example: receipts that gross up to
+INR 24,80,000 against a salary row of INR 25,00,000 are taxed on INR 25,00,000.
+With fewer months the receipts estimate stands, and a row with no pay entered is ignored.
+
 The payroll override is accepted only when it covers the recorded receipts.
 Unmatched RSU receipts retain the complete-receipt fallback and an incomplete
 coverage warning, so missing vesting entries cannot silently lower taxable income.
 
 `taxHistory.ts` groups transactions into FYs and retains employment, other
-taxable, and non-taxable classifications. The yearly chart's legacy `paidTax`
+taxable, and non-taxable classifications. Interest and dividends count as other
+taxable income when Settings files them under Investment Returns, because
+they are taxed in the year received. PPF, EPF and Sukanya Samriddhi interest is left out: the account
+is mapped to PPF/EPF, or the account, category, subcategory or note names the
+scheme. A label shared with deposits ("Interest - FD/PPF") does not exempt a row
+by itself; its account decides. A row filed under Cashback or Other stays untaxed. Example: salary that
+grosses up to INR 20,00,000 with INR 10,000 of deposit interest and INR 3,000 of
+PPF interest is taxed on INR 20,10,000. Capital gains, the old regime's savings
+interest deduction and the tax on interest from EPF contributions above
+INR 2,50,000 a year are not modelled. The yearly chart's legacy `paidTax`
 key represents calculated liability on recorded income. It must be labeled
 accordingly; it is distinct from both inferred withholding and the remaining
 full-year projection. `taxPlanningUtils.ts` only re-exports the shared APIs.

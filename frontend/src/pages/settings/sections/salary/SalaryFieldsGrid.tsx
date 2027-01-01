@@ -18,6 +18,7 @@ interface SalaryFieldsGridProps {
   onPrev: () => void
   onNext: () => void
   onAddFY: () => void
+  onAddEarlierFY: () => void
   onUpdateField: (field: keyof SalaryComponents, value: string) => void
 }
 
@@ -27,7 +28,7 @@ const SALARY_FIELDS: Array<{
   hint: string
   nullable: boolean
 }> = [
-  { key: 'base_salary_annual', label: 'Base Salary', hint: 'Annual', nullable: false },
+  { key: 'base_salary_annual', label: 'Base Salary', hint: 'Annual, without employer PF', nullable: false },
   { key: 'hra_annual', label: 'HRA', hint: 'Annual, optional', nullable: true },
   { key: 'bonus_annual', label: 'Bonus', hint: 'Annual', nullable: false },
   { key: 'epf_monthly', label: 'Employee EPF Deduction', hint: 'Monthly; reduces cash, not taxable earnings', nullable: false },
@@ -46,6 +47,7 @@ export function SalaryFieldsGrid(props: Readonly<SalaryFieldsGridProps>) {
     onPrev,
     onNext,
     onAddFY,
+    onAddEarlierFY,
     onUpdateField,
   } = props
   const fyStartMonth = usePreferencesStore(selectFiscalYearStartMonth)
@@ -54,7 +56,7 @@ export function SalaryFieldsGrid(props: Readonly<SalaryFieldsGridProps>) {
     <div className="space-y-tile">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="text-sm font-semibold text-foreground">Salary Structure</h3>
-        <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Button
             id="previous-salary-financial-year"
             type="button"
@@ -89,6 +91,18 @@ export function SalaryFieldsGrid(props: Readonly<SalaryFieldsGridProps>) {
           >
             Add FY
           </Button>
+          {fyKeys.length > 0 && (
+            <Button
+              id="add-earlier-salary-financial-year"
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={onAddEarlierFY}
+              icon={<Plus className="w-3.5 h-3.5" />}
+            >
+              Add earlier FY
+            </Button>
+          )}
         </div>
       </div>
 

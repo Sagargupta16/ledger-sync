@@ -6,6 +6,20 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## 2.44.0 - 2027-01-01
+
+The income tax estimate counts interest and dividends, and past years can use the salary you were really paid. No migration or API change.
+
+### Added
+
+- **Salary rows for earlier years.** Settings > Income & Salary Structure has "Add earlier FY" beside "Add FY". It starts blank, so nothing is copied from a later year.
+
+### Changed
+
+- **Interest and dividends filed under Investment Returns are part of taxable income** on Income Tax. PPF, EPF and Sukanya Samriddhi interest stays exempt, and so does anything filed under Cashback or Other. Estimates go up for anyone with deposit or savings interest.
+- **A year with all 12 months recorded and its own salary row is taxed on that row** when it is higher than what the bank receipts imply, so taxable perks such as a meal card count. The tax branch of Cash Flow follows.
+- The Base Salary field says to leave out employer PF, which is not taxed as salary.
+
 ## 2.43.1 - 2027-01-01
 
 The GST estimate no longer charges 18% on money given away or on bills that carry no GST. No migration or API change.

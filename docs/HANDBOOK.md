@@ -754,6 +754,12 @@ basis; an optional net quantity reports shares actually received after
 sell-to-cover withholding. Upcoming vestings use the configured appreciation
 assumption.
 
+Taxable income is what you classified as taxable plus the interest and dividends
+filed under Investment Returns. PPF, EPF and Sukanya Samriddhi interest is exempt:
+map the account to PPF/EPF in Settings, or name the scheme in the account or note.
+For a past year, select **Add earlier FY** in Settings > Income & Salary Structure
+and enter that year's pay from Form 16, leaving out employer PF.
+
 The estimate identifies its recorded-income or salary-projection basis,
 deductions, and fiscal-year rules. The old-regime standard deduction is INR
 50,000; the new-regime standard deduction is INR 75,000 from FY 2024-25.

@@ -21,9 +21,10 @@ export default function AdvanceTaxNotes({ showsDefaultInterest, partialYear }: R
         </li>
       )}
       <li>
-        Only income classified as taxable is in the estimate: classify interest or dividends as taxable in{' '}
+        The estimate covers income classified as taxable in{' '}
         <Link to={settingsLink('Income Classification')} className="text-app-blue underline-offset-2 hover:underline">Settings</Link>
-        {' '}to include them. Capital gains are not modelled.
+        {' '}plus interest and dividends filed there under Investment Returns, except PPF, EPF and Sukanya
+        Samriddhi interest. Capital gains are not modelled.
       </li>
       {partialYear && (
         <li>This year is still running and the estimate uses income recorded so far, so the year&apos;s tax can be higher.</li>
