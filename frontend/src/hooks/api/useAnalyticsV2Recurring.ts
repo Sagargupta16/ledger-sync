@@ -24,6 +24,7 @@ export interface RecurringTransactionPatch {
   id: number
   pattern_name?: string
   frequency?: string
+  expected_day?: number
   expected_amount?: number
   is_confirmed?: boolean
   is_active?: boolean

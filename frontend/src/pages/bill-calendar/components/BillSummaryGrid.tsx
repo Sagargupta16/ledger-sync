@@ -11,11 +11,14 @@ type BillSummary = ReturnType<typeof useBillCalendar>['summary']
 interface BillSummaryGridProps {
   readonly summary: BillSummary
   readonly isLoading: boolean
+  /** "This Month", or the month the calendar is showing. */
+  readonly monthLabel: string
 }
 
 export default function BillSummaryGrid({
   summary,
   isLoading,
+  monthLabel,
 }: BillSummaryGridProps) {
   if (isLoading) {
     return <CardGridSkeleton count={3} cols="grid-cols-1 sm:grid-cols-3" />
@@ -36,7 +39,7 @@ export default function BillSummaryGrid({
     <div className="grid grid-cols-2 gap-tile sm:grid-cols-3">
       <SummaryCard
         icon={IndianRupee}
-        label="Total Due This Month"
+        label={`Total Due ${monthLabel}`}
         value={formatCurrency(summary.totalDue)}
         colorClass="text-app-red"
         bgClass="bg-app-red/20"
@@ -45,7 +48,7 @@ export default function BillSummaryGrid({
       />
       <SummaryCard
         icon={Hash}
-        label="Bills This Month"
+        label={`Bills ${monthLabel}`}
         value={String(summary.billCount)}
         colorClass="text-app-blue"
         bgClass="bg-app-blue/20"

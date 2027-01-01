@@ -189,14 +189,16 @@ export default function DataTable<T>({
                 </option>
               ))}
             </select>
-            <button
-              type="button"
-              onClick={() => setSortDir((dir) => (dir === 'asc' ? 'desc' : 'asc'))}
-              aria-label={`Change sort to ${sortDir === 'asc' ? 'descending' : 'ascending'}`}
-              className="min-h-11 rounded-md border border-border px-3 text-sm font-medium text-foreground"
-            >
-              {sortDir === 'asc' ? 'Asc' : 'Desc'}
-            </button>
+            {sortKey !== null && (
+              <button
+                type="button"
+                onClick={() => setSortDir((dir) => (dir === 'asc' ? 'desc' : 'asc'))}
+                aria-label={`Change sort to ${sortDir === 'asc' ? 'descending' : 'ascending'}`}
+                className="min-h-11 rounded-md border border-border px-3 text-sm font-medium text-foreground"
+              >
+                {sortDir === 'asc' ? 'Asc' : 'Desc'}
+              </button>
+            )}
           </div>
         )}
         <ul

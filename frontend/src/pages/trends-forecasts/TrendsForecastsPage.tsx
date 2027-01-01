@@ -61,7 +61,11 @@ export default function TrendsForecastsPage() {
         />
       )}
 
-      <TrendSummaryGrid metrics={trends.metrics} isLoading={trends.isLoading} />
+      <TrendSummaryGrid
+        metrics={trends.metrics}
+        isLoading={trends.isLoading}
+        hasData={trends.averageMonthCount > 0}
+      />
       {!trends.isLoading && trends.monthlyTrendWithAvg.length > 0 && (
         <PageNotice
           tone="info"

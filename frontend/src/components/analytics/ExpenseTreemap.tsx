@@ -52,10 +52,14 @@ export default function ExpenseTreemap({ dateRange, categoryFilter }: ExpenseTre
           colorMap={EXPENSE_CATEGORY_COLORS}
           categoryFilter={categoryFilter}
           emptyIcon={CreditCard}
-          emptyTitle="No expense data available"
-          emptyDescription="Upload your transaction data to see your expense breakdown."
-          emptyActionLabel="Upload Data"
-          emptyActionHref="/upload"
+          emptyTitle={categoryFilter ? `No ${categoryFilter} spending in this range` : 'No expense data available'}
+          emptyDescription={
+            categoryFilter
+              ? 'Pick a longer time range, or clear the category filter.'
+              : 'Upload your transaction data to see your expense breakdown.'
+          }
+          emptyActionLabel={categoryFilter ? undefined : 'Upload Data'}
+          emptyActionHref={categoryFilter ? undefined : '/upload'}
         />
       )}
     </div>

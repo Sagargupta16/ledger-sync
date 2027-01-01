@@ -160,6 +160,8 @@ function TransactionsView() {
     setFilters(viewFilters)
     setCurrentPage(1)
     setFiltersVersion((v) => v + 1)
+    // The remount drops the clicked row, so hand the keyboard back to the Views button.
+    requestAnimationFrame(() => document.getElementById('saved-views-button')?.focus({ preventScroll: true }))
   }
 
   const handlePageChange = (page: number) => {

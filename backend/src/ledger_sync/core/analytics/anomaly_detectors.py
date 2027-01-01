@@ -9,7 +9,7 @@ threshold mapping are documented in ``ledger_sync.core.analytics.anomalies``.
 from __future__ import annotations
 
 from bisect import bisect_left
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from math import log
 from statistics import median, quantiles
@@ -154,12 +154,13 @@ class AnomalyDetectorsMixin(AnalyticsEngineBase):
             if severity is None:
                 continue
             deviation_pct = ((total - med) / med) * 100
+            month_name = date.fromisoformat(f"{month.period}-01").strftime("%b %Y")
             anomalies.append(
                 {
                     "type": AnomalyType.HIGH_EXPENSE,
                     "severity": severity,
                     "description": (
-                        f"Unusually high expenses in {month.period}: "
+                        f"Unusually high expenses in {month_name}: "
                         f"{sym}{indian_amount(total)} vs trailing median {sym}{indian_amount(med)}"
                     ),
                     "period_key": month.period,

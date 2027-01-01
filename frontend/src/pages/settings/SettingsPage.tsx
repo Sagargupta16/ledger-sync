@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Save, RotateCcw } from 'lucide-react'
 import { useLocation } from 'react-router'
 import PageErrorState from '@/components/shared/PageErrorState'
@@ -21,10 +22,36 @@ import InvestmentMappingsSection from './sections/InvestmentMappingsSection'
 import AdvancedSection from './sections/AdvancedSection'
 import UploadTokensSection from './sections/UploadTokensSection'
 
+/** Gap left above a section that a link scrolled to (px). */
+const LINK_SCROLL_GAP = 16
+
+/** Scrolls by layout position: on arrival the cards are still sliding, so where they are drawn is not where they end. */
+function scrollToSection(id: string) {
+  const main = document.getElementById('main-content')
+  let element = document.getElementById(id)
+  if (!main || !element) return
+  let top = 0
+  while (element && element !== main) {
+    top += element.offsetTop
+    element = element.offsetParent as HTMLElement | null
+  }
+  main.scrollTo({ top: top - LINK_SCROLL_GAP })
+}
+
 export default function SettingsPage() {
   const { hash } = useLocation()
   const s = useSettingsState()
   const isPending = s.isSaving || s.isResetting || s.applyingRules
+  const isReady = s.localPrefs !== null
+
+  // A link such as /settings#rsu-grants lands on its section. Wait for the draft:
+  // half the sections render with it and would push the linked one down again.
+  useEffect(() => {
+    if (!isReady || !hash) return
+    // The layout scrolls a new page to its top in its own effect, which runs after this one.
+    const frame = requestAnimationFrame(() => scrollToSection(hash.slice(1)))
+    return () => cancelAnimationFrame(frame)
+  }, [isReady, hash])
   const splitTotal = s.localPrefs ? spendingSplitTotal(s.localPrefs) : 100
   const splitBlocked = !isSpendingSplitValid(splitTotal)
   const saveActionLabel = s.saveError ? 'Retry save' : 'Save changes'
@@ -87,7 +114,6 @@ export default function SettingsPage() {
   }
 
   let sectionIndex = 0
-  const openRsuGrants = hash === '#rsu-grants'
 
   let statusMessage = 'Save changes when you are ready to apply your preferences.'
   if (s.isSaving) {
@@ -184,8 +210,7 @@ export default function SettingsPage() {
           updateRsuGrants={s.updateRsuGrants}
           localGrowthAssumptions={s.localGrowthAssumptions}
           updateGrowthAssumptions={s.updateGrowthAssumptions}
-          defaultCollapsed={!openRsuGrants}
-          scrollToRsuGrants={openRsuGrants}
+          defaultCollapsed={hash !== '#rsu-grants'}
         />
 
         {/* Group: Categories & Classification -- collapsed until the user needs detailed setup */}

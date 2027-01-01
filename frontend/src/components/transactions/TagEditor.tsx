@@ -9,22 +9,33 @@ import { Button, Input } from '@/components/ui'
 const MAX_TAGS = 10
 const MAX_TAG_LENGTH = 50
 /** Room the popover needs under its trigger (px) before it opens upward. */
-const POPOVER_ROOM = 340
+const POPOVER_ROOM = 380
+/** Gap kept between the popover and its trigger, and from the edge of the screen (px). */
+const POPOVER_GAP = 4
 
 /** Viewport-fixed offsets, so the table's scroll container cannot clip the popover. */
 interface PopoverAnchor {
   right: number
+  maxHeight: number
   top?: number
   bottom?: number
 }
 
 function popoverAnchor(trigger: DOMRect): PopoverAnchor {
   const right = document.documentElement.clientWidth - trigger.right
-  const below = window.innerHeight - trigger.bottom
+  // On a phone the tab bar floats over the bottom of the page; #main-content
+  // reserves its height as scroll padding ("auto" where there is no bar).
+  const main = document.getElementById('main-content')
+  const dock = main ? Number.parseFloat(getComputedStyle(main).scrollPaddingBottom) || 0 : 0
+  const below = window.innerHeight - dock - trigger.bottom
   if (below < POPOVER_ROOM && trigger.top > below) {
-    return { right, bottom: window.innerHeight - trigger.top + 4 }
+    return {
+      right,
+      bottom: window.innerHeight - trigger.top + POPOVER_GAP,
+      maxHeight: trigger.top - POPOVER_GAP * 2,
+    }
   }
-  return { right, top: trigger.bottom + 4 }
+  return { right, top: trigger.bottom + POPOVER_GAP, maxHeight: below - POPOVER_GAP * 2 }
 }
 
 interface TagEditorProps {
@@ -39,7 +50,7 @@ interface TagEditorProps {
  */
 export default function TagEditor({ transactionId, tags, availableTags }: Readonly<TagEditorProps>) {
   const [open, setOpen] = useState(false)
-  const [anchor, setAnchor] = useState<PopoverAnchor>({ right: 0, top: 0 })
+  const [anchor, setAnchor] = useState<PopoverAnchor>({ right: 0, top: 0, maxHeight: 0 })
   const [draft, setDraft] = useState<string[]>(tags)
   const [newTag, setNewTag] = useState('')
   const ref = useRef<HTMLDivElement>(null)
@@ -117,10 +128,10 @@ export default function TagEditor({ transactionId, tags, availableTags }: Readon
       {open && (
         <div
           style={anchor}
-          className="fixed z-50 w-64 space-y-3 rounded-lg border border-border bg-surface-dropdown p-3 shadow-[var(--glass-shadow-strong)]"
+          className="fixed z-50 flex w-64 flex-col gap-3 rounded-lg border border-border bg-surface-dropdown p-3 shadow-[var(--glass-shadow-strong)]"
         >
           {options.length > 0 ? (
-            <ul className="space-y-0.5 max-h-48 overflow-y-auto">
+            <ul className="max-h-48 min-h-11 space-y-0.5 overflow-y-auto">
               {options.map((tag) => (
                 <li key={tag}>
                   <label className="flex items-center gap-2.5 px-2 py-2 min-h-[44px] rounded-lg hover:bg-[var(--overlay-3)] transition-colors cursor-pointer">

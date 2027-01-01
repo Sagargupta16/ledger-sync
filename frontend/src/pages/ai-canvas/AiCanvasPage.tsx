@@ -6,7 +6,7 @@ import { AnimatePresence } from 'motion/react'
 import { AuthModal } from '@/components/shared/AuthModal'
 import EmptyState from '@/components/shared/EmptyState'
 import { Button, PageContainer, PageHeader } from '@/components/ui'
-import { ROUTES } from '@/constants'
+import { settingsLink } from '@/constants/settingsSections'
 
 import CanvasChartCard from './components/CanvasChartCard'
 import CanvasChatPane from './components/CanvasChatPane'
@@ -62,7 +62,7 @@ export default function AiCanvasPage() {
           title="Add your AI key first"
           description="Your AI Assistant is set to your own key, and none is saved yet. Add one in Settings > AI Assistant, or switch to the app's shared model."
           actionLabel="Open Settings"
-          actionHref={ROUTES.SETTINGS}
+          actionHref={settingsLink('AI Assistant')}
           variant="card"
         />
       )}
@@ -73,7 +73,7 @@ export default function AiCanvasPage() {
           title="Choose a provider and model"
           description="Your AI Assistant is set to your own key, but no provider or model is chosen. Pick them in Settings > AI Assistant, or switch to the app's shared model."
           actionLabel="Open Settings"
-          actionHref={ROUTES.SETTINGS}
+          actionHref={settingsLink('AI Assistant')}
           variant="card"
         />
       )}

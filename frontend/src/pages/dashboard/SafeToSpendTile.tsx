@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 
 import ProgressBar from '@/components/shared/ProgressBar'
 import { ROUTES } from '@/constants'
+import { settingsLink } from '@/constants/settingsSections'
 import { colors } from '@/constants/colors'
 import { useLowBalanceThreshold, useSafeToSpend } from '@/hooks/api/useSafeToSpend'
 import { cn } from '@/lib/cn'
@@ -95,7 +96,7 @@ export default function SafeToSpendTile({ index, className }: Readonly<{ index: 
       {unclassified && (
         <div className="space-y-1 text-xs leading-5 text-muted-foreground">
           <p>No cash, bank or wallet account was found.</p>
-          <Link to={ROUTES.SETTINGS} className="inline-flex min-h-11 items-center font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
+          <Link to={settingsLink('Account Classifications')} className="inline-flex min-h-11 items-center font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
             Classify accounts
           </Link>
         </div>

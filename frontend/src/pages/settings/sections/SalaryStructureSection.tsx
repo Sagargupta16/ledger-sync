@@ -2,7 +2,7 @@
  * Salary Structure section -- FY salary grid, RSU grants, and growth assumptions.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 import { Banknote } from 'lucide-react'
 
@@ -31,8 +31,6 @@ interface SalaryStructureSectionProps {
   localGrowthAssumptions: GrowthAssumptions
   updateGrowthAssumptions: (assumptions: GrowthAssumptions) => void
   defaultCollapsed?: boolean
-  /** Set by a link to /settings#rsu-grants. */
-  scrollToRsuGrants?: boolean
 }
 
 export default function SalaryStructureSection({
@@ -44,7 +42,6 @@ export default function SalaryStructureSection({
   localGrowthAssumptions,
   updateGrowthAssumptions,
   defaultCollapsed = true,
-  scrollToRsuGrants = false,
 }: Readonly<SalaryStructureSectionProps>) {
   // The user's own FY boundary, not a hardcoded April: a non-April user was
   // shown (and saved) salary under a different FY key than the tax engine reads.
@@ -147,14 +144,6 @@ export default function SalaryStructureSection({
 
   const fyIdx = fyKeys.indexOf(selectedFY)
 
-  const rsuRef = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!scrollToRsuGrants) return
-    // The layout scrolls a new page to its top in its own effect, which runs after this one.
-    const frame = requestAnimationFrame(() => rsuRef.current?.scrollIntoView({ block: 'start' }))
-    return () => cancelAnimationFrame(frame)
-  }, [scrollToRsuGrants])
-
   return (
     <Section
       index={index}
@@ -177,7 +166,7 @@ export default function SalaryStructureSection({
 
       <div className="border-t border-border" />
 
-      <div ref={rsuRef} id="rsu-grants" className="scroll-mt-4">
+      <div id="rsu-grants" className="scroll-mt-4">
         <RsuGrants
           grants={localRsuGrants}
           fetchingPriceFor={fetchingPriceFor}

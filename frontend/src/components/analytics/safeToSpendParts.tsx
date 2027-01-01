@@ -10,7 +10,7 @@ import { Link } from 'react-router'
 
 import ProgressBar from '@/components/shared/ProgressBar'
 import { Money } from '@/components/ui'
-import { ROUTES } from '@/constants'
+import { settingsLink, type SettingsSectionTitle } from '@/constants/settingsSections'
 import { colors } from '@/constants/colors'
 import { addDaysToKey } from '@/lib/dateUtils'
 import { formatCurrencyCompact, formatDate, getOrdinalSuffix } from '@/lib/formatters'
@@ -102,12 +102,12 @@ export function LowBalanceNotice({ warning, threshold }: Readonly<{ warning: Low
   )
 }
 
-function Note({ children, settings = false }: Readonly<{ children: ReactNode; settings?: boolean }>) {
+function Note({ children, settings }: Readonly<{ children: ReactNode; settings?: SettingsSectionTitle }>) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-3 text-xs leading-5 text-muted-foreground">
       <span className="min-w-0 py-1">{children}</span>
       {settings && (
-        <Link to={ROUTES.SETTINGS} className={LINK_CLASS}>
+        <Link to={settingsLink(settings)} className={LINK_CLASS}>
           Settings <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </Link>
       )}
@@ -122,10 +122,10 @@ export function CardNotes({ data }: Readonly<{ data: SafeToSpend }>) {
   const stale = data.balance_as_of !== null && data.balance_as_of < addDaysToKey(data.as_of, -1)
   const notes: ReactNode[] = []
   if (cycle.payday === null) {
-    notes.push(<Note key="payday" settings>Payday is not set, so this counts to the month end.</Note>)
+    notes.push(<Note key="payday" settings="Financial Settings">Payday is not set, so this counts to the month end.</Note>)
   } else if (defaultPayday && cycle.detected_payday !== null && cycle.detected_payday !== 1) {
     notes.push(
-      <Note key="payday" settings>
+      <Note key="payday" settings="Financial Settings">
         Your main income usually arrives on the {ordinal(cycle.detected_payday)}. Set it as payday to count to that day.
       </Note>,
     )
@@ -138,7 +138,7 @@ export function CardNotes({ data }: Readonly<{ data: SafeToSpend }>) {
   }
   if (liquid.unclassified_accounts > 0) {
     notes.push(
-      <Note key="classify" settings>
+      <Note key="classify" settings="Account Classifications">
         {plural(liquid.unclassified_accounts, 'account')} with a balance {liquid.unclassified_accounts === 1 ? 'is' : 'are'} not classified and left out.
       </Note>,
     )

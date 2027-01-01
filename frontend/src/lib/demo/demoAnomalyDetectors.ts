@@ -7,6 +7,7 @@
  * rules and thresholds as the backend, over rows held in memory.
  */
 
+import { formatMonthKey } from '@/lib/dateUtils'
 import { medianOf } from '@/lib/distribution'
 import type { AnomalyTypeValue } from '@/services/api/analyticsV2Anomalies'
 import type { Transaction } from '@/types'
@@ -110,7 +111,7 @@ export function highExpenseMonths(expenses: readonly Transaction[]): DemoFinding
     const med = medianOf(window)
     const severity = window.length >= MIN_HISTORY && med > 0 ? grade(sum, window) : null
     if (!severity) return []
-    const description = `Unusually high expenses in ${period}: ${money(sum)} vs trailing median ${money(med)}`
+    const description = `Unusually high expenses in ${formatMonthKey(period, { month: 'short', year: 'numeric' })}: ${money(sum)} vs trailing median ${money(med)}`
     return [
       {
         type: 'high_expense',

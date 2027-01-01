@@ -28,10 +28,13 @@ class RecurringTransactionUpdate(BaseModel):
     survives refresh. ``reset_amount`` clears it and the detected amount
     applies again. A request sends one or the other. Refresh deletes
     unconfirmed rows, so an amount cannot come with ``is_confirmed=false``.
+    ``expected_day`` is for a row added by hand: refresh re-derives it on a
+    detected one.
     """
 
     pattern_name: ColumnText | None = None
     frequency: str | None = None
+    expected_day: int | None = Field(default=None, ge=1, le=31)
     expected_amount: PositiveAmount | None = None
     reset_amount: bool = False
     is_confirmed: bool | None = None

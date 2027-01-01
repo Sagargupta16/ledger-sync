@@ -46,11 +46,12 @@ export function useTypeFilterParam(): readonly [string, (value: string) => void]
   return [searchParams.get(TYPE_PARAM) ?? '', setTypeFilter]
 }
 
-function scopeSummary(rows: readonly Anomaly[]): Pick<AnomalySummaryCounts, 'byType' | 'fees'> {
+/** The type tally follows the severity filter, so a chip never counts rows the list would hide. */
+function scopeSummary(rows: readonly Anomaly[], severity: string): Pick<AnomalySummaryCounts, 'byType' | 'fees'> {
   const perType = new Map<string, number>()
   const fees = { count: 0, total: 0 }
   for (const row of rows) {
-    perType.set(row.anomaly_type, (perType.get(row.anomaly_type) ?? 0) + 1)
+    if (!severity || row.severity === severity) perType.set(row.anomaly_type, (perType.get(row.anomaly_type) ?? 0) + 1)
     if (row.anomaly_type === 'fee_charge' && !row.is_dismissed) {
       fees.count += 1
       fees.total += row.actual_value ?? 0
@@ -93,9 +94,9 @@ export function useAnomalyReview() {
       high: counts?.summary.high ?? 0,
       medium: counts?.summary.medium ?? 0,
       total: counts?.count ?? 0,
-      ...scopeSummary(scopeQuery.data ?? []),
+      ...scopeSummary(scopeQuery.data ?? [], severityFilter),
     }
-  }, [summaryQuery.data, scopeQuery.data])
+  }, [summaryQuery.data, scopeQuery.data, severityFilter])
 
   const sortedAnomalies = useMemo(
     () => [...(anomaliesQuery.data ?? [])].sort(byPriority),

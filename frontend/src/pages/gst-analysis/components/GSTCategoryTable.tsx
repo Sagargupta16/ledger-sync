@@ -99,14 +99,14 @@ const PHONE_COLUMNS: readonly DataTableColumn<GSTCategoryBreakdown>[] = [
     cell: (category) => (
       <>
         <span className="block truncate font-medium text-foreground">{category.category}</span>
-        <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+        <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
           <RateBadge rate={category.gstRate} />
           <span className="shrink-0 whitespace-nowrap">
-            {category.transactionCount.toLocaleString(getActiveLocale())} txns
+            {category.transactionCount.toLocaleString(getActiveLocale())} {category.transactionCount === 1 ? 'txn' : 'txns'}
             {category.parentCategory !== category.category && ','}
           </span>
           {category.parentCategory !== category.category && (
-            <span className="truncate">{category.parentCategory}</span>
+            <span className="min-w-0 break-words">{category.parentCategory}</span>
           )}
         </span>
       </>

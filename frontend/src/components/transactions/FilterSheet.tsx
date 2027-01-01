@@ -18,17 +18,28 @@ export default function FilterSheet({ children, resultCount, onClose }: Readonly
 
   useEffect(() => {
     const dialog = ref.current
+    const opener = document.activeElement
     dialog?.showModal()
-    return () => dialog?.close()
+    return () => {
+      dialog?.close()
+      // The sheet is already out of the page here, so the browser cannot hand focus back itself.
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true })
+    }
   }, [])
 
   return (
+    // Keyboard users close it with Escape (onCancel) or the button at the foot.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events
     <dialog
       ref={ref}
       id="advanced-filters"
       aria-label="Advanced filters"
       // Escape closes the dialog itself; this keeps the Filters button in step.
       onCancel={onClose}
+      // The sheet fills the dialog, so a tap that lands on the dialog itself is on the backdrop.
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
       className="fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none bg-transparent p-0 backdrop:bg-[var(--modal-backdrop)]"
     >
       <motion.div

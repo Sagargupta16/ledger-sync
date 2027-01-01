@@ -63,7 +63,7 @@ export default function NetWorthPage() {
       <PageHeader
         title="Net Worth"
         subtitle="Assets and liabilities from your transactions."
-        note="Book value, not live market prices"
+        note="Book value, not live market prices. Cards are as of today; the time range changes the trend."
       />
 
       <StickyToolbar inline label="Time range">

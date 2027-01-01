@@ -121,7 +121,7 @@ export default function MerchantKpiGrid({
         isLoading={isLoading}
         subtitle={
           merchantCount > 0
-            ? `payees reach ${formatPercent(vitalFewShare)} of spend (target ${threshold}%)`
+            ? `${merchantCount === 1 ? 'payee reaches' : 'payees reach'} ${formatPercent(vitalFewShare)} of spend (target ${threshold}%)`
             : undefined
         }
         titleInfo={`How few payees it takes to cover ${threshold}% of tracked spend. Fewer means more concentrated.`}

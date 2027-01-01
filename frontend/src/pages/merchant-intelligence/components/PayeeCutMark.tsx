@@ -42,8 +42,8 @@ export default function PayeeCutMark({ count, total, share, threshold, color }: 
         animate={{ opacity: entered ? 1 : 0 }}
         transition={chartTransition('update', animate, LABEL_DELAY)}
       >
-        {count} of {total} payees
-        <tspan x={textX} dy="1.4em" className="fill-muted-foreground font-normal">reach {formatPercent(share)}</tspan>
+        {count} of {total} {total === 1 ? 'payee' : 'payees'}
+        <tspan x={textX} dy="1.4em" className="fill-muted-foreground font-normal">{count === 1 ? 'reaches' : 'reach'} {formatPercent(share)}</tspan>
       </motion.text>
     </g>
   )

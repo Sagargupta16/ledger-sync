@@ -217,5 +217,6 @@ export function isStillRecurring(row: MerchantRow, today = getTodayKey()): boole
 export function payeeSummary(payeeCount: number, vitalFewCount: number, threshold: number): string {
   if (payeeCount === 0) return `Which payees make up ${threshold}% of your spend`
   const few = vitalFewCount === 1 ? '1 payee makes' : `${vitalFewCount} payees make`
-  return `${few} up ${threshold}% of your spend; the rest are the long tail`
+  const tail = vitalFewCount < payeeCount ? '; the rest are the long tail' : ''
+  return `${few} up ${threshold}% of your spend${tail}`
 }

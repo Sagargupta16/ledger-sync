@@ -13,7 +13,7 @@ import { motion } from 'motion/react'
 import EmptyState from '@/components/shared/EmptyState'
 import ErrorState from '@/components/shared/ErrorState'
 import { ChartSkeleton, PanelSkeleton } from '@/components/shared/LoadingSkeleton'
-import { ROUTES } from '@/constants'
+import { settingsLink } from '@/constants/settingsSections'
 import { DURATION, EASING } from '@/constants/animations'
 import { useLowBalanceThreshold, useSafeToSpend } from '@/hooks/api/useSafeToSpend'
 import { useAnimatedValue } from '@/hooks/useAnimatedValue'
@@ -75,7 +75,7 @@ export default function SafeToSpendCard() {
         title="Safe to spend needs your accounts classified"
         description="No cash, bank or wallet balance was found. Classify your accounts in Settings and this card works out what you can spend until payday."
         actionLabel="Classify accounts"
-        actionHref={ROUTES.SETTINGS}
+        actionHref={settingsLink('Account Classifications')}
         variant="card"
       />
     )

@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 
-import { ROUTES } from '@/constants'
+import { settingsLink } from '@/constants/settingsSections'
 
 interface Props {
   /** Default interest is shown, so say what stops its clock. */
@@ -22,7 +22,7 @@ export default function AdvanceTaxNotes({ showsDefaultInterest, partialYear }: R
       )}
       <li>
         Only income classified as taxable is in the estimate: classify interest or dividends as taxable in{' '}
-        <Link to={ROUTES.SETTINGS} className="text-app-blue underline-offset-2 hover:underline">Settings</Link>
+        <Link to={settingsLink('Income Classification')} className="text-app-blue underline-offset-2 hover:underline">Settings</Link>
         {' '}to include them. Capital gains are not modelled.
       </li>
       {partialYear && (

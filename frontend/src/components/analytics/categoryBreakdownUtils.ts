@@ -137,13 +137,9 @@ export function buildCategories(
     used.add(cat.color)
   })
 
-  // When a category filter is active, narrow the visible set to that
-  // single category. Falls back to full list if the filter doesn't
-  // match any category (e.g. stale URL after category renamed).
-  const filtered = categoryFilter
-    ? cats.filter((c) => c.name === categoryFilter)
-    : cats
-  const visible = filtered.length > 0 ? filtered : cats
+  // A category filter shows that category alone. With nothing spent in it the
+  // list is empty, never every other category under the filtered one's name.
+  const visible = categoryFilter ? cats.filter((c) => c.name === categoryFilter) : cats
 
   return { categories: visible, grandTotal: total }
 }

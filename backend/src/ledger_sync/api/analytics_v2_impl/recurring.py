@@ -210,6 +210,8 @@ def update_recurring_transaction(
         if freq not in _VALID_FREQUENCIES:
             raise HTTPException(status_code=422, detail=f"Invalid frequency: {body.frequency}")
         record.frequency = RecurrenceFrequency(freq)
+    if body.expected_day is not None:
+        record.expected_day = body.expected_day
     if body.expected_amount is not None:
         set_user_amount(record, _normalizer.normalize_amount(body.expected_amount))
     elif body.reset_amount:

@@ -1174,6 +1174,107 @@ option {
   color: var(--color-foreground);
 }
 
+/* The open list, drawn like the app's own menus where the browser allows it
+   (Chromium). Elsewhere it stays the system list, which on an iPhone is the wheel. */
+@supports (appearance: base-select) {
+  select:not([multiple]),
+  select:not([multiple])::picker(select) {
+    appearance: base-select;
+  }
+
+  select:not([multiple]) {
+    align-items: center;
+  }
+
+  select:not([multiple])::picker-icon {
+    display: none;
+  }
+
+  select:not([multiple])::picker(select) {
+    min-inline-size: max(anchor-size(self-inline), 11rem);
+    max-inline-size: calc(100vw - 2rem);
+    max-block-size: min(22rem, 60dvh);
+    margin-block: 0.5rem;
+    padding: 0.375rem;
+    position-try-order: normal;
+    overflow-y: auto;
+    border: 1px solid var(--hairline-2);
+    border-radius: 1.25rem;
+    background: var(--color-surface-dropdown);
+    color: var(--color-foreground);
+    box-shadow: var(--glass-shadow-strong);
+    font-size: 0.875rem;
+    scrollbar-width: thin;
+    opacity: 0;
+    translate: 0 -0.25rem;
+    transition: opacity var(--duration-fast), translate var(--duration-fast), display var(--duration-fast) allow-discrete, overlay var(--duration-fast) allow-discrete;
+  }
+
+  select:open::picker(select) {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    select:open::picker(select) {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
+
+  select:not([multiple]) option {
+    min-block-size: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.875rem;
+    background: transparent;
+    font-weight: 500;
+  }
+
+  select:not([multiple]) option::checkmark {
+    display: none;
+  }
+
+  select:not([multiple]) option:is(:hover, :focus-visible):not(:disabled, :checked) {
+    outline: none;
+    background: var(--overlay-3);
+  }
+
+  select:not([multiple]) option:checked {
+    background: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  select:not([multiple]) option:checked:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+
+  select:not([multiple]) optgroup {
+    padding-block-start: 0.375rem;
+    text-indent: 0.25rem;
+    color: var(--color-text-tertiary);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  select:not([multiple]) optgroup option {
+    text-indent: 0;
+    color: var(--color-foreground);
+    font-size: 0.875rem;
+  }
+
+  select:not([multiple]) optgroup option:first-of-type {
+    margin-block-start: 0.25rem;
+  }
+
+  @media (min-width: 1024px) and (pointer: fine) {
+    select:not([multiple]) option {
+      min-block-size: 2.25rem;
+      padding-block: 0.375rem;
+    }
+  }
+}
+
 /* ===== MOBILE: prevent iOS Safari auto-zoom on input focus =====
    iOS zooms the viewport when focusing any input with font-size < 16px.
    We apply 16px below the `sm` breakpoint (640px) to every interactive

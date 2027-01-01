@@ -93,6 +93,18 @@ export default function CategoryTreemap({ dateRange, categoryFilter }: CategoryT
     )
   }
 
+  // Showing every category under one category's filter would read as its spending.
+  if (categoryFilter && !nodes.some((node) => node.id === categoryFilter)) {
+    return (
+      <EmptyState
+        icon={CreditCard}
+        title={`No ${categoryFilter} spending in this range`}
+        description="Pick a longer time range, or clear the category filter."
+        variant="chart"
+      />
+    )
+  }
+
   return (
     <div className="min-w-0">
       <Treemap nodes={nodes} formatValue={formatCurrency} rootLabel="All expenses" zoomTo={categoryFilter ?? null} ariaLabel={ARIA_LABEL} />

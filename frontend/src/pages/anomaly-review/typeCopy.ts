@@ -9,6 +9,7 @@
  */
 
 import { ROUTES } from '@/constants'
+import { settingsLink } from '@/constants/settingsSections'
 import type { Anomaly, AnomalyTypeValue } from '@/services/api/analyticsV2Anomalies'
 
 export interface ReviewCopy {
@@ -62,7 +63,7 @@ const COPY: Record<AnomalyTypeValue, ReviewCopy> = {
     review: 'Review',
     dismiss: 'Dismiss',
     recordChoice: false,
-    link: { to: ROUTES.SETTINGS, label: 'Closed accounts' },
+    link: { to: settingsLink('Anomalies and Accounts'), label: 'Closed accounts' },
   },
   large_transfer: {
     explanation: 'Far larger than what this account usually sends, over the last 12 months.',

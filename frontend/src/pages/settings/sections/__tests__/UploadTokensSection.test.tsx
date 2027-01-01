@@ -8,6 +8,7 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { CreatedUploadToken, TokenScope, UploadToken } from '@/services/api/uploadTokens'
@@ -49,7 +50,9 @@ function renderSection() {
   })
   render(
     <QueryClientProvider client={client}>
-      <UploadTokensSection index={0} />
+      <MemoryRouter>
+        <UploadTokensSection index={0} />
+      </MemoryRouter>
     </QueryClientProvider>,
   )
   // Sections render collapsed; open this one so its body is in the tree.

@@ -16,7 +16,8 @@ interface ReturnsAnalysisSectionProps {
   overrideGainsPercent: number
   overrideGains: number
   totalHistoricalInvested: number
-  xirrPercent: number
+  /** Null when the entered value has no annual rate that explains it. */
+  xirrPercent: number | null
   investmentDurationYears: number
   effectiveCurrentValue: number
   currentValueLabel: string
@@ -112,7 +113,7 @@ export function ReturnsAnalysisSection(props: Readonly<ReturnsAnalysisSectionPro
           </div>
         )}
 
-        {hasCurrentValueOverride ? (
+        {hasCurrentValueOverride && xirrPercent !== null ? (
           <div className="flex flex-col justify-center">
             <p className="text-sm text-muted-foreground">
               {isAnnualised ? 'Annualized Return (XIRR)' : 'Absolute Return (under 1 year)'}
@@ -135,7 +136,7 @@ export function ReturnsAnalysisSection(props: Readonly<ReturnsAnalysisSectionPro
             <p className="text-sm text-muted-foreground">Annualized Return (XIRR)</p>
             <p className="text-2xl font-bold text-text-quaternary">Not available</p>
             <p className="text-xs text-muted-foreground mt-1">
-              Needs a current value, not just contributions
+              {hasCurrentValueOverride ? 'No yearly rate fits this value' : 'Needs a current value, not just contributions'}
             </p>
           </div>
         )}

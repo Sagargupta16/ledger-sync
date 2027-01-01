@@ -9,6 +9,7 @@ import BillCalendarGrid from './components/BillCalendarGrid'
 import BillMonthNavigator from './components/BillMonthNavigator'
 import BillSummaryGrid from './components/BillSummaryGrid'
 import SelectedDayPanel from './components/SelectedDayPanel'
+import { formatMonthYear } from './billUtils'
 import { useBillCalendar } from './useBillCalendar'
 
 const PAGE_TITLE = 'Bill Calendar'
@@ -44,7 +45,11 @@ export default function BillCalendarPage() {
           />
         </StickyToolbar>
         {calendar.refreshFailed && <RefreshFailedNotice onRetry={calendar.retry} />}
-        <BillSummaryGrid summary={calendar.summary} isLoading={calendar.isLoading} />
+        <BillSummaryGrid
+          summary={calendar.summary}
+          isLoading={calendar.isLoading}
+          monthLabel={calendar.isCurrentViewToday ? 'This Month' : `in ${formatMonthYear(calendar.viewYear, calendar.viewMonth)}`}
+        />
         {calendar.unscheduledBills.length > 0 && (
           <p className="text-sm text-muted-foreground">
             Awaiting a due date: {calendar.unscheduledBills.map((bill) => bill.name).join(', ')}.{' '}

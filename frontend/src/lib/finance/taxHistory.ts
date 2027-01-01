@@ -341,7 +341,9 @@ export function computePrevFYDisplay(
     prevFYLabel, prevFYData ?? createEmptyFYData(), regimeOverride, preferredRegime, salaryIsNetOfTds,
   )
 
-  if (prevIsComplete && prevFYData) {
+  if (prevIsComplete) {
+    // A finished year with no records has nothing to compare with; a projected salary would invent one.
+    if (!prevFYData) return null
     return {
       net: recordedTax.netAfterCashDeductions,
       gross: recordedTax.grossTaxableIncome,

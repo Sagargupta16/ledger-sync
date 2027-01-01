@@ -4,7 +4,7 @@ import { CircleCheck, ShieldAlert, TriangleAlert } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 import ProgressBar from '@/components/shared/ProgressBar'
-import { ROUTES } from '@/constants'
+import { settingsLink } from '@/constants/settingsSections'
 import { colors } from '@/constants/colors'
 import { formatPercent, getActiveLocale } from '@/lib/formatters'
 
@@ -152,7 +152,7 @@ export default function QualityIssueList({
             : `${problemCount} of ${issues.length} checks need attention`}
         </span>
         <Link
-          to={ROUTES.SETTINGS}
+          to={settingsLink('Categorization Rules')}
           className="ml-auto inline-flex min-h-11 items-center rounded-lg border border-[var(--hairline-2)] px-3 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-[var(--overlay-2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-8"
         >
           Categorization rules

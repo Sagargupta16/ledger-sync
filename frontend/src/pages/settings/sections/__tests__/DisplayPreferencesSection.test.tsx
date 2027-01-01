@@ -20,6 +20,7 @@ import type { ReactNode } from 'react'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { ExchangeRatesResponse } from '@/services/api/preferences'
@@ -64,11 +65,13 @@ const updateLocalPref = vi.fn()
 
 function renderSection(displayCurrency = 'INR') {
   return render(
-    <DisplayPreferencesSection
-      index={0}
-      localPrefs={prefs(displayCurrency)}
-      updateLocalPref={updateLocalPref}
-    />,
+    <MemoryRouter>
+      <DisplayPreferencesSection
+        index={0}
+        localPrefs={prefs(displayCurrency)}
+        updateLocalPref={updateLocalPref}
+      />
+    </MemoryRouter>,
     { wrapper },
   )
 }
