@@ -748,7 +748,8 @@ It includes:
 - Multi-year projections.
 - Optional projected TDS schedule for the current FY.
 
-Vested RSUs use their stored vest-date stock price converted at the exchange
+Vested RSUs use the tax value recorded for the vest in Settings (the employer's
+figure or an SBI rate), else their stored vest-date stock price converted at the exchange
 rate published for the vest date when available. Gross quantity remains the tax
 basis; an optional net quantity reports shares actually received after
 sell-to-cover withholding. Upcoming vestings use the configured appreciation
@@ -831,7 +832,7 @@ Settings has 13 sections in four workflow groups.
 
 Financial Settings starts expanded; Income and Salary Structure starts collapsed.
 
-Under each RSU grant, every saved vest that has happened shows **Tax value per vest (INR)**: the conversion that governs and the rupee difference from the ECB value. The employer's perquisite figure (Form 16 / 12BA or the payslip) governs when entered. Otherwise enter SBI's TT buying rate for the last day of the month before the vest month (r.115 of the Income-tax Rules 1962 for vests up to 31 March 2026, r.206/207 of the Income-tax Rules 2026 after) and the vest-date price per share (**Fetch close** reads the close). Without either, the vest is valued at the ECB rate, labelled an approximation. Edits save at once, separately from Save settings, and a new vest needs Save settings first. The panel links SBI's current rate card and an archive of past cards. If your display currency is not INR the ECB approximation is not shown, so enter the employer's figure or an SBI rate. These conversions feed the Foreign Assets page; the Income Tax estimate is unchanged and still values vests from the stored vest price. A computation aid, not tax advice.
+Under each RSU grant, every saved vest that has happened shows **Tax value per vest (INR)**: the conversion that governs and the rupee difference from the ECB value. The employer's perquisite figure (Form 16 / 12BA or the payslip) governs when entered. Otherwise enter SBI's TT buying rate for the last day of the month before the vest month (r.115 of the Income-tax Rules 1962 for vests up to 31 March 2026, r.206/207 of the Income-tax Rules 2026 after) and the vest-date price per share (**Fetch close** reads the close). Without either, the vest is valued at the ECB rate, labelled an approximation. Edits save at once, separately from Save settings, and a new vest needs Save settings first. The panel links SBI's current rate card and an archive of past cards. If your display currency is not INR the ECB approximation is not shown, so enter the employer's figure or an SBI rate. The employer's figure or the SBI rate also sets the vest's value in Income Tax and in the tax branch of Cash Flow; a vest with neither uses the stored vest price there. A computation aid, not tax advice.
 
 ### Categories and Classification
 

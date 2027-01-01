@@ -113,12 +113,14 @@ function valueVesting(
   const today = options.today ?? todayKey()
   const vested = isVested(vesting, today)
   const yearsFromBase = vested ? 0 : Math.max(0, fyStartYear - (options.baseStartYear ?? fyStartYear))
-  const price = vestingPrice(grant, vesting, today)
+  const marketPrice = vestingPrice(grant, vesting, today)
     * Math.pow(1 + (options.stockAppreciationPct ?? 0) / 100, yearsFromBase)
+  const hasTaxValue = vested && Number(vesting.tax_value) > 0 && Number(vesting.quantity) > 0
+  const price = hasTaxValue ? Number(vesting.tax_value) / Number(vesting.quantity) : marketPrice
   const grossValue = grossVestingValue(vesting, price)
   const netValue = netVestingValue(vesting, price)
   const isNetQuantityEstimated = vesting.net_quantity == null
-  const isPriceEstimated = !hasLockedVestingPrice(vesting, today)
+  const isPriceEstimated = !hasTaxValue && !hasLockedVestingPrice(vesting, today)
   return {
     grantId: grant.id,
     stockName: grant.stock_name,
@@ -133,6 +135,8 @@ function valueVesting(
     grossValue,
     netValue,
     withholdingValue: Math.max(0, grossValue - netValue),
+    ...(hasTaxValue && hasLockedVestingPrice(vesting, today)
+      && { marketNetValue: netVestingValue(vesting, marketPrice) }),
     isNetQuantityEstimated,
     isPriceEstimated,
     isWithholdingEstimated: isNetQuantityEstimated || isPriceEstimated,

@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useTransactions } from '@/hooks/api/useTransactions'
 import { usePreferences } from '@/hooks/api/usePreferences'
+import { useTaxedRsuGrants } from '@/hooks/useTaxedRsuGrants'
 import { pageStatus, retryFailed } from '@/lib/queryStatus'
 import {
   FY_START_MONTH,
@@ -18,7 +19,6 @@ import type { ProjectedFYBreakdown } from '@/types/salary'
 import {
   usePreferencesStore,
   selectSalaryStructure,
-  selectRsuGrants,
   selectGrowthAssumptions,
 } from '@/store/preferencesStore'
 import {
@@ -37,7 +37,7 @@ export function useTaxPlanning() {
   const [showProjection, setShowProjection] = useState(true)
 
   const salaryStructure = usePreferencesStore(selectSalaryStructure)
-  const rsuGrants = usePreferencesStore(selectRsuGrants)
+  const { rsuGrants, vestFxQuery } = useTaxedRsuGrants()
   const growthAssumptions = usePreferencesStore(selectGrowthAssumptions)
   const hasSalaryData = Object.keys(salaryStructure).length > 0
 
@@ -262,7 +262,7 @@ export function useTaxPlanning() {
     if (canGoForward) setSelectedFY(fyList[currentIndex - 1])
   }
 
-  const reads = [transactionsQuery, preferencesQuery]
+  const reads = [transactionsQuery, preferencesQuery, vestFxQuery]
   const status = pageStatus(reads)
   const retry = () => void retryFailed(reads)
 

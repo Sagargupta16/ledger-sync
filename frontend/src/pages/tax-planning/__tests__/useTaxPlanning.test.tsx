@@ -16,6 +16,9 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/hooks/api/useTransactions', () => ({ useTransactions: mocks.transactions }))
 vi.mock('@/hooks/api/usePreferences', () => ({ usePreferences: mocks.preferences }))
+vi.mock('@/hooks/api/useRsuTax', () => ({
+  useVestFx: () => ({ data: [], isLoading: false, isError: false, refetch: vi.fn() }),
+}))
 vi.mock('@/lib/dateUtils', async (importOriginal) => ({
   ...await importOriginal<typeof import('@/lib/dateUtils')>(),
   getTodayKey: () => '2026-09-10',

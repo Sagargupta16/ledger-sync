@@ -28,6 +28,11 @@ export interface RsuVesting {
    * plus 4% cess on the tax, without persisting an inferred received quantity.
    */
   net_quantity?: number | null
+  /**
+   * Rupee tax value of the whole gross vest (Form 16 figure or SBI rate), added
+   * by `withVestTaxValues` for tax calculations. Never saved with the grant.
+   */
+  tax_value?: number
 }
 
 /** An RSU grant with its vesting schedule. */
@@ -67,6 +72,11 @@ export interface ValuedRsuVesting {
   grossValue: number
   netValue: number
   withholdingValue: number
+  /**
+   * Set when a recorded tax value prices a vest that also has a saved price: the
+   * received shares at that saved price, which a ledger receipt may use.
+   */
+  marketNetValue?: number
   isNetQuantityEstimated: boolean
   isPriceEstimated: boolean
   isWithholdingEstimated: boolean
