@@ -2,6 +2,7 @@
 
 import gzip
 import io
+import struct
 import zipfile
 from decimal import Decimal
 
@@ -21,6 +22,36 @@ def _zip(data: bytes, name: str = "20260501_090000.mmbak") -> bytes:
 
 def _by_uid(rows: list[dict[str, object]]) -> dict[object, dict[str, object]]:
     return {row["_source_uid"]: row for row in rows}
+
+
+def _rewrite_schema(backup: BackupBuilder, statement: str, *values: str) -> None:
+    """Edit sqlite_master directly, which no CREATE statement could do."""
+    backup.db.commit()
+    backup.db.execute("PRAGMA writable_schema = ON")
+    backup.db.execute(statement, values)
+    backup.db.commit()
+
+
+def _reuse_pages(backup: BackupBuilder, table: str) -> bytes:
+    """Put three levels over a table's page, each with 100 pointers to the same next page."""
+    (root,) = backup.db.execute(
+        "SELECT rootpage FROM sqlite_master WHERE name = ?", (table,)
+    ).fetchone()
+    raw = bytearray(backup.backup())
+    (size,) = struct.unpack_from(">H", raw, 16)
+    at, pages = (root - 1) * size, len(raw) // size
+    leaf = raw[at : at + size]
+    levels = []
+    for child in range(pages + 1, pages + 4):
+        cells = b"".join(struct.pack(">IB", child, key) for key in range(1, 101))
+        start = size - len(cells)
+        header = struct.pack(">BHHHBI", 5, 0, 100, start, 0, child)
+        offsets = struct.pack(">100H", *range(start, size, 5))
+        levels.append((header + offsets).ljust(start, b"\x00") + cells)
+    raw[at : at + size] = levels[0]
+    raw += levels[1] + levels[2] + leaf
+    struct.pack_into(">I", raw, 28, len(raw) // size)
+    return bytes(raw)
 
 
 def test_raw_gzip_and_zip_bodies_read_the_same_store() -> None:
@@ -216,6 +247,68 @@ def test_accounts_sharing_one_uid_cannot_multiply_repeat_rules() -> None:
     body = backup.backup()
     with pytest.raises(MoneyManagerBackupError, match="too much data"):
         read_backup(body)
+
+
+def test_a_table_that_reuses_its_pages_is_refused_before_it_is_counted() -> None:
+    body = _reuse_pages(household(), "ZASSET")
+    with pytest.raises(MoneyManagerBackupError, match="damaged"):
+        read_backup(body)
+
+
+@pytest.mark.parametrize(
+    "stand_in",
+    ["VIEW zasset AS SELECT * FROM REAL_ASSET", "VIRTUAL TABLE zasset USING fts5(ZUID, ZNICNAME)"],
+)
+def test_a_skipped_table_definition_cannot_hide_another_kind(stand_in: str) -> None:
+    backup = household()
+    backup.db.execute("ALTER TABLE ZASSET RENAME TO REAL_ASSET")
+    backup.db.execute(f"CREATE {stand_in}")
+    _rewrite_schema(
+        backup,
+        "INSERT INTO sqlite_master VALUES ('table', 'ZASSET', 'ZASSET', 2, ?)",
+        "CREATE TABLE IF NOT EXISTS ZASSET (ZUID)",
+    )
+
+    body = backup.backup()
+    with pytest.raises(MoneyManagerBackupError, match="not a Money Manager backup"):
+        read_backup(body)
+
+
+def test_statistics_that_compute_their_values_are_refused() -> None:
+    backup = household()
+    backup.db.execute("CREATE TABLE STATS (tbl, idx)")
+    backup.db.execute("INSERT INTO STATS VALUES ('ZASSET', NULL)")
+    computed = " + ".join(["instr(tbl, 'x')"] * 60)
+    _rewrite_schema(
+        backup,
+        "UPDATE sqlite_master SET name = 'sqlite_stat1', tbl_name = 'sqlite_stat1', sql = ?"
+        " WHERE name = 'STATS'",
+        f"CREATE TABLE sqlite_stat1(tbl, idx, stat AS ({computed}))",
+    )
+
+    body = backup.backup()
+    with pytest.raises(MoneyManagerBackupError, match="could not be read"):
+        read_backup(body)
+
+
+@pytest.mark.parametrize("name", ["sqlite_stat1", "SQLITE_STAT1"])
+def test_the_files_own_statistics_are_dropped(name: str) -> None:
+    backup = household()
+    backup.db.execute("ANALYZE")
+    _rewrite_schema(
+        backup,
+        "UPDATE sqlite_master SET name = ?1, tbl_name = ?1,"
+        " sql = 'CREATE TABLE ' || ?1 || '(tbl,idx,stat)' WHERE name = 'sqlite_stat1'",
+        name,
+    )
+    raw = backup.backup()
+
+    connection = money_manager._connect(raw)
+    left = connection.execute("SELECT COUNT(*) FROM sqlite_stat1").fetchone()
+    connection.close()
+
+    assert left == (0,)
+    assert len(read_backup(raw).rows) == 3
 
 
 def test_a_backup_without_transactions_is_refused() -> None:

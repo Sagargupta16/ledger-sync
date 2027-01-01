@@ -11,7 +11,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - **A Money Manager backup is checked against the import limits while it is read.** The limit of 100,000 transactions was applied only after the whole file had been loaded. Reading now stops as soon as a backup passes it. Backups within the limits import as before.
-- **A small crafted backup can no longer use much memory or time.** Only plain tables are read, so a column that computes its value is refused before SQLite builds it. Accounts, categories, currencies, repeat rules and budgets are limited to 5,000 each, and joined rows are counted before they are sorted.
+- **A small crafted backup can no longer use much memory or time.** Only plain tables are read, so a column that computes its value is refused before SQLite builds it. Accounts, categories, currencies, repeat rules and budgets are limited to 5,000 each, and joined rows are counted before they are sorted. A file that reuses its pages, hides a view behind a table's name or computes its own statistics is refused before it can stall the import.
 
 ## 2.40.0 - 2026-12-31
 

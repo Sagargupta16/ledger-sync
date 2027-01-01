@@ -8,6 +8,7 @@ joined query is measured unsorted before it is sorted.
 
 from __future__ import annotations
 
+import re
 import sqlite3
 from typing import Any
 
@@ -32,10 +33,11 @@ def _too_much() -> MoneyManagerBackupError:
 def stored_columns(connection: sqlite3.Connection, table: str) -> set[str]:
     """A plain table's columns; none for a view, a virtual table or computed columns."""
     found = connection.execute(
-        "SELECT type, substr(sql, 1, 13) FROM sqlite_master WHERE name = ?", (table,)
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", (table,)
     ).fetchone()
-    # SQLite stores this prefix itself, so CREATE VIRTUAL TABLE cannot match it.
-    if found != ("table", "CREATE TABLE "):
+    # SQLite stores this start itself. It rules out CREATE VIRTUAL TABLE, and IF NOT
+    # EXISTS, which is skipped when a view or virtual table already has the name.
+    if found is None or not re.match(f"CREATE TABLE [\"'`[]?{table}\\b", found[0] or ""):
         return set()
     columns = connection.execute(f"PRAGMA table_xinfo({table})").fetchall()
     if any(
@@ -51,13 +53,14 @@ def check_table(connection: sqlite3.Connection, table: str, *, lookup: bool) -> 
     Only tables that passed ``stored_columns`` come here: checking the whole
     file would evaluate the generated columns of every other table.
     """
+    # First, because COUNT(*) cannot be interrupted in a tree that reuses its pages.
+    status = connection.execute(f"PRAGMA quick_check({table})").fetchone()
+    if status is None or status[0] != "ok":
+        raise MoneyManagerBackupError("The backup file is damaged. Export a new backup.")
     if lookup:
         rows = connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]  # noqa: S608
         if rows > MAX_LOOKUP_ROWS:
             raise _too_much()
-    status = connection.execute(f"PRAGMA quick_check({table})").fetchone()
-    if status is None or status[0] != "ok":
-        raise MoneyManagerBackupError("The backup file is damaged. Export a new backup.")
 
 
 def bounded_query(
