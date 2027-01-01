@@ -6,6 +6,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## 2.43.1 - 2027-01-01
+
+The GST estimate no longer charges 18% on money given away or on bills that carry no GST. No migration or API change.
+
+### Fixed
+
+- **Gifts count as 0% GST**, like donations. Most are money given to someone, which is not a purchase.
+- **Text in brackets no longer sets the rate.** "Utilities (Electricity, Water, Internet)" uses the Utilities rate instead of the 18% of its "Internet" example.
+- **"Other", "General" and "Miscellaneous" count only as a whole label.** A label such as "Other Support" now takes its category's rate.
+
 ## 2.43.0 - 2027-01-01
 
 Dropdown lists match the app, recurring items added by hand can have a due day, and a sweep of every page fixed the small things it found. No migration; the recurring `PATCH` takes one new optional field.

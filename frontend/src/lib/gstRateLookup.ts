@@ -30,6 +30,25 @@ function singularToken(word: string): string {
     : word
 }
 
+/** Catch-all labels say nothing about the item bought. */
+const GENERIC_LABELS = new Set(['other', 'general', 'miscellaneous', 'misc'])
+
+function isGenericLabel(words: string[]): boolean {
+  return GENERIC_LABELS.has(words.join(' '))
+}
+
+/**
+ * Words of a label with its bracket text left out: "Utilities (Electricity,
+ * Internet)" only lists examples. A "()" token stands in for the bracket, so the
+ * label still counts as longer than its name and "Tax (Property)" cannot pass
+ * for a part of the "Income Tax Filing" key. A bare "(Internet)" is kept whole.
+ */
+function labelTokens(label: string): string[] {
+  const words = wordTokens(label.replaceAll(/\([^)]*\)/g, ' '))
+  if (words.length === 0) return wordTokens(label)
+  return /\([^)]*\)/.test(label) ? [...words, '()'] : words
+}
+
 /**
  * Per-rate-table caches, keyed by table object identity. computeGSTAnalysis
  * calls matchRate once per transaction (7k tx x ~100 table keys), so without
@@ -55,10 +74,11 @@ function cacheFor(rates: Record<string, number>): TableCache {
       exact: new Map(
         Object.entries(rates).map(([k, r]) => [k.toLowerCase(), r]),
       ),
-      tokenized: Object.entries(rates).map(([k, r]) => ({
-        words: wordTokens(k),
-        rate: r,
-      })),
+      // A catch-all key counts only as a whole label (the exact pass), never
+      // as a word inside a longer one ("Other Support").
+      tokenized: Object.entries(rates)
+        .map(([k, r]) => ({ words: wordTokens(k), rate: r }))
+        .filter(({ words }) => !isGenericLabel(words)),
       resolved: new Map(),
     }
     tableCaches.set(rates, cache)
@@ -91,7 +111,7 @@ function matchRate(
 
   // Exact match (case-insensitive), else word-boundary containment.
   const exact = cache.exact.get(lower)
-  const result = exact ?? bestContainmentRate(wordTokens(label), cache.tokenized)
+  const result = exact ?? bestContainmentRate(labelTokens(label), cache.tokenized)
 
   cache.resolved.set(lower, result)
   return result
@@ -102,8 +122,8 @@ function matchRate(
  * label words in the key), choosing the match that covers the MOST words.
  * First-in-table-order let a short key win: "Gold" (3%) beat "Gym" in "Gold's
  * Gym". On a tie the higher rate wins: a zero-rated person key ("Friends",
- * "Family") next to a taxed purchase ("Dining with Friends", "Gift for Family")
- * describes the purchase, not a money transfer.
+ * "Family") next to a taxed purchase ("Dining with Friends") describes the
+ * purchase, not a money transfer.
  */
 function bestContainmentRate(
   labelWords: string[],
@@ -113,7 +133,10 @@ function bestContainmentRate(
   for (const { words: keyWords, rate } of tokenized) {
     let length = 0
     if (containsSequence(labelWords, keyWords)) length = keyWords.length
-    else if (containsSequence(keyWords, labelWords)) length = labelWords.length
+    // A key with a catch-all word needs all its words: "Insurances" is not
+    // "General Insurance".
+    else if (!keyWords.some((word) => GENERIC_LABELS.has(word)) && containsSequence(keyWords, labelWords))
+      length = labelWords.length
     if (length === 0) continue
     if (best === null || length > best.length || (length === best.length && rate > best.rate)) {
       best = { length, rate }
@@ -134,9 +157,6 @@ function containsSequence(haystack: string[], needle: string[]): boolean {
   return false
 }
 
-/** Catch-all subcategory labels say nothing about the item bought. */
-const GENERIC_SUBCATEGORIES = new Set(['other', 'general', 'miscellaneous', 'misc'])
-
 /**
  * Get the GST rate for a transaction.
  * Tries subcategory first (more specific), then category, then default.
@@ -156,7 +176,7 @@ export function getGSTRate(
 
   // Try subcategory first (e.g. "Rent" under "Housing" → 0%), unless it is a
   // catch-all ("Other") that would outrank the category's own rate.
-  if (subcategory && !(catRate !== null && GENERIC_SUBCATEGORIES.has(wordTokens(subcategory).join(' ')))) {
+  if (subcategory && !(catRate !== null && isGenericLabel(wordTokens(subcategory)))) {
     const subRate = matchRate(subcategory, rates)
     if (subRate !== null) return subRate
   }

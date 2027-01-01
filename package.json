@@ -1,6 +1,6 @@
 {
   "name": "ledger-sync",
-  "version": "2.43.0",
+  "version": "2.43.1",
   "packageManager": "pnpm@11.29.2",
   "description": "Personal finance dashboard -- import bank statements, track spending, and view analytics in any currency",
   "scripts": {
