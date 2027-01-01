@@ -1577,8 +1577,11 @@ required_by_date = round(net_liability * cumulative_pct / 100)
 
 - **Projected tax** is the Tax page's income tax for the year with surcharge and cess,
   without professional tax. `tds_and_tcs` starts as the tax on employment income
-  alone (salary TDS, RSU perquisites included); the user can replace it with the
-  Form 26AS or AIS total.
+  alone (salary TDS, RSU perquisites included), under the regime the salary is paid
+  under (`paidRegime`), never the one being viewed; the user can replace it with the
+  Form 26AS or AIS total. Example: salary TDS of INR 3,19,850 under the new regime
+  stays INR 3,19,850 in the old regime's view, where the tax is INR 5,69,450, so INR
+  2,49,600 is left to pay.
 - **Instalments:** 15% by 15 June, 45% by 15 September, 75% by 15 December and 100%
   by 15 March (1961 Act s.211; 2025 Act s.408), for the year starting 1 April. The
   planner covers FY 2020-21 onward and needs an April fiscal year.

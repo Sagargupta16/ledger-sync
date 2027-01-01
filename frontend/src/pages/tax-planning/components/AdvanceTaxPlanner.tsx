@@ -92,7 +92,9 @@ export default function AdvanceTaxPlanner({ planning }: Readonly<Props>) {
     taxYearStart: fy, projectedTax: estimate.projectedTax, tdsTcs, payments, selfAssessment, today,
   })
   const law = advanceTaxLaw(fy)
+  const { paidRegime, selectedRegime } = planning.taxComputation
   let tdsHint = 'Estimate: tax on salary alone'
+  if (paidRegime !== selectedRegime) tdsHint += `, under the ${paidRegime} regime saved in Settings`
   if (typeof settledTds === 'number') tdsHint = settledTds === aisTds ? 'From your AIS' : 'Your figure'
   const rowsLabel = `${plan.rowCount} ledger ${plan.rowCount === 1 ? 'row' : 'rows'} named Advance Tax`
 
