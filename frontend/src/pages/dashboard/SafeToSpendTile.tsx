@@ -43,7 +43,7 @@ function Figure({ data }: Readonly<{ data: SafeToSpend }>) {
   const until = cycle.basis === 'month_end' ? 'left this month' : 'to payday'
   return (
     <>
-      <p className={cn('ledger-figure text-2xl font-semibold tracking-tight', safe < 0 ? 'text-app-red' : 'text-foreground')}>
+      <p className={cn('ledger-figure text-2xl font-semibold tracking-tight sm:text-3xl', safe < 0 ? 'text-app-red' : 'text-foreground')}>
         {safe < 0 ? `Short by ${formatCurrencyCompact(-safe)}` : formatCurrencyCompact(safe)}
       </p>
       <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
@@ -78,6 +78,9 @@ export default function SafeToSpendTile({ index, className }: Readonly<{ index: 
   // No cash, bank or wallet balance at all usually means nothing is classified yet.
   const unclassified = data !== undefined && data.liquid.spendable_accounts === 0
     && (data.liquid.unclassified_accounts > 0 || data.bill_count === 0)
+  // Plain until there is a figure, so the colour always says something about it.
+  let tone: 'blue' | 'amber' | undefined
+  if (data && !unclassified) tone = data.safe_to_spend < 0 || data.low_balance ? 'amber' : 'blue'
 
   return (
     <Tile
@@ -85,6 +88,7 @@ export default function SafeToSpendTile({ index, className }: Readonly<{ index: 
       to={ROUTES.BILL_CALENDAR}
       index={index}
       className={className}
+      tone={tone}
       status={pageStatus([query])}
     >
       {data && !unclassified && <Figure data={data} />}

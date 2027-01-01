@@ -100,7 +100,7 @@ function AppMessageBadge({
   const ratio = used / cap
   const tone = usageTone(ratio)
   return (
-    <span className={`text-xs font-mono ${tone}`}>
+    <span className={`text-xs tabular-nums ${tone}`}>
       {remaining} / {cap} calls left
     </span>
   )
@@ -110,7 +110,7 @@ export function AppModePanel({
   usage,
 }: Readonly<{ usage: UsageResponse | undefined }>) {
   return (
-    <div className="space-y-2 border-y border-border py-4">
+    <div className="space-y-2 border-t border-border pt-4">
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium text-foreground">Today's usage</span>
         <AppMessageBadge usage={usage} />

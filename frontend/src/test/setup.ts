@@ -39,3 +39,8 @@ if (globalThis.window !== undefined && !globalThis.window.matchMedia) {
       dispatchEvent: () => false,
     })
 }
+
+// jsdom has no scrollIntoView; the header's page pills call it on mount.
+if (globalThis.window !== undefined && !('scrollIntoView' in Element.prototype)) {
+  Object.defineProperty(Element.prototype, 'scrollIntoView', { value: () => {}, writable: true, configurable: true })
+}

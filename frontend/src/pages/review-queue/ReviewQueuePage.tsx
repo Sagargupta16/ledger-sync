@@ -25,7 +25,6 @@ export default function ReviewQueuePage() {
       <PageErrorState
         title={TITLE}
         subtitle={SUBTITLE}
-        maxWidth="4xl"
         message="We could not load your review queue. Your saved reviews are unchanged. Try again."
         onRetry={review.retry}
       />
@@ -33,7 +32,7 @@ export default function ReviewQueuePage() {
   }
 
   return (
-    <PageContainer maxWidth="4xl">
+    <PageContainer>
       <PageHeader title={TITLE} subtitle={SUBTITLE} />
 
       {review.isLoading && (
@@ -66,7 +65,7 @@ export default function ReviewQueuePage() {
       )}
 
       {!review.isLoading && review.current && (
-        <section aria-label="Transactions to review" className="space-y-5">
+        <section aria-label="Transactions to review" className="space-y-tile">
           {review.progress && <ReviewProgress counts={review.progress} />}
           <ReviewDeck
             current={review.current}

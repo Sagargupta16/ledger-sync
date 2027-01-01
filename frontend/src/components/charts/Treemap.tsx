@@ -19,7 +19,7 @@ import { canOpen, describeTile, plural, shareOf, type TreemapLevel, type Treemap
 export type { TreemapNode } from './treemapModel'
 
 const STEP_KEYS: Partial<Record<string, number>> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
-const CONTROL = 'inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md transition-colors hover:bg-[var(--overlay-2)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+const CONTROL = 'inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full transition-colors hover:bg-[var(--overlay-2)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 /** Defaults: formatValue formatCurrency, rootLabel 'All', height 380 and mobileHeight 320. */
 export interface TreemapProps {
@@ -168,9 +168,9 @@ export default function Treemap({
           <p aria-hidden="true" className="flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
             {shown ? (
               <>
-                <span className="size-2 shrink-0 rounded-sm" style={{ backgroundColor: dot }} />
+                <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: dot }} />
                 <span className="font-medium text-foreground">{shown.label}</span>
-                <span className="font-mono font-semibold tabular-nums text-foreground">{formatValue(shown.value)}</span>
+                <span className="font-semibold tabular-nums text-foreground">{formatValue(shown.value)}</span>
                 <span>{shareOf(shown.value, scope)}</span>
               </>
             ) : `${plural(level.length, one, many)} · ${formatValue(scope.base)}`}

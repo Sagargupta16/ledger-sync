@@ -17,7 +17,7 @@
       }
     </script>
     <meta charset="UTF-8" />
-    <meta name="theme-color" content="#f7f7f5" />
+    <meta name="theme-color" content="#eaf0f9" />
     <meta name="color-scheme" content="light dark" />
     <!-- Apply the saved theme before first paint to avoid a flash of the wrong theme. -->
     <script>
@@ -34,7 +34,7 @@
           document.documentElement.dataset.motion =
             localStorage.getItem('ledger-sync-motion') === 'reduced' ? 'reduced' : 'full';
           // Keep the mobile browser chrome in step with the selected theme.
-          var bar = resolved === 'light' ? '#eaf0f7' : '#0b1012';
+          var bar = resolved === 'light' ? '#eaf0f9' : '#0a0e16';
           var setMeta = function (name, content) {
             var el = document.querySelector('meta[name="' + name + '"]');
             if (el) el.setAttribute('content', content);
@@ -49,13 +49,24 @@
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Ledger Sync - self-hosted personal finance dashboard with analytics, budgeting, and tax planning." />
+    <meta name="description" content="Free personal finance app for India. Drop in an Excel, CSV or Money Manager export and see your spending, investments, net worth and income tax as clear pictures. No bank login." />
+    <link rel="canonical" href="https://sagargupta.online/ledger-sync/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ledger Sync" />
+    <meta property="og:title" content="Ledger Sync: see where every rupee goes" />
+    <meta property="og:description" content="Free personal finance app for India. Drop in an Excel, CSV or Money Manager export and see your spending, investments, net worth and income tax as clear pictures. No bank login." />
+    <meta property="og:url" content="https://sagargupta.online/ledger-sync/" />
+    <meta property="og:image" content="https://sagargupta.online/ledger-sync/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A month of income flowing into spending, investments, savings and tax, drawn from sample data" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Ledger Sync" />
-    <title>Ledger Sync</title>
+    <title>Ledger Sync: see where every rupee goes</title>
   </head>
   <body>
     <div id="root"></div>

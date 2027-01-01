@@ -1,6 +1,9 @@
+import { useState } from 'react'
+
 import { KeyRound, Sparkles, Trash2 } from 'lucide-react'
 import { AnimatePresence } from 'motion/react'
 
+import { AuthModal } from '@/components/shared/AuthModal'
 import EmptyState from '@/components/shared/EmptyState'
 import { Button, PageContainer, PageHeader } from '@/components/ui'
 import { ROUTES } from '@/constants'
@@ -21,6 +24,7 @@ import { useAiCanvas } from './useAiCanvas'
  */
 export default function AiCanvasPage() {
   const canvas = useAiCanvas()
+  const [showAuth, setShowAuth] = useState(false)
   const hasCharts = canvas.charts.length > 0
   const generating = canvas.isStreaming && canvas.startedAt !== null
   let status = ''
@@ -47,6 +51,8 @@ export default function AiCanvasPage() {
           icon={Sparkles}
           title="AI Canvas needs a signed-in account"
           description="The assistant is off in demo mode. Sign in to chart your own data."
+          actionLabel="Sign in"
+          onAction={() => setShowAuth(true)}
           variant="card"
         />
       )}
@@ -91,7 +97,7 @@ export default function AiCanvasPage() {
       )}
 
       {canvas.availability === 'ready' && (
-        <div className="grid gap-4 xl:grid-cols-[24rem_minmax(0,1fr)] xl:items-start xl:gap-6">
+        <div className="grid gap-tile xl:grid-cols-[24rem_minmax(0,1fr)] xl:items-start">
           {/* 15rem is the app header, the page header and the page padding above and below. */}
           <div className="min-w-0 xl:sticky xl:top-4 xl:h-[calc(100dvh-15rem)] xl:min-h-[28rem]">
             <CanvasChatPane
@@ -110,7 +116,7 @@ export default function AiCanvasPage() {
               {status}
             </p>
             {hasCharts || generating ? (
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,26rem),1fr))] gap-4 [&>*:first-child]:col-span-full">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,26rem),1fr))] gap-tile [&>*:first-child]:col-span-full">
                 <AnimatePresence initial={false}>
                   {generating && canvas.startedAt !== null && (
                     <GeneratingCard
@@ -139,6 +145,7 @@ export default function AiCanvasPage() {
           </section>
         </div>
       )}
+      <AuthModal isOpen={showAuth} onClose={() => setShowAuth(false)} />
     </PageContainer>
   )
 }

@@ -42,7 +42,7 @@ export default function IncomeClassificationAudit({
         <div className="rounded-lg border border-app-yellow/30 bg-app-yellow/10 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="flex items-center gap-1.5 text-sm font-medium text-warning-text">
+              <p className="flex items-center gap-1.5 text-sm font-medium text-app-yellow">
                 <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {audit.unclassified.length}{' '}unclassified income{' '}
                 {audit.unclassified.length === 1 ? 'category' : 'categories'}
@@ -118,7 +118,7 @@ export default function IncomeClassificationAudit({
             {audit.deadKeys.length === 1 ? 'category matches' : 'categories match'} no transactions
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            These keys contribute zero to their bucket -- usually a renamed or misspelled category
+            These keys contribute zero to their bucket, usually a renamed or misspelled category
             left behind after an import. Harmless, but they hide the fact that nothing is counted.
           </p>
           <ul className="mt-3 flex flex-col gap-2">

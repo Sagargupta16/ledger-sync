@@ -251,21 +251,6 @@ export function useComparisonData() {
   const expenseDeltas = categoryDeltas.filter((d) => d.type === 'expense')
   const incomeDeltas = categoryDeltas.filter((d) => d.type === 'income')
 
-  // Spending distribution data
-  const distributionA = useMemo(() => {
-    return Object.entries(periodA.categories)
-      .map(([cat, data]) => ({ name: cat, value: data.expense }))
-      .filter((d) => d.value > 0)
-      .sort((a, b) => b.value - a.value)
-  }, [periodA])
-
-  const distributionB = useMemo(() => {
-    return Object.entries(periodB.categories)
-      .map(([cat, data]) => ({ name: cat, value: data.expense }))
-      .filter((d) => d.value > 0)
-      .sort((a, b) => b.value - a.value)
-  }, [periodB])
-
   // Auto-generated insights
   const insights = useMemo(
     () => generateAllInsights(periodA, periodB, expenseDeltas),
@@ -288,7 +273,6 @@ export function useComparisonData() {
     setFyA: setFyAChoice, setFyB: setFyBChoice,
     periodA, periodB, partialPeriod,
     expenseDeltas, incomeDeltas,
-    distributionA, distributionB,
     insights,
   }
 }

@@ -35,10 +35,10 @@ import { formatCurrency, formatCurrencyShort } from '@/lib/formatters'
 type Width = 'sm' | 'md' | 'lg' | 'xl'
 
 const WIDTH_CLASS: Record<Width, string> = {
-  sm: 'w-20 sm:w-24',
-  md: 'w-24 sm:w-28',
-  lg: 'w-28 sm:w-32',
-  xl: 'w-32 sm:w-40',
+  sm: 'min-w-20 sm:w-24',
+  md: 'min-w-24 sm:w-28',
+  lg: 'min-w-28 sm:w-32',
+  xl: 'min-w-32 sm:w-40',
 }
 
 interface MoneyProps {

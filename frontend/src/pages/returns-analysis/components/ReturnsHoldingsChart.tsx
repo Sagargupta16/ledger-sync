@@ -37,16 +37,21 @@ function HoldingsBalanceBar({
 
   const negative = balance < 0
   const ratio = maxMagnitude > 0 ? Math.abs(balance) / maxMagnitude : 0
+  // Clipped rather than scaled, as in ProgressBar, so a short bar keeps its round end.
+  const clip = (share: number) => {
+    const cut = `${100 - share * 100}%`
+    return `inset(0 ${negative ? 0 : cut} 0 ${negative ? cut : 0} round 9999px)`
+  }
 
   return (
     <motion.span
-      className={`absolute inset-y-0 rounded-sm ${negative ? 'origin-right bg-app-red' : 'origin-left bg-app-blue'}`}
+      className={`absolute inset-y-0 rounded-full ${negative ? 'bg-app-red' : 'bg-app-blue'}`}
       style={{
         width: hasNegativeBalance ? '50%' : '100%',
         ...(negative ? { right: '50%' } : { left: positiveStart }),
       }}
-      initial={motionEnabled ? { scaleX: 0 } : false}
-      whileInView={{ scaleX: ratio }}
+      initial={motionEnabled ? { clipPath: clip(0) } : false}
+      whileInView={{ clipPath: clip(ratio) }}
       viewport={{ once: true }}
       transition={{ duration: motionEnabled ? 0.65 : 0, delay: motionEnabled ? index * 0.035 : 0, ease: [0.22, 1, 0.36, 1] }}
     />
@@ -66,7 +71,6 @@ export default function ReturnsHoldingsChart({
     <ChartSection
       className="@container"
       titleId="holdings-value-title"
-      eyebrow="Wealth / account ledger"
       title="Investment Accounts by Book Value"
       description={(
         <>
@@ -82,7 +86,7 @@ export default function ReturnsHoldingsChart({
         <figure>
           <figcaption className="mb-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-border/70 pb-3">
             <span className="text-xs font-medium text-muted-foreground">Account / recorded activity</span>
-            <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+            <span className="text-[10px] tabular-nums text-muted-foreground">
               Scale {formatCurrencyShort(hasNegativeBalance ? -maxMagnitude : 0)} to {formatCurrencyShort(maxMagnitude)}
             </span>
           </figcaption>
@@ -99,17 +103,17 @@ export default function ReturnsHoldingsChart({
                   viewport={{ once: true, amount: 0.4 }}
                   transition={{ duration: motionEnabled ? 0.3 : 0, delay: motionEnabled ? index * 0.035 : 0 }}
                 >
-                  <span className="pt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground" aria-hidden="true">
+                  <span className="pt-0.5 text-[11px] tabular-nums text-muted-foreground" aria-hidden="true">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   <div className="min-w-0">
                     <div className="flex min-w-0 flex-col gap-1.5 @[28rem]:flex-row @[28rem]:items-baseline @[28rem]:justify-between @[28rem]:gap-x-6">
                       <span className="min-w-0 break-words text-sm font-medium leading-5 text-foreground">{account.name}</span>
-                      <span className={`break-words font-mono text-sm font-semibold tabular-nums ${negative ? 'text-app-red' : nonNegativeColor}`}>
+                      <span className={`break-words text-sm font-semibold tabular-nums ${negative ? 'text-app-red' : nonNegativeColor}`}>
                         {formatCurrency(account.balance)}
                       </span>
                     </div>
-                    <div className="relative my-2.5 h-2.5 rounded-sm bg-[var(--overlay-5)]" aria-hidden="true">
+                    <div className="relative my-2.5 h-2.5 rounded-full bg-[var(--overlay-5)]" aria-hidden="true">
                       {hasNegativeBalance && (
                         <span className="absolute bottom-[-3px] left-1/2 top-[-3px] w-px bg-border-strong" />
                       )}
@@ -121,7 +125,7 @@ export default function ReturnsHoldingsChart({
                         motionEnabled={motionEnabled}
                       />
                     </div>
-                    <p className="font-mono text-[10px] tabular-nums text-muted-foreground">
+                    <p className="text-[10px] tabular-nums text-muted-foreground">
                       {account.transactions} transaction{account.transactions === 1 ? '' : 's'}
                     </p>
                   </div>

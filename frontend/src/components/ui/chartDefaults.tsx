@@ -7,7 +7,7 @@
 import { formatCurrency } from '@/lib/formatters'
 
 /** Default rounded bar corners, clockwise from top-left: [topLeft, topRight, bottomRight, bottomLeft]. */
-export const BAR_RADIUS: [number, number, number, number] = [5, 5, 0, 0]
+export const BAR_RADIUS: [number, number, number, number] = [10, 10, 0, 0]
 
 /**
  * Currency formatter for chart tooltips: coerces a loose value to a number and

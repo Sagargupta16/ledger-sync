@@ -7,7 +7,6 @@ import {
   isCompleteMonth,
   netSavings,
   type PeriodFlows,
-  pooledSavingsRatePercent,
   savingsRatePercent,
   savingsRatePercentFromNet,
   savingsRatePercentOr,
@@ -23,7 +22,6 @@ import {
   computeMonthlyData,
 } from '@/components/analytics/health/healthScoreAnalysis'
 import {
-  generateDemoKPIs,
   generateDemoMonthlyAggregation,
   generateDemoTotals,
 } from '@/lib/demo/demoCalculations'
@@ -61,23 +59,6 @@ describe('savingsRatePercent', () => {
     expect(savingsRatePercentOr({ income: 0, expense: 900 })).toBe(0)
     expect(savingsRatePercentOr({ income: 0, expense: 900 }, -1)).toBe(-1)
     expect(savingsRatePercentOr({ income: 200, expense: 50 })).toBeCloseTo(75, 10)
-  })
-})
-
-describe('pooledSavingsRatePercent', () => {
-  it('pools numerators and denominators rather than averaging per-period rates', () => {
-    // A tiny stipend month plus a salary month. Averaging the two rates gives
-    // (-300 + 60) / 2 = -120%; pooling gives the true +58.6%.
-    const periods = [
-      { income: 1000, expense: 4000 },
-      { income: 250000, expense: 100000 },
-    ]
-    expect(pooledSavingsRatePercent(periods)).toBeCloseTo(58.57, 2)
-  })
-
-  it('returns null when no period had income', () => {
-    expect(pooledSavingsRatePercent([{ income: 0, expense: 400 }])).toBeNull()
-    expect(pooledSavingsRatePercent([])).toBeNull()
   })
 })
 
@@ -335,7 +316,7 @@ describe('health engine savings rate', () => {
     )
     const built = computeMonthlyData(txns, noInvestment)
     const analysis = computeAnalysis(built!.months, built!.monthlyData)
-    const expected = pooledSavingsRatePercent(flows)
+    const expected = savingsRatePercent(sumFlows(flows))
     expect(analysis.savingsRate).toBeCloseTo(expected!, 10)
   })
 })
@@ -589,16 +570,6 @@ describe('every route agrees on what counts as expense', () => {
     )
     // Every row is still counted: nothing is hidden, only reclassified.
     expect(totals.transaction_count).toBe(18)
-  })
-
-  it('forwards the same wealth-change rate to the KPI payload', () => {
-    // `/api/analytics/kpis` computes its rate with
-    // `calculator.calculate_savings_rate(income, total_expenses)` where
-    // `calculate_totals` sums EVERY Expense row (calculator.py:31-34, no loss
-    // split), so it also reads 40 on these rows. Verified 2026-07-27: /kpis,
-    // /totals for a default user, and /totals for a classified user all give 40.
-    const kpis = generateDemoKPIs(withLoss())
-    expect(kpis.savings_rate).toBeCloseTo(40, 10)
   })
 
   it('collapses to one number when there is no loss to split', () => {

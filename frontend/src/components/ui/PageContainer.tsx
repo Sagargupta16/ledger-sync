@@ -20,8 +20,8 @@ import { cn } from '@/lib/cn'
  * background lines up with the content on a notched iOS PWA (portrait or
  * landscape). Vertical padding stays `py-4 md:py-6 lg:py-8`.
  *
- * Section spacing is fixed at `space-y-6 md:space-y-8` to match the existing
- * majority; pass `className` for the rare page that needs a different gap.
+ * Section spacing is fixed at `space-y-tile` (one gap for the whole app,
+ * `--spacing-tile` in index.css); pass `className` for the rare page that needs a different gap.
  *
  * `maxWidth` defaults to `7xl` (the analytics-page norm). Pages that read best
  * narrower -- Settings / Upload -- pass `5xl` so they can adopt this scaffold
@@ -49,7 +49,7 @@ interface PageContainerProps {
 export default function PageContainer({ children, className, maxWidth = '7xl' }: PageContainerProps) {
   return (
     <div className="min-h-full py-5 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] md:py-6 md:pl-[max(1.5rem,env(safe-area-inset-left))] md:pr-[max(1.5rem,env(safe-area-inset-right))] lg:pl-[max(2rem,env(safe-area-inset-left))] lg:pr-[max(2rem,env(safe-area-inset-right))]">
-      <div className={cn(MAX_WIDTH_CLASSES[maxWidth], 'mx-auto space-y-5 md:space-y-6', className)}>
+      <div className={cn(MAX_WIDTH_CLASSES[maxWidth], 'mx-auto space-y-tile xl:has-[>[data-inline]]:flex xl:has-[>[data-inline]]:flex-col', className)}>
         {children}
       </div>
     </div>

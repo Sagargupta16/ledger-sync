@@ -222,7 +222,7 @@ describe('known employee cash deductions', () => {
     ['new', 2_478_600, 478_200],
     ['old', 2_229_000, 727_800],
   ] as const)('restores EPF before the %s-regime inverse without deducting it from taxable gross', (
-    regimeOverride, bankReceipts, expectedTax,
+    preferredRegime, bankReceipts, expectedTax,
   ) => {
     const result = computeTaxPlanning({
       ...salaryInput,
@@ -230,7 +230,7 @@ describe('known employee cash deductions', () => {
       recordedEmploymentIncome: bankReceipts,
       recordedEmploymentCashDeductions: 43_200,
       incomeBasis: 'net',
-      regimeOverride,
+      preferredRegime,
     })
 
     expect(Math.abs(result.grossTaxableIncome - 3_000_000)).toBeLessThan(2)
@@ -443,7 +443,7 @@ describe('FY regime selection', () => {
       selectedFY: `FY ${fyYear}-${String(fyYear + 1).slice(-2)}`,
       recordedTaxableIncome: grossIncome - engine.totalTax,
       recordedEmploymentIncome: grossIncome - engine.totalTax,
-      regimeOverride: regime,
+      preferredRegime: regime,
       incomeBasis: 'net',
     })
 

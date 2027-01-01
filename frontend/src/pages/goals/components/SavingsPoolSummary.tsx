@@ -1,19 +1,31 @@
 import { useMemo } from 'react'
 import { motion } from 'motion/react'
-import { PiggyBank } from 'lucide-react'
 import type { FinancialGoal } from '@/hooks/api/useAnalyticsV2'
 import { formatCurrencyCompact, formatPercent } from '@/lib/formatters'
 import { goalTypeColor } from '../constants'
+
+/** The goal type's colour, paler for each further goal of a type, so no two segments look the same. */
+function segmentColor(goalType: string, earlierOfType: number): string {
+  const strength = Math.round(100 * 0.6 ** earlierOfType)
+  return `color-mix(in srgb, ${goalTypeColor(goalType)} ${strength}%, var(--color-foreground))`
+}
+
+/** Whole percent of the pool; a goal that holds something never reads 0%. */
+function poolShare(pct: number): string {
+  return pct < 1 ? `<${formatPercent(1, false, 0)}` : formatPercent(pct, false, 0)
+}
 
 export default function SavingsPoolSummary({
   netSavings,
   totalAllocated,
   goals,
+  achieved,
   effectiveAmounts,
 }: Readonly<{
   netSavings: number
   totalAllocated: number
   goals: FinancialGoal[]
+  achieved: number
   effectiveAmounts: Record<number, number>
 }>) {
   const unallocated = netSavings - totalAllocated
@@ -29,14 +41,14 @@ export default function SavingsPoolSummary({
     if (denom <= 0) return { segments: [], barTotal: 0 }
     const segs = goals
       .filter((g) => (effectiveAmounts[g.id] ?? 0) > 0)
-      .map((g) => {
+      .map((g, index, shown) => {
         const amount = effectiveAmounts[g.id] ?? 0
         return {
           id: g.id,
           name: g.name,
           amount,
           pct: (amount / denom) * 100,
-          color: goalTypeColor(g.goal_type),
+          color: segmentColor(g.goal_type, shown.slice(0, index).filter((other) => other.goal_type === g.goal_type).length),
         }
       })
     return { segments: segs, barTotal: denom }
@@ -48,13 +60,11 @@ export default function SavingsPoolSummary({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="ledger-panel p-4 sm:p-5"
+      className="ledger-panel ink-surface p-panel"
     >
-      <div className="flex items-center gap-3 mb-4">
-        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-app-purple/12">
-          <PiggyBank className="w-5 h-5 text-app-purple" />
-        </div>
-        <h3 className="text-base font-semibold text-foreground">Savings Pool</h3>
+      <div className="mb-4 flex items-baseline justify-between gap-3">
+        <h3 className="text-panel-title text-foreground">Savings Pool</h3>
+        <p className="text-xs tabular-nums text-muted-foreground">{achieved} of {goals.length} goals achieved</p>
       </div>
 
       <div className="mb-4 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-4">
@@ -119,7 +129,7 @@ export default function SavingsPoolSummary({
           </div>
           {overAllocated && (
             <p className="mt-2 text-xs text-app-red">
-              Over-allocated by {formatCurrencyCompact(Math.abs(unallocated))} -- segments scaled to total allocated
+              Over-allocated by {formatCurrencyCompact(Math.abs(unallocated))}. The bar shows the total allocated.
             </p>
           )}
           {/* Legend */}
@@ -127,13 +137,13 @@ export default function SavingsPoolSummary({
             {segments.map((seg) => (
               <div key={seg.id} className="flex items-center gap-1.5 text-xs text-text-secondary">
                 <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: seg.color }} />
-                {seg.name} ({formatPercent(seg.pct, false, 0)})
+                {seg.name} ({poolShare(seg.pct)})
               </div>
             ))}
             {unallocated > 0 && (
               <div className="flex items-center gap-1.5 text-xs text-text-tertiary">
                 <span className="w-2.5 h-2.5 rounded-full inline-block bg-[var(--overlay-5)]" />
-                Unallocated ({formatPercent(unallocatedPct, false, 0)})
+                Unallocated ({poolShare(unallocatedPct)})
               </div>
             )}
           </div>

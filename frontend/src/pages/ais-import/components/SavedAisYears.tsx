@@ -34,14 +34,14 @@ export default function SavedAisYears({ summaries, isLoading, isError, isDemoMod
   if (isLoading) return null
   return (
     <section aria-labelledby="ais-saved-title" className="space-y-3">
-      <h2 id="ais-saved-title" className="text-base font-semibold">Saved AIS totals</h2>
+      <h2 id="ais-saved-title" className="text-panel-title">Saved AIS totals</h2>
       {isError && <ErrorState variant="inline" message="The saved totals could not be loaded." onRetry={onRetry} />}
       {!isError && (summaries?.length ?? 0) === 0 && (
         <EmptyState variant="compact" title="Nothing saved yet" description="Open an AIS above and save its totals." />
       )}
-      <ul className="grid gap-3 md:grid-cols-2">
+      <ul className="grid gap-tile md:grid-cols-2">
         {summaries?.map((summary) => (
-          <li key={summary.tax_year} className="ledger-panel p-4">
+          <li key={summary.tax_year} className="ledger-panel p-panel">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="text-sm font-semibold">{taxYearLabel(summary.tax_year)}</h3>
@@ -56,7 +56,7 @@ export default function SavedAisYears({ summaries, isLoading, isError, isDemoMod
                 onClick={() => setPending(summary.tax_year)}
               />
             </div>
-            <dl className="mt-3 grid grid-cols-2 gap-3">
+            <dl className="mt-3 grid grid-cols-2 gap-tile">
               {FIELDS.map((field) => (
                 <div key={field.key} className="min-w-0">
                   <dt className="text-xs text-muted-foreground">{field.label}</dt>
@@ -71,7 +71,7 @@ export default function SavedAisYears({ summaries, isLoading, isError, isDemoMod
         open={pending !== null}
         onOpenChange={(open) => { if (!open) setPending(null) }}
         title="Remove these AIS totals?"
-        description={pending ? `/tax stops showing actual TDS for ${taxYearLabel(pending)} until you import its AIS again.` : ''}
+        description={pending ? `Income Tax stops showing actual TDS for ${taxYearLabel(pending)} until you import its AIS again.` : ''}
         confirmLabel="Remove"
         variant="danger"
         onConfirm={async () => {

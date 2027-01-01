@@ -1,10 +1,11 @@
 import { AnimatePresence } from 'motion/react'
 import { Target, Plus, X } from 'lucide-react'
 import { Button, PageContainer, PageHeader } from '@/components/ui'
-import { colors, cssVar } from '@/constants/colors'
+import { colors } from '@/constants/colors'
 import EmptyState from '@/components/shared/EmptyState'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import PageErrorState from '@/components/shared/PageErrorState'
+import PageNotice from '@/components/shared/PageNotice'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
 import { useAuthStore } from '@/store/authStore'
 import { useDemoStore } from '@/store/demoStore'
@@ -24,7 +25,7 @@ const DEFAULT_PROJECTION = {
   monthsToComplete: null,
   status: 'no_data' as const,
   statusLabel: 'No data',
-  statusColor: colors.app.yellow,
+  statusColor: colors.appText.yellow,
   monthsDelta: null,
 }
 
@@ -78,13 +79,9 @@ function GoalsContent() {
       {state.refreshFailed && <RefreshFailedNotice onRetry={state.retry} />}
 
       {state.isDemoMode && (
-        <output
-          aria-live="polite"
-          aria-atomic="true"
-          className="block rounded-lg border border-app-blue/20 bg-app-blue/5 px-4 py-3 text-sm text-text-secondary"
-        >
-          Try creating, editing, or deleting a goal. Demo changes are temporary and reset when you leave this page or reload.
-        </output>
+        <PageNotice tone="info">
+          Try creating, editing or deleting a goal. Demo changes reset when you leave or reload.
+        </PageNotice>
       )}
 
       {!state.isDemoMode && (
@@ -95,46 +92,12 @@ function GoalsContent() {
         />
       )}
 
-      {/* Achieved vs in-progress completion strip (reuses summary counts) */}
-      {state.summary.total > 0 && (
-        <div
-          className="flex items-center gap-3"
-          role="img"
-          aria-label={`${state.summary.achieved} of ${state.summary.total} goals achieved`}
-        >
-          <div className="flex-1 h-2 rounded-full overflow-hidden bg-[var(--overlay-3)] flex">
-            {state.summary.achieved > 0 && (
-              <div
-                className="h-full first:rounded-l-full last:rounded-r-full"
-                style={{
-                  width: `${(state.summary.achieved / state.summary.total) * 100}%`,
-                  backgroundColor: colors.app.green,
-                }}
-                title={`Achieved: ${state.summary.achieved}`}
-              />
-            )}
-            {state.summary.inProgress > 0 && (
-              <div
-                className="h-full first:rounded-l-full last:rounded-r-full"
-                style={{
-                  width: `${(state.summary.inProgress / state.summary.total) * 100}%`,
-                  backgroundColor: cssVar('--overlay-6'),
-                }}
-                title={`In progress: ${state.summary.inProgress}`}
-              />
-            )}
-          </div>
-          <span className="text-xs font-medium text-text-secondary whitespace-nowrap">
-            {state.summary.achieved} of {state.summary.total} achieved
-          </span>
-        </div>
-      )}
-
       {!state.totalsLoading && state.totals && state.goals.length > 0 && (
         <SavingsPoolSummary
           netSavings={state.netSavings}
           totalAllocated={state.totalAllocated}
           goals={state.goals}
+          achieved={state.summary.achieved}
           effectiveAmounts={state.effectiveAmounts}
         />
       )}
@@ -164,7 +127,7 @@ function GoalsContent() {
         />
       )}
       {state.goals.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        <div className="grid grid-cols-2 gap-tile lg:grid-cols-4">
           {state.sortedGoals.map((goal) => (
             <GoalCard
               key={goal.id}

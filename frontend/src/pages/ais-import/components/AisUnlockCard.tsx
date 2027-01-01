@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useDropzone } from 'react-dropzone'
 
-import { AlertCircle, FileLock2, ShieldCheck, Sparkles } from 'lucide-react'
+import { AlertCircle, ShieldCheck, Sparkles } from 'lucide-react'
 
 import { Button, Input, Select } from '@/components/ui'
 import { cn } from '@/lib/cn'
@@ -65,17 +65,14 @@ export default function AisUnlockCard({
   }
 
   return (
-    <section aria-labelledby="ais-unlock-title" className="ledger-panel p-4 sm:p-5">
-      <h2 id="ais-unlock-title" className="inline-flex items-center gap-2 text-base font-semibold">
-        <FileLock2 className="size-4 text-primary" aria-hidden="true" />
-        Open your AIS
-      </h2>
+    <section aria-labelledby="ais-unlock-title" className="ledger-panel p-panel">
+      <h2 id="ais-unlock-title" className="text-panel-title">Open your AIS</h2>
       <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
         On the income tax portal open AIS, choose the year, then Download and JSON. The file is
         encrypted with your PAN and date of birth.
       </p>
 
-      <form className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]" onSubmit={(event) => { void submit(event) }}>
+      <form className="mt-4 grid gap-tile lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]" onSubmit={(event) => { void submit(event) }}>
         <div
           {...getRootProps({ role: 'button', 'aria-label': 'Choose the AIS JSON file', 'aria-busy': isOpening })}
           className={cn(
@@ -91,7 +88,7 @@ export default function AisUnlockCard({
           <p className="text-sm font-semibold text-foreground">
             {isDragActive ? 'Drop the AIS JSON here' : 'Drop the AIS JSON here, or click to browse'}
           </p>
-          <p className="max-w-full truncate font-mono text-xs text-muted-foreground">
+          <p className="max-w-full truncate tabular-nums text-xs text-muted-foreground">
             {file ? displayFileName(file.name) : '.json, up to 32 MB'}
           </p>
         </div>

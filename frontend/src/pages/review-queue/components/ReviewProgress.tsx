@@ -18,7 +18,6 @@ export default function ReviewProgress({ counts }: Readonly<{ counts: ReviewProg
         value={reviewed}
         max={Math.max(total, 1)}
         color={colors.app.green}
-        height={6}
         ariaLabel={`${reviewed} of ${total} transactions from the last ${windowDays} days reviewed`}
       />
     </div>

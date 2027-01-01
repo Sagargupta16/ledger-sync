@@ -29,14 +29,14 @@ export default function UploadSyncPage() {
   } = useUploadSync()
 
   return (
-    <PageContainer maxWidth="5xl">
+    <PageContainer>
       <PageHeader
         title="Upload & Sync"
         subtitle="Validate a complete INR export, review its scope, then replace your ledger"
         note="A complete INR export replaces your ledger"
       />
 
-      <div className="space-y-5">
+      <div className="space-y-tile">
         <UploadDropzone
           phase={phase}
           selectedFileName={selectedFileName}

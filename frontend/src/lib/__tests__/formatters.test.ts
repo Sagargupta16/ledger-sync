@@ -85,12 +85,11 @@ describe('formatters with currency conversion', () => {
     })
 
     it('keeps decimals on negatives of every magnitude', () => {
-      // Sign placement is pre-existing behaviour: the symbol is prepended to the
-      // already-signed locale string, so it reads "₹-45.75" (not "-₹45.75").
-      expect(formatCurrency(-45.75)).toBe('₹-45.75')
-      expect(formatCurrency(-999.5)).toBe('₹-999.50')
-      expect(formatCurrency(-5000.5)).toBe('₹-5,000.50')
-      expect(formatCurrency(-8066209)).toBe('₹-80,66,209.00')
+      // The minus goes before the symbol, as formatCurrencyShort has it.
+      expect(formatCurrency(-45.75)).toBe('-₹45.75')
+      expect(formatCurrency(-999.5)).toBe('-₹999.50')
+      expect(formatCurrency(-5000.5)).toBe('-₹5,000.50')
+      expect(formatCurrency(-8066209)).toBe('-₹80,66,209.00')
     })
 
     it('renders zero with two decimals and without a sign', () => {
@@ -181,10 +180,10 @@ describe('formatters with currency conversion', () => {
 
     it('formatCurrencyCompact rounds negative half-units away from zero', () => {
       // GoalCard renders one `remaining` through both formatters, so a
-      // Math.round (half toward +Infinity) compact would show ₹-1,679 next to
-      // formatCurrency's ₹-1,679.50 rounded as ₹-1,680.
-      expect(formatCurrencyCompact(-1679.5)).toBe('₹-1,680')
-      expect(formatCurrencyCompact(-2500.5)).toBe('₹-2,501')
+      // Math.round (half toward +Infinity) compact would show -₹1,679 next to
+      // formatCurrency's -₹1,679.50 rounded as -₹1,680.
+      expect(formatCurrencyCompact(-1679.5)).toBe('-₹1,680')
+      expect(formatCurrencyCompact(-2500.5)).toBe('-₹2,501')
       expect(formatCurrencyCompact(1679.5)).toBe('₹1,680')
     })
 
@@ -196,7 +195,7 @@ describe('formatters with currency conversion', () => {
     })
 
     it('formatCurrencyCompact collapses a float residue to an unsigned zero', () => {
-      // Must not emit "₹-0" while formatCurrency emits "₹0" on the same page.
+      // Must not emit "-₹0" while formatCurrency emits "₹0" on the same page.
       expect(formatCurrencyCompact(-0.0000001)).toBe('₹0')
       expect(formatCurrencyCompact(-0.4)).toBe('₹0')
       expect(formatCurrencyCompact(-0)).toBe('₹0')

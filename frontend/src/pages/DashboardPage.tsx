@@ -56,7 +56,7 @@ function DashboardEmpty({ hasHistory, onViewAll, toolbar, viewSwitch }: Readonly
   }
   return (
     <PageContainer>
-      <PageHeader title="Dashboard" subtitle={SUBTITLE} action={hasHistory && viewSwitch} />
+      <PageHeader title="Dashboard" subtitle={SUBTITLE} action={hasHistory && viewSwitch} actionBeside />
       {hasHistory && toolbar}
       {/* Safe to spend is about today, so an empty period still shows it. */}
       {hasHistory && (
@@ -106,7 +106,7 @@ export default function DashboardPage() {
   }
 
   const timeToolbar = (
-    <StickyToolbar label="Time range">
+    <StickyToolbar inline label="Time range">
       <AnalyticsTimeFilter
         viewMode={viewMode} onViewModeChange={setViewMode}
         currentYear={currentYear} currentMonth={currentMonth} currentFY={currentFY}
@@ -155,6 +155,7 @@ export default function DashboardPage() {
         title="Dashboard"
         subtitle={SUBTITLE}
         action={viewSwitch}
+        actionBeside
       />
 
       {timeToolbar}

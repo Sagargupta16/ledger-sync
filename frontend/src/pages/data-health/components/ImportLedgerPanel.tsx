@@ -1,4 +1,3 @@
-import { FileClock } from 'lucide-react'
 
 import { DataTable, type DataTableColumn } from '@/components/ui'
 import { formatDate, getActiveLocale } from '@/lib/formatters'
@@ -78,15 +77,14 @@ export default function ImportLedgerPanel({ rows, fileName, importedAt }: Import
   if (rows.length === 0) return null
 
   return (
-    <section className="space-y-3 sm:rounded-lg sm:border sm:border-[var(--glass-border)] sm:bg-surface-1 sm:p-4 sm:shadow-[var(--glass-shadow)]">
+    <section className="ledger-panel space-y-3 p-panel">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <FileClock className="size-4 shrink-0 self-center text-app-blue" aria-hidden />
-        <h2 className="text-sm font-semibold text-foreground">Last import</h2>
+        <h2 className="text-panel-title text-foreground">Last import</h2>
         <span className="flex min-w-0 max-w-full items-baseline gap-x-1 text-xs text-text-tertiary">
           <span className="min-w-0 truncate" title={fileName ?? undefined}>
             {fileName ?? 'No file on record'}
           </span>
-          {importedAt && <span className="shrink-0">{`-- ${formatImportedDay(importedAt)}`}</span>}
+          {importedAt && <span className="shrink-0">{`on ${formatImportedDay(importedAt)}`}</span>}
         </span>
       </div>
 

@@ -19,13 +19,15 @@ export default function NetWorthTile({ index, className }: Readonly<{ index: num
 
   return (
     <Tile title="Net worth" to={ROUTES.NET_WORTH} index={index} className={className} status={status}>
-      <p className={cn('ledger-figure text-2xl font-semibold tracking-tight', netWorth < 0 ? 'text-app-red' : 'text-foreground')}>
+      <p className={cn('ledger-figure text-3xl font-semibold tracking-tight', netWorth < 0 ? 'text-app-red' : 'text-foreground')}>
         {formatCurrencyCompact(netWorth)}
       </p>
       {netWorthMoMChange != null && (
-        <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
-          <span className={netWorthMoMChange < 0 ? 'text-app-red' : 'text-app-green'}>{formatPercent(netWorthMoMChange, true)}</span>
-          {' '}{netWorthMoMLabel}
+        <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
+          <span className={cn('mr-1.5 rounded-full px-2 py-0.5 font-medium', netWorthMoMChange < 0 ? 'bg-app-red/10 text-app-red' : 'bg-app-green/10 text-app-green')}>
+            {formatPercent(netWorthMoMChange, true)}
+          </span>
+          {netWorthMoMLabel}
         </p>
       )}
       <div className="mt-auto pt-4">

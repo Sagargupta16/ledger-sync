@@ -37,21 +37,26 @@ export default function CollapsibleSection({
         onClick={() => setExpanded((prev) => !prev)}
         aria-expanded={expanded}
         aria-controls={contentId}
-        className="flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-150 hover:bg-[var(--overlay-2)] sm:px-5"
+        className="flex min-h-12 w-full items-center gap-3 px-panel py-3 text-left transition-colors duration-150 hover:bg-[var(--overlay-2)]"
       >
-        <Icon className="w-5 h-5 text-muted-foreground shrink-0" />
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--overlay-3)] text-foreground" aria-hidden="true">
+          <Icon className="size-4" />
+        </span>
         <span className="text-base font-semibold text-foreground flex-1">{title}</span>
         {badge !== undefined && (
           <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-app-blue/15 text-app-blue">
             {badge}
           </span>
         )}
-        <ChevronDown
+        <span
           className={cn(
-            'w-4 h-4 text-text-tertiary transition-transform duration-200',
+            'grid size-8 shrink-0 place-items-center rounded-full border border-[var(--hairline-2)] text-muted-foreground transition-transform duration-200',
             !expanded && '-rotate-90',
           )}
-        />
+          aria-hidden="true"
+        >
+          <ChevronDown className="size-4" />
+        </span>
       </button>
 
       {/* Collapsible content */}
@@ -62,7 +67,7 @@ export default function CollapsibleSection({
             id={contentId}
             className="overflow-hidden"
           >
-            <div className="border-t border-[var(--hairline-1)] px-4 py-4 sm:px-5">{children}</div>
+            <div className="border-t border-[var(--hairline-1)] px-panel py-4">{children}</div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -204,16 +204,6 @@ export function sumFlows(periods: readonly PeriodFlows[]): PeriodFlows {
 }
 
 /**
- * Pooled savings rate across several periods: sum the numerators and sum the
- * denominators, never average the per-period rates. Averaging rates weights a
- * Rs 500 stipend month the same as a Rs 2,50,000 salary month -- on the real
- * ledger that turns a true +37.3% into -92.3%.
- */
-export function pooledSavingsRatePercent(periods: readonly PeriodFlows[]): number | null {
-  return savingsRatePercent(sumFlows(periods))
-}
-
-/**
  * Current calendar month as a "YYYY-MM" key on the LEDGER calendar (IST): the
  * same date key `isPartialMonth` reads, so the two cannot disagree about which
  * month is current, and the backend's `ledger_clock` twin.

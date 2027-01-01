@@ -2,9 +2,11 @@ import { CashFlowForecast } from '@/components/analytics'
 import AnalyticsTimeFilter from '@/components/shared/AnalyticsTimeFilter'
 import PageErrorState from '@/components/shared/PageErrorState'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
+import PageNotice from '@/components/shared/PageNotice'
 import PartialPeriodNotice from '@/components/shared/PartialPeriodNotice'
 import { PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
 import { rollingAvgCaption } from '@/lib/chartUtils'
+import { formatDate } from '@/lib/formatters'
 
 import MonthlyBreakdownTable from './components/MonthlyBreakdownTable'
 import MonthlyTrendSection from './components/MonthlyTrendSection'
@@ -14,6 +16,12 @@ import { useTrendsForecasts } from './useTrendsForecasts'
 
 const PAGE_TITLE = 'Trends & Forecasts'
 const PAGE_SUBTITLE = 'Compare completed-month income, spending, and savings patterns'
+
+function employmentStart({ date, source }: ReturnType<typeof useTrendsForecasts>['earningStart']): string {
+  if (!date) return 'Employment start unconfirmed.'
+  const day = formatDate(date, { month: 'short', day: 'numeric', year: 'numeric' })
+  return `Employment start: ${day} (from your ${source === 'saved' ? 'settings' : 'first salary'}).`
+}
 
 export default function TrendsForecastsPage() {
   const trends = useTrendsForecasts()
@@ -36,10 +44,8 @@ export default function TrendsForecastsPage() {
         subtitle={PAGE_SUBTITLE}
       />
 
-      <StickyToolbar label="Time range">
-        <div className="w-full sm:w-auto [&_button]:min-h-11 [&_button]:min-w-11">
-          <AnalyticsTimeFilter {...trends.timeFilterProps} />
-        </div>
+      <StickyToolbar inline label="Time range">
+        <AnalyticsTimeFilter {...trends.timeFilterProps} />
       </StickyToolbar>
 
       {trends.refreshFailed && <RefreshFailedNotice onRetry={trends.retry} />}
@@ -55,12 +61,16 @@ export default function TrendsForecastsPage() {
 
       <TrendSummaryGrid metrics={trends.metrics} isLoading={trends.isLoading} />
       {!trends.isLoading && trends.monthlyTrendWithAvg.length > 0 && (
-        <p className="max-w-3xl text-sm leading-relaxed text-text-tertiary">
-          Averages: {trends.earningsPeriodLabel}.{' '}
-          {trends.earningStart.source === 'unknown' ? 'Employment start unconfirmed.' : `Employment start ${trends.earningStart.date} (${trends.earningStart.source}).`}{' '}
-          Zero-income months after employment are included. Chart history follows the selected period.{' '}
-          {rollingAvgCaption(trends.rollingAvgPointCount, trends.rollingAvgMonths)}
-        </p>
+        <PageNotice
+          tone="info"
+          detail={[
+            employmentStart(trends.earningStart),
+            'Zero-income months after employment are included. Chart history follows the selected period.',
+            rollingAvgCaption(trends.rollingAvgPointCount, trends.rollingAvgMonths),
+          ].filter(Boolean).join(' ')}
+        >
+          Averages: {trends.earningsPeriodLabel}
+        </PageNotice>
       )}
       <MonthlyTrendSection
         isLoading={trends.isLoading}
@@ -73,12 +83,13 @@ export default function TrendsForecastsPage() {
       />
       <SavingsRateSection
         isLoading={trends.isLoading}
+        months={trends.chartData}
         data={trends.dailySavingsData}
         savingsGoalPercent={trends.savingsGoalPercent}
       />
       <MonthlyBreakdownTable
         isLoading={trends.isLoading}
-        chartData={trends.recentChartData}
+        chartData={trends.chartData}
       />
       <CashFlowForecast />
     </PageContainer>

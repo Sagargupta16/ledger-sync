@@ -1,12 +1,12 @@
+import { useState } from 'react'
+
 import { AlertTriangle, Settings2 } from 'lucide-react'
-import { Link } from 'react-router'
 
 import EmptyState from '@/components/shared/EmptyState'
 import ErrorState from '@/components/shared/ErrorState'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
-import { PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
-import { ROUTES } from '@/constants'
+import { Button, PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
 
 import AnomalyDetectionPanel from './anomaly-review/components/AnomalyDetectionPanel'
 import AnomalyFilters from './anomaly-review/components/AnomalyFilters'
@@ -16,15 +16,17 @@ import { useAnomalyReview } from './anomaly-review/useAnomalyReview'
 
 export default function AnomalyReviewPage() {
   const review = useAnomalyReview()
-  const tuneDetectionLink = (
-    <Link
-      to={ROUTES.SETTINGS}
-      className="ledger-control inline-flex min-h-11 items-center gap-2 rounded-md border px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground lg:pointer-fine:min-h-9"
-      title="The expense threshold is also in Settings; turn checks on or off in the detection panel on this page"
+  const [tuning, setTuning] = useState(false)
+  const tuneDetectionButton = (
+    <Button
+      variant="secondary"
+      className="self-start"
+      icon={<Settings2 className="size-4" />}
+      aria-expanded={tuning}
+      onClick={() => setTuning((open) => !open)}
     >
-      <Settings2 className="w-3.5 h-3.5" />
-      <span>Tune detection</span>
-    </Link>
+      {tuning ? 'Close tuning' : 'Tune detection'}
+    </Button>
   )
 
   // The tuning link and detection panel do not depend on the failed queries,
@@ -38,10 +40,12 @@ export default function AnomalyReviewPage() {
       <PageHeader
         title="Anomaly Review"
         subtitle="Review and manage detected financial anomalies"
-        action={tuneDetectionLink}
+        action={tuneDetectionButton}
       />
 
-      <AnomalyDetectionPanel />
+      <div hidden={!tuning}>
+        <AnomalyDetectionPanel />
+      </div>
 
       {status.kind === 'loading' && <PageSkeleton />}
 
@@ -62,6 +66,7 @@ export default function AnomalyReviewPage() {
           {/* Stays above the list it filters and pins once scrolled to. */}
           <StickyToolbar label="Anomaly filters">
             <AnomalyFilters
+              byType={review.summary.byType}
               typeFilter={review.typeFilter}
               severityFilter={review.severityFilter}
               includeReviewed={review.includeReviewed}

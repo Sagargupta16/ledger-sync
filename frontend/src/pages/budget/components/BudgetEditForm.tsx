@@ -56,7 +56,7 @@ export default function BudgetEditForm({ budget, label, isPending, error, onSave
         >
           <fieldset
             disabled={isPending}
-            className="grid min-w-0 grid-cols-2 gap-3 border-0 p-0 sm:grid-cols-[minmax(0,13rem)_minmax(0,9rem)_auto] sm:items-end"
+            className="grid min-w-0 grid-cols-2 gap-tile border-0 p-0 sm:grid-cols-[minmax(0,13rem)_minmax(0,9rem)_auto] sm:items-end"
           >
             <legend className="sr-only">Monthly limit and alert threshold</legend>
             <Input

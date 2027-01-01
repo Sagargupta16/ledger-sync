@@ -39,21 +39,21 @@ export default function UploadFeedback({
           <div className="min-w-0">
             <h3 className="font-semibold text-foreground">Import complete</h3>
             <p className="mt-0.5 break-words text-sm text-muted-foreground">
-              <span className="font-mono text-foreground">{success.fileName}</span>
+              <span className="tabular-nums text-foreground">{success.fileName}</span>
               {': '}
               {success.summary}
             </p>
             {success.planningMessage && (
               <div className="mt-3 flex items-start gap-2 border-t border-app-yellow/30 pt-3">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-text" aria-hidden="true" />
-                <p className="text-sm text-warning-text">{success.planningMessage}</p>
+                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-app-yellow" aria-hidden="true" />
+                <p className="text-sm text-app-yellow">{success.planningMessage}</p>
               </div>
             )}
             {success.analyticsStatus === 'ready' ? (
               <p className="mt-2 text-sm text-foreground">Insights are up to date.</p>
             ) : (
               <div className="mt-3 space-y-2 border-t border-app-yellow/30 pt-3">
-                <p className="text-sm text-warning-text">
+                <p className="text-sm text-app-yellow">
                   {success.analyticsMessage ?? (
                     success.analyticsStatus === 'failed'
                       ? 'Your ledger is saved, but insights could not be refreshed.'
@@ -82,13 +82,13 @@ export default function UploadFeedback({
           role="alert"
           className="flex flex-wrap items-center gap-4 rounded-lg border border-app-yellow/30 bg-app-yellow/10 p-5"
         >
-          <div className="rounded-md bg-app-yellow/20 p-3">
-            <AlertTriangle className="size-6 text-warning-text" aria-hidden="true" />
+          <div className="rounded-full bg-app-yellow/20 p-3">
+            <AlertTriangle className="size-6 text-app-yellow" aria-hidden="true" />
           </div>
           <div className="min-w-48 flex-1">
-            <h3 className="font-semibold text-warning-text">File already imported</h3>
+            <h3 className="font-semibold text-app-yellow">File already imported</h3>
             <p className="text-pretty text-sm text-muted-foreground">
-              <span className="font-mono text-sm text-foreground">
+              <span className="tabular-nums text-sm text-foreground">
                 {conflict.parsed.fileName}
               </span>{' '}
               was imported before. Review the full-snapshot scope before syncing it again.

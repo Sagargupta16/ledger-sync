@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, type ReactNode } from 'react'
 
 import {
   useTable,
@@ -34,6 +34,8 @@ interface TransactionTableProps {
   onSortingChange: (sorting: SortingState) => void
   /** Facet tag names, offered as checkable options in the TagEditor popover. */
   availableTags?: string[]
+  /** The pager, on the table's own card. */
+  footer?: ReactNode
 }
 
 function getAmountColor(type: string): string {
@@ -72,6 +74,7 @@ export default function TransactionTable({
   sorting,
   onSortingChange,
   availableTags = [],
+  footer,
 }: Readonly<TransactionTableProps>) {
   const tableMeta: TransactionTableMeta = { availableTags }
   // One layout mounted at a time; hiding one with CSS still rendered every row twice.
@@ -114,10 +117,10 @@ export default function TransactionTable({
         aria-label="Loading transactions"
       >
         {/* Desktop skeleton */}
-        <div className="hidden md:block overflow-x-auto">
+        <div className="hidden p-panel md:block overflow-x-auto">
           <table className="w-full" aria-hidden="true">
             <caption className="sr-only">Loading transactions</caption>
-            <thead className="sticky top-0 z-10 border-b border-[var(--hairline-1)] bg-surface-3">
+            <thead className="table-head sticky top-0 z-10">
               <tr>
                 {Array.from({ length: 7 }, (_, i) => (
                   <th
@@ -186,13 +189,13 @@ export default function TransactionTable({
     >
       {/* Desktop table */}
       {!isMobile && (
-        <div className="hidden md:block">
+        <div className="hidden p-panel md:block">
           <section className="overflow-x-auto" aria-label="Transaction table">
             <table className="w-full">
               <caption className="sr-only">
                 Transactions matching the current filters
               </caption>
-              <thead className="sticky top-0 z-10 border-b border-[var(--hairline-1)] bg-surface-3">
+              <thead className="table-head sticky top-0 z-10">
                 {table.getHeaderGroups().map((headerGroup) => (
                   <tr key={headerGroup.id}>
                     {headerGroup.headers.map((header) => {
@@ -232,7 +235,7 @@ export default function TransactionTable({
                 {table.getRowModel().rows.map((row) => (
                   <tr
                     key={row.id}
-                    className="border-b border-[var(--hairline-1)] hover:bg-[var(--overlay-2)] transition-colors duration-150"
+                    className="border-b border-[var(--hairline-1)] last:border-0 hover:bg-[var(--overlay-2)] transition-colors duration-150"
                   >
                     {row.getAllCells().map((cell) => {
                       const cellClass = getCellClass(cell.column.id)
@@ -270,11 +273,11 @@ export default function TransactionTable({
               })
 
               return (
-                <li key={`${dateKey}-${dayRows[0].id}`} aria-label={dayLabel}>
+                <li key={`${dateKey}-${dayRows[0].id}`} aria-label={dayLabel} className="group/day">
                   {/* Day header */}
                   {/* Sticks below the page's StickyToolbar, which publishes its
                       height on the scroll container. */}
-                  <div className="sticky top-[var(--sticky-toolbar-h,0px)] z-10 flex items-center justify-between gap-3 border-b border-[var(--hairline-1)] bg-surface-3 px-4 py-2">
+                  <div className="sticky top-[var(--sticky-toolbar-h,0px)] z-10 flex items-center justify-between gap-3 border-b border-[var(--hairline-1)] bg-surface-3 px-4 py-2 group-first/day:rounded-t-lg">
                     <span className="min-w-0 text-xs font-semibold text-text-tertiary">
                       {dayLabel}
                     </span>
@@ -303,7 +306,7 @@ export default function TransactionTable({
                       return (
                         <li
                           key={row.id}
-                          className="p-3 sm:p-4 hover:bg-[var(--overlay-2)] transition-colors duration-150"
+                          className="p-panel hover:bg-[var(--overlay-2)] transition-colors duration-150"
                         >
                           <div className="mb-1.5 flex items-start justify-between gap-3">
                             <div className="flex min-w-0 items-start gap-2">
@@ -371,6 +374,7 @@ export default function TransactionTable({
           }
         </ul>
       )}
+      {footer}
     </motion.div>
   )
 }

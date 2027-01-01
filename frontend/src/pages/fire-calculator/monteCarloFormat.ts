@@ -11,6 +11,12 @@ export function formatRunShare(share: number): string {
   return formatPercent(share * 100, false, 0)
 }
 
+/** Dots to light of 100; like `formatRunShare`, only a share of exactly 0 or 1 shows none or all. */
+export function litDots(share: number): number {
+  const dots = Math.round(share * 100)
+  return share > 0 && share < 1 ? Math.min(99, Math.max(1, dots)) : dots
+}
+
 /**
  * How far sampling alone can move a success rate: the 95% margin of a share
  * estimated from `runs` runs, in percentage points. Null at 0 or 1, where the

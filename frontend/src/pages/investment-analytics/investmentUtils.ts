@@ -1,11 +1,6 @@
 import { onRawColorsRefresh, rawColors } from '@/constants/colors'
 import { addDaysToKey } from '@/lib/dateUtils'
 import {
-  investmentAccountDeltas,
-  type InvestmentAccountTest,
-  type InvestmentFlowTransaction,
-} from '@/lib/finance/investmentFlows'
-import {
   computeInvestmentMetrics,
   type InvestmentReturnRules,
   type InvestmentReturnTransaction,
@@ -76,20 +71,6 @@ export function mapToCategory(investmentType: string): InvestmentCategory {
     return 'Mutual Funds'
   }
   return 'Mutual Funds'
-}
-
-export function processInvestmentTransaction(
-  tx: InvestmentFlowTransaction,
-  isInvestment: InvestmentAccountTest,
-  accountToCategory: Record<string, InvestmentCategory>,
-  byAccount: Record<string, number>,
-  byCategory: Record<InvestmentCategory, number>,
-) {
-  for (const { account, amount } of investmentAccountDeltas(tx, isInvestment)) {
-    byAccount[account] = (byAccount[account] || 0) + amount
-    const category = accountToCategory[account] || 'Mutual Funds'
-    byCategory[category] += amount
-  }
 }
 
 /** One forward-filled day of the stacked growth chart. */
@@ -175,6 +156,30 @@ export function buildDailyGrowthSeries(
   }
 
   return series
+}
+
+/**
+ * Lift the recorded-flow series onto the closing balances, so its last day equals
+ * the cards. `opening` is what the accounts held before their first recorded row:
+ * the closing balance less the recorded flows, zero when every rupee was recorded.
+ */
+export function alignGrowthToBalances(
+  series: readonly GrowthPoint[],
+  closing: Partial<Record<InvestmentCategory, number>>,
+): { series: GrowthPoint[]; opening: number } {
+  const last = series.at(-1)
+  if (!last) return { series: [], opening: 0 }
+  const gaps = INVESTMENT_CATEGORIES.map((category) => (closing[category] ?? 0) - Number(last[category]))
+  return {
+    series: series.map((point) => {
+      const lifted = { ...point }
+      INVESTMENT_CATEGORIES.forEach((category, index) => {
+        lifted[category] = Math.round((Number(point[category]) + gaps[index]) * 100) / 100
+      })
+      return lifted
+    }),
+    opening: Math.round(gaps.reduce((sum, gap) => sum + gap, 0) * 100) / 100,
+  }
 }
 
 export function computeNetInvestmentPL(

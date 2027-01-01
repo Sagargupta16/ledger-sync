@@ -43,11 +43,15 @@ beforeEach(() => {
 })
 
 describe('MonthlyFlowChart range exploration', () => {
-  it('opens on All and keeps all 47 source months in the chart and table', () => {
+  it('opens on the last 12 months on a phone, and All shows all 47', async () => {
     render(<MonthlyFlowChart data={HISTORY} soFar={null} />)
 
+    expect(brushWindow()).toEqual([35, 46])
+    expect(tableRows()).toHaveLength(47)
+    fireEvent.click(screen.getByRole('button', { name: 'All' }))
+
     expect(brushWindow()).toEqual([0, 46])
-    expect(plottedBars()).toBe(94)
+    await waitFor(() => expect(plottedBars()).toBe(94))
     expect(tableRows()).toHaveLength(47)
     const range = within(screen.getByRole('group', { name: 'Monthly chart range' }))
     expect(range.getByText(/October 2022 to August 2026/)).toBeInTheDocument()
@@ -58,6 +62,7 @@ describe('MonthlyFlowChart range exploration', () => {
 
   it('updates the visible range and count when the brush explores earlier history', async () => {
     render(<MonthlyFlowChart data={HISTORY} soFar={null} />)
+    fireEvent.click(screen.getByRole('button', { name: 'All' }))
     const end = screen.getByRole('slider', { name: 'Range end' })
 
     // Three pages back from the last month, then one month forward: months 0 to 11.
@@ -102,7 +107,7 @@ describe('MonthlyFlowChart range exploration', () => {
     expect(tableRows()).toHaveLength(12)
   })
 
-  it('provides the same All default and presets on desktop', () => {
+  it('opens on All with the same presets on desktop', () => {
     viewport.mobile = false
     render(<MonthlyFlowChart data={HISTORY} soFar={null} />)
 

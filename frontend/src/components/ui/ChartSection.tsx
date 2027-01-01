@@ -9,8 +9,6 @@ import { useMotionStore } from '@/store/motionStore'
 interface ChartSectionProps {
   /** Id of the section heading; the section is labelled by it. */
   readonly titleId: string
-  /** Mono kicker above the title, e.g. "Wealth / account ledger". */
-  readonly eyebrow: string
   readonly title: ReactNode
   readonly description: ReactNode
   /** Control or badge placed after the title block, inside the header row. */
@@ -25,15 +23,14 @@ interface ChartSectionProps {
 
 /**
  * Panel shell for a full-width chart section: the scroll-in reveal, the
- * eyebrow / title / description header, and an optional control beside it.
+ * title / description header, and an optional control beside it.
  */
 export default function ChartSection({
   titleId,
-  eyebrow,
   title,
   description,
   action,
-  headerClassName = 'mb-5',
+  headerClassName = 'mb-4',
   descriptionClassName,
   className,
   children,
@@ -42,16 +39,13 @@ export default function ChartSection({
 
   return (
     <motion.section
-      className={cn('ledger-panel min-w-0 p-4 sm:p-6', className)}
+      className={cn('ledger-panel min-w-0 p-panel', className)}
       aria-labelledby={titleId}
       {...inViewReveal('panel', motionEnabled)}
     >
       <div className={headerClassName}>
         <div>
-          <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.14em] text-app-blue">
-            {eyebrow}
-          </p>
-          <h2 id={titleId} className="text-lg font-semibold tracking-tight text-foreground">
+          <h2 id={titleId} className="text-panel-title text-foreground">
             {title}
           </h2>
           <p className={cn('mt-1 text-xs leading-5 text-muted-foreground', descriptionClassName)}>

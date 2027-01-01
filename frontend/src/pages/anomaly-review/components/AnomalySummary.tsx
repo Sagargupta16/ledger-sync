@@ -1,21 +1,21 @@
 import { motion } from 'motion/react'
 
 import { chartTransition } from '@/components/charts/chartMotion'
+import { Money } from '@/components/ui'
 import { cssVar } from '@/constants/colors'
 import { useMotionStore } from '@/store/motionStore'
 
 import { SEVERITY_LABELS, SEVERITY_STYLES } from '../constants'
 import type { AnomalySummaryCounts } from '../types'
-import AnomalyTypeBreakdown from './AnomalyTypeBreakdown'
 
 interface Props {
   summary: AnomalySummaryCounts
 }
 
-/** How many findings wait and how serious they are, as one bar. */
+/** How many findings wait and how serious they are, as one bar, and what flagged fees cost in total. */
 export default function AnomalySummary({ summary }: Readonly<Props>) {
   const reduced = useMotionStore((state) => state.mode === 'reduced')
-  const { high, medium, total } = summary
+  const { high, medium, total, fees } = summary
   // Rows the backend graded as something other than high/medium. Zero today, but
   // the severity column is free text, so folding them into the bar keeps the
   // segment widths honest instead of leaving a gap that reads as missing data.
@@ -29,31 +29,38 @@ export default function AnomalySummary({ summary }: Readonly<Props>) {
   return (
     <>
       {total > 0 && (
-        <section aria-label="Findings by severity" className="space-y-2.5">
+        <section aria-label="Findings by severity" className="ledger-panel ink-surface space-y-4 p-panel">
           <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs text-muted-foreground">
-            <span className="text-3xl font-semibold leading-tight tracking-tight text-foreground tabular-nums">{total}</span>
+            <span className="text-4xl font-semibold leading-tight tracking-tight text-foreground tabular-nums">{total}</span>
             {parts.map(({ label, count, fill }) => (
               <span key={label} className="inline-flex items-center gap-1.5">
-                <span className="size-2 rounded-[2px]" style={{ backgroundColor: fill }} aria-hidden="true" />
+                <span className="size-2 rounded-full" style={{ backgroundColor: fill }} aria-hidden="true" />
                 <span className="font-medium text-foreground tabular-nums">{count}</span> {label.toLowerCase()}
               </span>
             ))}
           </p>
           <motion.div
             aria-hidden="true"
-            className="flex h-3 w-full gap-0.5 overflow-hidden rounded"
+            className="flex h-3 w-full gap-1"
             initial={reduced ? false : { clipPath: 'inset(0 100% 0 0)' }}
             animate={{ clipPath: 'inset(0 0% 0 0)' }}
             transition={chartTransition('area', !reduced)}
           >
             {parts.map(({ label, count, fill }) => (
-              <span key={label} className="h-full" style={{ width: `${(count / total) * 100}%`, backgroundColor: fill }} />
+              <span key={label} className="h-full rounded-full" style={{ width: `${(count / total) * 100}%`, backgroundColor: fill }} />
             ))}
           </motion.div>
         </section>
       )}
 
-      <AnomalyTypeBreakdown byType={summary.byType} fees={summary.fees} />
+      {fees.count > 0 && (
+        <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+          <Money value={fees.total} className="text-app-red" />
+          <span>
+            in fees and card interest across {fees.count} {fees.count === 1 ? 'charge' : 'charges'}
+          </span>
+        </p>
+      )}
     </>
   )
 }

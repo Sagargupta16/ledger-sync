@@ -1,4 +1,4 @@
-import { CircleCheck, CircleHelp, Scale, TriangleAlert } from 'lucide-react'
+import { CircleCheck, CircleHelp, TriangleAlert } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 import type { ReconciliationState, ReconciliationSummary } from '@/services/api/analyticsV2DataHealth'
@@ -43,10 +43,9 @@ export default function ReconciliationPanel({ reconciliation }: ReconciliationPa
   const score = reconciliation.score_pct
 
   return (
-    <section className="ledger-panel space-y-3 p-4" aria-label="Reconciliation">
+    <section className="ledger-panel space-y-3 p-panel" aria-label="Reconciliation">
       <div className="flex items-center gap-2">
-        <Scale className="size-4 shrink-0 text-app-indigo" aria-hidden />
-        <h2 className="text-sm font-semibold text-foreground">Reconciliation</h2>
+        <h2 className="text-panel-title text-foreground">Reconciliation</h2>
         {score !== null && (
           <span className="ml-auto text-xs font-medium tabular-nums text-text-tertiary">
             {score}% of checked accounts match

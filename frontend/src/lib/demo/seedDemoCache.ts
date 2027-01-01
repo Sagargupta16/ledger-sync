@@ -41,10 +41,8 @@ export function getDemoTransactions() {
  * hook ever consults, and it drifts silently the moment the hook gains a param.
  * Build every key from the exported `*Options` factory the hook itself calls
  * (`queryOptions` from `hooks/api/useAnalytics`) or from `analyticsV2Keys.*`.
- * That is also why there is no seed for `category-breakdown`, `kpis`,
- * `analytics/overview` or `analytics/behavior`: the first is only ever read
- * with a `transaction_type` param (so the param-less slot is unreachable) and
- * the other three have no consumer left in the app at all.
+ * That is also why there is no seed for `category-breakdown`: it is only ever
+ * read with a `transaction_type` param, so the param-less slot is unreachable.
  *
  * Enforced invariants live in `__tests__/seedDemoCache.test.tsx` (analyticsV2
  * key-factory contract) and `__tests__/seedReaderContract.test.tsx`, which

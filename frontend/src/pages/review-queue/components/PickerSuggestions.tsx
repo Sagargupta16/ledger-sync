@@ -39,7 +39,7 @@ export default function PickerSuggestions({ suggestions, onPick }: PickerSuggest
             </span>
             {suggestion.confidence !== null && (
               <span className="shrink-0 text-xs tabular-nums text-app-blue">
-                {Math.round(suggestion.confidence * 100)}%
+                {Math.round(suggestion.confidence * 100)}% likely
               </span>
             )}
           </button>

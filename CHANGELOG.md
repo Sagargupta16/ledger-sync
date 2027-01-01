@@ -6,6 +6,63 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## 2.41.0 - 2027-01-01
+
+A new look for the whole app: floating navigation, rounded panels, one set of gaps and titles, and charts picked card by card. No migration and no API change. Five figures are calculated differently; they are listed first under Fixed.
+
+### Added
+
+- **A side nav that fits the window.** From 1440px wide the sidebar names every page, in groups that fold, with search, Ask AI and notifications in it. On a smaller window it is a slim rail whose groups open a panel with their pages. Either can be switched by hand, and each size remembers its own choice. Phones get a floating bottom bar with the same four entries.
+- **A page strip above every page while the rail shows.** It lists the other pages of the group you are in, with their alert counts, so moving between them is one click. Search, Ask AI and notifications float beside it.
+
+### Changed
+
+- **The colours are regraded.** Each of the nine hues now has a strong tone for bars, lines and buttons and a darker or lighter one for words, so charts are vivid and text keeps a contrast of at least 4.5 to 1 in both themes. Chart colours are ordered so that neighbours stay apart for colour-blind readers, and every grey leans the same blue.
+- **Page notices are one line.** The month in progress, cost-basis and estimate banners are small pills that open to their explanation.
+- **Lists are lists.** Recurring items share one card per group instead of a card each, Expense and Income categories are plain rows, and the Transactions pager sits on its table. Top merchants are ranked bars in one colour.
+- **One scale per chart.** Tax per year and Monthly Investment P&L no longer draw a running total against a second axis. The total is a figure, with its own small line on Returns.
+- **One period filter.** All time, FY, Year and Month are one control. The chosen one holds the arrows for the previous and next period and a list to jump to any of them. Income Tax, GST, Foreign Assets, Bill Calendar and both sides of Comparison use the same arrows, and GST, Foreign Assets and Comparison the same list. On wide screens the filter shares the title's row, and it stays in reach while the page scrolls.
+- **Filters are buttons, not dropdowns, on Anomaly Review.** Severity is a switch and every type with findings is a chip with its count. On Transactions the search, Smart search, Views and Filters share one row.
+- **Cards show their numbers in a form that fits them.** Budgets, asset mix, the budget rule and where income went are split bars. Expense Analysis opens its categories as a heatmap with a switch to lines. Comparison sets both periods side by side in every tile and joins them in every category row. Net Worth climbs its milestones as steps, Returns is a waterfall, Trends & Forecasts shows the savings rate as bars, and Income Tax compares the regimes as bars and lists the filing dates on a timeline. Anomalies say how many times the usual amount they are.
+- **The landing page is rebuilt** around the app itself, with a new image for shared links.
+- **Every page, dialog, menu, the chat and the 404 page share one look**: the same gaps, panel corners, title sizes and one filled card per page, in both themes and on phones.
+- **A negative amount puts the minus first**: -₹2,000 instead of ₹-2,000.
+
+### Removed
+
+- **Cards that repeated another card**: the overview and mirrored bars on Comparison, the totals strip on Projections and the 80/20 bar chart on Merchant Intelligence, whose point is now marked on the payee curve.
+- **Code nothing used**: three first-version analytics reads with their demo data, and unused helpers, colour tokens and styles.
+
+### Fixed
+
+- **Budgets: monthly averages divide only by full calendar months.** A month the range cuts into (5 to 20 December) no longer counts as a whole one, and the year presets never reach back before your first month, which had pulled the averages down.
+- **Income Tax: switching the regime no longer changes your income.** Net salary is turned back into gross once, under the regime saved in Settings, and only the tax is worked out again.
+- **GST: tax payments carry no GST.** TDS, income tax and professional tax counted as purchases at 18%.
+- **Income Tax shows the TDS saved from your AIS for past years**, and **Use your AIS total** puts it in the advance tax plan. Before, it showed only while the year was running.
+- **Advance tax: the TDS estimate uses the regime saved in Settings**, not the one being viewed. Viewing the other regime had hidden what that TDS leaves unpaid.
+- **Budget rows are visible again.** Since 2.31.0 the rows of the Budgets page could stay invisible after the page opened.
+- **Expense Analysis**: under a category filter the Budget Rule card, the category trends card and the spending patterns card are hidden, as they scored or showed the wrong thing for one category.
+- **Category rows on Expense and Income Analysis**: the monthly average and sparkline use the last 12 completed months, not the month in progress. Small subcategory shares read <1%.
+- **Charts**: a range of one month no longer shows a lone-dot trend chart or a Lines switch. On phones income against spending opens on the last 12 months. On Expense Analysis, trend legends show period totals.
+- **Investment Analytics** reads the same account balances as Net Worth and Returns, and its growth chart ends on those figures.
+- **Net Worth**: the view by asset type shows shares, not amounts. Milestone distances count calendar months.
+- **Returns and Trends**: a net of zero is neutral, not a gain. The monthly breakdown lists the last 8 months with **Show all**, over the whole selected range.
+- **Year in Review** opens on the previous year for the first 14 days of a new one. Heatmap colours rank your days in four groups, so one large day no longer fades the rest. "Earning" reads Income, and a week must pass before weekends are compared.
+- **Budgets**: each bucket says whether it is over or under its limit or minimum, Savings lists its categories, and money taken out of investments is explained.
+- **Transactions**: picking a transaction in search filters the page to its note, or its category. Phones get filters in a bottom sheet, applied filters show as removable chips, and the pages have First and Last buttons.
+- **Phone tables** that scroll in a box on desktop show 10 rows plus **Show all**. The GST category table does the same.
+- **Recurring**: transfers are left out of the headline and named beside it, income cards lose the Not a bill button, and form errors show under their fields.
+- **Bill Calendar**: the day panel scrolls into view, and the next-bill tile says how many more fall on that day.
+- **Anomaly Review**: **Tune detection** opens and closes the panel on the page, which no longer takes room above the findings.
+- **Settings**: accounts with a zero balance are listed, anomaly thresholds can be typed, the Advanced section is now **Anomalies and Accounts**, and the floating Save bar shows only once the header button is out of view.
+- **Income Tax**: old section numbers are marked as old from Tax Year 2026-27, a deduction over its limit says how much is counted, and amounts use ₹.
+- **Foreign Assets**: once the FAST-DS 2026 deadline has passed, its card sits collapsed at the bottom, marked Closed.
+- **Imports and demo**: the AIS sample and your own statement open at their top. Closing the sample data notice hides it without leaving the demo.
+- **Cash Flow on phones** includes computed TDS at source, as the desktop Sankey does, so both give the same shares.
+- **Comparison** names each period's top expense, reads New where there was nothing to compare against, and draws a change under 1% as flat.
+- **Dashboard, GST and Income Tax charts**: Where it went shares add to 100%, the GST month in progress is drawn faded, and the effective-rate lines start where the slabs do.
+- **Landing page**: the money flow picture draws with the cards beside it, including at 1024px wide.
+
 ## 2.40.1 - 2027-01-01
 
 ### Fixed

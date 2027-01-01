@@ -1,14 +1,15 @@
 import { useMemo, useState, type ReactNode } from 'react'
 
 import { motion } from 'motion/react'
-import { Calendar, TrendingUp } from 'lucide-react'
 import { useCohortSpending } from '@/hooks/api/useAnalyticsV2'
 import { rawColors } from '@/constants/colors'
+import CohortInsights from '@/components/analytics/CohortInsights'
 import StandardBarChart from '@/components/analytics/StandardBarChart'
 import ChartEmptyState from '@/components/shared/ChartEmptyState'
 import ErrorState from '@/components/shared/ErrorState'
 import LoadingSkeleton from '@/components/shared/LoadingSkeleton'
-import { formatCurrencyShort, formatPercent } from '@/lib/formatters'
+import { medianOf } from '@/lib/distribution'
+import { formatCurrencyShort } from '@/lib/formatters'
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -86,16 +87,20 @@ export default function CohortSpendingAnalysis() {
     const total = nonzero.reduce((sum, d) => sum + d.avg, 0)
     const mean = total / nonzero.length
     const peak = sorted[0]
-    const peakDelta = mean > 0 ? (peak.avg - mean) / mean : 0
+    const dip = sorted[sorted.length - 1]
+    const fromMean = (amount: number) => (mean > 0 ? (amount - mean) / mean : 0)
     return {
-      peakName: peak.name,
-      peakAmount: peak.avg,
-      peakDelta,
-      dipName: sorted.at(-1)?.name,
+      peak: { name: peak.name, amount: peak.avg, delta: fromMean(peak.avg) },
+      dip: { name: dip.name, amount: dip.avg, delta: fromMean(dip.avg) },
     }
   }, [currentData, hasData])
 
-  const peakName = insights?.peakName
+  // Significance framing: without a baseline a reader sees only how tall each bar
+  // is, not which buckets are unusual. The MEDIAN over every bucket, while the
+  // "% above avg" in CohortInsights is a MEAN over nonzero ones, so the two deliberately
+  // differ (2.4x apart on the 31-date view for the real ledger) -- hence
+  // "Typical ..." rather than a shared "average".
+  const typical = medianOf(currentData.map((d) => d.avg))
 
   // Pending and failed reads replace only the chart body: the scope pill and
   // caption above stay unconditional, and neither state may pose as the
@@ -121,23 +126,22 @@ export default function CohortSpendingAnalysis() {
 
   return (
     <motion.div
-      className="ledger-panel p-4 sm:p-5"
+      className="ledger-panel p-panel"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1 }}
     >
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-2 flex-wrap">
-          <Calendar className="size-4 text-app-teal" />
-          <h3 className="text-base font-semibold text-foreground">Spending patterns</h3>
+          <h3 className="text-panel-title text-foreground">Spending patterns</h3>
           {/* Scope pill, always visible. Sits ON the heading so the "All time"
               qualifier is read together with the title rather than after the
               bars have already been believed as period figures. */}
-          <span className="rounded-full border border-border bg-[var(--overlay-2)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-text-secondary">
+          <span className="rounded-full border border-border bg-[var(--overlay-2)] px-2 py-0.5 text-[10px] font-semibold text-text-secondary">
             All time
           </span>
         </div>
-        <div className="ledger-control flex rounded-md border p-1">
+        <div className="pill-group flex">
           {([
             ['day-of-week', 'By Day'],
             ['day-of-month', 'By Date'],
@@ -148,7 +152,7 @@ export default function CohortSpendingAnalysis() {
               type="button"
               onClick={() => setView(key)}
               aria-pressed={view === key}
-              className={`min-h-11 rounded px-2.5 py-2 text-xs font-medium transition-colors ${view === key ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+              className="pill-option min-h-11 px-3 py-2 text-xs font-medium lg:pointer-fine:min-h-8 lg:pointer-fine:py-1"
             >
               {label}
             </button>
@@ -171,6 +175,11 @@ export default function CohortSpendingAnalysis() {
 
       {unresolvedBody ?? (hasData ? (
         <>
+          <p className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
+            <span className="w-5 border-t-2 border-dashed border-[var(--chart-reference-line-strong)]" aria-hidden="true" />
+            Typical {viewLabel(view, 'singular').toLowerCase()}
+            <span className="font-medium tabular-nums text-foreground">{formatCurrencyShort(typical)}</span>
+          </p>
           {/* No role="img" wrapper -- it would enclose the chart's sr-only data
               table and ARIA presentational children would hide it again.
               `ariaLabel` labels the chart's own wrapper instead. */}
@@ -190,50 +199,10 @@ export default function CohortSpendingAnalysis() {
             showLegend={false}
             ariaLabel={viewAriaLabel(view)}
             rowHeaderLabel={viewLabel(view, 'singular')}
-            // Significance framing: without a baseline a reader sees only how
-            // tall each bar is, not which buckets are unusual. No `window` --
-            // these buckets are cyclical, not chronological, so a trailing slice
-            // would summarize an arbitrary arc of the week (BaselineOptions.window).
-            // This line is the MEDIAN over every bucket while the "% above avg"
-            // badge below is a MEAN over nonzero ones, so the two deliberately
-            // differ (2.4x apart on the 31-date view for the real ledger) -- hence
-            // the distinct `Typical ...` label rather than a shared "average".
-            baseline={{ label: `Typical ${viewLabel(view, 'singular').toLowerCase()}` }}
+            // Named in the line above the chart: on the plot its label sat inside the bars.
+            referenceLines={[{ y: typical, variant: 'avg' }]}
           />
-          {insights && (
-            <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="mt-4 grid grid-cols-1 border-t border-[var(--hairline-1)] sm:grid-cols-2"
-            >
-              <div className="flex items-start gap-2.5 py-3 sm:border-r sm:border-[var(--hairline-1)] sm:pr-4">
-                <TrendingUp className="w-4 h-4 text-app-teal mt-0.5 shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-[10px] uppercase tracking-widest text-text-quaternary font-semibold">
-                    Peak {viewLabel(view, 'singular')}
-                  </p>
-                  <p className="text-sm font-semibold text-foreground mt-0.5 truncate">
-                    <span className="text-app-teal">{peakName}</span>
-                    <span className="text-text-tertiary text-xs font-normal">
-                      {' '}· {formatCurrencyShort(insights.peakAmount)}
-                      {insights.peakDelta > 0.05 && (
-                        <> ({formatPercent(insights.peakDelta * 100, false, 0)} above avg)</>
-                      )}
-                    </span>
-                  </p>
-                </div>
-              </div>
-              <div className="border-t border-[var(--hairline-1)] py-3 sm:border-t-0 sm:pl-4">
-                <p className="text-[10px] uppercase tracking-widest text-text-quaternary font-semibold">
-                  Quietest {viewLabel(view, 'singular')}
-                </p>
-                <p className="text-sm font-semibold text-foreground mt-0.5 truncate">
-                  {insights.dipName}
-                </p>
-              </div>
-            </motion.div>
-          )}
+          {insights && <CohortInsights noun={viewLabel(view, 'singular')} {...insights} />}
         </>
       ) : (
         <ChartEmptyState height={260} message="No expense data available" />

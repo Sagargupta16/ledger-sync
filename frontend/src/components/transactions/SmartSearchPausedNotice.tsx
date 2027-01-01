@@ -16,7 +16,7 @@ export default function SmartSearchPausedNotice({
   return (
     <div
       role="status"
-      className="ledger-panel flex flex-wrap items-center gap-x-3 gap-y-2 p-3 text-xs leading-5 text-text-secondary"
+      className="ledger-panel flex flex-wrap items-center gap-x-3 gap-y-2 p-panel text-xs leading-5 text-text-secondary"
     >
       <Info className="size-4 shrink-0 text-app-orange" aria-hidden />
       <p className="min-w-0 flex-1">{message} The search box is matching words instead.</p>

@@ -21,8 +21,8 @@ export default function FlowBreakdownTable({ nodes, drillInto }: FlowBreakdownTa
       </summary>
       <table className="w-full text-left text-sm">
         <caption className="sr-only">Values for the current cash flow view</caption>
-        <thead>
-          <tr className="border-b border-border text-xs text-muted-foreground">
+        <thead className="table-head">
+          <tr className="text-xs text-muted-foreground">
             <th scope="col" className="py-3 font-medium">Category</th>
             <th scope="col" className="py-3 text-right font-medium">Amount</th>
             <th scope="col" className="py-3 pl-4 text-right font-medium">Share</th>
@@ -31,7 +31,7 @@ export default function FlowBreakdownTable({ nodes, drillInto }: FlowBreakdownTa
         <tbody>
           {nodes.map(({ id, label, meta }) => (
             <tr key={id} className="border-b border-border/60 last:border-0">
-              <th scope="row" className="py-2 font-medium">
+              <th scope="row" className="py-2 pl-4 font-medium">
                 {meta.drill ? (
                   <button
                     type="button"
@@ -40,10 +40,10 @@ export default function FlowBreakdownTable({ nodes, drillInto }: FlowBreakdownTa
                   >
                     {label}<ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
                   </button>
-                ) : label}
+                ) : <span className="inline-flex min-h-11 items-center">{label}</span>}
               </th>
-              <td className="py-2 text-right font-mono text-xs tabular-nums">{formatCurrency(meta.value)}</td>
-              <td className="py-2 pl-4 text-right font-mono text-xs tabular-nums text-muted-foreground">{formatPercent(meta.pct)}</td>
+              <td className="py-2 text-right text-xs tabular-nums">{formatCurrency(meta.value)}</td>
+              <td className="py-2 pl-4 pr-4 text-right text-xs tabular-nums text-muted-foreground">{formatPercent(meta.pct)}</td>
             </tr>
           ))}
         </tbody>

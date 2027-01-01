@@ -6,9 +6,10 @@ interface QuickStatProps {
   label: string
   valueA: number
   valueB: number
-  labelA: string
-  labelB: string
   isCurrency?: boolean
+  /** What each period's value belongs to, e.g. its top category. */
+  nameA?: string
+  nameB?: string
 }
 
 function getDeltaPrefix(delta: number): string {
@@ -18,12 +19,12 @@ function getDeltaPrefix(delta: number): string {
 }
 
 export function QuickStat({
-  label, valueA, valueB, labelA, labelB, isCurrency,
+  label, valueA, valueB, isCurrency, nameA, nameB,
 }: Readonly<QuickStatProps>) {
   const fmt = (v: number) => (isCurrency ? formatCurrencyShort(v) : String(Math.round(v)))
 
   // Signed delta vs Period A. These stats (counts, daily spend) have no
-  // universal "good" direction, so the badge stays neutral -- it only names
+  // universal "good" direction, so the badge stays neutral: it only names
   // magnitude + direction, not a win/loss.
   const change = pctChange(valueB, valueA)
   const absDelta = valueB - valueA
@@ -37,19 +38,19 @@ export function QuickStat({
     : `${countDeltaPrefix}${Math.round(absDelta)}`
 
   return (
-    <div className="min-w-0 p-3 sm:p-4">
-      <p className="text-xs text-muted-foreground mb-2">{label}</p>
-      <div className="flex items-baseline justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">{labelA}</p>
-          <p className="text-base font-semibold">{fmt(valueA)}</p>
-        </div>
-        <div className="text-right">
-          <p className="text-sm text-muted-foreground">{labelB}</p>
-          <p className="text-base font-semibold">{fmt(valueB)}</p>
-        </div>
-      </div>
-      <div className={`mt-2 flex items-center gap-1 text-xs font-medium ${isFlat ? 'text-muted-foreground' : 'text-text-secondary'}`}>
+    <div className="min-w-0">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+        <span className="text-xl font-semibold tracking-tight">{fmt(valueB)}</span>
+        <span className="text-xs text-muted-foreground">was {fmt(valueA)}</span>
+      </p>
+      {nameB && (
+        <p className="mt-0.5 break-words text-xs text-muted-foreground">
+          {nameB}
+          {nameA && nameA !== nameB ? `, was ${nameA}` : ''}
+        </p>
+      )}
+      <div className={`mt-1 flex items-center gap-1 text-xs font-medium ${isFlat ? 'text-muted-foreground' : 'text-text-secondary'}`}>
         <ChangeIcon change={change} size="w-3 h-3" />
         <span className="tabular-nums">{deltaText}</span>
         {!isFlat && (

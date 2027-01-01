@@ -14,6 +14,13 @@ import { PanelSkeleton } from '@/components/shared/LoadingSkeleton'
 import CashFlowForecastChart from './CashFlowForecastChart'
 import { buildForecast } from './cashFlowUtils'
 
+/** "↑ 1.2% monthly trend"; a slope that rounds to 0.0% has no direction to point at. */
+function trendText(growth: number): string {
+  const size = formatPercent(Math.abs(growth))
+  if (size === formatPercent(0)) return 'Flat monthly trend'
+  return `${growth > 0 ? '↑' : '↓'} ${size} monthly trend`
+}
+
 export default function CashFlowForecast() {
   const { data: monthlyData, isLoading, isError, refetch } = useMonthlyAggregation()
 
@@ -36,8 +43,8 @@ export default function CashFlowForecast() {
 
   if (!forecastData) {
     return (
-      <div className="ledger-panel p-4 sm:p-5">
-        <h3 className="mb-2 text-base font-semibold text-foreground">Cash Flow Forecast</h3>
+      <div className="ledger-panel p-panel">
+        <h3 className="mb-2 text-panel-title text-foreground">Cash Flow Forecast</h3>
         <ChartEmptyState message="Need at least 3 complete recorded months for forecasting." />
       </div>
     )
@@ -47,11 +54,11 @@ export default function CashFlowForecast() {
 
   return (
     <motion.section {...SCROLL_FADE_UP} className="ledger-panel overflow-hidden">
-      <div className="p-4 sm:p-5">
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+      <div className="p-panel">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="mb-1 flex items-center gap-2">
-              <h3 className="text-base font-semibold text-foreground">Future cash flow</h3>
+              <h3 className="text-panel-title text-foreground">Future cash flow</h3>
               {insights.observedTrend === 'positive'
                 ? <TrendingUp aria-hidden="true" className="size-4 shrink-0 text-app-green" />
                 : <TrendingDown aria-hidden="true" className="size-4 shrink-0 text-app-red" />}
@@ -98,21 +105,21 @@ export default function CashFlowForecast() {
       </div>
 
       <div className="grid grid-cols-2 border-t border-[var(--hairline-1)] xl:grid-cols-4">
-        <div className="border-r border-[var(--hairline-1)] p-3 sm:p-4">
+        <div className="border-r border-[var(--hairline-1)] p-panel">
           <p className="ledger-meta mb-1 text-text-quaternary">Avg monthly income</p>
           <p className="ledger-figure break-words text-lg font-semibold text-app-green sm:text-xl">{formatCurrency(insights.avgIncome)}</p>
           <p className="mt-1 text-xs text-text-tertiary">
-            {insights.incomeGrowth >= 0 ? '↑' : '↓'} {formatPercent(Math.abs(insights.incomeGrowth))} monthly trend
+            {trendText(insights.incomeGrowth)}
           </p>
         </div>
-        <div className="border-[var(--hairline-1)] p-3 sm:p-4 xl:border-r">
+        <div className="border-[var(--hairline-1)] p-panel xl:border-r">
           <p className="ledger-meta mb-1 text-text-quaternary">Avg living expenses</p>
           <p className="ledger-figure break-words text-lg font-semibold text-app-red sm:text-xl">{formatCurrency(insights.avgExpense)}</p>
           <p className="mt-1 text-xs text-text-tertiary">
-            {insights.expenseGrowth >= 0 ? '↑' : '↓'} {formatPercent(Math.abs(insights.expenseGrowth))} monthly trend
+            {trendText(insights.expenseGrowth)}
           </p>
         </div>
-        <div className="border-r border-t border-[var(--hairline-1)] p-3 sm:p-4 xl:border-t-0">
+        <div className="border-r border-t border-[var(--hairline-1)] p-panel xl:border-t-0">
           <p className="ledger-meta mb-1 text-text-quaternary">Avg recorded net savings</p>
           <p className={`ledger-figure break-words text-lg font-semibold sm:text-xl ${insights.avgNetSavings >= 0 ? 'text-app-blue' : 'text-app-red'}`}>
             {formatCurrency(insights.avgNetSavings)}
@@ -122,7 +129,7 @@ export default function CashFlowForecast() {
             less {formatCurrency(insights.avgCapitalLosses)} recorded capital losses per month
           </p>
         </div>
-        <div className="border-t border-[var(--hairline-1)] p-3 sm:p-4 xl:border-t-0">
+        <div className="border-t border-[var(--hairline-1)] p-panel xl:border-t-0">
           <p className="ledger-meta mb-1 text-text-quaternary">12-month consumption surplus</p>
           <p className={`ledger-figure break-words text-lg font-semibold sm:text-xl ${insights.projectedConsumptionSurplus >= 0 ? 'text-app-purple' : 'text-app-red'}`}>
             {insights.projectedConsumptionSurplus >= 0 ? '+' : ''}{formatCurrency(insights.projectedConsumptionSurplus)}

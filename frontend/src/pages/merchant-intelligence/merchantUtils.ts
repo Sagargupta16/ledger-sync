@@ -145,7 +145,7 @@ export function computeStats(
 }
 
 /**
- * `label -> total_spent` map for `ParetoChart`.
+ * `label -> total_spent` map for `buildPayeeCurve`.
  *
  * Duplicate labels across kinds are possible in principle (an "Apple" brand row
  * and an "Apple" fruit descriptor row are separate buckets server-side), so
@@ -158,6 +158,31 @@ export function toSpendByLabel(rows: readonly MerchantRow[]): Record<string, num
     totals[row.merchant] = (totals[row.merchant] ?? 0) + row.total_spent
   }
   return totals
+}
+
+export interface PayeeCurvePoint {
+  /** How many payees are counted so far; the x position. */
+  readonly rank: string
+  readonly label: string
+  readonly amount: number
+  /** Cumulative percent of tracked spend. */
+  readonly share: number
+}
+
+/** Running share of spend with payees added largest first, from an empty start at rank 0. */
+export function buildPayeeCurve(
+  spendByLabel: Readonly<Record<string, number>>,
+  threshold = PARETO_THRESHOLD,
+): { points: PayeeCurvePoint[]; cut: { count: number; share: number } } {
+  const sorted = Object.entries(spendByLabel).sort(([, a], [, b]) => b - a)
+  const total = sorted.reduce((sum, [, amount]) => sum + amount, 0)
+  const points: PayeeCurvePoint[] = [{ rank: '0', label: 'No payees yet', amount: 0, share: 0 }]
+  let running = 0
+  for (const [index, [payee, amount]] of sorted.entries()) {
+    running += amount
+    points.push({ rank: String(index + 1), label: `${index + 1}. ${payee}`, amount, share: (running / total) * 100 })
+  }
+  return { points, cut: cumulativeShareCutoff(sorted.map(([, amount]) => amount), total, threshold) }
 }
 
 /**
@@ -175,4 +200,11 @@ export function cadenceLabel(row: MerchantRow): string {
     return `Every ~${weeks} ${weeks === 1 ? 'week' : 'weeks'}`
   }
   return `Every ~${Math.round(gap / 30)} months`
+}
+
+/** The curve's one-line takeaway: how many payees make up the threshold share. */
+export function payeeSummary(payeeCount: number, vitalFewCount: number, threshold: number): string {
+  if (payeeCount === 0) return `Which payees make up ${threshold}% of your spend`
+  const few = vitalFewCount === 1 ? '1 payee makes' : `${vitalFewCount} payees make`
+  return `${few} up ${threshold}% of your spend; the rest are the long tail`
 }

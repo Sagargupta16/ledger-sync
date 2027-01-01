@@ -146,10 +146,10 @@ export default function ImportHistory() {
   const total = query.data?.total_count ?? 0
 
   return (
-    <section className="ledger-panel p-4 sm:p-5">
+    <section className="ledger-panel p-panel">
       <div className="mb-4">
-        <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <span className="flex size-7 items-center justify-center rounded-md bg-app-teal/10">
+        <h2 className="flex items-center gap-2 text-panel-title">
+          <span className="flex size-7 items-center justify-center rounded-full bg-app-teal/10">
             <History className="size-3.5 text-app-teal" />
           </span>
           <span>Import history</span>

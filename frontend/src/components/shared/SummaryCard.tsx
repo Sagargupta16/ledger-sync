@@ -14,6 +14,8 @@ interface SummaryCardProps {
   bgClass: string
   /** Stagger delay for the entrance animation. */
   delay: number
+  /** The row's one filled card. */
+  tone?: 'ink'
 }
 
 /**
@@ -31,6 +33,7 @@ export default function SummaryCard({
   colorClass,
   bgClass,
   delay,
+  tone,
 }: Readonly<SummaryCardProps>) {
   const reduceMotion = useMotionStore((state) => state.mode === 'reduced')
   const entrance = fadeUpWithDelay(delay)
@@ -43,16 +46,16 @@ export default function SummaryCard({
         delay: reduceMotion ? 0 : entrance.transition.delay,
         duration: reduceMotion ? 0 : DURATION.quick,
       }}
-      className="metric-card ledger-panel flex h-full min-w-0 flex-col justify-between gap-4 p-4 md:p-6"
+      className={cn('metric-card ledger-panel flex h-full min-w-0 flex-col gap-2 p-panel', tone && 'ink-surface')}
     >
-      <div className="flex min-w-0 items-start gap-2.5">
+      <div className="flex min-h-8 min-w-0 flex-row-reverse items-start justify-between gap-2">
         <span
           aria-hidden="true"
-          className={cn('flex size-6 shrink-0 items-center justify-center rounded-full', bgClass)}
+          className={cn('flex size-8 shrink-0 items-center justify-center rounded-full', bgClass)}
         >
-          <Icon className={cn('size-3.5', colorClass)} />
+          <Icon className={cn('size-4', colorClass)} />
         </span>
-        <p className="min-w-0 pt-0.5 text-pretty text-xs font-medium leading-5 text-muted-foreground [overflow-wrap:anywhere]">
+        <p className="min-w-0 text-pretty text-xs font-medium leading-5 text-muted-foreground [overflow-wrap:anywhere]">
           {label}
         </p>
       </div>

@@ -10,9 +10,6 @@ import {
   generateDemoAccountBalances,
   generateDemoCategoryBreakdown,
   generateDemoMasterCategories,
-  generateDemoKPIs,
-  generateDemoOverview,
-  generateDemoBehavior,
   generateDemoTrends,
   generateDemoMonthlySummaries,
   generateDemoCategoryTrends,
@@ -135,7 +132,6 @@ const DEMO_ROUTES: ReadonlyArray<readonly [string, DemoResolver]> = [
   ['/api/push/config', lazyDemo(() => import('@/lib/demo/demoPush'), (m) => m.generateDemoPushConfig)],
   ['/api/push/subscriptions', lazyDemo(() => import('@/lib/demo/demoPush'), (m) => m.generateDemoPushDevices)],
   // Analytics V1
-  ['/analytics/kpis', (txs) => generateDemoKPIs(txs)],
   // Analytics V2 -- specific endpoints first, generic {data: []} last.
   [
     '/analytics/v2/spending-rule',
@@ -193,8 +189,6 @@ const DEMO_ROUTES: ReadonlyArray<readonly [string, DemoResolver]> = [
   // below, whose empty-list shape fails assertDataHealth and hangs the page.
   ['/analytics/v2/data-health', (txs) => generateDemoDataHealth(txs)],
   ['/analytics/v2/', () => ({ data: [], count: 0 })],
-  ['/analytics/overview', (txs) => generateDemoOverview(txs)],
-  ['/analytics/behavior', (txs) => generateDemoBehavior(txs)],
   ['/analytics/trends', (txs) => generateDemoTrends(txs)],
   // Transactions -- facets, export and paginated search before the generic list.
   ['/transactions/facets', (txs) => generateDemoFacets(txs)],

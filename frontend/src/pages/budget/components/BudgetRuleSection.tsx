@@ -41,8 +41,8 @@ export function BudgetRuleSection() {
 
   return (
     <>
-      <div className="border-t border-[var(--hairline-2)] pt-5">
-        <h2 className="text-base font-semibold text-foreground">50/30/20 rule</h2>
+      <div className="border-t border-[var(--hairline-2)] pt-4">
+        <h2 className="text-panel-title text-foreground">50/30/20 rule</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Actual split of your income across Needs, Wants, and Savings
         </p>

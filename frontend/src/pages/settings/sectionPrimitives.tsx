@@ -51,20 +51,23 @@ export function Section({
         onClick={() => setExpanded((p) => !p)}
         aria-expanded={expanded}
         aria-controls={panelId}
-        className="flex min-h-16 w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-[var(--overlay-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)] sm:px-5"
+        className="flex min-h-16 w-full items-center gap-3 px-panel py-4 text-left transition-colors hover:bg-[var(--overlay-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)]"
       >
-        <div className="rounded-md bg-primary/10 p-2">
-          <Icon className="size-5 text-primary" aria-hidden="true" />
+        <div className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10">
+          <Icon className="size-4 text-primary" aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="text-base font-semibold text-foreground">{title}</h3>
+          <h3 className="text-panel-title text-foreground">{title}</h3>
           {description && (
             <p className="mt-0.5 text-xs leading-5 text-muted-foreground sm:truncate sm:leading-normal">{description}</p>
           )}
         </div>
-        <ChevronDown
-          className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${expanded ? '' : '-rotate-90'}`}
-        />
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--overlay-2)]">
+          <ChevronDown
+            className={`size-4 text-muted-foreground transition-transform duration-200 ${expanded ? '' : '-rotate-90'}`}
+            aria-hidden="true"
+          />
+        </span>
       </button>
       <AnimatePresence initial={false} mode="popLayout">
         {expanded && (
@@ -77,7 +80,7 @@ export function Section({
             layoutDependency={expanded}
             className="overflow-hidden"
           >
-            <div className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">{children}</div>
+            <div className="space-y-tile px-panel pb-4 sm:pb-5">{children}</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -92,12 +95,12 @@ export function Section({
 /**
  * Lightweight label above a cluster of related sections. Gives the Settings
  * page information scent so the 11 sections read as a few task-based groups
- * instead of one flat list. Matches the overline group-header style used on
- * the More page.
+ * instead of one flat list. Matches the
+ * group titles on the More page.
  */
 export function GroupHeader({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <h2 className="px-1 pt-2 text-overline font-semibold uppercase text-text-tertiary first:pt-0">
+    <h2 className="pt-4 text-panel-title text-foreground first:pt-0">
       {children}
     </h2>
   )
@@ -126,7 +129,7 @@ export function Toggle({
       aria-checked={checked}
       aria-label={ariaLabel}
       onClick={() => onChange(!checked)}
-      className="relative inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="relative inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <span
         aria-hidden="true"
@@ -135,7 +138,7 @@ export function Toggle({
         }`}
       >
         <span
-          className={`block size-5 transform rounded-full bg-foreground shadow-lg transition-transform ${
+          className={`block size-5 transform rounded-full bg-white transition-transform ${
             checked ? 'translate-x-5' : 'translate-x-0'
           }`}
         />

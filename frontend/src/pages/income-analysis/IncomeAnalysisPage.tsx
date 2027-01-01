@@ -4,12 +4,13 @@ import AnalyticsTimeFilter from '@/components/shared/AnalyticsTimeFilter'
 import { FilterBanner } from '@/components/shared/FilterBanner'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import PageErrorState from '@/components/shared/PageErrorState'
+import PageNotice from '@/components/shared/PageNotice'
 import PartialPeriodNotice from '@/components/shared/PartialPeriodNotice'
 import { PeriodSettlingBar, PeriodSettlingContent } from '@/components/shared/PeriodSettling'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
 import { PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
+import { formatDate } from '@/lib/formatters'
 
-import IncomeCategorySection from './components/IncomeCategorySection'
 import IncomeMetricGrid from './components/IncomeMetricGrid'
 import IncomeSourcesSection from './components/IncomeSourcesSection'
 import IncomeTrendSection from './components/IncomeTrendSection'
@@ -36,7 +37,6 @@ export default function IncomeAnalysisPage() {
     primaryIncomeType,
     primaryShare,
     cashbackShare,
-    incomeTypeChartData,
     monthlyTrendData,
     monthSoFar,
     rollingAvgPointCount,
@@ -61,13 +61,13 @@ export default function IncomeAnalysisPage() {
   if (isLoading) return <PageSkeleton />
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer className="space-y-tile">
       <PageHeader
         title="Income Analysis"
         subtitle="Track your income sources and trends"
       />
 
-      <StickyToolbar label="Time range">
+      <StickyToolbar inline label="Time range">
         <AnalyticsTimeFilter {...timeFilterProps} />
         <PeriodSettlingBar active={isSettling} />
       </StickyToolbar>
@@ -75,7 +75,7 @@ export default function IncomeAnalysisPage() {
       {refreshFailed && <RefreshFailedNotice onRetry={retry} />}
 
       <FilterBanner value={categoryFilter} label="Source" onClear={clearCategoryFilter} />
-      <PeriodSettlingContent settling={isSettling} className="space-y-6">
+      <PeriodSettlingContent settling={isSettling} className="space-y-tile">
         {partialPeriod && (
           <PartialPeriodNotice
             label={partialPeriod.label}
@@ -83,7 +83,7 @@ export default function IncomeAnalysisPage() {
             daysTotal={partialPeriod.daysTotal}
             treatment={
               noCompleteMonthBasis
-                ? 'There is no completed month here to compare against, so the trend and average cover the month so far and the growth rate and peak are withheld rather than guessed.'
+                ? `There is no completed month here to compare against, so the ${monthlyTrendData.length > 1 ? 'trend and average cover' : 'average covers'} the month so far and the growth rate and peak are withheld rather than guessed.`
                 : `Total Income includes it. The average, peak and growth rate cover completed months only, so salary that has not landed yet cannot read as income collapsing.${monthSoFar ? ' The trend shows it faded, up to today.' : ''}`
             }
           />
@@ -97,11 +97,12 @@ export default function IncomeAnalysisPage() {
           cashbacksTotal={cashbacksTotal}
           cashbackShare={cashbackShare}
         />
-        <p className="text-xs leading-5 text-muted-foreground">
-          {noCompleteMonthBasis ? 'Income average: month so far; growth unavailable.' : `Income average and growth: ${earningsPeriodLabel}.`}
-          {' '}{earningStart.source === 'unknown' ? 'Employment start unconfirmed.' : `Employment start ${earningStart.date} (${earningStart.source}).`}
-          {' '}Zero-income months after employment are included. Chart history follows the selected period.
-        </p>
+        <PageNotice
+          tone="info"
+          detail={`${earningStart.date ? `Employment start: ${formatDate(earningStart.date)}, ${earningStart.source === 'saved' ? 'from your settings' : 'from your first salary or freelance entry'}.` : 'Employment start unconfirmed.'} Zero-income months after employment are included.${monthlyTrendData.length > 1 ? ' Chart history follows the selected period.' : ''}`}
+        >
+          {noCompleteMonthBasis ? 'Income average: month so far; growth unavailable' : `Income average and growth: ${earningsPeriodLabel}`}
+        </PageNotice>
         <IncomeTrendSection
           data={monthlyTrendData}
           monthSoFar={monthSoFar}
@@ -110,16 +111,15 @@ export default function IncomeAnalysisPage() {
           rollingAvgPointCount={rollingAvgPointCount}
           rollingAvgMonths={rollingAvgMonths}
         />
-        <IncomeCategorySection
-          data={incomeTypeChartData}
-          totalIncome={totalIncome}
+        <IncomeSourcesSection
+          dateRange={dateRange}
+          categoryFilter={categoryFilter}
           onSelectCategory={(name) => {
             // navigate is typed `void | Promise<void>`; under BrowserRouter it
             // returns undefined and the prop expects void.
             void navigate(`/transactions?type=Income&category=${encodeURIComponent(name)}`)
           }}
         />
-        <IncomeSourcesSection dateRange={dateRange} />
       </PeriodSettlingContent>
     </PageContainer>
   )

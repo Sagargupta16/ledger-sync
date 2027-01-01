@@ -52,48 +52,44 @@ export default function MerchantFilters({
 
   /**
    * Hide a kind that does not exist in this ledger, rather than offer a chip
-   * that can only ever return nothing. `all` always stays: it is how a user gets
-   * back, and on a single-kind ledger it is the only chip left.
+   * that can only ever return nothing. With one kind, `all` and that chip are the
+   * same rows, so the switch goes too, unless that kind is the active filter.
    */
   const visibleKinds = KIND_LABELS.filter(
     ([kind]) => kind === 'all' || countFor(kind) > 0 || kindFilter === kind,
   )
 
+  const showKinds = visibleKinds.length > 2 || kindFilter !== 'all'
+
   return (
     <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-      {/* Native <fieldset>/<legend>, not role="group" + aria-label: the element
-          carries the grouping semantics itself, so it works where the ARIA role
-          has patchy support (S6819). Same shape as the button groups in
-          NetWorthTrendChart and GrowthChart. */}
-      <fieldset className="m-0 flex gap-1 rounded-lg border-0 bg-muted/20 p-0.5">
-        <legend className="sr-only">Filter payees by label kind</legend>
-        {visibleKinds.map(([kind, label]) => (
-          <button
-            key={kind}
-            type="button"
-            onClick={() => onKindFilterChange(kind)}
-            aria-pressed={kindFilter === kind}
-            className={`min-h-11 rounded-md px-2.5 py-2.5 text-xs font-medium transition-colors ${
-              kindFilter === kind
-                ? 'bg-[var(--overlay-5)] text-foreground'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            {label}
-            <span className="ml-1 tabular-nums text-text-tertiary">{countFor(kind)}</span>
-          </button>
-        ))}
-      </fieldset>
+        {/* Native <fieldset>/<legend>, not role="group" + aria-label: the element
+            carries the grouping semantics itself, so it works where the ARIA role
+            has patchy support (S6819). Same shape as the button groups in
+            NetWorthTrendChart and GrowthChart. */}
+        {showKinds && (
+        <fieldset className="pill-group m-0 flex">
+          <legend className="sr-only">Filter payees by label kind</legend>
+          {visibleKinds.map(([kind, label]) => (
+            <button
+              key={kind}
+              type="button"
+              onClick={() => onKindFilterChange(kind)}
+              aria-pressed={kindFilter === kind}
+              className="pill-option min-h-11 px-3 py-2.5 text-xs font-medium lg:pointer-fine:min-h-8 lg:pointer-fine:py-1"
+            >
+              {label}
+              <span className="ml-1 tabular-nums opacity-70">{countFor(kind)}</span>
+            </button>
+          ))}
+        </fieldset>
+      )}
 
       <button
         type="button"
         onClick={() => onRecurringOnlyChange(!recurringOnly)}
         aria-pressed={recurringOnly}
-        className={`min-h-11 rounded-lg border px-3 py-2.5 text-xs font-medium transition-colors ${
-          recurringOnly
-            ? 'border-app-teal/40 bg-app-teal/15 text-foreground'
-            : 'border-[var(--hairline-2)] text-muted-foreground hover:text-foreground'
-        }`}
+        className="pill-toggle pill-option min-h-11 px-3.5 py-2.5 text-xs font-medium lg:pointer-fine:min-h-9 lg:pointer-fine:py-1"
       >
         Recurring only
       </button>

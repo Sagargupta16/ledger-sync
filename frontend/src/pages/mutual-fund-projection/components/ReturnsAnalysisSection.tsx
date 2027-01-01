@@ -1,4 +1,3 @@
-import { BarChart3 } from 'lucide-react'
 
 import { MS_PER_DAY, MS_PER_YEAR } from '@/lib/dateUtils'
 import { formatCurrency, formatPercent } from '@/lib/formatters'
@@ -54,15 +53,14 @@ export function ReturnsAnalysisSection(props: Readonly<ReturnsAnalysisSectionPro
   const rateSuffix = isAnnualised ? '% p.a.' : '%'
 
   return (
-    <section className="mt-6 border-t border-border pt-5" aria-labelledby="returns-analysis-title">
+    <section className="mt-4 border-t border-border pt-4" aria-labelledby="returns-analysis-title">
       <h3
         id="returns-analysis-title"
-        className="mb-4 flex items-center gap-2 text-base font-semibold"
+        className="mb-4 text-panel-title"
       >
-        <BarChart3 className="size-5 text-app-orange" aria-hidden="true" />
         Returns Analysis
       </h3>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-tile sm:grid-cols-2 xl:grid-cols-4">
         <div>
           <label
             htmlFor="current-value"
@@ -77,7 +75,7 @@ export function ReturnsAnalysisSection(props: Readonly<ReturnsAnalysisSectionPro
             value={currentValueInput || ''}
             placeholder={currentBalance.toLocaleString(BASE_LOCALE, { maximumFractionDigits: 2 })}
             onChange={(e) => onCurrentValueChange(Number(e.target.value))}
-            className="ledger-control min-h-11 w-full rounded-md border px-3 py-2.5 text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-10"
+            className="ledger-control min-h-11 w-full rounded-full border px-3 py-2.5 text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-10"
             min="0"
             step="1000"
           />

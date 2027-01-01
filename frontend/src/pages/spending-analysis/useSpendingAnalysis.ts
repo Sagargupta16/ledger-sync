@@ -26,7 +26,7 @@ import { usePaletteSnapshot } from '@/hooks/usePaletteSnapshot'
 import { useStablePeriodData } from '@/hooks/useStablePeriodData'
 import { ROLLING_AVG_MONTHS, countRollingAvgPoints } from '@/lib/chartUtils'
 import { formatMonthKey } from '@/lib/dateUtils'
-import { formatCurrency, formatCurrencyShort } from '@/lib/formatters'
+import { formatCurrency } from '@/lib/formatters'
 import { monthToDateRange, type MonthSoFar } from '@/lib/monthSoFar'
 import { computeBudgetRuleMetrics, monthlySpendShape, spanMonthKeys, spendingRuleSavings } from '@/lib/finance/spending'
 import { SPENDING_TYPE_COLORS } from '@/lib/preferencesUtils'
@@ -327,7 +327,7 @@ export function useSpendingAnalysis() {
    */
   const monthlyAvgLineLabel = monthlyAvgLineLabelFor(
     monthlySpend,
-    formatCurrencyShort,
+    formatCurrency,
     monthlyAvgSpending,
   )
 
@@ -445,7 +445,7 @@ export function useSpendingAnalysis() {
     refreshFailed: refreshHasFailed,
     retry,
     totalSpending, monthlyAvgSpending, monthlyAvgSubtitle, monthlyAvgLineLabel, savings,
-    categoryBreakdown, categoriesCount, subcategoriesCount,
+    categoriesCount, subcategoriesCount,
     topCategory, topCategoryAmount,
     spendingBreakdown, spendingChartData,
     budgetRuleMetrics,

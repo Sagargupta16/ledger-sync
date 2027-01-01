@@ -14,9 +14,6 @@ import {
 
 import { colors, cssVar } from '@/constants/colors'
 import type { Anomaly, AnomalySeverityValue, AnomalyTypeValue } from '@/services/api/analyticsV2'
-import { EMITTED_ANOMALY_TYPES } from '@/services/api/analyticsV2'
-
-import { ANOMALY_TYPE_ORDER } from './typeCopy'
 
 /**
  * The single label/icon/style vocabulary for anomalies.
@@ -116,22 +113,6 @@ export function severityIcon(severity: Anomaly['severity']): LucideIcon {
 export function severityStyle(severity: Anomaly['severity']): SeverityStyle {
   return SEVERITY_STYLES[severity] ?? UNKNOWN_SEVERITY_STYLE
 }
-
-/**
- * Options for the anomaly-type filter, derived from the label map so the two can
- * never drift.
- *
- * Only the types a detector writes are offered (every member today), so no
- * option can filter to an empty list by construction, in the order the cards
- * and chips use. The maps above still cover the whole enum because a row
- * written by a future detector must render.
- */
-export const ANOMALY_TYPE_FILTER_OPTIONS: readonly { value: string; label: string }[] = [
-  { value: '', label: 'All Types' },
-  ...ANOMALY_TYPE_ORDER.filter((type) =>
-    (EMITTED_ANOMALY_TYPES as readonly string[]).includes(type),
-  ).map((type) => ({ value: type, label: ANOMALY_TYPE_LABELS[type] })),
-]
 
 export const DETECTED_AT_OPTIONS: Intl.DateTimeFormatOptions = {
   month: 'short',

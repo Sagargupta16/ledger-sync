@@ -70,7 +70,7 @@ export default function FIRECalculatorPage() {
         initial="hidden"
         animate="visible"
         variants={staggerContainer}
-        className="space-y-6 md:space-y-8"
+        className="space-y-tile"
       >
         {hasData ? ({
           fire: <FirePanel fire={fire} />,

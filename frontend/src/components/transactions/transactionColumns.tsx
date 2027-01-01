@@ -5,7 +5,7 @@ import {
   type Column,
   type ColumnDef,
 } from '@tanstack/react-table'
-import { ArrowDown, ArrowUp, ArrowUpDown, TrendingUp, TrendingDown } from 'lucide-react'
+import { ArrowDown, ArrowRightLeft, ArrowUp, ArrowUpDown, TrendingUp, TrendingDown } from 'lucide-react'
 
 import type { Transaction } from '@/types'
 import { formatCurrency, formatDate } from '@/lib/formatters'
@@ -68,7 +68,7 @@ export const transactionColumns: ColumnDef<TransactionTableFeatures, Transaction
       const type = row.original.type
       const typeIcon = (() => {
         if (type === 'Income') return <TrendingUp className="w-4 h-4 text-app-green" />
-        if (type === 'Transfer') return <span className="text-app-teal">→</span>
+        if (type === 'Transfer') return <ArrowRightLeft className="w-4 h-4 text-app-teal" />
         return <TrendingDown className="w-4 h-4 text-app-red" />
       })()
       return (

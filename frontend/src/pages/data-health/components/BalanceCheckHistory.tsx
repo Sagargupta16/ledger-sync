@@ -37,7 +37,7 @@ export default function BalanceCheckHistory({
     <div className="space-y-1">
       <h3 className="text-xs font-semibold text-foreground">Recorded checks</h3>
       {gap !== null && (
-        <p className="text-xs leading-5 text-warning-text">
+        <p className="text-xs leading-5 text-app-yellow">
           The gap is the same on every check, so the ledger may be missing an opening balance of{' '}
           {formatInr(gap)}.
         </p>

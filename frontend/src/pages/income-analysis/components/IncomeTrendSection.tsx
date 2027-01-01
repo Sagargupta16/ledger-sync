@@ -63,6 +63,8 @@ export default function IncomeTrendSection({
   const rows = useMemo(() => withMonthSoFar(data, 'income', monthSoFar), [data, monthSoFar])
   const hasSoFar = rows.length > data.length
   const range = useChartRange(rows.map((row) => row.month))
+  // One month is a single dot with no trend, average line or second point to read.
+  if (rows.length === 1) return null
   const tooltipSeries: TooltipSeries[] = [
     { key: 'income', label: 'Income', color: TOTAL_COLOR },
     { key: 'incomeAvg', label: `Income (${rollingAvgMonths}m avg)`, color: AVERAGE_COLOR },
@@ -73,29 +75,24 @@ export default function IncomeTrendSection({
 
   return (
     <motion.section
-      className="ledger-panel min-w-0 p-4 sm:p-6"
+      className="ledger-panel min-w-0 p-panel"
       {...SCROLL_FADE_UP}
       aria-labelledby="income-trend-title"
     >
-      <div className="space-y-5">
+      <div className="space-y-tile">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div className="min-w-0 max-w-xl">
-            <div className="mb-2 flex items-center gap-2 text-app-green">
-              <TrendingUp className="size-4 shrink-0" aria-hidden="true" />
-              <p className="ledger-meta">Income over time</p>
-            </div>
-            <h2 id="income-trend-title" className="text-xl font-semibold tracking-tight text-foreground">
+            <h2 id="income-trend-title" className="text-panel-title text-foreground">
               Income Trend
             </h2>
             <p className="mt-1 text-pretty text-sm leading-relaxed text-muted-foreground">
-              Monthly income with a {rollingAvgMonths}-month rolling average.{' '}
               {rollingAvgCaption(rollingAvgPointCount, rollingAvgMonths)}
             </p>
           </div>
           {data.length > 0 && (
             <dl className="shrink-0 border-t border-border pt-3 sm:border-0 sm:pt-0 sm:text-right">
               <dt className="text-xs text-muted-foreground">Average monthly income</dt>
-              <dd className="mt-1 font-mono text-xl font-semibold tabular-nums text-app-green">
+              <dd className="mt-1 text-xl font-semibold tabular-nums text-app-green">
                 {formatCurrency(avgIncome)}
               </dd>
             </dl>
@@ -116,9 +113,12 @@ export default function IncomeTrendSection({
                 </li>
                 {hasSoFar && <SoFarLegendItem color={TOTAL_COLOR} label="This month so far" />}
               </ul>
-              <p className="font-mono text-xs tabular-nums text-muted-foreground">
-                {formatChartPeriod(data[0].month)} to {formatChartPeriod(rows.at(-1)!.month)}{hasSoFar && ' (so far)'}
-              </p>
+              {/* The range controls below name the dates themselves. */}
+              {rows.length <= 6 && (
+                <p className="text-xs tabular-nums text-muted-foreground">
+                  {formatChartPeriod(data[0].month)} to {formatChartPeriod(rows.at(-1)!.month)}{hasSoFar && ' (so far)'}
+                </p>
+              )}
             </div>
             {rows.length > 6 && <ChartRangeControls range={range} label="Income chart range" />}
             <CartesianChart
@@ -155,10 +155,10 @@ export default function IncomeTrendSection({
                 Reference lines
               </span>
               {peakIncome !== undefined && (
-                <span>Peak: <span className="font-mono tabular-nums text-foreground">{formatCurrency(peakIncome)}</span></span>
+                <span>Peak: <span className="tabular-nums text-foreground">{formatCurrency(peakIncome)}</span></span>
               )}
               {avgIncome > 0 && (
-                <span>Average: <span className="font-mono tabular-nums text-foreground">{formatCurrency(avgIncome)}</span></span>
+                <span>Average: <span className="tabular-nums text-foreground">{formatCurrency(avgIncome)}</span></span>
               )}
             </p>
             {chartDataTable(

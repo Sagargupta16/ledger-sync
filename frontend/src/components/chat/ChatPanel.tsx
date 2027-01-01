@@ -101,7 +101,7 @@ export default function ChatPanel({
       aria-label="AI Assistant chat"
       className="absolute bottom-16 right-0 flex max-h-[70dvh] w-[calc(100vw-2rem)] max-w-[min(380px,calc(100vw-3rem))] flex-col overflow-hidden rounded-lg border border-[var(--hairline-2)] bg-surface-dropdown shadow-[var(--glass-shadow-strong)] sm:max-h-[min(500px,70dvh)]"
     >
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+      <div className="flex ink-surface items-center justify-between border-0 py-2 pl-4 pr-2">
         <div className="flex items-center gap-2 min-w-0">
           <div className="w-2 h-2 rounded-full bg-app-green animate-pulse shrink-0" />
           <span className="text-sm font-medium text-foreground">AI Assistant</span>
@@ -136,10 +136,9 @@ export default function ChatPanel({
       <div ref={scrollRef} aria-live="polite" aria-atomic="false" className="flex-1 overflow-y-auto p-4 space-y-3 min-h-[min(200px,25dvh)]">
         {messages.length === 0 && (
           <div className="flex h-full flex-col justify-between py-2">
-            {/* Centered mark on a faint grid, echoing the workspace texture */}
-            <div className="ledger-workspace-bg flex flex-1 items-center justify-center py-8">
-              <div className="flex size-14 items-center justify-center rounded-full border border-[var(--hairline-2)] bg-[var(--overlay-2)] shadow-[var(--glass-shadow)]">
-                <Sparkles className="size-6 text-primary" aria-hidden="true" />
+            <div className="flex flex-1 items-center justify-center py-8">
+              <div className="flex size-16 items-center justify-center rounded-full bg-primary">
+                <Sparkles className="size-7 text-primary-foreground" aria-hidden="true" />
               </div>
             </div>
 
@@ -148,7 +147,7 @@ export default function ChatPanel({
                 <p className="text-sm font-semibold text-foreground">Hey there!</p>
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">
                   Ask me anything about your spending, recurring bills, savings, taxes, or
-                  investments -- I read your ledger, so answers use your real numbers.
+                  investments. I read your ledger, so answers use your real numbers.
                 </p>
               </div>
               <div className="space-y-1.5">
@@ -157,9 +156,9 @@ export default function ChatPanel({
                     key={s.label}
                     type="button"
                     onClick={() => onSend(s.prompt)}
-                    className="ledger-control flex min-h-11 w-full items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left text-xs font-medium text-foreground transition-colors"
+                    className="ledger-control flex min-h-11 w-full items-center gap-2.5 rounded-full border px-3 py-2.5 text-left text-xs font-medium text-foreground transition-colors"
                   >
-                    <span className="flex size-6 shrink-0 items-center justify-center rounded-md border border-[var(--hairline-1)] bg-[var(--overlay-2)]">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10">
                       <s.icon className="size-3.5 text-primary" aria-hidden="true" />
                     </span>
                     {s.label}
@@ -175,7 +174,7 @@ export default function ChatPanel({
       </div>
 
       {error && (
-        <div role="alert" className="mx-4 mb-2 px-3 py-2 bg-app-red/10 border border-app-red/20 rounded-lg flex items-start gap-2">
+        <div role="alert" className="mx-4 mb-2 px-3 py-2 bg-app-red/10 rounded-xl flex items-start gap-2">
           <AlertCircle className="w-4 h-4 text-app-red shrink-0 mt-0.5" />
           <p className="text-xs text-app-red">{error}</p>
         </div>
@@ -191,7 +190,7 @@ export default function ChatPanel({
             placeholder="Ask about your finances..."
             aria-label="Ask about your finances"
             rows={1}
-            className="flex-1 resize-none rounded-lg border border-border bg-[var(--overlay-2)] px-3 py-2 text-sm text-foreground transition-colors placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+            className="flex-1 resize-none rounded-[1.25rem] border border-border bg-[var(--overlay-2)] px-4 py-2 text-sm text-foreground transition-colors placeholder:text-muted-foreground focus:border-primary focus:outline-none"
           />
           {isStreaming ? (
             <Button
@@ -201,7 +200,7 @@ export default function ChatPanel({
               onClick={onStop}
               title="Stop generating"
               aria-label="Stop generating"
-              className="size-11 shrink-0 rounded-lg bg-app-red/20 p-0 text-app-red hover:bg-app-red/30 hover:text-app-red lg:pointer-fine:size-9 lg:pointer-fine:min-h-9 lg:pointer-fine:min-w-9"
+              className="size-11 shrink-0 rounded-full bg-app-red/20 p-0 text-app-red hover:bg-app-red/30 hover:text-app-red lg:pointer-fine:size-9 lg:pointer-fine:min-h-9 lg:pointer-fine:min-w-9"
             >
               <Square className="size-4" aria-hidden="true" />
             </Button>
@@ -214,7 +213,7 @@ export default function ChatPanel({
               disabled={!input.trim()}
               title={input.trim() ? 'Send message' : 'Type a message first'}
               aria-label="Send message"
-              className="size-11 shrink-0 rounded-lg bg-primary/20 p-0 text-primary hover:bg-primary/30 hover:text-primary lg:pointer-fine:size-9 lg:pointer-fine:min-h-9 lg:pointer-fine:min-w-9"
+              className="size-11 shrink-0 rounded-full bg-primary p-0 text-primary-foreground hover:bg-app-blue-vibrant hover:text-primary-foreground lg:pointer-fine:size-9 lg:pointer-fine:min-h-9 lg:pointer-fine:min-w-9"
             >
               <Send className="size-4" aria-hidden="true" />
             </Button>
@@ -253,7 +252,7 @@ function UsageBadge() {
     const cap = data.limits.app_daily_messages
     if (cap <= 0) {
       return (
-        <span className="text-[10px] font-mono text-muted-foreground truncate" title={`Today: ${used} messages. No daily cap.`}>
+        <span className="text-[10px] tabular-nums text-muted-foreground truncate" title={`Today: ${used} messages. No daily cap.`}>
           · {used} today
         </span>
       )
@@ -262,7 +261,7 @@ function UsageBadge() {
     const pct = cap > 0 ? used / cap : 0
     return (
       <span
-        className={`text-[10px] font-mono ${usageTone(pct)} truncate`}
+        className={`text-[10px] tabular-nums ${usageTone(pct)} truncate`}
         title={`Today: ${used} of ${cap} messages. Resets midnight UTC.`}
       >
         · {remaining} / {cap} left
@@ -287,7 +286,7 @@ function UsageBadge() {
 
   return (
     <span
-      className={`text-[10px] font-mono ${usageTone(pct)} truncate`}
+      className={`text-[10px] tabular-nums ${usageTone(pct)} truncate`}
       title={tooltip}
     >
       · {label}

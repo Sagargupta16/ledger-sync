@@ -4,12 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useMotionStore } from '@/store/motionStore'
 
 import YearHeatmapSection from '../components/YearHeatmapSection'
-import { buildDayCells, deriveMonthLabels } from '../heatmapUtils'
+import { buildDayCells, deriveMonthLabels, quartileCuts } from '../heatmapUtils'
 
 type Review = React.ComponentProps<typeof YearHeatmapSection>['review']
 
 // January 2020 opens on a Wednesday (week 0, day 3) and is long past, so every
-// cell is enabled. A 1,000 peak puts these four days on levels 4, 3, 2 and 1.
+// cell is enabled. These four days rank onto levels 4, 3, 2 and 1.
 const SPENDING: Record<string, number> = {
   '2020-01-02': 1000,
   '2020-01-03': 500,
@@ -18,11 +18,11 @@ const SPENDING: Record<string, number> = {
 }
 
 function makeReview(): Review {
-  const { cells, mxE } = buildDayCells(new Date(2020, 0, 1), new Date(2020, 0, 31), SPENDING, {})
+  const { cells } = buildDayCells(new Date(2020, 0, 1), new Date(2020, 0, 31), SPENDING, {})
   return {
     mode: 'expense',
     grid: cells,
-    modeMax: mxE,
+    modeScale: quartileCuts(Object.values(SPENDING)),
     periodLabel: '2020',
     monthLabels: deriveMonthLabels(cells),
     hoveredDay: null,

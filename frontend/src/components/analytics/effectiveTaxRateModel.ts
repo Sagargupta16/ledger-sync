@@ -6,12 +6,31 @@
 import type { TooltipSeries } from '@/components/charts/CartesianTooltip'
 import type { TaxRateCurvePoint } from '@/lib/finance/taxRateCurve'
 import { formatPercent } from '@/lib/formatters'
+import { getStandardDeduction, getTaxSlabs } from '@/lib/taxCalculator'
 
 /** First positive income at which the old regime's effective rate is below the new one's. */
 export function findCrossoverIncome(points: readonly TaxRateCurvePoint[]): number | null {
   const crossing = points.find((point) =>
     point.newRegimeRate !== undefined && point.income > 0 && point.oldRegimeRate < point.newRegimeRate)
   return crossing?.income ?? null
+}
+
+/** Salary below which every rupee sits in the standard deduction and the nil slab. */
+const untaxedUpTo = (fyYear: number, regime: 'new' | 'old'): number =>
+  getStandardDeduction(fyYear, regime) + getTaxSlabs(fyYear, regime)[0].upper
+
+/**
+ * The salary curves as drawn. Under the first taxed slab the only tax is the flat
+ * professional tax, which as a share of a tiny income draws a spike, so each line
+ * starts above it. The table keeps every row.
+ */
+export function plottedCurve(points: readonly TaxRateCurvePoint[], fyYear: number) {
+  const starts = { new: untaxedUpTo(fyYear, 'new'), old: untaxedUpTo(fyYear, 'old') }
+  return points.map((point) => ({
+    ...point,
+    newRegimeRate: point.income > starts.new ? point.newRegimeRate : undefined,
+    oldRegimeRate: point.income > starts.old ? point.oldRegimeRate : undefined,
+  }))
 }
 
 /**

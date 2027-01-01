@@ -1,7 +1,6 @@
 import { motion } from 'motion/react'
 import { Store } from 'lucide-react'
 
-import { ParetoChart } from '@/components/analytics'
 import EmptyState from '@/components/shared/EmptyState'
 import { CardGridSkeleton, ChartSkeleton, TableSkeleton } from '@/components/shared/LoadingSkeleton'
 import PageErrorState from '@/components/shared/PageErrorState'
@@ -14,6 +13,7 @@ import MerchantConcentration from './components/MerchantConcentration'
 import MerchantFilters from './components/MerchantFilters'
 import MerchantKpiGrid from './components/MerchantKpiGrid'
 import MerchantTable from './components/MerchantTable'
+import PayeeCurve from './components/PayeeCurve'
 import { ROW_LIMIT, useMerchantIntel } from './useMerchantIntel'
 
 const PAGE_TITLE = 'Merchant Intelligence'
@@ -104,37 +104,40 @@ export default function MerchantIntelligencePage() {
 
       {refreshFailed && <RefreshFailedNotice onRetry={retry} />}
 
-      <MerchantKpiGrid stats={stats} isLoading={false} threshold={threshold} />
+      <MerchantKpiGrid stats={stats} isLoading={false} threshold={threshold} noMatch={isFilteredEmpty} />
 
-      <motion.div {...SCROLL_FADE_UP}>
-        <ParetoChart
-          categoryBreakdown={spendByLabel}
-          threshold={threshold}
-          title="Which payees drive the spend"
-          itemNoun="payee"
-          emptyMessage="No payees match these filters. Clear the filters to see the full payee list."
+      {isFilteredEmpty ? (
+        <EmptyState
+          icon={Store}
+          title="No payees match these filters"
+          description="Clear the filters to see the full payee list."
+          actionLabel="Clear filters"
+          onAction={clearFilters}
+          variant="card"
         />
-      </motion.div>
+      ) : (
+        <>
+          <div className="grid gap-tile xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+            <motion.div {...SCROLL_FADE_UP} className="min-w-0">
+              <PayeeCurve spendByLabel={spendByLabel} threshold={threshold} />
+            </motion.div>
+            <motion.div {...SCROLL_FADE_UP} className="min-w-0">
+              <MerchantConcentration rows={rows} stats={stats} />
+            </motion.div>
+          </div>
 
-      <motion.div {...SCROLL_FADE_UP}>
-        <MerchantConcentration rows={rows} stats={stats} threshold={threshold} />
-      </motion.div>
-
-      <motion.div {...SCROLL_FADE_UP}>
-        <MerchantTable
-          rows={rows}
-          trackedSpend={stats.trackedSpend}
-          isFilteredEmpty={isFilteredEmpty}
-          onClearFilters={clearFilters}
-        />
-      </motion.div>
+          <motion.div {...SCROLL_FADE_UP}>
+            <MerchantTable rows={rows} trackedSpend={stats.trackedSpend} />
+          </motion.div>
+        </>
+      )}
 
       {/* Honesty footer. Every number above is scoped to what the rollup can
           see, and saying so is cheaper than a user discovering it later. */}
       <div className="space-y-1 text-[11px] leading-4 text-text-tertiary">
         <p>
           Payees come from expense notes only. Transfers and income are excluded, and any expense
-          whose note is blank or a placeholder such as &quot;Unknown&quot; is dropped -- so tracked
+          whose note is blank or a placeholder such as &quot;Unknown&quot; is dropped, so tracked
           spend here is deliberately less than total expenses. A payee paid only once is not rolled up,
           so Biggest Payee is the largest repeat payee.
         </p>
@@ -145,8 +148,8 @@ export default function MerchantIntelligencePage() {
         {unclassifiedCount > 0 && (
           <p>
             {unclassifiedCount} {unclassifiedCount === 1 ? 'payee is' : 'payees are'} unclassified
-            because this rollup predates payee classification -- see the &quot;Unclassified&quot;
-            filter. Re-running an upload refreshes it.
+            because this rollup predates payee classification.
+            Re-running an upload refreshes it.
           </p>
         )}
         {atRowLimit && (

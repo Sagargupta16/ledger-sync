@@ -152,15 +152,15 @@ export default function FinancialSettingsSection({
         {/* Tax Regime */}
         <div>
           <FieldLegend>Tax Regime</FieldLegend>
-          <div className="flex gap-2">
+          <div className="pill-group flex">
             {(['new', 'old'] as const).map((regime) => (
               <label
                 key={regime}
                 htmlFor={`tax-regime-${regime}`}
-                className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--focus-ring)] has-[:focus-visible]:ring-offset-2 lg:pointer-fine:min-h-10 ${
+                className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full px-3 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--focus-ring)] has-[:focus-visible]:ring-offset-2 lg:pointer-fine:min-h-10 ${
                   (localPrefs.preferred_tax_regime ?? 'new') === regime
-                    ? 'bg-primary/15 border-primary text-foreground font-medium'
-                    : 'bg-[var(--overlay-2)] border-border text-muted-foreground hover:text-foreground'
+                    ? 'bg-foreground font-medium text-background'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 <input
@@ -183,58 +183,61 @@ export default function FinancialSettingsSection({
           </FieldHint>
         </div>
 
-        {/* TDS Schedule toggle */}
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <FieldLabel htmlFor="show-tds-schedule">Show TDS schedule</FieldLabel>
-            <FieldHint>
-              Adds a per-month tax-deducted chart to the Tax Planning page
-              (needs a salary structure configured).
-            </FieldHint>
+        {/* The switches keep their own row so their labels line up. */}
+        <div className="grid grid-cols-1 gap-x-5 gap-y-4 md:col-span-2 md:grid-cols-3 lg:col-span-3">
+          {/* TDS Schedule toggle */}
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <FieldLabel htmlFor="show-tds-schedule">Show TDS schedule</FieldLabel>
+              <FieldHint>
+                Adds a per-month tax-deducted chart to the Tax Planning page
+                (needs a salary structure configured).
+              </FieldHint>
+            </div>
+            <Toggle
+              id="show-tds-schedule"
+              aria-label="Show TDS schedule"
+              checked={localPrefs.show_tds_schedule ?? false}
+              onChange={(val) => updateLocalPref('show_tds_schedule', val)}
+            />
           </div>
-          <Toggle
-            id="show-tds-schedule"
-            aria-label="Show TDS schedule"
-            checked={localPrefs.show_tds_schedule ?? false}
-            onChange={(val) => updateLocalPref('show_tds_schedule', val)}
-          />
-        </div>
 
-        {/* Salary TDS treatment */}
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <FieldLabel htmlFor="salary-net-of-tds">Salary recorded net of TDS</FieldLabel>
-            <FieldHint>
-              On (default): your recorded salary is what hit your bank (after TDS),
-              so Tax Planning backs out the gross and shows the TDS already
-              deducted. Off: the recorded amount is your pre-tax gross and tax is
-              computed on it directly.
-            </FieldHint>
+          {/* Salary TDS treatment */}
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <FieldLabel htmlFor="salary-net-of-tds">Salary recorded net of TDS</FieldLabel>
+              <FieldHint>
+                On (default): your recorded salary is what hit your bank (after TDS),
+                so Tax Planning backs out the gross and shows the TDS already
+                deducted. Off: the recorded amount is your pre-tax gross and tax is
+                computed on it directly.
+              </FieldHint>
+            </div>
+            <Toggle
+              id="salary-net-of-tds"
+              aria-label="Salary recorded net of TDS"
+              checked={localPrefs.salary_is_net_of_tds ?? true}
+              onChange={(val) => updateLocalPref('salary_is_net_of_tds', val)}
+            />
           </div>
-          <Toggle
-            id="salary-net-of-tds"
-            aria-label="Salary recorded net of TDS"
-            checked={localPrefs.salary_is_net_of_tds ?? true}
-            onChange={(val) => updateLocalPref('salary_is_net_of_tds', val)}
-          />
-        </div>
 
-        {/* EPF withdrawal taxability */}
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <FieldLabel htmlFor="tax-epf-withdrawals">Tax EPF withdrawals</FieldLabel>
-            <FieldHint>
-              EPF withdrawals are tax-free after 5 years of continuous service
-              (Section 10(12)). Leave off if your withdrawals qualify; turn on to
-              count them as taxable income.
-            </FieldHint>
+          {/* EPF withdrawal taxability */}
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <FieldLabel htmlFor="tax-epf-withdrawals">Tax EPF withdrawals</FieldLabel>
+              <FieldHint>
+                EPF withdrawals are tax-free after 5 years of continuous service
+                (Section 10(12)). Leave off if your withdrawals qualify; turn on to
+                count them as taxable income.
+              </FieldHint>
+            </div>
+            <Toggle
+              id="tax-epf-withdrawals"
+              aria-label="Tax EPF withdrawals"
+              checked={localPrefs.epf_withdrawal_taxable ?? false}
+              onChange={(val) => updateLocalPref('epf_withdrawal_taxable', val)}
+            />
           </div>
-          <Toggle
-            id="tax-epf-withdrawals"
-            aria-label="Tax EPF withdrawals"
-            checked={localPrefs.epf_withdrawal_taxable ?? false}
-            onChange={(val) => updateLocalPref('epf_withdrawal_taxable', val)}
-          />
         </div>
 
         {localPrefs.epf_withdrawal_taxable && (

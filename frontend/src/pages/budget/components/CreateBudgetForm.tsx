@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import { Button, Input, Select } from '@/components/ui'
 import { BASE_CURRENCY } from '@/constants/currencies'
@@ -25,6 +25,7 @@ export default function CreateBudgetForm({
   onCreated,
 }: Readonly<CreateBudgetFormProps>) {
   const formId = useId()
+  const categoryRef = useRef<HTMLSelectElement>(null)
   const isDemoMode = useDemoStore((state) => state.isDemoMode)
   const categoryQuery = useCategoryBreakdown({ transaction_type: 'expense' })
   const budgetsQuery = useBudgets({ active_only: true })
@@ -43,6 +44,11 @@ export default function CreateBudgetForm({
   const isLoading = categoryQuery.isPending || budgetsQuery.isPending
   const isError = categoryQuery.isError || budgetsQuery.isError
   const isUnavailable = isLoading || isError || availableCategories.length === 0
+
+  // Not `autoFocus`: the fieldset is still disabled while the categories load.
+  useEffect(() => {
+    if (!isUnavailable) categoryRef.current?.focus()
+  }, [isUnavailable])
 
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -66,10 +72,10 @@ export default function CreateBudgetForm({
       onSubmit={handleSubmit}
       aria-labelledby={`${formId}-title`}
       aria-busy={isLoading || createBudget.isPending}
-      className="space-y-4 rounded-md border border-[var(--hairline-2)] bg-[var(--overlay-2)] p-4"
+      className="ledger-panel space-y-tile p-panel"
     >
       <div>
-        <h4 id={`${formId}-title`} className="text-sm font-semibold text-foreground">
+        <h4 id={`${formId}-title`} className="text-panel-title text-foreground">
           Create a monthly budget
         </h4>
         <p className="mt-1 text-xs leading-5 text-muted-foreground">{description}</p>
@@ -101,15 +107,15 @@ export default function CreateBudgetForm({
           or use a category that does not already have a budget.
         </p>
       )}
-      <fieldset disabled={isUnavailable || createBudget.isPending} className="min-w-0 space-y-4 border-0 p-0">
+      <fieldset disabled={isUnavailable || createBudget.isPending} className="min-w-0 space-y-tile border-0 p-0">
         <legend className="sr-only">Monthly budget details</legend>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-tile sm:grid-cols-2 lg:grid-cols-3">
           <Select
+            ref={categoryRef}
             id={`${formId}-category`}
             label="Expense category"
             value={category}
             required
-            autoFocus
             onChange={(event) => setCategory(event.target.value)}
             options={[
               { value: '', label: 'Select an expense category' },
@@ -142,13 +148,19 @@ export default function CreateBudgetForm({
           />
         </div>
         {error && <p role="alert" className="text-sm text-app-red">{error}</p>}
-        <Button type="submit" isLoading={createBudget.isPending} disabled={isDemoMode}>
+      </fieldset>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="submit"
+          isLoading={createBudget.isPending}
+          disabled={isUnavailable || isDemoMode || createBudget.isPending}
+        >
           Create budget
         </Button>
-      </fieldset>
-      <Button type="button" variant="secondary" disabled={createBudget.isPending} onClick={onCancel}>
-        Cancel
-      </Button>
+        <Button type="button" variant="secondary" disabled={createBudget.isPending} onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
     </form>
   )
 }

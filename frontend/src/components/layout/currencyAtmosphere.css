@@ -45,7 +45,7 @@ html[data-theme='light'] .currency-atmosphere {
 
 .currency-atmosphere__mark--rupee-north {
   top: 15%;
-  left: -1.5rem;
+  left: -3rem;
   width: 5.5rem;
   height: 5.5rem;
   font-size: 3.5rem;
@@ -57,7 +57,7 @@ html[data-theme='light'] .currency-atmosphere {
   --currency-duration: 34s;
   --currency-delay: -21s;
   top: 43%;
-  right: -1rem;
+  right: -2.5rem;
 }
 
 .currency-atmosphere__mark--rupee-south {
@@ -65,7 +65,7 @@ html[data-theme='light'] .currency-atmosphere {
   --currency-duration: 32s;
   --currency-delay: -17s;
   bottom: 14%;
-  left: -0.75rem;
+  left: -2.5rem;
   width: 4.5rem;
   height: 4.5rem;
 }
@@ -75,7 +75,7 @@ html[data-theme='light'] .currency-atmosphere {
   --currency-duration: 30s;
   --currency-delay: -23s;
   top: 46%;
-  left: 1.5rem;
+  left: -2.25rem;
   font-size: 2.5rem;
 }
 
@@ -84,7 +84,7 @@ html[data-theme='light'] .currency-atmosphere {
   --currency-drift-x: -8px;
   --currency-duration: 38s;
   --currency-delay: -11s;
-  right: 1.5rem;
+  right: -3.25rem;
   bottom: 8%;
   width: 6rem;
   height: 6rem;
@@ -96,8 +96,8 @@ html[data-theme='light'] .currency-atmosphere {
   --currency-drift-x: -6px;
   --currency-duration: 26s;
   --currency-delay: -19s;
-  top: 8%;
-  right: 20%;
+  top: 66%;
+  right: -2.25rem;
   font-size: 2.5rem;
 }
 
@@ -105,8 +105,8 @@ html[data-theme='light'] .currency-atmosphere {
   --currency-tilt: 12deg;
   --currency-duration: 36s;
   --currency-delay: -27s;
-  bottom: 6%;
-  left: 24%;
+  bottom: 4%;
+  left: -2.25rem;
   font-size: 3.5rem;
 }
 
@@ -128,21 +128,6 @@ html[data-motion='reduced'] .currency-atmosphere__mark {
     opacity: var(--currency-opacity);
     transform: translate3d(var(--currency-drift-x), -28px, 0)
       rotate(calc(var(--currency-tilt) + 6deg));
-  }
-}
-
-@media (min-width: 640px) {
-  .currency-atmosphere__mark--rupee-north {
-    left: 1rem;
-  }
-
-  .currency-atmosphere__mark--euro-east {
-    right: 0.5rem;
-  }
-
-  .currency-atmosphere__mark--rupee-south {
-    bottom: 24%;
-    left: 38%;
   }
 }
 

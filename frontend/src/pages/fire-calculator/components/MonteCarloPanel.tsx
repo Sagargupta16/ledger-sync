@@ -38,7 +38,7 @@ function StartingPoint({ mc }: Readonly<{ mc: MonteCarloPlanState }>) {
   return (
     <p className="text-sm text-muted-foreground">
       {mc.netWorth > 0
-        ? <>Starting from your net worth of <span className="font-mono font-semibold tabular-nums text-foreground">{formatCurrency(mc.netWorth)}</span> (book value), split into the pots below.</>
+        ? <>Starting from your net worth of <span className="font-semibold tabular-nums text-foreground">{formatCurrency(mc.netWorth)}</span> (book value), split into the pots below.</>
         : 'Your net worth is not positive today, so every pot starts at zero.'}
     </p>
   )
@@ -48,10 +48,10 @@ function StartingPoint({ mc }: Readonly<{ mc: MonteCarloPlanState }>) {
 export default function MonteCarloPanel({ session, measured }: MonteCarloPanelProps) {
   const mc = useMonteCarloPlan(session, measured)
   return (
-    <div role="tabpanel" id="montecarlo-panel" aria-labelledby="montecarlo-tab" className="space-y-6 md:space-y-8">
-      <motion.section variants={fadeUpItem} className="ledger-panel space-y-4 p-4 sm:p-5" aria-labelledby="mc-title">
+    <div role="tabpanel" id="montecarlo-panel" aria-labelledby="montecarlo-tab" className="space-y-tile">
+      <motion.section variants={fadeUpItem} className="ledger-panel space-y-tile p-panel" aria-labelledby="mc-title">
         <div>
-          <h3 id="mc-title" className="text-lg font-semibold">Will the money last?</h3>
+          <h3 id="mc-title" className="text-panel-title">Will the money last?</h3>
           <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
             Each simulated lifetime draws a random return for every pot and a random inflation rate for every year,
             from your age today to the end age. A run fails in the first year the portfolio cannot pay that
@@ -70,7 +70,7 @@ export default function MonteCarloPanel({ session, measured }: MonteCarloPanelPr
       {/* Open until there is a result; back on the tab after a run, the results come first. */}
       <motion.div variants={fadeUpItem}>
         <CollapsibleSection title="Assumptions" icon={SlidersHorizontal} defaultExpanded={mc.result === null}>
-          <div className="space-y-6">
+          <div className="space-y-tile">
             <MonteCarloPlanInputs mc={mc} measured={measured} />
             <MonteCarloPotInputs mc={mc} />
             {mc.hasEdits && (

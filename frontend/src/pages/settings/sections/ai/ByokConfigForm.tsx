@@ -104,7 +104,7 @@ export function ByokConfigForm(props: Readonly<ByokConfigFormProps>) {
                 ? 'e.g. global.anthropic.claude-haiku-5-5'
                 : 'Model identifier'
             }
-            className={`${inputClass} mt-2 font-mono text-xs`}
+            className={`${inputClass} mt-2 tabular-nums text-xs`}
           />
           <FieldHint>
             {isBedrock(provider)

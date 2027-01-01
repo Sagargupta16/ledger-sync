@@ -1,12 +1,11 @@
 import { Receipt, Upload } from 'lucide-react'
 import { motion } from 'motion/react'
-import { Link } from 'react-router'
 
 import EmptyState from '@/components/shared/EmptyState'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import PageErrorState from '@/components/shared/PageErrorState'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
-import { PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
+import { HeaderLink, PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import { staggerContainer } from '@/constants/animations'
 
@@ -26,14 +25,7 @@ export default function TaxPlanningPage() {
 
   // The GST link does not depend on the failed queries, so it stays on error.
   const gstLink = (
-    <Link
-      to={ROUTES.GST_ANALYSIS}
-      className="inline-flex min-h-11 items-center justify-center gap-2 self-start whitespace-nowrap rounded-lg border border-border bg-[var(--overlay-2)] px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-[var(--overlay-5)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-8 lg:pointer-fine:py-1.5"
-      title="View Indirect Tax (GST) analysis"
-    >
-      <Receipt className="size-4" aria-hidden="true" />
-      <span>View GST</span>
-    </Link>
+    <HeaderLink to={ROUTES.GST_ANALYSIS} icon={Receipt} label="View GST" title="View Indirect Tax (GST) analysis" phoneOnly />
   )
 
   if (planning.isError) {
@@ -44,7 +36,7 @@ export default function TaxPlanningPage() {
         message="We couldn't load the transactions and preferences needed for this estimate."
         onRetry={planning.retry}
       >
-        <div className="flex flex-col gap-3 border-b border-[var(--hairline-1)] pb-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-b border-[var(--hairline-1)] pb-4 lg:flex-row lg:items-center lg:justify-between">
           {gstLink}
         </div>
       </PageErrorState>
@@ -57,14 +49,14 @@ export default function TaxPlanningPage() {
         title="Income Tax"
         subtitle={
           hasResolvedData
-            ? `Estimate your tax liability -- ${planning.regimeLabel}`
+            ? `Estimate your tax liability, ${planning.regimeLabel}`
             : 'Estimate your tax liability'
         }
         action={gstLink}
       />
 
       {hasResolvedData && (
-        <StickyToolbar label="Fiscal year and regime">
+        <StickyToolbar inline label="Fiscal year and regime">
           <TaxPageActions
             isNewRegime={planning.isNewRegime}
             setRegimeOverride={planning.setRegimeOverride}
@@ -101,7 +93,7 @@ export default function TaxPlanningPage() {
           initial="hidden"
           animate="visible"
           variants={staggerContainer}
-          className="space-y-6 md:space-y-8"
+          className="space-y-tile"
         >
           <TaxEstimateBasis planning={planning} />
           <TaxOverviewSections planning={planning} />

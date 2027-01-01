@@ -81,7 +81,7 @@ describe('HomePage', () => {
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /create free account/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /explore demo/i })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /see capabilities/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Features' })).toHaveAttribute(
       'href',
       '#features',
     )
@@ -119,7 +119,7 @@ describe('HomePage', () => {
     renderHome()
 
     expect(screen.getAllByText('Sample data')).toHaveLength(2)
-    expect(screen.getByText(/illustrative figures, not a real account/i)).toBeInTheDocument()
+    expect(screen.getByText(/all figures here are sample data/i)).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /sample month/i })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /sample income and spending/i })).toBeInTheDocument()
   })
@@ -140,8 +140,6 @@ describe('HomePage', () => {
       '₹2,00,000',
       '₹24,85,000',
       '48.8%',
-      '₹3,60,000',
-      '₹78,000',
     ])
     expect(flowLabels(container)).toEqual([
       'Spending',

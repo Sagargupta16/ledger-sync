@@ -14,24 +14,14 @@ import {
   hasNoCompleteMonthBasis,
   useAnalyticsTimeFilter,
 } from '@/hooks/useAnalyticsTimeFilter'
-import { usePaletteSnapshot } from '@/hooks/usePaletteSnapshot'
 import { useStablePeriodData } from '@/hooks/useStablePeriodData'
-import { rawColors } from '@/constants/colors'
 import { ROLLING_AVG_MONTHS } from '@/lib/chartUtils'
 import { dropPartialMonth } from '@/lib/dateUtils'
 import { monthToDateRange, type MonthSoFar } from '@/lib/monthSoFar'
 import { analysisPeriodLabel, resolveEarningStart } from '@/lib/finance/analysisPeriod'
 import { computeIncomeMetrics } from '@/lib/finance/incomeMetrics'
-import { INCOME_CATEGORY_COLORS } from '@/lib/preferencesUtils'
 import { blockingError, refreshFailed, retryFailed } from '@/lib/queryStatus'
 import { resolveIncomeClassification } from '@/store/preferencesStore'
-
-export interface IncomeCategoryDatum {
-  readonly name: string
-  readonly category: string
-  readonly value: number
-  readonly color: string
-}
 
 export interface MonthlyIncomeDatum {
   readonly month: string
@@ -137,23 +127,9 @@ export function useIncomeAnalysis() {
   const totalIncome = income?.total_income ?? 0
   const cashbacksTotal = income?.cashbacks_total ?? 0
 
-  // Theme-scoped palette copies, so the memo re-runs on a theme toggle.
-  const incomeColors = usePaletteSnapshot(INCOME_CATEGORY_COLORS)
-  const textColors = usePaletteSnapshot(rawColors.text)
-  const incomeTypeChartData = useMemo<IncomeCategoryDatum[]>(() => {
-    return Object.entries(income?.category_breakdown ?? {})
-      .filter(([, value]) => value > 0)
-      .map(([category, value]) => ({
-        name: category,
-        category,
-        value,
-        color: incomeColors[category] || textColors.tertiary,
-      }))
-      .sort((a, b) => b.value - a.value)
-  }, [income, incomeColors, textColors])
-
-  const primaryIncomeType = incomeTypeChartData[0]?.name || 'N/A'
-  const primaryIncomeValue = incomeTypeChartData[0]?.value ?? 0
+  const [primaryIncomeType, primaryIncomeValue] = Object.entries(income?.category_breakdown ?? {})
+    .filter(([, value]) => value > 0)
+    .sort((a, b) => b[1] - a[1])[0] ?? ['N/A', 0]
   const primaryShare = totalIncome > 0 ? (primaryIncomeValue / totalIncome) * 100 : 0
   const cashbackShare = totalIncome > 0 ? (cashbacksTotal / totalIncome) * 100 : 0
 
@@ -245,7 +221,6 @@ export function useIncomeAnalysis() {
     primaryIncomeType,
     primaryShare,
     cashbackShare,
-    incomeTypeChartData,
     monthlyTrendData,
     monthSoFar,
     rollingAvgPointCount,

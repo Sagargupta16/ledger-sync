@@ -16,7 +16,7 @@ export default function DashboardViewSwitch({ view, onChange }: Readonly<{
   onChange: (view: DashboardView) => void
 }>) {
   return (
-    <fieldset className="ledger-control flex rounded-md border p-1">
+    <fieldset className="ledger-control flex rounded-full border p-1">
       <legend className="sr-only">Dashboard view</legend>
       {OPTIONS.map(({ view: option, label, icon: Icon }) => {
         const active = view === option
@@ -27,12 +27,12 @@ export default function DashboardViewSwitch({ view, onChange }: Readonly<{
             aria-pressed={active}
             onClick={() => onChange(option)}
             className={cn(
-              'relative inline-flex min-h-11 items-center gap-1.5 rounded px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-8',
-              active ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+              'relative inline-flex min-h-11 items-center rounded-full px-3.5 sm:gap-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-8',
+              active ? 'text-background' : 'text-muted-foreground hover:text-foreground',
             )}
           >
             {active && (
-              <motion.span layoutId="dashboard-view-pill" className="absolute inset-0 rounded bg-primary" transition={SPRING.activePill} />
+              <motion.span layoutId="dashboard-view-pill" className="absolute inset-0 rounded-full bg-foreground" transition={SPRING.activePill} />
             )}
             <Icon className="relative size-3.5" aria-hidden="true" />
             <span className="relative"><span className="sr-only sm:not-sr-only">{label}</span></span>

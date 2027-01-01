@@ -5,7 +5,7 @@ import { motion } from 'motion/react'
 import { getTodayKey } from '@/lib/dateUtils'
 import { formatCurrency } from '@/lib/formatters'
 import type { DayCell } from './DayOfWeekChart'
-import { getHeatmapSwatch, heatmapValueNoun } from '../heatmapUtils'
+import { getHeatmapSwatch, heatmapValueNoun, type HeatmapScale } from '../heatmapUtils'
 import { modeAccent, type HeatmapMode } from '../types'
 import { heatmapCellValue, heatmapHighlight, type HeatmapLevelKey } from './heatmapLevels'
 import type { HeatmapCellHandlers } from './useHeatmapControls'
@@ -21,7 +21,7 @@ import {
 interface Props extends Partial<HeatmapCellHandlers> {
   cell: DayCell
   mode: HeatmapMode
-  modeMax: number
+  modeScale: HeatmapScale
   isKeyboardAnchor?: boolean
   isSelected?: boolean
   /** Legend level on show: matching days get a ring, the rest dim. */
@@ -35,7 +35,7 @@ interface Props extends Partial<HeatmapCellHandlers> {
 function HeatmapCell({
   cell,
   mode,
-  modeMax,
+  modeScale,
   isKeyboardAnchor = false,
   isSelected = false,
   highlightKey = null,
@@ -52,7 +52,7 @@ function HeatmapCell({
   // sign and the label says which way the day went.
   const val = heatmapCellValue(cell, mode)
   const isFuture = cell.date > getTodayKey()
-  const swatch = getHeatmapSwatch(mode, val, modeMax)
+  const swatch = getHeatmapSwatch(mode, val, modeScale)
   const highlight = heatmapHighlight(highlightKey, isFuture, `${swatch.sign}:${swatch.level}`)
 
   // Focusable + labelled so keyboard/SR users get the per-day figure.
@@ -92,9 +92,9 @@ function HeatmapCell({
       animate={timing.entered ? shown : HEATMAP_HIDDEN}
       transition={heatmapCellTransition(timing, cell.weekIndex, totalWeeks)}
       onAnimationStart={timing.intro ? timing.onIntroStart : undefined}
-      className={`w-[13px] h-[13px] rounded-sm p-0 border-0 cursor-default enabled:cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[highlight=match]:inset-ring-1 data-[highlight=match]:inset-ring-foreground/70 ${ring}`}
+      className={`block aspect-square w-full rounded-sm p-0 border-0 cursor-default enabled:cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[highlight=match]:inset-ring-1 data-[highlight=match]:inset-ring-foreground/70 ${isFuture ? 'inset-ring-1 inset-ring-border' : ''} ${ring}`}
       style={{
-        backgroundColor: isFuture ? 'var(--overlay-2)' : swatch.color,
+        backgroundColor: isFuture ? 'transparent' : swatch.color,
         outline: cell.isToday ? `2px solid ${modeAccent[mode]}` : undefined,
         outlineOffset: cell.isToday ? '-1px' : undefined,
         ...heatmapSweepStyle(timing.animate, cell.weekIndex, totalWeeks),

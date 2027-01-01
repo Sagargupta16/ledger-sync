@@ -109,7 +109,7 @@ function ConfirmDialogContent({
 
   const warningClasses =
     variant === 'warning'
-      ? 'border-app-orange bg-app-orange/90 text-on-orange hover:border-app-orange hover:bg-app-orange'
+      ? 'border-app-orange bg-app-orange/90 text-on-warning hover:border-app-orange hover:bg-app-orange'
       : undefined
 
   return (
@@ -141,10 +141,10 @@ function ConfirmDialogContent({
         transition={{ duration: DURATION.quick, ease: EASING.cinematic }}
         className="relative w-full max-w-md rounded-lg border border-[var(--hairline-2)] bg-surface-dropdown p-6 shadow-[var(--glass-shadow-strong)]"
       >
-        <h3 id={titleId} className="text-lg font-semibold text-foreground mb-2">{title}</h3>
-        <p id={descriptionId} className="text-sm text-muted-foreground mb-6">{description}</p>
+        <h3 id={titleId} className="text-panel-title text-foreground mb-2">{title}</h3>
+        <p id={descriptionId} className="text-sm text-muted-foreground mb-4">{description}</p>
         {phase.kind === 'failed' && (
-          <p role="alert" className="-mt-3 mb-6 text-sm text-error">
+          <p role="alert" className="-mt-3 mb-4 text-sm text-error">
             {phase.message}
           </p>
         )}

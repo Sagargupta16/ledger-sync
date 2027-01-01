@@ -122,18 +122,17 @@ describe('MerchantIntelligencePage render probe', () => {
     expect(screen.getByRole('heading', { name: 'Every payee' })).toBeInTheDocument()
   })
 
-  it('labels the Pareto chart with the caller-supplied noun, singular verb included', () => {
+  it('summarises the payee curve, singular verb included', () => {
     renderPage(ROWS)
     // Home is 95% of the 13,02,500 tracked spend, so the vital few is exactly
     // one payee -- the copy has to agree in number ("payee makes", not
-    // "payees make"), which is what the itemNoun prop buys over hardcoding
-    // "category".
+    // "payees make").
     expect(
-      screen.getByText('1 payee makes up 80% of your spend -- the rest are the long tail'),
+      screen.getByText('1 payee makes up 80% of your spend; the rest are the long tail'),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('img', {
-        name: /Pareto chart of payee spending: bars show spend per payee/,
+        name: 'Running share of payee spending, largest payee first: 1 of 2 payees reach 95.3%',
       }),
     ).toBeInTheDocument()
   })

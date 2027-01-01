@@ -60,7 +60,7 @@ export default function FlowDiagramPanel({
         </div>
       </div>
       {!crumb && (
-        <div className="mt-4 border-t border-border pt-5">
+        <div className="mt-4 border-t border-border pt-4">
           <ChartSeriesLegend items={legendItems(new Set(diagram.nodes.map((node) => node.id)))} caption="Ribbon width represents amount" />
           {view.rowsTotal !== totalIncome && (
             <p className="text-xs leading-relaxed text-muted-foreground">
@@ -95,7 +95,7 @@ function legendItems(drawn: ReadonlySet<string>) {
   const optional = (id: string, key: string, label: string, color: string) => (drawn.has(id) ? [{ key, label, color }] : [])
   return [
     { key: 'income', label: 'Income sources', color: colors.app.green },
-    { key: 'pool', label: 'Income total', color: colors.app.indigoVibrant },
+    { key: 'pool', label: 'Income total', color: colors.app.indigo },
     ...optional(OVERVIEW_NODE.savings, 'savings', 'Savings', colors.app.purple),
     ...optional(OVERVIEW_NODE.expenses, 'expense', 'Expenses', colors.app.red),
     ...optional(OVERVIEW_NODE.tax, 'tax', 'Tax', colors.app.orange),
@@ -111,10 +111,10 @@ function getFlowStages(crumb: DrillCrumb | undefined): string[] {
 function FlowStages({ crumb }: Readonly<{ crumb: DrillCrumb | undefined }>) {
   const stages = getFlowStages(crumb)
   return (
-    <ol aria-label="Flow stages" className={`mb-5 grid gap-4 border-y border-border py-4 ${crumb ? 'grid-cols-2' : 'grid-cols-4'}`}>
+    <ol aria-label="Flow stages" className={`mb-4 grid gap-4 border-y border-border py-4 ${crumb ? 'grid-cols-2' : 'grid-cols-4'}`}>
       {stages.map((stage, index) => (
         <li key={`${index}-${stage}`} className="flex min-w-0 items-center gap-3">
-          <span className="font-mono text-[10px] text-muted-foreground">{String(index + 1).padStart(2, '0')}</span>
+          <span className="tabular-nums text-[10px] text-muted-foreground">{String(index + 1).padStart(2, '0')}</span>
           <span className="text-xs font-medium text-foreground">{stage}</span>
           {index < stages.length - 1 && <ArrowRight className="ml-auto size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
         </li>

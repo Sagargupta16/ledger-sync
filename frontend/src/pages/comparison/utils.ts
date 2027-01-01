@@ -7,6 +7,12 @@ export function changeBadgeClass(change: number, isGood: boolean): string {
   return 'text-app-red bg-app-red/10'
 }
 
+/** The same reading as the badge, for a mark: under 1% is flat, and a fall is good when `invertChange`. */
+export function changeTone(change: number, invertChange = false): 'good' | 'bad' | 'flat' {
+  if (Math.abs(change) < 1) return 'flat'
+  return change > 0 === invertChange ? 'bad' : 'good'
+}
+
 export const pctChange = (curr: number, prev: number): number =>
   percentChange(curr, prev) ?? Math.sign(curr) * 100
 

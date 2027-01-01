@@ -40,7 +40,7 @@ export default function LegacyGoalRecoveryItem({
 
   return (
     <section aria-labelledby={titleId} aria-busy={isPending} className="space-y-3 border-t border-border pt-4">
-      <h3 id={titleId} className="break-words text-base font-semibold text-foreground">{item.goal.name}</h3>
+      <h3 id={titleId} className="break-words text-panel-title text-foreground">{item.goal.name}</h3>
       {overlapsDemo && (
         <p className="text-sm text-text-secondary">
           The demo also used this goal ID. These values may be demo edits; only confirm changes you recognize as your own.

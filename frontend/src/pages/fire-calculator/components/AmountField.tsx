@@ -35,7 +35,7 @@ export default function AmountField({ id, label, value, hint, onChange }: Amount
           const next = Number(event.target.value)
           if (Number.isFinite(next)) onChange(Math.max(0, Math.round(next)))
         }}
-        className="font-mono tabular-nums"
+        className="tabular-nums"
       />
       <p id={`${id}-echo`} className="mt-1 text-xs text-text-tertiary [overflow-wrap:anywhere]">
         {formatCurrency(value)}

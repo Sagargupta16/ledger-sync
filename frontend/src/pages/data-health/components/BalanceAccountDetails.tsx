@@ -35,7 +35,7 @@ export default function BalanceAccountDetails({
       : 'No rows'
 
   return (
-    <div className="space-y-5 px-2 pb-4 pt-2">
+    <div className="space-y-tile pb-4 pt-2">
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-3">
         <div className="min-w-0">
           <dt className="text-text-tertiary">Rows</dt>

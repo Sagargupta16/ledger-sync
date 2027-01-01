@@ -1,6 +1,11 @@
+import type { ReactNode } from 'react'
+
+import { StatTile } from '@/components/shared/StatTiles'
 import { formatCurrency, formatPercent } from '@/lib/formatters'
+
 import { pctChange } from '../utils'
 import { ChangeIcon } from './ChangeIcon'
+import { KpiBar } from './KpiBar'
 
 interface KpiCardProps {
   title: string
@@ -12,10 +17,14 @@ interface KpiCardProps {
   color: string
   invertChange?: boolean
   isPercent?: boolean
+  icon: ReactNode
+  index: number
+  /** The one filled card of the row. */
+  tone?: 'ink'
 }
 
 export function KpiCard({
-  title, valueA, valueB, labelA, labelB, color, invertChange, isPercent,
+  title, valueA, valueB, labelA, labelB, color, invertChange, isPercent, icon, index, tone,
 }: Readonly<KpiCardProps>) {
   const change = isPercent ? valueB - valueA : pctChange(valueB, valueA)
   const isPositive = change >= 0
@@ -28,28 +37,30 @@ export function KpiCard({
     changeColorClass = isGood ? 'text-app-green' : 'text-app-red'
   }
   const fmtVal = (v: number) => (isPercent ? formatPercent(v) : formatCurrency(v))
+  // Both bars share one scale: a rate runs to 100%, an amount to the larger of the two periods.
+  const barMax = Math.max(Math.abs(valueA), Math.abs(valueB), isPercent ? 100 : 1)
 
   return (
-    <div className="min-w-0">
-      <p className="ledger-meta mb-2" style={{ color }}>{title}</p>
-      <p className="mb-1 text-xs text-muted-foreground">{labelB}</p>
-      <div className="mb-3 min-w-0">
-        <span
-          className="block break-words font-mono text-2xl font-semibold tracking-tight tabular-nums text-foreground"
-          title={fmtVal(valueB)}
-        >
-          {fmtVal(valueB)}
-        </span>
+    <StatTile
+      index={index}
+      tone={tone}
+      icon={icon}
+      color={color}
+      label={title}
+      value={fmtVal(valueB)}
+      note={labelB}
+    >
+      <KpiBar value={valueB} max={barMax} color={color} ariaLabel={`${title} ${labelB}: ${fmtVal(valueB)}`} />
+      <div className="mb-1 mt-2">
+        <KpiBar value={valueA} max={barMax} color={color} faded ariaLabel={`${title} ${labelA}: ${fmtVal(valueA)}`} />
       </div>
-      <div className="mb-3 text-xs leading-relaxed text-muted-foreground">
-        <span>{labelA}:</span> <span className="font-mono tabular-nums">{fmtVal(valueA)}</span>
-      </div>
-      <div className={`flex items-center gap-1 font-mono text-sm font-medium tabular-nums ${changeColorClass}`}>
+      <p className="mb-3 text-pretty text-xs leading-5 text-text-tertiary">
+        {labelA}: <span className="tabular-nums">{fmtVal(valueA)}</span>
+      </p>
+      <span className={`inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,currentColor_12%,transparent)] px-2 py-0.5 text-xs font-semibold tabular-nums ${changeColorClass}`}>
         <ChangeIcon change={change} />
-        <span>
-          {change > 0 ? '+' : ''}{change.toFixed(1)}{isPercent ? ' pts' : '%'}
-        </span>
-      </div>
-    </div>
+        {change > 0 ? '+' : ''}{change.toFixed(1)}{isPercent ? ' pts' : '%'}
+      </span>
+    </StatTile>
   )
 }

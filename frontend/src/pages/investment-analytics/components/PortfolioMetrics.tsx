@@ -1,9 +1,9 @@
-import { motion } from 'motion/react'
 import { DollarSign, PieChart, Target, TrendingUp, Wallet } from 'lucide-react'
 
+import { ProgressBar } from '@/components/shared'
 import MetricCard from '@/components/shared/MetricCard'
 import { Money } from '@/components/ui'
-import { DURATION, EASING } from '@/constants/animations'
+import { colors } from '@/constants/colors'
 import { formatCurrency, formatPercent } from '@/lib/formatters'
 
 interface PortfolioMetricsProps {
@@ -43,12 +43,11 @@ export function PortfolioMetrics(props: Readonly<PortfolioMetricsProps>) {
   } else if (topHolding && totalInvestmentValue > 0) {
     topHoldingShare = (topHolding.value / totalInvestmentValue) * 100
   }
-  const targetScale = Math.min(Math.max(targetProgress, 0), 100) / 100
-  const targetSemanticValue = Math.min(Math.max(Math.round(targetProgress), 0), 100)
+  const targetMet = targetProgress >= 100
 
   return (
     <div
-      className={`grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 ${
+      className={`grid grid-cols-1 gap-tile min-[360px]:grid-cols-2 ${
         monthlyInvestmentTarget > 0 ? 'xl:grid-cols-5' : 'xl:grid-cols-4'
       }`}
     >
@@ -58,11 +57,13 @@ export function PortfolioMetrics(props: Readonly<PortfolioMetricsProps>) {
         subtitle="Net contributions (book value)"
         icon={TrendingUp}
         color="green"
+        hero
         isLoading={isLoading}
       />
       <MetricCard
         title="Portfolio Assets"
         value={investmentAccountsCount}
+        subtitle="Accounts marked as investments"
         icon={Wallet}
         color="blue"
         isLoading={isLoading}
@@ -70,7 +71,7 @@ export function PortfolioMetrics(props: Readonly<PortfolioMetricsProps>) {
       <MetricCard
         title="Net Investment P&L"
         value={`${netInvestmentPL >= 0 ? '+' : ''}${formatCurrency(netInvestmentPL)}`}
-        subtitle={`${plPercent >= 0 ? '+' : ''}${formatPercent(plPercent)} of portfolio`}
+        subtitle={`Since your first transaction, ${formatPercent(plPercent, true)} of portfolio`}
         icon={DollarSign}
         color={netInvestmentPL >= 0 ? 'green' : 'red'}
         isLoading={isLoading}
@@ -94,50 +95,30 @@ export function PortfolioMetrics(props: Readonly<PortfolioMetricsProps>) {
         titleInfo="Biggest single investment account by amount contributed, and its share of total invested"
       />
       {monthlyInvestmentTarget > 0 && (
-        <div
-          className="ledger-panel p-4 sm:col-span-2 sm:p-5 xl:col-span-1"
-        >
-          <div className="mb-3 inline-flex rounded-md bg-app-orange/15 p-2">
-            <Target className="size-5 text-app-orange" aria-hidden="true" />
+        <div className="metric-card ledger-panel flex flex-col gap-2 p-panel min-[360px]:col-span-2 xl:col-span-1">
+          <div className="flex min-h-8 items-start justify-between gap-2">
+            <h3 className="text-xs font-medium leading-5 text-muted-foreground">Monthly Target</h3>
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-app-orange/15" aria-hidden="true">
+              <Target className="size-4 text-app-orange" />
+            </span>
           </div>
-          <h3 className="mb-1 text-xs font-medium text-muted-foreground">Monthly Target</h3>
-          <p className="ledger-figure break-words text-xl font-semibold text-foreground">
-            {formatCurrency(monthlyInvestmentTarget)}
-          </p>
-          <div className="mt-3 space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="ledger-figure text-text-tertiary">
-                <Money value={currentMonthInvestment} className="font-normal text-text-tertiary" /> invested
-              </span>
-              <span
-                className={`ledger-figure ${
-                  targetProgress >= 100
-                    ? 'text-app-green font-medium'
-                    : 'text-app-orange font-medium'
-                }`}
-              >
+          <div>
+            <p className="metric-value ledger-figure break-words font-semibold leading-tight tracking-tight text-foreground">
+              {formatCurrency(monthlyInvestmentTarget)}
+            </p>
+            <p className="mt-1.5 flex items-center justify-between gap-2 text-xs leading-5 text-text-tertiary">
+              <span><Money value={currentMonthInvestment} className="font-normal text-text-tertiary" /> invested</span>
+              <span className={`font-medium tabular-nums ${targetMet ? 'text-app-green' : 'text-app-orange'}`}>
                 {formatPercent(targetProgress, false, 0)}
               </span>
-            </div>
-            <progress
-              className="sr-only"
-              aria-label="Monthly investment target progress"
-              value={targetSemanticValue}
-              max={100}
+            </p>
+            <ProgressBar
+              value={Math.max(targetProgress, 0)}
+              color={targetMet ? colors.app.green : colors.app.orange}
+              height={8}
+              className="mt-2"
+              ariaLabel="Monthly investment target progress"
             />
-            <div
-              aria-hidden="true"
-              className="h-2 w-full overflow-hidden rounded-full bg-[var(--overlay-5)]"
-            >
-              <motion.div
-                className={`h-full w-full origin-left rounded-full ${
-                  targetProgress >= 100 ? 'bg-app-green' : 'bg-app-orange'
-                }`}
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: targetScale }}
-                transition={{ duration: DURATION.default, ease: EASING.cinematic }}
-              />
-            </div>
           </div>
         </div>
       )}

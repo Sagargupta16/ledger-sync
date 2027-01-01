@@ -60,10 +60,10 @@ export default function ChatWidget() {
 
   return (
     <div
-      // Phone: park above the MobileTabBar (~68px) + safe-area-bottom.
+      // Phone: park above the floating MobileTabBar.
       // Desktop (lg+): smaller offset since there's no tab bar.
       // Right offset respects safe-area-inset-right for landscape on notched devices.
-      className="fixed z-40 bottom-[calc(68px+env(safe-area-inset-bottom,0px)+0.75rem)] lg:bottom-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]"
+      className="fixed z-40 bottom-[calc(var(--dock-space)+0.75rem)] lg:bottom-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]"
       style={{
         right: 'calc(env(safe-area-inset-right, 0px) + 1.5rem)',
       }}
@@ -93,7 +93,7 @@ export default function ChatWidget() {
           aria-label={isConfigured ? 'Open AI Assistant' : `AI Assistant unavailable -- ${unavailableReason ?? 'not ready'}`}
           aria-disabled={!isConfigured}
           aria-expanded={isOpen}
-          className={`flex size-11 items-center justify-center rounded-lg border shadow-sm transition-colors lg:hidden ${
+          className={`flex size-12 items-center justify-center rounded-full border shadow-sm transition-colors lg:hidden ${
             isConfigured
               ? 'border-primary bg-primary text-primary-foreground'
               : 'bg-[var(--overlay-5)] text-muted-foreground cursor-not-allowed'

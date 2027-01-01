@@ -155,18 +155,21 @@ function toRelativePath(absolutePath: string): string {
 function NotFoundPage() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center p-4">
-      <section className="ledger-panel w-full max-w-md p-6 text-center sm:p-8">
-        <p className="ledger-meta text-primary">Navigation error</p>
-        <p className="mt-4 font-mono text-4xl font-semibold tabular-nums text-foreground">
-          404
+      <section className="ledger-panel w-full max-w-md p-6 text-center sm:p-10">
+        {/* 404, with a rupee coin for the zero */}
+        <p className="ink-surface mx-auto flex w-fit items-center gap-3 rounded-full px-8 py-4 text-6xl font-semibold text-foreground">
+          <span className="sr-only">404</span>
+          <span aria-hidden="true">4</span>
+          <span aria-hidden="true" className="grid size-14 place-items-center rounded-full bg-primary text-3xl text-primary-foreground">₹</span>
+          <span aria-hidden="true">4</span>
         </p>
-        <h1 className="mt-3 text-xl font-semibold text-foreground">Page not found</h1>
+        <h1 className="mt-6 text-2xl font-semibold tracking-tight text-foreground">Page not found</h1>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-text-tertiary">
-          This workspace route does not exist or may have moved.
+          This page does not exist, or it has moved.
         </p>
         <Link
           to={ROUTES.DASHBOARD}
-          className="mt-6 inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:border-app-blue-vibrant hover:bg-app-blue-vibrant focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+          className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:border-app-blue-vibrant hover:bg-app-blue-vibrant focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
           Return to dashboard
         </Link>
@@ -333,7 +336,11 @@ const TOASTER_STYLE: React.CSSProperties = {
   background: 'var(--color-popover)',
   border: '1px solid var(--glass-border-strong)',
   color: 'var(--color-foreground)',
+  // Sonner's list sets a system font, so name the app's rather than inherit.
+  fontFamily: 'var(--font-sans)',
   boxShadow: 'var(--glass-shadow-strong)',
+  borderRadius: 'var(--radius-lg)',
+  padding: '0.875rem 1.125rem',
 }
 
 const TOASTER_OPTIONS = {

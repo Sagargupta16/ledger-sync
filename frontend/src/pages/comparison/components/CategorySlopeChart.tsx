@@ -40,10 +40,9 @@ export function CategorySlopeChart({ deltas, periodA, periodB }: CategorySlopeCh
   if (data.length === 0) return null
 
   return (
-    <motion.div {...SCROLL_FADE_UP} className="ledger-panel min-w-0 p-4 sm:p-6">
-      <p className="ledger-meta mb-2 text-app-blue">Who moved up the ranking</p>
-      <h2 className="text-xl font-semibold tracking-tight">Category Ranks</h2>
-      <p className="mb-5 mt-1 text-sm leading-relaxed text-muted-foreground">
+    <motion.div {...SCROLL_FADE_UP} className="ledger-panel min-w-0 p-panel">
+      <h2 className="text-panel-title">Category Ranks</h2>
+      <p className="mb-4 mt-1 text-sm leading-relaxed text-muted-foreground">
         The {data.length} biggest expense categories across both periods, {periodA.label} on the left and {periodB.label} on
         the right. Red lines spent more, green lines less; the number after each {periodB.label} amount is its move in rank.
         Hover or tap a line for its details.

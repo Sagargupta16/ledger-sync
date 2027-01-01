@@ -2,7 +2,7 @@
 
 Developer-facing route and data-source catalog for the current Ledger Sync source.
 
-Checked against `frontend/src/App.tsx`, navigation configuration, page components, and API hooks on 2026-10-28.
+Checked against `frontend/src/App.tsx`, navigation configuration, page components, and API hooks on 2027-01-01.
 
 ## Router Summary
 
@@ -99,12 +99,14 @@ message that their existing error handler can display.
 
 Available modes are:
 
-- All Time
+- All time
 - FY
-- Yearly
-- Monthly
+- Year
+- Month
 
-Year in Review limits the control to Yearly and FY. The filter does not provide a custom date range. Previous and next navigation is bounded by the available data range where that range is known.
+It is one control: the chosen range holds its own previous and next arrows and, when the data dates are known, a list to jump to any period (`components/shared/PeriodStepper.tsx`). It sits in a `StickyToolbar` with `inline`, so on wide screens it shares the title's row, and it stays pinned while scrolling. Other period controls use the same stepper: Income Tax and Bill Calendar (arrows only), GST (arrows and list), and Comparison and Foreign Assets (`PeriodListStepper`).
+
+Year in Review limits the control to Year and FY. The filter does not provide a custom date range. Previous and next navigation is bounded by the available data range where that range is known.
 
 ## Core
 
@@ -167,10 +169,13 @@ Safe to spend and the Weekly recap are keyed under the `analyticsV2` family and 
 Displays:
 
 - Spending, monthly average, category count, and largest expense.
-- 50/30/20 context.
+- 50/30/20 context, as one split bar with a card per leg.
 - Category and subcategory breakdowns.
 - Monthly expense trend, with the month in progress faded up to today.
-- Multi-category and cohort views.
+- Category and subcategory trends, as a month heatmap by default with a Lines switch (not offered for a one-month range).
+- Cohort views.
+
+Under a category filter the 50/30/20 card, the category trends and the cohort views are not rendered.
 
 Category deep links use the `category` query parameter. Calculations combine the filtered ledger with user preferences such as essential categories.
 
@@ -182,7 +187,8 @@ Category deep links use the `category` query parameter. Calculations combine the
 
 Displays:
 
-- Merchant count, share of spend covered, and the Pareto concentration point.
+- Payee count, biggest and most frequent payee, average payment, and how few payees reach 80% of tracked spend.
+- A running-share curve over every payee, biggest first, with the 80% point marked (`components/PayeeCurve.tsx`).
 - Ranked merchants with spend, transaction count, average ticket, and first and last seen.
 - Recurring-only filter and free-text search.
 
@@ -200,7 +206,7 @@ Displays:
 
 - Total and average income.
 - Primary source share and income trend, with the month in progress faded up to today.
-- Income categories and configured tax buckets.
+- One Income Sources card (`components/IncomeSourcesSection.tsx`): a split bar and a row per category that expands to subcategories, with an arrow to its transactions.
 - Monthly income series and category drill-down.
 
 Primary sources:
@@ -238,13 +244,10 @@ Modes:
 - Year
 - FY
 
-Each side has an independent period selector. The page compares:
+Each side has an independent period stepper (arrows hidden on phones). The page compares:
 
-- Income
-- Expenses
-- Savings
-- Savings rate
-- Expense distribution
+- Income, expenses, savings, and savings rate, as tiles with one bar per period
+- Expense and income category tables, each row a dumbbell from period A to period B on a shared scale
 - Category movement, as a slope chart of the top 10 expense categories by combined spend: each line runs from period A to period B, with rank moves, colored by rise or fall
 - Generated comparison insights
 
@@ -256,18 +259,18 @@ There is no custom-range mode, net-worth delta, or normalized trend overlay.
 
 **Source:** `frontend/src/pages/year-in-review/YearInReviewPage.tsx`
 
-Supports Yearly and FY views.
+Supports Yearly and FY views. In the first 14 days of a new period it opens on the previous one when the ledger reaches back before it.
 
 Headline metrics:
 
 - Total Spending
-- Total Earning
+- Total Income
 - Savings Rate
 - Daily Average
 
 Also displays a spending heatmap, monthly breakdown, day-of-week analysis, and generated year insights. It does not include merchant-growth, category-growth, net-worth, or milestone sections.
 
-The heatmap is desktop-only; phones get month tiles, because day cells are far below a 44px touch target. It waves in week by week and retints in a sweep when the year changes. Legend swatches highlight one level, and the grid is one tab stop: arrow keys move, Enter or Space selects a day, and Escape clears.
+Day colours rank the elapsed days into four groups by amount (`quartileCuts`). The heatmap is desktop-only; phones get month tiles, because day cells are far below a 44px touch target. It waves in week by week and retints in a sweep when the year changes. Legend swatches highlight one level, and the grid is one tab stop: arrow keys move, Enter or Space selects a day, and Escape clears.
 
 ### AI Canvas
 
@@ -317,7 +320,8 @@ Displays:
 - Net worth, total assets, and total liabilities.
 - Transaction-derived book-value trend.
 - Compound projection band: the average monthly saving grows at the measured CAGR of yearly savings (the last up to three complete years, needing 24 complete months, held within plus or minus 15% a year) for the five years the chart draws, then holds. The previous straight line is drawn beside it for comparison when the projection compounds. Milestone ETAs follow the same path (`pages/net-worth/netWorthCompound.ts`).
-- Milestone ladder.
+- Milestone staircase, with the full dated table under a disclosure.
+- One split bar of asset groups (two or more) above the asset accounts.
 - Expandable account-category tables.
 - Credit-card health.
 
@@ -335,7 +339,7 @@ Primary sources:
 
 **Source:** `frontend/src/pages/trends-forecasts/TrendsForecastsPage.tsx`
 
-Displays filtered monthly income, expenses, and savings with rolling context, the month in progress faded up to today, trend metrics, daily cumulative savings behavior, and monthly breakdown tables.
+Displays filtered monthly income, expenses, and savings with rolling context, the month in progress faded up to today, trend metrics, a savings-rate bar for each completed month against the goal with the running rate as a line, and monthly breakdown tables (the last 8 months, with Show all for the whole selected range).
 
 Historical data is capped at today. Projection pages build their own future ranges.
 
@@ -359,9 +363,11 @@ Displays:
 - Recorded investment P and L
 - Largest holding and its share of invested value
 - Optional Monthly Target
-- Asset allocation and growth charts
+- Asset allocation and growth charts. The cards and allocation are as of today; the time filter changes the growth chart only
 - Account, value, and allocation table
-- Mutual funds from a CAS: market value, cost, gain and XIRR tiles, a NAV status line (AMFI date, last check, stale message, a Check for new NAVs button), the imported statements, a holdings table (stacked cards on phones) and a CAS import panel (`components/MutualFundsSection.tsx`). The section also shows when no ledger accounts are classified.
+- Mutual funds from a CAS: market value with XIRR beside it, split into cost and gain or loss, a NAV status line (AMFI date, last check, stale message, a Check for new NAVs button), the imported statements, a holdings table (stacked cards on phones) and a CAS import panel (`components/MutualFundsSection.tsx`). The section also shows when no ledger accounts are classified.
+
+Balances come from `/api/calculations/account-balances` with `end_date` set to today (`useAccountBalances`), and the growth series is shifted so its last day equals them (`alignGrowthToBalances`).
 
 The ledger figures above are cost basis, and the page says so. Portfolio return and
 XIRR for those need market values absent from the imported statements; mutual
@@ -400,7 +406,7 @@ Displays:
 - Realised income, costs, and net investment P and L.
 - Count of booked income and cost events.
 - Monthly investment cash flows.
-- Dividend, interest, profit/loss, and broker-cost breakdowns.
+- Dividend, interest, profit/loss, and broker-cost breakdowns, as a waterfall down to the net.
 - Book-value holdings.
 
 Uses the shared time filter and client-side classification of user-scoped
@@ -415,7 +421,7 @@ ROI cannot be derived from these cost-basis statements.
 
 **Source:** `frontend/src/pages/subscription-tracker/SubscriptionTrackerPage.tsx`
 
-Displays the monthly commitments as one bar, the next bills on a timeline, then active confirmed commitments, detected candidates, and inactive items. Card amounts are effective amounts; an edited commitment shows an Edited chip and its detected amount with Reset.
+Displays recurring income as one bar split into bills and what is left (or the bills past income), the next bills on a timeline, then Confirmed, Detected, Needs review, Repeat spending and Paused items. Card amounts are effective amounts; an edited commitment shows an Edited chip and its detected amount with Reset.
 
 Actions:
 
@@ -437,7 +443,7 @@ Displays:
 
 - Next upcoming bill.
 - Month grid with recurring and scheduled items.
-- Amount-scaled dots from 4px to 9px.
+- From `sm`, each day shows its first bill as a pill with a `+N` count; on phones, amount-scaled dots from 4px to 9px.
 - Due, paid, missed, and variance context.
 - Focused-day details.
 - Credit card due dates as their own entries, purple while unpaid, red when overdue and green when paid (`cardBills.ts`). Only the latest unpaid statement asks for money and counts in the month's total, at what is left to pay. Paid statements and the open cycle's spend so far are informational markers outside every total and the next-bill pick.
@@ -457,11 +463,11 @@ Data comes from recurring commitments (`GET /api/analytics/v2/recurring-transact
 Displays, in order:
 
 - Category budgets for the current IST month (`components/CategoryBudgets.tsx`, state in `useCategoryBudgets.ts`): a totals band (Budgeted, Spent, Left to spend or Over budget, Need attention), active budgets sorted by usage, and a Paused group. Each row has inline limit and alert-threshold editing, pause or resume, and delete with a confirmation. Rows read On track, Near limit, Over limit (Limit reached at exactly the limit) or Paused. Add budget reuses `CreateBudgetForm`, which Settings > Financial Settings (Budget defaults) also uses.
-- The 50/30/20 analysis (`components/BudgetRuleSection.tsx`): Needs, Wants, and Savings cards with target, actual, delta and score for each bucket, grouped category averages, and a sticky period picker (3 mo, 6 mo, 1 yr, 2 yr, 5 yr, All, FY, Custom; 1 yr by default) that applies to this part only.
+- The 50/30/20 analysis (`components/BudgetRuleSection.tsx`): a Where the income went card (`IncomeSplitCard.tsx`: Needs, Wants, Savings and Unallocated over the targets), then Needs, Wants, and Savings cards with target, actual, delta and score for each bucket, grouped category averages, and a sticky period picker (3 mo, 6 mo, 1 yr, 2 yr, 5 yr, All, FY, Custom; 1 yr by default) that applies to this part only.
 
 Sources: `GET /api/analytics/v2/budgets?active_only=false` (`useAllBudgets`), `PATCH` and `DELETE /api/analytics/v2/budgets/{budget_id}` (`useUpdateBudget`, `useDeleteBudget` in `hooks/api/useBudgetMutations.ts`), `POST /api/analytics/v2/budgets` (`useCreateBudget`), and `/api/analytics/v2/spending-rule` for the 50/30/20 part.
 
-Budget writes invalidate every `budgets` query, so the sidebar, mobile tab bar, notification center and Dashboard tile refresh with the page. A load failure in either part shows a retry inside that part and leaves the other usable. Demo mode serves the list from `lib/demo/demoBudgets.ts` and answers writes with a demo-mode toast.
+Budget writes invalidate every `budgets` query, so the navigation badges, mobile tab bar, notification center and Dashboard tile refresh with the page. A load failure in either part shows a retry inside that part and leaves the other usable. Demo mode serves the list from `lib/demo/demoBudgets.ts` and answers writes with a demo-mode toast.
 
 ### Financial Goals
 
@@ -525,9 +531,9 @@ Displays:
 - Years to FIRE.
 - Coast FIRE.
 - Savings rate.
-- Lean, Barista, Standard, and Fat variants.
+- Lean, Barista, Standard, and Fat variants, as bars with a You today line at current net worth.
 - Retirement corpus and contribution projections.
-- Monte Carlo tab: success rate, median balances at retirement and at the end age, failure ages, a 10th to 90th and 25th to 75th percentile fan, and an optional equity drawdown stress test.
+- Monte Carlo tab: success rate (also as 100 dots), median balances at retirement and at the end age, failure ages, a 10th to 90th and 25th to 75th percentile fan, and an optional equity drawdown stress test.
 
 Inputs include safe withdrawal rate, real return, retirement horizon, Barista income, inflation, and expected nominal return. Defaults are seeded from ledger totals and monthly history where available.
 
@@ -539,7 +545,7 @@ The Monte Carlo tab runs on demand (1,000, 5,000 or 10,000 seeded lifetimes) in 
 
 **Source:** `frontend/src/pages/AnomalyReviewPage.tsx` with `frontend/src/pages/anomaly-review/`
 
-**Data:** `GET /api/analytics/v2/anomalies`, read three ways: the list with `limit=200` and the type, severity and `include_reviewed` filters; an unfiltered read for the type chips, which is the same request unless a filter is set; and the envelope totals (`count`, `summary`) for the severity tiles. `GET /api/preferences` feeds the detection panel. Reviews use `POST /api/analytics/v2/anomalies/{anomaly_id}/review`.
+**Data:** `GET /api/analytics/v2/anomalies`, read three ways: the list with `limit=200` and the type, severity and `include_reviewed` filters; an unfiltered read for the type chips, which is the same request unless a filter is set; and the envelope totals (`count`, `summary`) for the severity summary card. `GET /api/preferences` feeds the detection panel. Reviews use `POST /api/analytics/v2/anomalies/{anomaly_id}/review`.
 
 Anomaly types, in display order:
 
@@ -560,7 +566,7 @@ Actions:
 - Add Note
 - A link to the page that owns the fix: commitments, budgets, closed accounts in Settings, or Spending on the category
 
-The type filter lives in the `type` URL parameter, which the per-type chips also set. The page can include reviewed items. The Anomaly Detection panel saves `anomaly_expense_threshold`, `anomaly_types_enabled` and `auto_dismiss_recurring_anomalies` with `PUT /api/preferences/anomaly-settings`, then calls `POST /api/analytics/v2/refresh`. Demo mode builds the list from the demo transactions (`lib/demo/demoAnomalies.ts`, without the missing-entry check) and blocks saves and reviews.
+Filters are severity pills, a Show reviewed toggle, and one chip per type with its count (pressing it again clears it). The type filter lives in the `type` URL parameter. Rows with an expected amount show how many times it was seen, with a bar on a log scale. The header's Tune detection button opens the Anomaly Detection panel, which saves `anomaly_expense_threshold`, `anomaly_types_enabled` and `auto_dismiss_recurring_anomalies` with `PUT /api/preferences/anomaly-settings`, then calls `POST /api/analytics/v2/refresh`. Demo mode builds the list from the demo transactions (`lib/demo/demoAnomalies.ts`, without the missing-entry check) and blocks saves and reviews.
 
 ### Review Queue
 
@@ -610,14 +616,14 @@ When the rollups lag a committed import, the page states that displayed figures 
 
 Displays:
 
-- Old and new regime comparison.
+- Old and new regime comparison, as one tax bar per regime with the saving.
 - Taxable-income classification.
 - Deductions and regime recommendation.
 - Salary and RSU projection mode.
 - Multi-year projection table.
 - Optional projected TDS schedule for the current FY.
-- Withholding to date, which shows the actual payroll TDS from an imported AIS beside the estimate.
-- Advance tax planner and Filing calendar panels.
+- Withholding to date (running year), which shows the actual payroll TDS from an imported AIS beside the estimate. Other years with a saved AIS show its TDS in `AisTdsCard`.
+- Advance tax planner and Filing calendar panels (the deadlines on a timeline).
 
 Tax math is client-side and uses versioned fiscal-year tax configuration. Vested RSU rows use a stored vest-date stock price converted at vest-date FX when available; optional net quantity reports sell-to-cover proceeds without changing the gross taxable quantity. Upcoming rows use the configured appreciation assumption.
 
@@ -630,7 +636,7 @@ corresponding regime's rules.
 
 Old-regime deduction inputs load and save through `/api/tax-deductions/{tax_year}` (`hooks/api/useTaxDeductions.ts`), keyed by `taxYearKey(fy)`, such as `2026-27`. `components/useDeductionDraft.ts` keeps unsaved edits per year and passes them to the comparison as they are typed. `DeductionSaveBar` shows the save state with Save deductions and Clear. The capped sections (80C, 80CCD(1B) and 24(b)) draw a `ProgressBar` of the limit used. `lib/tax-config` has an explicit Tax Year 2026-27 entry (Income-tax Act 2025 s.202 and Finance Act 2026, with the same figures as FY 2025-26). It also provides `formatTaxYearLabel(fy)` for the "Tax Year" name from 2026-27, and `TAX_SECTIONS` with `formatSectionRef(key, fy)` for labels such as "s.123 (old 80C)". Demo mode answers the GET from the demo ledger (`generateDemoTaxDeductions`) and blocks Save and Clear with the demo toast.
 
-The Advance tax panel (`components/AdvanceTaxPlanner.tsx` with `AdvanceTaxInstalments.tsx` and `advanceTaxInputs.ts`) renders inside `TaxOverviewSections` after the withholding cards, and the Filing calendar panel (`components/FilingCalendar.tsx`) after `TaxOverviewSections`. They add no queries: they read `useTaxPlanning` (transactions and preferences) and the RSU grants from `preferencesStore`. The rules are in `lib/tax/`: `advanceTaxRules.ts` (the INR 10,000 gate, the instalment dates and `advanceTaxDueDates`), `advanceTax.ts` (the plan, ledger payment matching and s.234C or s.425 interest), `advanceTaxInterest.ts` (s.234B default interest), `taxPayments.ts` (rows named Advance Tax or self-assessment) and `filingDeadlines.ts`. The Withholding to date card reads `GET /api/tax-ais/{tax_year}` for the selected April to March year and links to `/tax/ais`.
+The Advance tax panel (`components/AdvanceTaxPlanner.tsx` with `AdvanceTaxInstalments.tsx` and `advanceTaxInputs.ts`) renders inside `TaxOverviewSections` after the withholding cards, and the Filing calendar panel (`components/FilingCalendar.tsx`) after `TaxOverviewSections`. They read `useTaxPlanning` (transactions and preferences) and the RSU grants from `preferencesStore`; for a year that has ended the planner also reads the saved AIS totals, which **Use your AIS total** puts in its TDS field (`AdvanceTaxTdsField.tsx`). The rules are in `lib/tax/`: `advanceTaxRules.ts` (the INR 10,000 gate, the instalment dates and `advanceTaxDueDates`), `advanceTax.ts` (the plan, ledger payment matching and s.234C or s.425 interest), `advanceTaxInterest.ts` (s.234B default interest), `taxPayments.ts` (rows named Advance Tax or self-assessment) and `filingDeadlines.ts`. The Withholding to date card reads `GET /api/tax-ais/{tax_year}` for the selected April to March year and links to `/tax/ais`.
 
 ### Indirect Tax (GST)
 
@@ -646,9 +652,9 @@ Estimates indirect tax from categorized expenses and date-aware GST slab rules. 
 
 **Source:** `frontend/src/pages/foreign-assets/ForeignAssetsPage.tsx`
 
-Lazy and protected, in the Tax nav group. Displays, under a `StickyToolbar` with the calendar-year select and Export CSV:
+Lazy and protected, in the Tax nav group. Displays, under a `StickyToolbar` with the calendar-year stepper and Export CSV:
 
-- The FAST-DS 2026 check card.
+- The FAST-DS 2026 check card, while declarations are open. After the deadline it moves below the other sections as a collapsed section marked Closed.
 - Schedule FA (Table A3 rows per lot, `DataTable` with `mobileCards`).
 - The lot ledger (`DataTable` with `mobileCards`).
 - Sales and dividends, with an add form (an optional SBI TT buying rate per entry), an action to link a record the worksheet cannot place, and delete.
@@ -661,9 +667,9 @@ Data: `GET /api/rsu-tax/lots` first (database only), then `GET /api/rsu-tax/sche
 
 **Source:** `frontend/src/pages/ais-import/AisImportPage.tsx`
 
-Displays an unlock card (an AIS JSON drop zone; the PAN and date of birth stay in component state). After a statement opens: a sticky tax-year toolbar, the four totals plus TCS, the ledger reconciliation in both directions, collapsed detail sections (TDS and TCS, interest and dividends, securities and mutual fund transactions, salary annexure, other information) and the saved years.
+Displays an unlock card (an AIS JSON drop zone; the PAN and date of birth stay in component state). After a statement opens: a sticky tax-year toolbar, the four totals plus TCS, the ledger reconciliation in both directions (with AIS and ledger bars per income head), collapsed detail sections (TDS and TCS, interest and dividends, securities and mutual fund transactions, salary annexure, other information) and the saved years.
 
-Decryption (`lib/tax/aisDecrypt.ts`, WebCrypto PBKDF2-SHA256 and AES-256-CBC) and parsing (`lib/tax/aisParser.ts`, `aisFields.ts`, `aisClassify.ts`, `aisSummary.ts`) run in the browser. Reconciliation (`lib/tax/aisReconcile.ts`, with `aisMatch.ts`) reads the year's income rows from `/api/transactions/search` and the income classification preferences. Only `PUT /api/tax-ais/{tax_year}` with four totals leaves the browser; `GET /api/tax-ais` lists saved years and `DELETE /api/tax-ais/{tax_year}` removes one. The Income Tax page's Withholding to date card reads `GET /api/tax-ais/{tax_year}` for the selected year. Demo: `generateDemoTaxAis` answers the GETs, the page offers a sample statement built from the demo ledger, and saving is disabled. In-browser decryption needs WebCrypto, which requires a secure context (GitHub Pages over https and localhost both provide one).
+Decryption (`lib/tax/aisDecrypt.ts`, WebCrypto PBKDF2-SHA256 and AES-256-CBC) and parsing (`lib/tax/aisParser.ts`, `aisFields.ts`, `aisClassify.ts`, `aisSummary.ts`) run in the browser. Reconciliation (`lib/tax/aisReconcile.ts`, with `aisMatch.ts`) reads the year's income rows from `/api/transactions/search` and the income classification preferences. Only `PUT /api/tax-ais/{tax_year}` with four totals leaves the browser; `GET /api/tax-ais` lists saved years and `DELETE /api/tax-ais/{tax_year}` removes one. The Income Tax page's Withholding to date or TDS from your AIS card reads `GET /api/tax-ais/{tax_year}` for the selected year. Demo: `generateDemoTaxAis` answers the GETs, the page offers a sample statement built from the demo ledger, and saving is disabled. In-browser decryption needs WebCrypto, which requires a secure context (GitHub Pages over https and localhost both provide one).
 
 ## Data
 
@@ -695,7 +701,7 @@ Filters:
 - Amount range
 - Saved view
 
-The table uses server pagination. Sorting is supported for Date and Amount. There is no inline edit, split, delete, or client virtualization workflow; the Review Queue changes a row's category.
+Search, Smart search, Views and Filters share one row without a card. Applied filters show as removable chips (`ActiveFilterChips`), and on phones the filter fields open in a bottom sheet (`FilterSheet`). The table uses server pagination. Sorting is supported for Date and Amount. There is no inline edit, split, delete, or client virtualization workflow; the Review Queue changes a row's category.
 
 The Views menu pins a saved view to the Dashboard Watchlist (`PUT` and `DELETE /api/saved-views/{view_id}/pin`, up to 8 pins). It reads the same tiles query the Dashboard uses (`components/transactions/useSavedViewPins.ts`).
 
@@ -800,7 +806,7 @@ Thirteen sections:
 9. Notifications (alerts for budgets, anomalies and upcoming bills, with an Alerts on this device panel for phone and browser push)
 10. Dashboard Widgets
 11. AI Assistant
-12. Advanced
+12. Anomalies and Accounts
 13. Access Tokens (list, create and revoke the single-purpose `lsu_` tokens: Money Manager upload, Claude MCP read access and Bank alert inbox; up to five active per purpose; actions apply immediately, outside Save)
 
 Only Financial Settings starts expanded. The other twelve sections start collapsed to keep the initial desktop and phone scan compact.
@@ -839,7 +845,7 @@ Access Tokens (`UploadTokensSection`) shows a purpose picker (radio cards, stack
 
 **Source:** `frontend/src/pages/admin/AdminPage.tsx`
 
-App-wide totals for the server owner, from `GET /api/admin/stats` (`hooks/api/useAdminStats.ts`). Only an account the server marks `is_admin` (its email is in `LEDGER_SYNC_ADMIN_EMAILS`) sees the sidebar's Owner section and the Admin tile at the end of Data on More (`adminOnly` nav items), and only then does the page ask for data; a 403 is final, not retried. Anyone else, and demo mode, gets an explanation instead of the data.
+App-wide totals for the server owner, from `GET /api/admin/stats` (`hooks/api/useAdminStats.ts`). Only an account the server marks `is_admin` (its email is in `LEDGER_SYNC_ADMIN_EMAILS`) sees the Owner entry in the desktop navigation and the Admin tile at the end of Data on More (`adminOnly` nav items), and only then does the page ask for data; a 403 is final, not retried. Anyone else, and demo mode, gets an explanation instead of the data.
 
 Sections, top to bottom (`components/`):
 
@@ -870,13 +876,13 @@ Phone navigation mirror grouped as:
 - Tax
 - Data (ending with Admin for an `is_admin` account)
 
-The page includes sign-out and exposes every route that is not a dedicated bottom-tab destination.
+The page includes sign-out (Exit demo in the demo) and exposes every route that is not a dedicated bottom-tab destination.
 
 ## Cross-Page Mechanics
 
 ### Responsive tables
 
-`DataTable.mobileCards` switches below the `sm` breakpoint, 640px. Tables with genuinely different shapes use responsive column visibility or a purpose-built mobile layout.
+`DataTable.mobileCards` switches below the `sm` breakpoint, 640px. A card table with a `maxHeightClass` shows its first 10 rows on phones, then a Show all button. Tables with genuinely different shapes use responsive column visibility or a purpose-built mobile layout.
 
 ### Themes
 

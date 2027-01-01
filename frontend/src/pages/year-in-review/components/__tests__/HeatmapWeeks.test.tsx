@@ -29,7 +29,7 @@ describe('HeatmapWeeks', () => {
       <HeatmapWeeks
         grid={firstGrid}
         mode="expense"
-        modeMax={0}
+        modeScale={0}
         keyboardDate="2020-01-02"
       />,
     )
@@ -48,7 +48,7 @@ describe('HeatmapWeeks', () => {
       <HeatmapWeeks
         grid={nextGrid}
         mode="expense"
-        modeMax={0}
+        modeScale={0}
         keyboardDate="2020-01-02"
       />,
     )

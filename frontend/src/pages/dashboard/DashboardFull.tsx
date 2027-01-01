@@ -101,7 +101,7 @@ export default function DashboardFull({ metrics, recurring, onFocusCurrentFY }: 
 
         <section className="space-y-3">
           <div>
-            <h2 className="text-sm font-semibold text-foreground">Financial pulse</h2>
+            <h2 className="text-panel-title text-foreground">Financial pulse</h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
               The selected period's money flow, liquidity, and recurring load. Computation
               aids from your recorded data, not financial advice.
@@ -130,7 +130,7 @@ export default function DashboardFull({ metrics, recurring, onFocusCurrentFY }: 
         </section>
 
         {/* Spending first, then the income that funds it. */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-tile">
           <SourcePanel kind="expense" data={expenseChartData} />
           <SourcePanel kind="income" data={incomeChartData} total={incomeBreakdownTotal}>
             {/* Same figure and label as the band's "Net Cashback Earned"

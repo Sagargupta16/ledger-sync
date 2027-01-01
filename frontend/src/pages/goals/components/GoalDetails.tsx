@@ -54,11 +54,11 @@ export default function GoalDetails({
         {onPacePct !== undefined && (
           <p className="mt-2 text-xs leading-5 text-text-tertiary tabular-nums">
             {progressPct >= onPacePct ? (
-              <span style={{ color: colors.app.green }}>
+              <span style={{ color: colors.appText.green }}>
                 {Math.round(progressPct - onPacePct)}% ahead of pace
               </span>
             ) : (
-              <span style={{ color: colors.app.orange }}>
+              <span style={{ color: colors.appText.orange }}>
                 {Math.round(onPacePct - progressPct)}% behind pace
               </span>
             )}

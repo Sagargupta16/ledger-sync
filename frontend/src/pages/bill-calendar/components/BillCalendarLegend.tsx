@@ -26,7 +26,7 @@ export default function BillCalendarLegend() {
         <span className="h-2 w-2 rounded-full bg-app-green opacity-50" />
         <span>Faded: card paid or still open, not in totals</span>
       </div>
-      <div className="flex items-center gap-1.5 text-xs text-text-secondary">
+      <div className="flex items-center gap-1.5 text-xs text-text-secondary sm:hidden">
         <span className="flex items-end gap-0.5" aria-hidden="true">
           <span className="h-1 w-1 rounded-full bg-text-tertiary" />
           <span className="h-2 w-2 rounded-full bg-text-tertiary" />

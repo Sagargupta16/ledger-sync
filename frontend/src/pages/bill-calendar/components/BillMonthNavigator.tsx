@@ -1,5 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-
+import PeriodStepper from '@/components/shared/PeriodStepper'
 import { Button } from '@/components/ui'
 
 import { formatMonthYear } from '../billUtils'
@@ -27,43 +26,21 @@ export default function BillMonthNavigator({
   onToday,
 }: BillMonthNavigatorProps) {
   return (
-    <div className="flex items-center justify-between gap-2">
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={onPreviousMonth}
-        aria-label="Previous month"
-        icon={<ChevronLeft className="h-5 w-5" />}
-        className="p-2"
-      />
-
-      <div className="flex min-w-0 items-center justify-center gap-2 sm:gap-3">
-        <h2 className="truncate text-base font-semibold text-foreground sm:text-lg">
-          {formatMonthYear(viewYear, viewMonth)}
-        </h2>
-        {!isCurrentViewToday && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={onToday}
-            className="bg-app-blue/15 text-app-blue hover:bg-app-blue/25 hover:text-app-blue"
-          >
-            Today
-          </Button>
-        )}
+    <div className="flex items-center gap-2 xl:flex-row-reverse">
+      <h2 className="sr-only">{formatMonthYear(viewYear, viewMonth)}</h2>
+      <div className="pill-group min-w-0 flex-1 text-foreground sm:w-64 sm:flex-none">
+        <PeriodStepper
+          noun="month"
+          label={formatMonthYear(viewYear, viewMonth)}
+          onPrevious={onPreviousMonth}
+          onNext={onNextMonth}
+        />
       </div>
-
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={onNextMonth}
-        aria-label="Next month"
-        icon={<ChevronRight className="h-5 w-5" />}
-        className="p-2"
-      />
+      {!isCurrentViewToday && (
+        <Button type="button" variant="secondary" size="sm" onClick={onToday} className="rounded-full px-4">
+          Today
+        </Button>
+      )}
     </div>
   )
 }

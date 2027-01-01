@@ -37,7 +37,7 @@ export interface CartesianTooltipProps {
   readonly formatValue?: (value: number) => string
   /** Replaces the heading and rows; `index` is the row's position in the chart's full `data`. */
   readonly render?: (row: ChartRow, index: number) => ReactNode
-  /** Extra block under the rows, such as a total; also shown with `render`. */
+  /** Extra block under the rows, such as a total, or null for a row without one; also shown with `render`. */
   readonly footer?: (row: ChartRow) => ReactNode
   /** Leave out series whose value is exactly 0. */
   readonly hideZero?: boolean
@@ -84,12 +84,13 @@ export default function CartesianTooltip({
   let announcement = ''
   if (row !== undefined && activeIndex !== null && (render || entries.length > 0)) {
     const heading = formatLabel(chart.label(activeIndex), row)
+    const extra = footer?.(row)
     const values = entries.map((entry) => `${entry.label} ${entry.text}`).join(', ')
     announcement = [heading, values].filter(Boolean).join(': ')
     content = (
       <>
         {render ? render(row, chart.rowOffset + activeIndex) : <TooltipRows heading={heading} entries={entries} />}
-        {footer && <div className={`mt-2.5 border-t pt-2 ${DIVIDER}`}>{footer(row)}</div>}
+        {extra ? <div className={`mt-2.5 border-t pt-2 ${DIVIDER}`}>{extra}</div> : null}
       </>
     )
   }
@@ -155,10 +156,10 @@ function TooltipRows({ heading, entries }: Readonly<{ heading: string; entries: 
         {entries.map((entry) => (
           <div key={entry.key} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-5 gap-y-0.5">
             <span className="flex min-w-0 items-baseline gap-2 text-xs text-muted-foreground">
-              <span className="size-2 shrink-0 rounded-sm" style={{ backgroundColor: entry.color }} />
+              <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: entry.color }} />
               <span className="break-words">{entry.label}</span>
             </span>
-            <span className="whitespace-nowrap text-right font-mono text-xs font-semibold tabular-nums text-foreground">
+            <span className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-foreground">
               {entry.text}
             </span>
           </div>

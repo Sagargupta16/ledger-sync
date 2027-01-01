@@ -34,13 +34,13 @@ export function ProjectionParameters(props: Readonly<ProjectionParametersProps>)
 
   return (
     <section
-      className="ledger-panel p-4 sm:p-5"
+      className="ledger-panel p-panel"
       aria-labelledby="projection-parameters-title"
     >
-      <h2 id="projection-parameters-title" className="mb-4 text-lg font-semibold">
+      <h2 id="projection-parameters-title" className="mb-4 text-panel-title">
         Projection Parameters
       </h2>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-tile sm:grid-cols-2 xl:grid-cols-4">
         <div>
           <label
             htmlFor="monthly-sip"
@@ -57,7 +57,7 @@ export function ProjectionParameters(props: Readonly<ProjectionParametersProps>)
               onMonthlySIPChange(Number(e.target.value))
               onUserModifiedSIP()
             }}
-            className="ledger-control min-h-11 w-full rounded-md border px-3 py-2.5 text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-10"
+            className="ledger-control min-h-11 w-full rounded-full border px-3 py-2.5 text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-10"
             min="0"
             step="1000"
           />
@@ -79,7 +79,7 @@ export function ProjectionParameters(props: Readonly<ProjectionParametersProps>)
             inputMode="decimal"
             value={expectedReturn}
             onChange={(e) => onExpectedReturnChange(Number(e.target.value))}
-            className="ledger-control min-h-11 w-full rounded-md border px-3 py-2.5 text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-10"
+            className="ledger-control min-h-11 w-full rounded-full border px-3 py-2.5 text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-10"
             min="0"
             max="50"
             step="0.5"
@@ -101,7 +101,7 @@ export function ProjectionParameters(props: Readonly<ProjectionParametersProps>)
             onChange={(e) => onProjectionYearsChange(
               Math.min(MAX_PROJECTION_YEARS, Math.max(MIN_PROJECTION_YEARS, Number(e.target.value))),
             )}
-            className="ledger-control min-h-11 w-full rounded-md border px-3 py-2.5 text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-10"
+            className="ledger-control min-h-11 w-full rounded-full border px-3 py-2.5 text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-10"
             min={MIN_PROJECTION_YEARS}
             max={MAX_PROJECTION_YEARS}
           />
@@ -120,7 +120,7 @@ export function ProjectionParameters(props: Readonly<ProjectionParametersProps>)
             inputMode="decimal"
             value={sipGrowthRate}
             onChange={(e) => onSipGrowthRateChange(Number(e.target.value))}
-            className="ledger-control min-h-11 w-full rounded-md border px-3 py-2.5 text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-10"
+            className="ledger-control min-h-11 w-full rounded-full border px-3 py-2.5 text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-10"
             min="0"
             max="20"
             step="1"

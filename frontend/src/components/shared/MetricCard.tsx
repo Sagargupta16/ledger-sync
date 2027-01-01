@@ -6,7 +6,7 @@ import type { LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { DURATION, EASING, TAP_FEEDBACK } from '@/constants/animations'
-import { metricColorConfig, rawColors, type MetricColor } from '@/constants/colors'
+import { colors, cssVar, readable, type MetricColor } from '@/constants/colors'
 import { useAnimatedValue } from '@/hooks/useAnimatedValue'
 import { cn } from '@/lib/cn'
 import { useMotionStore } from '@/store/motionStore'
@@ -21,6 +21,8 @@ interface MetricCardProps {
   color?: MetricColor
   isLoading?: boolean
   trend?: ReactNode
+  /** A share or progress bar under the figure, at full strength inside the card's padding. */
+  meter?: ReactNode
   subtitle?: string
   href?: string
   onClick?: () => void
@@ -34,13 +36,13 @@ interface MetricCardProps {
 }
 
 function getChangePresentation(change: number | undefined, invertChange?: boolean) {
-  if (!change) return { changeColor: rawColors.text.secondary, ChangeIcon: Minus }
+  if (!change) return { changeColor: cssVar('--color-text-secondary'), ChangeIcon: Minus }
 
   const isPositive = change > 0
   const isGood = invertChange ? !isPositive : isPositive
 
   return {
-    changeColor: isGood ? rawColors.app.green : rawColors.app.red,
+    changeColor: isGood ? colors.appText.green : colors.appText.red,
     ChangeIcon: isPositive ? ArrowUpRight : ArrowDownRight,
   }
 }
@@ -55,13 +57,14 @@ export default function MetricCard({
   color = 'blue',
   isLoading,
   trend,
+  meter,
   subtitle,
   href,
   onClick,
   hero = false,
   titleInfo,
 }: Readonly<MetricCardProps>) {
-  const colors = metricColorConfig[color]
+  const tint = colors.app[color]
   const reduceMotion = useMotionStore((state) => state.mode === 'reduced')
   // Count-up on the KPI figure (format-preserving; settles on the exact
   // original string), written into the `motion.output` below without
@@ -74,10 +77,10 @@ export default function MetricCard({
       <output
         aria-label={`Loading ${title}`}
         aria-busy="true"
-        className={cn('ledger-panel block h-full min-h-32 min-w-0 space-y-4 p-4', hero && 'sm:p-5')}
+        className={cn('ledger-panel block h-full min-h-32 min-w-0 space-y-tile p-panel', hero && 'ink-surface')}
       >
         {/* One pulsing layer for both bars; the panel itself paints, so it stays outside the group. */}
-        <span aria-hidden="true" className="skeleton-group block space-y-4">
+        <span aria-hidden="true" className="skeleton-group block space-y-tile">
           <span className="skeleton-surface block h-3 w-1/2 rounded" />
           <span className="skeleton-surface block h-7 w-3/4 rounded" />
         </span>
@@ -96,25 +99,21 @@ export default function MetricCard({
       whileTap={isInteractive && !reduceMotion ? TAP_FEEDBACK : undefined}
       transition={{ duration: reduceMotion ? 0 : DURATION.quick, ease: EASING.cinematic }}
       className={cn(
-        'metric-card ledger-panel relative h-full min-h-32 min-w-0 overflow-hidden p-4 text-left',
-        hero && 'sm:p-5',
+        'metric-card ledger-panel relative h-full min-w-0 overflow-hidden p-panel text-left',
+        hero && 'ink-surface',
         isInteractive && 'hover:border-[var(--hairline-4)]',
       )}
       style={{ transition: 'none' }}
     >
-      {trend && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 opacity-20">
-          {trend}
-        </div>
-      )}
-
-      <div className="relative flex h-full min-w-0 flex-col gap-3">
-        <div className="flow-root min-h-10">
-          <Icon
+      <div className="relative flex h-full min-w-0 flex-col gap-2">
+        <div className="flow-root min-h-8">
+          <span
             aria-hidden="true"
-            className="float-right mt-0.5 ml-2 size-4"
-            style={{ color: colors.text }}
-          />
+            className="float-right ml-2 flex size-8 items-center justify-center rounded-full"
+            style={{ color: readable(tint), backgroundColor: `color-mix(in srgb, ${tint} 14%, transparent)` }}
+          >
+            <Icon className="size-4" />
+          </span>
           <h3
             className="min-w-0 text-pretty text-xs font-medium leading-5 text-muted-foreground [overflow-wrap:anywhere]"
             title={titleInfo ?? (title.length > 24 ? title : undefined)}
@@ -140,10 +139,10 @@ export default function MetricCard({
             </p>
           )}
           {change !== undefined && (
-            <div className="mt-3 flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-1">
+            <div className="mt-3 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
               <span
-                className="inline-flex max-w-full items-center gap-0.5 text-xs font-semibold tabular-nums [overflow-wrap:anywhere]"
-                style={{ color: changeColor }}
+                className="inline-flex max-w-full items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums [overflow-wrap:anywhere]"
+                style={{ color: changeColor, backgroundColor: `color-mix(in srgb, ${changeColor} 12%, transparent)` }}
               >
                 <ChangeIcon aria-hidden="true" className="size-3 shrink-0" />
                 <span className="min-w-0">
@@ -157,6 +156,9 @@ export default function MetricCard({
             </div>
           )}
         </div>
+        {meter && <div className="mt-auto pt-1">{meter}</div>}
+        {/* Its own row, so the line never runs through the text or the badge. */}
+        {trend && <div className="pointer-events-none -mx-panel -mb-panel mt-auto opacity-60">{trend}</div>}
       </div>
     </motion.div>
   )

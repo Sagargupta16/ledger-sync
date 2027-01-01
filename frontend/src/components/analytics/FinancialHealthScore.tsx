@@ -28,8 +28,8 @@ import { useLedgerHealth, useServerHealth, type HealthSource } from './useFinanc
 
 const HealthScoreEmpty = memo(function HealthScoreEmpty() {
   return (
-    <div className="ledger-panel p-4 sm:p-5">
-      <h3 className="mb-2 text-base font-semibold">Financial Health</h3>
+    <div className="ledger-panel p-panel">
+      <h3 className="mb-2 text-panel-title">Financial Health</h3>
       <p className="text-muted-foreground">Current health needs 3 completed months in the earnings window and 10 recorded transactions.</p>
     </div>
   )
@@ -58,11 +58,11 @@ function ScoreHeader({ title, score, subtitle, status, color }: Readonly<{
   return (
     <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h3 className="text-base font-semibold text-foreground">{title}</h3>
+        <h3 className="text-panel-title text-foreground">{title}</h3>
         <p className="mt-1 text-xs leading-5 text-muted-foreground">{subtitle}</p>
         <p className={`mt-1 text-xs font-medium ${color}`}>{status}</p>
       </div>
-      <p className={`ledger-figure font-mono text-3xl font-semibold leading-none tabular-nums ${color}`}>
+      <p className={`ledger-figure text-3xl font-semibold leading-none tabular-nums ${color}`}>
         <motion.span>{animatedScore}</motion.span>
         <span className="ml-1 text-xs font-normal text-text-tertiary">/100</span>
       </p>
@@ -176,8 +176,8 @@ function HealthScorePanel({ source }: Readonly<{ source: HealthSource }>) {
 
   return (
     <details open className="group/health ledger-panel overflow-hidden">
-      <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center gap-3 px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)] sm:px-5">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-app-blue/10">
+      <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center gap-3 px-panel py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)]">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-app-blue/10">
           <Shield className="size-4 text-app-blue" aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1 basis-40">
@@ -187,10 +187,10 @@ function HealthScorePanel({ source }: Readonly<{ source: HealthSource }>) {
           </span>
         </span>
         <span className="order-last flex w-full flex-wrap items-center gap-x-4 gap-y-2 group-open/health:hidden sm:order-none sm:w-auto">
-          <span className={`ledger-figure font-mono text-xs font-semibold tabular-nums ${fhnStatus.color}`}>
+          <span className={`ledger-figure text-xs font-semibold tabular-nums ${fhnStatus.color}`}>
             FinHealth {Math.round(overallScore)}<span className="font-normal text-text-tertiary">/100</span>
           </span>
-          <span className={`ledger-figure font-mono text-xs font-semibold tabular-nums ${cfpStatus.color}`}>
+          <span className={`ledger-figure text-xs font-semibold tabular-nums ${cfpStatus.color}`}>
             CFP {Math.round(cfpCompositeScore)}<span className="font-normal text-text-tertiary">/100</span>
           </span>
         </span>
@@ -199,7 +199,7 @@ function HealthScorePanel({ source }: Readonly<{ source: HealthSource }>) {
           aria-hidden="true"
         />
       </summary>
-      <div className="border-t border-[var(--hairline-1)] px-4 py-3 text-xs leading-5 text-muted-foreground sm:px-5">
+      <div className="border-t border-[var(--hairline-1)] px-panel py-3 text-xs leading-5 text-muted-foreground">
         <p>Cashflow: {analysisPeriodLabel(period)}</p>
         <p>
           {EARNING_START_LABELS[earningStart.source]}
@@ -209,7 +209,7 @@ function HealthScorePanel({ source }: Readonly<{ source: HealthSource }>) {
         <p>{analysis.balances ? 'Lifetime balances from all recorded accounts' : 'Lifetime balances estimated from all recorded flows'}; expenses and income use the recent window. Income stability uses its last 12 months.</p>
         <p>Both scores are computation aids from your recorded data, not financial advice.</p>
       </div>
-      <div className="grid grid-cols-1 gap-6 border-t border-[var(--hairline-1)] p-4 sm:p-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-tile border-t border-[var(--hairline-1)] p-panel lg:grid-cols-2">
         <section className="@container/finhealth min-w-0 lg:border-r lg:border-[var(--hairline-1)] lg:pr-6">
           <ScoreHeader
             title="FinHealth Score"

@@ -11,6 +11,8 @@ export type CategoryRowWithMeta = SpendingRuleCategoryRow & {
 
 interface RowProps {
   readonly row: CategoryRowWithMeta
+  /** Monthly average, or the total when the range has no complete month. */
+  readonly amount: number
   readonly isOther: boolean
   readonly expanded: boolean
   readonly onToggle?: () => void
@@ -18,13 +20,13 @@ interface RowProps {
 
 /**
  * One category row: name + (up to 3) subcategory hints on the left,
- * monthly-average amount right-aligned. Amount NEVER truncates.
+ * the amount right-aligned. Amount NEVER truncates.
  *
  * Layout follows `CategoryBreakdown.tsx:167-201` -- flex row with flex-1/min-w-0
  * name block and shrink-0/text-right amount. Names wrap inside the flexible
  * column without ever compressing the amount cell.
  */
-export function CategoryRow({ row, isOther, expanded, onToggle }: RowProps) {
+export function CategoryRow({ row, amount, isOther, expanded, onToggle }: RowProps) {
   const subLine =
     !isOther && row.top_subs && row.top_subs.length > 0
       ? row.top_subs
@@ -73,7 +75,7 @@ export function CategoryRow({ row, isOther, expanded, onToggle }: RowProps) {
           THIS is the single most important line -- never truncates the number.
           Codified into the shared <Money> primitive so future callers can't
           drop `whitespace-nowrap` and re-hit the "₹12,91" truncation bug. */}
-      <Money value={row.avg_monthly} width="md" className="text-sm" muted={isOther} />
+      <Money value={amount} width="md" className="text-sm" muted={isOther} />
     </div>
   )
 

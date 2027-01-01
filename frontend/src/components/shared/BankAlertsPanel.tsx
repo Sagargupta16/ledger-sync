@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { BellRing, ChevronDown } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 
 import { PanelSkeleton } from '@/components/shared/LoadingSkeleton'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
@@ -17,10 +17,9 @@ const HEADING_ID = 'bank-alerts-heading'
 
 function Shell({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <section className="ledger-panel space-y-4 p-4" aria-labelledby={HEADING_ID}>
+    <section className="ledger-panel space-y-tile p-panel" aria-labelledby={HEADING_ID}>
       <div className="flex items-center gap-2">
-        <BellRing className="size-4 shrink-0 text-app-blue" aria-hidden />
-        <h2 id={HEADING_ID} className="text-sm font-semibold text-foreground">
+        <h2 id={HEADING_ID} className="text-panel-title text-foreground">
           Bank alerts not in your ledger
         </h2>
       </div>

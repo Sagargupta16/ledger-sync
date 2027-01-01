@@ -6,79 +6,79 @@
 
 @theme {
   /* ===== BASE COLORS =====
-     Dark neutrals carry a subtle blue cast (Radix blue-dark 1-2 lineage:
-     #0d1520 / #111927) instead of pure black -- the "bluish workspace" look
-     of modern fintech dashboards comes from cool-tinted neutrals, not from
-     louder accents. Hue ~215, chroma kept low so charts stay legible. */
+     Dark neutrals lean slightly blue (one hue, OKLCH 262, low chroma) instead
+     of pure black, so charts stay legible on them. */
   /* Page sits at a rich navy-black (not void black) and surfaces step UP a
      full tone so cards visibly lift -- the flat look came from page and card
      sharing near-identical luminance. */
-  --color-background: #0b1012;
-  --color-foreground: #f4f6f7;
+  --color-background: #0a0e16;
+  --color-foreground: #f1f3f8;
   --color-card: var(--color-surface-1);
-  --color-card-foreground: #f4f6f7;
-  --color-popover: rgba(19, 26, 30, 0.96);
-  --color-popover-foreground: #f4f6f7;
+  --color-card-foreground: #f1f3f8;
+  --color-popover: rgba(27, 34, 46, 0.97);
   --color-primary: var(--color-app-blue);
-  --color-primary-foreground: #071018;
+  --color-primary-foreground: #070c16;
   --color-secondary: var(--color-app-indigo);
-  --color-secondary-foreground: #071018;
   --color-muted: var(--color-surface-3);
-  --color-muted-foreground: #9ca9b0;
+  --color-muted-foreground: #a1a8b5;
   --color-accent: var(--color-surface-4);
-  --color-accent-foreground: #f5f5f7;
   --color-destructive: var(--color-app-red);
-  --color-destructive-foreground: #071018;
+  --color-destructive-foreground: #070c16;
   --color-border: var(--color-border-subtle);
   --color-input: var(--color-surface-3);
   --color-ring: var(--color-app-blue);
   --radius: 0.5rem;
+  /* Curves: chips and swatches, controls, then every panel and dialog. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.5rem;
 
   /* ===== SURFACE TOKENS =====
      Same alpha ladder as before, remapped from neutral grey to the blue-cast
      greys (hue ~215) so every card/nav/dropdown carries the tint. */
-  --color-surface-1: #0e1417;
-  --color-surface-2: #10171b;
-  --color-surface-3: #131a1e;
-  --color-surface-4: #182126;
-  --color-surface-hover: #131a1e;
-  --color-surface-nav: #0b1012;
-  --color-surface-thin: #11181b;
-  --color-surface-tooltip: #151d21;
-  --color-surface-dropdown: #131a1e;
+  --color-surface-1: #141a24;
+  --color-surface-3: #1b222e;
+  --color-surface-4: #242b39;
+  --color-surface-hover: #1b222e;
+  --color-surface-tooltip: #1f2733;
+  --color-surface-dropdown: #1b222e;
 
   /* ===== BORDER TOKENS (3 levels) ===== */
   --color-border-subtle: rgba(255, 255, 255, 0.08);
-  --color-border-medium: rgba(255, 255, 255, 0.12);
   --color-border-strong: rgba(255, 255, 255, 0.2);
-  --radius-xl: 0.5rem;
-  --radius-2xl: 0.5rem;
-  --radius-3xl: 0.5rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 1.5rem;
   --shadow-2xl: var(--glass-shadow-strong);
 
-  /* ===== APP COLOR PALETTE ===== */
-  /* Primary blue: Radix blue-dark 10/9 (#3b9eff / #0090ff) -- tuned for dark
-     surfaces with AA contrast for text-scale uses, brighter + cleaner than
-     the old #4a9eff. */
-  --color-app-blue: #3b9eff;
-  --color-app-blue-vibrant: #0090ff;
-  --color-app-green: #30d158;
-  --color-app-green-vibrant: #28cd50;
-  --color-app-red: #ff5757;
-  --color-app-red-vibrant: #ff453a;
-  --color-app-orange: #ff9f0a;
-  --color-app-orange-vibrant: #ff9500;
-  --color-app-yellow: #ffd93d;
-  --color-app-yellow-vibrant: #ffd426;
-  --color-warning-text: #ffd93d;
-  --color-app-teal: #5ac8f5;
-  --color-app-teal-vibrant: #64d2ff;
-  --color-app-purple: #a78bfa;
-  --color-app-purple-vibrant: #bf5af2;
-  --color-app-pink: #ff8fab;
-  --color-app-pink-vibrant: #ff375f;
-  --color-app-indigo: #818cf8;
-  --color-app-indigo-vibrant: #5e5ce6;
+  /* ===== ACCENTS =====
+     Nine hues, each in two tones picked in OKLCH, so one hue is never brighter
+     or duller than its neighbours. `--mark-*` is the fill: bars, lines, dots,
+     buttons. `--color-app-*` is the same hue for words and icons, and passes
+     4.5:1 on a card, on the page and on its own 15% tint. `bg-app-*` and
+     `border-app-*` take the mark, `text-app-*` the word tone (`@theme inline`
+     below). The chart order in constants/chartColors.ts was measured for
+     colour-blind readers; measure again before changing a hue. */
+  --mark-blue: #568ef9;
+  --mark-green: #26b76e;
+  --mark-red: #ec5b59;
+  --mark-orange: #e67a2a;
+  --mark-yellow: #dda734;
+  --mark-teal: #00b0be;
+  --mark-purple: #a376e9;
+  --mark-pink: #e9609e;
+  --mark-indigo: #6b6fe8;
+  --color-app-blue: #7caafe;
+  --color-app-blue-vibrant: #76a4fe;
+  --color-app-green: #46da89;
+  --color-app-red: #ff7e79;
+  --color-app-red-vibrant: #fb7873;
+  --color-app-orange: #ffa064;
+  --color-app-yellow: #fec348;
+  --color-app-teal: #44d4e2;
+  --color-app-purple: #bf9bfc;
+  --color-app-pink: #fd89b9;
+  --color-app-indigo: #9ba5fe;
 
   /* ===== SEMANTIC COLORS ===== */
   --color-success: var(--color-app-green);
@@ -95,55 +95,59 @@
 
   /* ===== TEXT COLORS ===== */
   /* Cool-cast neutrals matching the blue surfaces; contrast tiers preserved. */
-  --color-text-primary: #f4f6f7;
-  --color-text-secondary: #b9c2c7;
-  --color-text-tertiary: #9ca9b0;
-  --color-text-quaternary: #76838b;
+  --color-text-primary: #f1f3f8;
+  --color-text-secondary: #bec4cf;
+  --color-text-tertiary: #a1a8b5;
+  --color-text-quaternary: #7f8794;
 
   /* ===== LEDGER INTERFACE TOKENS ===== */
-  --ledger-control-bg: rgba(10, 14, 20, 0.42);
-  --ledger-control-bg-hover: rgba(28, 36, 48, 0.58);
+  --ledger-control-bg: rgba(6, 10, 18, 0.45);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3adba' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --ledger-control-bg-hover: rgba(36, 43, 57, 0.7);
   --ledger-control-border: rgba(255, 255, 255, 0.10);
   --ledger-control-border-hover: rgba(255, 255, 255, 0.16);
   --ledger-control-edge: rgba(255, 255, 255, 0.08);
   --ledger-control-shadow: inset 0 1px 0 var(--ledger-control-edge);
   --ledger-focus-shadow: 0 0 0 1px var(--focus-ring), 0 0 0 4px var(--focus-ring-soft);
-  --ledger-grid-line: rgba(148, 184, 255, 0.03);
-  --ledger-grid-band: rgba(59, 158, 255, 0.04);
+  --ledger-grid-line: rgba(150, 180, 255, 0.03);
 
   /* ===== DISABLED STATE ===== */
   --color-disabled: rgba(99, 99, 102, 0.3);
-  --color-disabled-foreground: rgba(142, 142, 147, 0.5);
 
   /* ===== COMPATIBILITY SURFACE TOKENS ===== */
   /* Legacy token names remain while components migrate to ledger surfaces.
      They now resolve to flat fills, quiet hairlines, and overlay-only depth. */
-  --ledger-canvas-bg: #05080a;
-  --app-bg: #0b1012;
+  --ledger-canvas-bg: #04060a;
+  --app-bg: #0a0e16;
   --glass-border: rgba(255, 255, 255, 0.06);
-  --glass-border-hover: rgba(255, 255, 255, 0.10);
   --glass-border-strong: rgba(255, 255, 255, 0.08);
-  --glass-edge: rgba(255, 255, 255, 0.08);
   --glass-shadow: none;
   --glass-shadow-strong: 0 8px 24px -4px rgba(0, 0, 0, 0.4);
   --glass-shadow-ultra: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
   /* Border tiers preserve existing component contracts during migration. */
-  --glass-border-ultra: rgba(255, 255, 255, 0.04);
-  --glass-border-thin: rgba(255, 255, 255, 0.05);
-  --glass-border-strong-hover: rgba(255, 255, 255, 0.12);
   --scrollbar-thumb: rgba(255, 255, 255, 0.10);
   --scrollbar-thumb-hover: rgba(255, 255, 255, 0.18);
   --skeleton-base: rgba(255, 255, 255, 0.03);
-  --header-bg: rgba(11, 16, 18, 0.94);
-  --sidebar-bg: #0b1012;
+  --header-bg: rgba(10, 14, 22, 0.94);
+  /* The rail, the phone dock and the lead tile: dark in both themes. */
+  --ink-bg: #1a2335;
+  /* A tile that asks for attention, with `--color-on-warning` ink on it. */
+  --color-fill-amber: #f6c65b;
+
+  /* The app's spacing. `tile` is the one gap between cards and page sections,
+     `panel` the one inset inside a card (rows that run edge to edge take
+     `px-panel`, so their text lines up with the card's title). Both grow once
+     at 40rem, below. Inside a card, steps are 0.75rem and 1rem. */
+  --spacing-tile: 0.75rem;
+  --spacing-panel: 1rem;
   /* Focus ring (theme-aware). Used by :focus-visible and form :focus so the
      ring tracks the accent color in BOTH themes instead of a hardcoded dark
      blue. Carried as a full rgba so box-shadow can use it directly. */
-  --focus-ring: rgba(59, 158, 255, 0.5);
-  --focus-ring-soft: rgba(59, 158, 255, 0.12);
+  --focus-ring: rgba(86, 142, 249, 0.6);
+  --focus-ring-soft: rgba(86, 142, 249, 0.16);
   /* Error variant for invalid form fields -- tracks the theme's red. */
-  --focus-ring-error: rgba(255, 87, 87, 0.55);
-  --focus-ring-error-soft: rgba(255, 87, 87, 0.14);
+  --focus-ring-error: rgba(236, 91, 89, 0.6);
+  --focus-ring-error-soft: rgba(236, 91, 89, 0.16);
   /* Text/icon color that sits ON a solid accent fill (blue/red/green buttons,
      warning chips). Stays near-white in BOTH themes -- a solid accent is dark
      enough for white text on light too -- so "white-on-accent" has a name
@@ -153,8 +157,7 @@
      Near-black in BOTH themes -- white-on-yellow fails contrast, so this is the
      deliberate dark-on-light warning pair, named instead of a literal text-black.
      Use `text-on-warning`. */
-  --color-on-warning: #1a1c1f;
-  --color-on-orange: #1a1c1f;
+  --color-on-warning: #121824;
   /* Dialog/drawer scrim. A dark wash in BOTH themes (a focused modal dims the
      page behind it regardless of theme). Replaces scattered bg-black/60. */
   --modal-backdrop: rgba(0, 0, 0, 0.6);
@@ -186,12 +189,11 @@
      buildRawColors() in constants/colors.ts. The dark values below are the
      historical hardcoded chart colors verbatim, so the dark look is unchanged;
      the [data-theme='light'] block overrides them with AA-contrast values. */
-  --chart-text-primary: #fafafa;
-  --chart-text-secondary: #f5f5f7;
-  --chart-text-muted: #a1a1aa;
-  --chart-text-subtle: #95a3ac;
-  --chart-text-dim: #52525b;
-  --chart-axis-color: #9ca3af;
+  --chart-text-primary: var(--color-text-primary);
+  --chart-text-secondary: var(--color-text-primary);
+  --chart-text-muted: var(--color-text-tertiary);
+  --chart-text-subtle: var(--color-text-tertiary);
+  --chart-axis-color: var(--color-text-tertiary);
   --chart-grid: rgba(255, 255, 255, 0.04);
   --chart-axis-line: rgba(255, 255, 255, 0.06);
   --chart-cursor: rgba(255, 255, 255, 0.06);
@@ -199,26 +201,16 @@
   --chart-reference-line-strong: rgba(255, 255, 255, 0.2);
   --chart-active-stroke: rgba(255, 255, 255, 0.3);
   --chart-svg-stroke: rgba(255, 255, 255, 0.08);
-  --chart-tooltip-bg: rgba(26, 26, 28, 0.95);
-  --chart-tooltip-border: rgba(255, 255, 255, 0.08);
-  --chart-grid-solid: #2a2a2e;
-  --chart-neutral: #9ca3af;
-  --chart-muted: #6b7280;
-  --chart-input-bg: rgba(44, 44, 46, 0.6);
-  --chart-input-border: rgba(58, 58, 60, 0.6);
+  --chart-tooltip-bg: rgba(31, 39, 51, 0.97);
+  --chart-tooltip-border: rgba(255, 255, 255, 0.1);
+  --chart-neutral: #98a1b1;
+  --chart-muted: #6c7587;
 
   /* ===== Z-INDEX SCALE ===== */
-  --z-base: 0;
-  --z-dropdown: 10;
-  --z-sidebar: 20;
-  --z-overlay: 30;
-  --z-modal: 40;
-  --z-tooltip: 50;
 
   /* ===== ANIMATION DURATIONS ===== */
   --duration-fast: 150ms;
   --duration-normal: 250ms;
-  --duration-slow: 400ms;
   --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-brisk: cubic-bezier(0.25, 0.1, 0.25, 1);
 
@@ -232,9 +224,42 @@
      and friends) so the dashboard, comparison, year-in-review, and tax pages
      all render the same value at the same scale. Override on a per-card
      basis only when the design genuinely calls for a hero readout. */
-  --text-kpi-label: 0.75rem;     /* 12px - card titles ("Net Worth", "Income MTD") */
-  --text-kpi-value: 1.25rem;     /* 20px - the standard KPI number */
-  --text-kpi-hero:  1.5rem;      /* 24px - reserved for hero KPIs (Tax Summary cards) */
+}
+
+/* `inline`, so a tile that re-points a mark re-points these too. */
+@theme inline {
+  --background-color-app-blue: var(--mark-blue);
+  --background-color-app-green: var(--mark-green);
+  --background-color-app-red: var(--mark-red);
+  --background-color-app-orange: var(--mark-orange);
+  --background-color-app-yellow: var(--mark-yellow);
+  --background-color-app-teal: var(--mark-teal);
+  --background-color-app-purple: var(--mark-purple);
+  --background-color-app-pink: var(--mark-pink);
+  --background-color-app-indigo: var(--mark-indigo);
+  --background-color-primary: var(--mark-blue);
+  --background-color-income: var(--mark-green);
+  --background-color-expense: var(--mark-red);
+  --background-color-success: var(--mark-green);
+  --background-color-warning: var(--mark-orange);
+  --background-color-error: var(--mark-red);
+  --background-color-destructive: var(--mark-red);
+  --border-color-app-blue: var(--mark-blue);
+  --border-color-app-green: var(--mark-green);
+  --border-color-app-red: var(--mark-red);
+  --border-color-app-orange: var(--mark-orange);
+  --border-color-app-yellow: var(--mark-yellow);
+  --border-color-app-teal: var(--mark-teal);
+  --border-color-app-purple: var(--mark-purple);
+  --border-color-app-pink: var(--mark-pink);
+  --border-color-app-indigo: var(--mark-indigo);
+  --border-color-primary: var(--mark-blue);
+  --border-color-income: var(--mark-green);
+  --border-color-expense: var(--mark-red);
+  --border-color-success: var(--mark-green);
+  --border-color-warning: var(--mark-orange);
+  --border-color-error: var(--mark-red);
+  --border-color-destructive: var(--mark-red);
 }
 
 /* ===== LIGHT THEME ===== */
@@ -247,152 +272,129 @@
      pure-white surfaces visibly lift off it (the flat look came from page
      and card sitting within ~2% luminance of each other). Radix blue2-3
      lineage rather than blue1. */
-  --color-background: #eaf0f7;
-  --color-foreground: #14181f;
+  --color-background: #eaf0f9;
+  --color-foreground: #121824;
   --color-card: var(--color-surface-1);
-  --color-card-foreground: #14181f;
+  --color-card-foreground: #121824;
   --color-popover: #ffffff;
-  --color-popover-foreground: #14181f;
   --color-primary-foreground: #ffffff;
-  --color-secondary-foreground: #ffffff;
   --color-destructive-foreground: #ffffff;
   --color-muted: var(--color-surface-3);
-  --color-muted-foreground: #5b6472;
+  --color-muted-foreground: #545e6f;
   --color-accent: var(--color-surface-4);
-  --color-accent-foreground: #14181f;
-  --color-input: #f2f5fa;
+  --color-input: #f4f7fc;
 
   /* Surfaces: cards are pure-white over the cool page bg; muted/raised tiers
      pick up blue-grey tones (Radix blue2-4 lineage). */
   --color-surface-1: #ffffff;
-  --color-surface-2: #f8fafd;
-  --color-surface-3: #e9eff6;
-  --color-surface-4: #dde6f0;
-  --color-surface-hover: #eef3f9;
-  --color-surface-nav: #f8fafd;
-  --color-surface-thin: #f2f6fa;
+  --color-surface-3: #e9eef7;
+  --color-surface-4: #dde4f0;
+  --color-surface-hover: #f0f4fa;
   --color-surface-tooltip: #ffffff;
   --color-surface-dropdown: #ffffff;
 
   /* Borders: hairline cool blue-grey (dark-on-light, inverse of dark theme) */
-  --color-border-subtle: rgba(20, 30, 45, 0.09);
-  --color-border-medium: rgba(20, 30, 45, 0.14);
-  --color-border-strong: rgba(20, 30, 45, 0.2);
+  --color-border-subtle: rgba(18, 24, 36, 0.09);
+  --color-border-strong: rgba(18, 24, 36, 0.2);
 
-  /* Accent palette: darken a few that are too pale on white for AA contrast */
-  --color-app-blue: #2563eb;
-  --color-app-blue-vibrant: #1d4ed8;
-  --color-app-green: #117847;
-  --color-app-green-vibrant: #0d693d;
-  --color-app-red: #b83e3e;
-  --color-app-red-vibrant: #a93434;
-  --color-app-orange: #92590e;
-  --color-app-orange-vibrant: #7f4b08;
-  --color-app-yellow: #ca9a04;
-  --color-app-yellow-vibrant: #b8860b;
-  --color-warning-text: #765600;
-  --color-app-teal: #0b6f82;
-  --color-app-teal-vibrant: #095f70;
-  --color-app-purple: #5d48b2;
-  --color-app-purple-vibrant: #4f3c9d;
-  --color-app-pink: #c83f73;
-  --color-app-pink-vibrant: #b83268;
-  --color-app-indigo: #484fb9;
-  --color-app-indigo-vibrant: #3e44a6;
+  /* Accents: the same nine hues, deeper on white. */
+  --mark-blue: #2168f2;
+  --mark-green: #17a35f;
+  --mark-red: #dc2c37;
+  --mark-orange: #e77412;
+  --mark-yellow: #d69c03;
+  --mark-teal: #0b9ba8;
+  --mark-purple: #894ed6;
+  --mark-pink: #e33f8f;
+  --mark-indigo: #4943c1;
+  --color-app-blue: #0a54dd;
+  --color-app-blue-vibrant: #0a54dd;
+  --color-app-green: #037441;
+  --color-app-red: #ba1d2a;
+  --color-app-red-vibrant: #ba1d2a;
+  --color-app-orange: #9e4c03;
+  --color-app-yellow: #835f03;
+  --color-app-teal: #006e77;
+  --color-app-purple: #7536be;
+  --color-app-pink: #b4136c;
+  --color-app-indigo: #4943c1;
 
   /* Text: near-black (blue-cast) down to a soft cool grey */
-  --color-text-primary: #14181f;
-  --color-text-secondary: #46505e;
-  --color-text-tertiary: #55606f;
-  --color-text-quaternary: #626d7c;
+  --color-text-primary: #121824;
+  --color-text-secondary: #444d5e;
+  --color-text-tertiary: #545e6f;
+  --color-text-quaternary: #636c7c;
 
-  --ledger-control-bg: #f4f7fb;
+  --ledger-control-bg: #f4f7fc;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6472' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --ledger-control-bg-hover: #ffffff;
-  --ledger-control-border: rgba(20, 30, 45, 0.11);
-  --ledger-control-border-hover: rgba(20, 30, 45, 0.2);
+  --ledger-control-border: rgba(18, 24, 36, 0.11);
+  --ledger-control-border-hover: rgba(18, 24, 36, 0.2);
   --ledger-control-edge: rgba(255, 255, 255, 0.9);
-  --ledger-control-shadow: 0 1px 1px rgba(20, 30, 45, 0.03);
+  --ledger-control-shadow: 0 1px 1px rgba(18, 24, 36, 0.03);
   --ledger-focus-shadow: 0 0 0 1px var(--focus-ring), 0 0 0 4px var(--focus-ring-soft);
-  --ledger-grid-line: rgba(20, 30, 45, 0.055);
-  --ledger-grid-band: rgba(37, 99, 235, 0.03);
+  --ledger-grid-line: rgba(18, 24, 36, 0.055);
 
   --color-disabled: rgba(0, 0, 0, 0.08);
-  --color-disabled-foreground: rgba(0, 0, 0, 0.35);
 
   /* Light surfaces use ink hairlines and restrained overlay depth. */
-  --ledger-canvas-bg: #e6e9ed;
-  --app-bg: #eaf0f7;
-  --glass-border: rgba(20, 30, 45, 0.09);
-  --glass-border-hover: rgba(20, 30, 45, 0.16);
-  --glass-border-strong: rgba(20, 30, 45, 0.12);
-  --glass-edge: rgba(255, 255, 255, 0.9);
-  --glass-shadow: 0 1px 3px rgba(20, 30, 45, 0.06);
-  --glass-shadow-strong: 0 4px 14px rgba(20, 30, 45, 0.1);
-  --glass-shadow-ultra: 0 12px 32px rgba(20, 30, 45, 0.14);
+  --ledger-canvas-bg: #e3e6ec;
+  --app-bg: #eaf0f9;
+  --glass-border: rgba(18, 24, 36, 0.09);
+  --glass-border-strong: rgba(18, 24, 36, 0.12);
+  --glass-shadow: 0 1px 3px rgba(18, 24, 36, 0.06);
+  --glass-shadow-strong: 0 4px 14px rgba(18, 24, 36, 0.1);
+  --glass-shadow-ultra: 0 12px 32px rgba(18, 24, 36, 0.14);
   /* Compatibility border tiers for light surfaces. */
-  --glass-border-ultra: rgba(17, 24, 39, 0.06);
-  --glass-border-thin: rgba(17, 24, 39, 0.06);
-  --glass-border-strong-hover: rgba(17, 24, 39, 0.16);
-  --scrollbar-thumb: rgba(17, 24, 39, 0.18);
-  --scrollbar-thumb-hover: rgba(17, 24, 39, 0.30);
-  --skeleton-base: rgba(17, 24, 39, 0.05);
-  --header-bg: rgba(250, 252, 254, 0.96);
-  /* Light sidebar: a hair softer/cooler than pure white so it reads as a
-     distinct rail against the white content cards. */
-  --sidebar-bg: #fafcfe;
-  /* Focus ring uses the darkened light-theme blue (#2563eb) for AA contrast. */
-  --focus-ring: rgba(37, 99, 235, 0.55);
-  --focus-ring-soft: rgba(37, 99, 235, 0.15);
-  --focus-ring-error: rgba(214, 75, 75, 0.55);
-  --focus-ring-error-soft: rgba(214, 75, 75, 0.15);
-  /* On-accent text stays white -- light-theme accents (blue #2563eb, red
-     #e23b3b, etc.) are dark enough for AA white text. Modal scrim a touch
+  --scrollbar-thumb: rgba(18, 24, 36, 0.18);
+  --scrollbar-thumb-hover: rgba(18, 24, 36, 0.30);
+  --skeleton-base: rgba(18, 24, 36, 0.05);
+  --header-bg: rgba(250, 252, 255, 0.96);
+  /* The sidebar and the one filled card per page: dark in both themes. */
+  --ink-bg: #111b2e;
+  /* Focus ring uses the darkened light-theme blue (#2168f2) for AA contrast. */
+  --focus-ring: rgba(33, 104, 242, 0.6);
+  --focus-ring-soft: rgba(33, 104, 242, 0.16);
+  --focus-ring-error: rgba(220, 44, 55, 0.55);
+  --focus-ring-error-soft: rgba(220, 44, 55, 0.15);
+  /* On-accent text stays white -- light-theme accents are dark
+     enough for AA white text. Modal scrim a touch
      lighter so the light page doesn't go pitch-black behind a dialog. */
   --color-on-accent: #ffffff;
-  --color-on-orange: #ffffff;
-  --modal-backdrop: rgba(17, 24, 39, 0.45);
+  --modal-backdrop: rgba(18, 24, 36, 0.45);
 
   /* Overlay + hairline ladder flipped to dark-alpha so "raised surface" and
      "hairline border" read correctly on a light background. */
-  --overlay-1: rgba(17, 24, 39, 0.02);
-  --overlay-2: rgba(17, 24, 39, 0.035);
-  --overlay-3: rgba(17, 24, 39, 0.05);
-  --overlay-4: rgba(17, 24, 39, 0.07);
-  --overlay-5: rgba(17, 24, 39, 0.09);
-  --overlay-6: rgba(17, 24, 39, 0.14);
-  --overlay-7: rgba(17, 24, 39, 0.22);
-  --overlay-8: rgba(17, 24, 39, 0.45);
-  --hairline-1: rgba(17, 24, 39, 0.05);
-  --hairline-2: rgba(17, 24, 39, 0.08);
-  --hairline-3: rgba(17, 24, 39, 0.10);
-  --hairline-4: rgba(17, 24, 39, 0.14);
-  --hairline-5: rgba(17, 24, 39, 0.18);
+  --overlay-1: rgba(18, 24, 36, 0.02);
+  --overlay-2: rgba(18, 24, 36, 0.035);
+  --overlay-3: rgba(18, 24, 36, 0.05);
+  --overlay-4: rgba(18, 24, 36, 0.07);
+  --overlay-5: rgba(18, 24, 36, 0.09);
+  --overlay-6: rgba(18, 24, 36, 0.14);
+  --overlay-7: rgba(18, 24, 36, 0.22);
+  --overlay-8: rgba(18, 24, 36, 0.45);
+  --hairline-1: rgba(18, 24, 36, 0.05);
+  --hairline-2: rgba(18, 24, 36, 0.08);
+  --hairline-3: rgba(18, 24, 36, 0.10);
+  --hairline-4: rgba(18, 24, 36, 0.14);
+  --hairline-5: rgba(18, 24, 36, 0.18);
 
   /* ===== CHART TOKENS (light overrides) =====
      Near-black ink for chart text so axis ticks / bar labels / tooltips clear
      WCAG AA on the off-white chart surface (the dark values are white and would
      vanish in light). Grid/axis/cursor lines use ink-alpha; the tooltip surface
      flips to near-opaque white with an ink hairline. */
-  --chart-text-primary: #1a1c1f;
-  --chart-text-secondary: #1a1c1f;
-  --chart-text-muted: #5b6068;
-  --chart-text-subtle: #767b84;
-  --chart-text-dim: #9aa0a8;
-  --chart-axis-color: #5b6068;
-  --chart-grid: rgba(17, 24, 39, 0.07);
-  --chart-axis-line: rgba(17, 24, 39, 0.12);
-  --chart-cursor: rgba(17, 24, 39, 0.06);
-  --chart-reference-line: rgba(17, 24, 39, 0.18);
-  --chart-reference-line-strong: rgba(17, 24, 39, 0.28);
-  --chart-active-stroke: rgba(17, 24, 39, 0.30);
-  --chart-svg-stroke: rgba(17, 24, 39, 0.10);
+  --chart-grid: rgba(18, 24, 36, 0.07);
+  --chart-axis-line: rgba(18, 24, 36, 0.12);
+  --chart-cursor: rgba(18, 24, 36, 0.06);
+  --chart-reference-line: rgba(18, 24, 36, 0.18);
+  --chart-reference-line-strong: rgba(18, 24, 36, 0.28);
+  --chart-active-stroke: rgba(18, 24, 36, 0.30);
+  --chart-svg-stroke: rgba(18, 24, 36, 0.10);
   --chart-tooltip-bg: rgba(255, 255, 255, 0.98);
-  --chart-tooltip-border: rgba(17, 24, 39, 0.10);
-  --chart-grid-solid: #e5e7eb;
-  --chart-neutral: #6b7280;
-  --chart-muted: #9aa0a8;
-  --chart-input-bg: #ffffff;
-  --chart-input-border: rgba(17, 24, 39, 0.12);
+  --chart-tooltip-border: rgba(18, 24, 36, 0.10);
+  --chart-neutral: #6c7587;
+  --chart-muted: #98a1b1;
 }
 
 /* Default border color. Inside `@layer base` so Tailwind's layered
@@ -499,10 +501,6 @@ body {
   animation: workspace-scan-y 21s linear 4s infinite;
 }
 
-.ledger-workspace-bg {
-  background: var(--color-background);
-}
-
 /* ===== FOCUS NOT OBSCURED (WCAG 2.2 SC 2.4.11) =====
    The scroll container can have a StickyToolbar pinned at the top and (on
    phones) a fixed MobileTabBar at the bottom. When a keyboard user tabs to an
@@ -522,18 +520,26 @@ body {
 }
 @media (max-width: 1023px) {
   #main-content {
-    scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(var(--dock-space) + 0.5rem);
   }
 }
 
 /* Toast offsets (Sonner `offset` / `mobileOffset` in App.tsx). Sonner adds no
    safe-area handling, so its defaults put phone toasts over the MobileTabBar and,
    on a landscape iPhone, under the notch or home indicator. Below lg the toasts
-   clear the 68px tab bar; at lg+ only the insets. */
+   clear the dock; at lg+ only the insets. */
 :root {
-  --toast-offset-bottom: calc(68px + env(safe-area-inset-bottom, 0px) + 0.75rem);
+  /* The phone dock floats: its gap to the edge, and the room it takes in all. */
+  --dock-gap: max(0.75rem, calc(env(safe-area-inset-bottom, 0px) - 0.5rem));
+  --dock-space: calc(4rem + var(--dock-gap));
+  --toast-offset-bottom: calc(var(--dock-space) + 0.75rem);
   --toast-offset-left: calc(env(safe-area-inset-left, 0px) + 1rem);
   --toast-offset-right: calc(env(safe-area-inset-right, 0px) + 1rem);
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --dock-space: calc(3.25rem + var(--dock-gap));
+  }
 }
 @media (min-width: 1024px) {
   :root {
@@ -670,9 +676,118 @@ body {
   animation: none;
 }
 
+/* ===== CURVED SHELL =====
+   The rail, the phone dock and filled Dashboard tiles. Each fill re-points the
+   shared text, accent, overlay and hairline tokens, so a component placed on it
+   keeps its own classes and stays readable in both themes. */
+
+/* Dark is the default palette, so only the light theme re-points it. */
+[data-theme='light'] .ink-surface {
+  --color-foreground: #f1f3f8;
+  --color-muted-foreground: #bec4cf;
+  --color-text-secondary: #bec4cf;
+  --color-text-tertiary: #a9b1bf;
+  --color-app-blue: #7caafe;
+  --color-app-green: #46da89;
+  --color-app-red: #ff7e79;
+  --color-app-orange: #ffa064;
+  --color-app-purple: #bf9bfc;
+  --color-app-teal: #44d4e2;
+  --color-app-yellow: #fec348;
+  --color-app-indigo: #9ba5fe;
+  --color-app-pink: #fd89b9;
+  --mark-blue: #568ef9;
+  --mark-green: #26b76e;
+  --mark-red: #ec5b59;
+  --mark-orange: #e67a2a;
+  --mark-yellow: #dda734;
+  --mark-teal: #00b0be;
+  --mark-purple: #a376e9;
+  --mark-pink: #e9609e;
+  --mark-indigo: #6b6fe8;
+  --color-income: var(--color-app-green);
+  --color-expense: var(--color-app-red);
+  --color-savings: var(--color-app-purple);
+  --color-investment: var(--color-app-blue);
+  --color-app-blue-vibrant: #76a4fe;
+  --color-surface-dropdown: #1f2b42;
+  --color-surface-hover: #29354d;
+  --color-warning: #ffa064;
+  --color-border: rgba(255, 255, 255, 0.12);
+  --overlay-2: rgba(255, 255, 255, 0.06);
+  --overlay-3: rgba(255, 255, 255, 0.08);
+  --overlay-4: rgba(255, 255, 255, 0.1);
+  --overlay-5: rgba(255, 255, 255, 0.14);
+  --hairline-1: rgba(255, 255, 255, 0.06);
+  --hairline-2: rgba(255, 255, 255, 0.1);
+  --hairline-3: rgba(255, 255, 255, 0.12);
+  --hairline-4: rgba(255, 255, 255, 0.2);
+  --ledger-control-bg: rgba(255, 255, 255, 0.06);
+  --ledger-control-bg-hover: rgba(255, 255, 255, 0.12);
+  --ledger-control-border: rgba(255, 255, 255, 0.14);
+  --ledger-control-border-hover: rgba(255, 255, 255, 0.24);
+  --ledger-control-shadow: none;
+  --focus-ring: #568ef9;
+}
+
+.fill-blue {
+  --fill-bg: var(--mark-blue);
+  --fill-ink: var(--color-primary-foreground);
+}
+
+.fill-amber {
+  --fill-bg: var(--color-fill-amber);
+  --fill-ink: var(--color-on-warning);
+}
+
+/* On a solid colour every accent becomes the ink: the words carry the state. */
+.fill-blue,
+.fill-amber {
+  --color-foreground: var(--fill-ink);
+  --color-muted-foreground: var(--fill-ink);
+  --color-text-tertiary: var(--fill-ink);
+  --color-app-blue: var(--fill-ink);
+  --color-app-green: var(--fill-ink);
+  --color-app-red: var(--fill-ink);
+  --color-app-orange: var(--fill-ink);
+  --mark-blue: var(--fill-ink);
+  --mark-green: var(--fill-ink);
+  --mark-red: var(--fill-ink);
+  --mark-orange: var(--fill-ink);
+  --overlay-2: color-mix(in srgb, var(--fill-ink) 10%, transparent);
+  --overlay-3: color-mix(in srgb, var(--fill-ink) 22%, transparent);
+  --overlay-8: color-mix(in srgb, var(--fill-ink) 50%, var(--fill-bg));
+  --hairline-3: color-mix(in srgb, var(--fill-ink) 30%, transparent);
+  --ledger-control-bg: color-mix(in srgb, var(--fill-ink) 12%, transparent);
+  --ledger-control-bg-hover: color-mix(in srgb, var(--fill-ink) 20%, transparent);
+  --ledger-control-border: color-mix(in srgb, var(--fill-ink) 35%, transparent);
+  --ledger-control-shadow: none;
+  --focus-ring: var(--fill-ink);
+}
+
+/* Diagonal stripes in the element's text colour: a period still in progress. */
+.hatched {
+  background-image: repeating-linear-gradient(-45deg, currentColor 0 2px, transparent 2px 6px);
+}
+
 /* ===== COMPONENT PATTERNS ===== */
 
 /* ===== RESPONSIVE TYPOGRAPHY ===== */
+
+/* Every card's title. */
+@utility text-panel-title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  letter-spacing: -0.01em;
+}
+
+@media (width >= 40rem) {
+  :root {
+    --spacing-tile: 1rem;
+    --spacing-panel: 1.25rem;
+  }
+}
 
 .text-page-title {
   font-size: 1.75rem;
@@ -703,11 +818,9 @@ output {
 }
 
 .ledger-meta {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25rem;
 }
 
 .sidebar-nav-scroll {
@@ -734,6 +847,51 @@ output {
     border-color: var(--focus-ring);
     box-shadow: var(--ledger-focus-shadow);
   }
+
+  /* Every "one of these" switch: a pill track whose chosen option is solid.
+     An option reads its state from aria-pressed or aria-selected, so the look
+     and what a screen reader hears cannot drift. The corner is a fixed half
+     row, not 9999px, so a track that wraps to two rows stays a soft card. */
+  .pill-group {
+    gap: 0.125rem;
+    padding: 0.25rem;
+    border: 1px solid var(--ledger-control-border);
+    border-radius: 1.625rem;
+    background: var(--ledger-control-bg);
+  }
+
+  .pill-option {
+    border-radius: 9999px;
+    color: var(--color-muted-foreground);
+    transition: color var(--duration-fast), background-color var(--duration-fast);
+  }
+
+  .pill-option:hover {
+    color: var(--color-foreground);
+  }
+
+  .pill-option:is([aria-pressed='true'], [aria-selected='true']) {
+    background: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  /* An option with a sliding thumb leaves the fill to it. */
+  .pill-option:has(> .pill-thumb) {
+    background: transparent;
+  }
+
+  .pill-thumb {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: var(--color-foreground);
+  }
+
+  /* A single on/off button. */
+  .pill-toggle {
+    border: 1px solid var(--ledger-control-border);
+    background: var(--ledger-control-bg);
+  }
 }
 
 /* Layered like .ledger-control so a card's own `border-*`, `bg-*` and `ring-*`
@@ -742,9 +900,25 @@ output {
 @layer components {
   .ledger-panel {
     border: 1px solid var(--glass-border);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-lg);
     background: var(--color-surface-1);
     box-shadow: var(--glass-shadow);
+  }
+}
+
+/* After .ledger-panel, so a filled card takes its fill. */
+@layer components {
+  .ink-surface {
+    border-color: var(--hairline-3);
+    background: var(--ink-bg);
+    color: var(--color-foreground);
+  }
+
+  .fill-blue,
+  .fill-amber {
+    border-color: transparent;
+    background: var(--fill-bg);
+    color: var(--fill-ink);
   }
 }
 
@@ -792,12 +966,84 @@ output {
   }
 }
 
+/* A table's header row as one pill. The head keeps the card's colour behind the
+   round ends, so rows scrolling under a sticky head do not show there. */
+@layer components {
+  .table-head {
+    background: var(--color-surface-1);
+  }
+
+  /* The pill is drawn behind each cell's content, so the card colour can fill the corners outside it.
+     One height for every head, sortable or not. */
+  .table-head th {
+    position: relative;
+    isolation: isolate;
+    height: 3.25rem;
+    background: var(--color-surface-1);
+  }
+
+  .table-head th::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-surface-3);
+  }
+
+  .table-head th:first-child {
+    padding-left: 1rem;
+  }
+
+  .table-head th:first-child::before {
+    border-radius: 9999px 0 0 9999px;
+  }
+
+  .table-head th:last-child {
+    padding-right: 1rem;
+  }
+
+  .table-head th:last-child::before {
+    border-radius: 0 9999px 9999px 0;
+  }
+
+  /* On a phone the round end moves to the last column still showing. */
+  @media (width < 40rem) {
+    .table-head th:has(~ th.sm\:table-cell):not(:has(~ th:not(.sm\:table-cell)))::before {
+      border-radius: 0 9999px 9999px 0;
+    }
+  }
+}
+
+/* A row of headline cards. Two across on a phone, where a lone last card takes
+   the full row, so the block always ends flush; a page sets its wide columns. */
+@layer components {
+  .tile-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-tile);
+  }
+
+  .tile-row > :last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+
+  @media (width >= 64rem) {
+    .tile-row {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .tile-row > :last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+  }
+}
+
 @layer components {
   .ledger-band {
     display: grid;
     overflow: hidden;
     border: 1px solid var(--glass-border);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-lg);
     background: var(--ledger-grid-line);
     gap: 1px;
   }
@@ -883,6 +1129,17 @@ output {
   }
 }
 
+/* One chevron for every list: the native arrow sits on the rounded edge.
+   Unlayered, so a control's own `background` and `px-*` keep it. */
+select:not([multiple]) {
+  padding-inline-end: 2.25rem;
+  background-image: var(--select-chevron);
+  background-position: right 0.875rem center;
+  background-repeat: no-repeat;
+  background-size: 1rem;
+  appearance: none;
+}
+
 select option,
 option {
   background-color: var(--color-surface-dropdown);
@@ -939,7 +1196,15 @@ button:focus-visible,
   box-shadow:
     0 0 0 2px var(--color-background),
     0 0 0 3px var(--focus-ring);
-  border-radius: 8px;
+}
+
+/* Layered so a round control keeps its own shape while it has focus. */
+@layer base {
+  a:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible {
+    border-radius: 8px;
+  }
 }
 
 /* ===== FORM CONTROLS ===== */

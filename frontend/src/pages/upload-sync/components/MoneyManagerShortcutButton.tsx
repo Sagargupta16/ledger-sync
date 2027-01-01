@@ -2,8 +2,10 @@ import { useEffect, useId, useState } from 'react'
 
 import { useQueryClient } from '@tanstack/react-query'
 import { RefreshCw, Smartphone } from 'lucide-react'
+import { Link } from 'react-router'
 
 import { Button, Card } from '@/components/ui'
+import { ROUTES } from '@/constants'
 import { useDemoGuard } from '@/hooks/useDemoGuard'
 import { getSessionSignal, isCurrentSession } from '@/lib/session'
 import { purposeFor } from '@/pages/settings/sections/uploadTokenPurposes'
@@ -16,7 +18,14 @@ import {
 } from '../moneyManagerUtils'
 
 /** Where the Shortcut's token is made, named as Settings names the section and the purpose. */
-const TOKEN_SOURCE = `Settings > Advanced > Access Tokens (${purposeFor(UPLOAD_SCOPE).label})`
+const TOKEN_SOURCE = (
+  <>
+    <Link to={ROUTES.SETTINGS} className="text-primary underline underline-offset-2">
+      Settings &gt; Advanced &gt; Access Tokens
+    </Link>{' '}
+    ({purposeFor(UPLOAD_SCOPE).label})
+  </>
+)
 
 interface MoneyManagerShortcutButtonProps {
   /**
@@ -76,7 +85,7 @@ export default function MoneyManagerShortcutButton({ disabled }: MoneyManagerSho
           <div className="flex min-w-0 items-start gap-3">
             <Smartphone className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
             <div className="min-w-0">
-              <h2 id={titleId} className="text-sm font-semibold text-foreground">
+              <h2 id={titleId} className="text-panel-title text-foreground">
                 One-tap sync from Money Manager
               </h2>
               <p className="mt-1 text-pretty text-sm leading-6 text-muted-foreground">

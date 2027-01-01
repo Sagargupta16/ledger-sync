@@ -1,11 +1,27 @@
-import { colors } from '@/constants/colors'
 import { MS_PER_DAY, toLocalDateKey, getTodayKey } from '@/lib/dateUtils'
 import type { DayCell } from './components/DayOfWeekChart'
 import { MONTHS_SHORT, heatmapNeutral, heatmapRamps, type HeatmapMode } from './types'
 
-function getIntensityLevel(value: number, max: number): number {
-  if (value === 0 || max === 0) return 0
-  const ratio = value / max
+/** A single peak (monthly tiles), or the three cuts from `quartileCuts` (days). */
+export type HeatmapScale = number | readonly number[]
+
+/**
+ * Cuts that split the non-zero magnitudes into four equal groups, so one very
+ * large day does not flatten every other day into the palest level.
+ */
+export function quartileCuts(values: readonly number[]): number[] {
+  const sorted = values.map(Math.abs).filter((value) => value > 0).sort((a, b) => a - b)
+  if (sorted.length === 0) return []
+  return [0.25, 0.5, 0.75].map((share) => sorted[Math.ceil(sorted.length * share) - 1])
+}
+
+function getIntensityLevel(value: number, scale: HeatmapScale): number {
+  if (value === 0) return 0
+  if (typeof scale !== 'number') {
+    return scale.length === 0 ? 0 : 1 + scale.filter((cut) => value > cut).length
+  }
+  if (scale === 0) return 0
+  const ratio = value / scale
   if (ratio < 0.15) return 1
   if (ratio < 0.35) return 2
   if (ratio < 0.6) return 3
@@ -29,8 +45,8 @@ interface HeatmapSwatch {
  * meaning, so they must not share a swatch. Magnitude-zero (and no-activity)
  * cells fall back to the neutral empty-cell stop.
  */
-export function getHeatmapSwatch(mode: HeatmapMode, value: number, max: number): HeatmapSwatch {
-  const level = getIntensityLevel(Math.abs(value), max)
+export function getHeatmapSwatch(mode: HeatmapMode, value: number, scale: HeatmapScale): HeatmapSwatch {
+  const level = getIntensityLevel(Math.abs(value), scale)
   if (level === 0) return { level: 0, color: heatmapNeutral, sign: 'neutral' }
   const sign: HeatmapSign = value < 0 ? 'deficit' : 'surplus'
   return { level, color: heatmapRamps[mode][sign][level], sign }
@@ -108,13 +124,6 @@ export function getMonthlyMax(
 ): number {
   const { surplus, deficit } = getMonthlyMaxBySign(mode, monthlyExpense, monthlyIncome, monthlyNet)
   return Math.max(surplus, deficit)
-}
-
-/** Get streak color based on streak length */
-export function getStreakColor(maxStreak: number): string {
-  if (maxStreak >= 14) return colors.app.purple
-  if (maxStreak >= 7) return colors.app.blue
-  return colors.app.green
 }
 
 /**
@@ -229,3 +238,8 @@ export function deriveMonthLabels(cells: DayCell[]) {
 
 // Moved to heatmapStats.ts; re-exported so existing imports keep working.
 export { accumulateStats, bestWorstMonths, periodMonthOrder } from './heatmapStats'
+
+/** Week columns in the grid; a full year when it is empty. */
+export function weekCount(grid: readonly DayCell[]): number {
+  return (grid.at(-1)?.weekIndex ?? 52) + 1
+}

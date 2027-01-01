@@ -1,4 +1,4 @@
-import { BarChart3, CreditCard } from 'lucide-react'
+import { CreditCard } from 'lucide-react'
 
 import { EXPENSE_CATEGORY_COLORS } from '@/constants/categoryColors'
 
@@ -17,13 +17,11 @@ interface ExpenseTreemapProps {
 
 export default function ExpenseTreemap({ dateRange, categoryFilter }: ExpenseTreemapProps) {
   return (
-    <div className="space-y-4 md:space-y-6">
+    <div className="space-y-tile">
       <CategoryTreemap dateRange={dateRange} categoryFilter={categoryFilter} />
       <CategoryBreakdown
         transactionType="expense"
         dateRange={dateRange}
-        headerIcon={BarChart3}
-        headerIconColor="text-app-purple"
         headerTitle={categoryFilter ? `${categoryFilter} Breakdown` : 'Expense Breakdown'}
         colorMap={EXPENSE_CATEGORY_COLORS}
         categoryFilter={categoryFilter}

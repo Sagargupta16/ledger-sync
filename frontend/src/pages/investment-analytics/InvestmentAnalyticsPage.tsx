@@ -57,12 +57,11 @@ export default function InvestmentAnalyticsPage() {
       <PageHeader
         title="Investment Analytics"
         subtitle="Review cost-basis contributions, allocation, and investment activity"
+        note="Cards and allocation are as of today. The time range changes the growth chart only."
       />
 
-      <StickyToolbar label="Time range">
-        <div className="w-full sm:w-auto [&_button]:min-h-11 [&_button]:min-w-11">
-          <AnalyticsTimeFilter {...m.timeFilterProps} />
-        </div>
+      <StickyToolbar inline label="Time range">
+        <AnalyticsTimeFilter {...m.timeFilterProps} />
       </StickyToolbar>
 
       {m.refreshFailed && <RefreshFailedNotice onRetry={m.retry} />}

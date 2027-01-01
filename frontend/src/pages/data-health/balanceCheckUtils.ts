@@ -30,7 +30,7 @@ interface StatusMeta {
 
 export const STATUS_META: Record<BalanceStatus, StatusMeta> = {
   mismatch: { tally: 'off', dot: 'bg-app-red', text: 'text-app-red' },
-  changed: { tally: 'changed since the check', dot: 'bg-app-yellow', text: 'text-warning-text' },
+  changed: { tally: 'changed since the check', dot: 'bg-app-yellow', text: 'text-app-yellow' },
   // Hollow, so "no claim yet" never reads as the filled grey of an idle account.
   unchecked: {
     tally: 'never checked',

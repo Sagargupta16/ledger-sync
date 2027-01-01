@@ -28,9 +28,9 @@ const averageLine: Variants = {
   },
 }
 
-/** Bar with 4px rounded top corners, anchored flat on the baseline. */
+/** Bar with rounded top corners, anchored flat on the baseline. */
 function barPath(x: number, top: number, width: number, base: number): string {
-  const r = Math.min(4, width / 2, base - top)
+  const r = Math.min(8, width / 2, base - top)
   return `M${x} ${base}V${top + r}Q${x} ${top} ${x + r} ${top}H${x + width - r}Q${x + width} ${top} ${x + width} ${top + r}V${base}Z`
 }
 
@@ -59,14 +59,14 @@ export function SampleCashflowChart({ show, reduce }: Readonly<SampleCashflowCha
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <p className="ledger-meta text-muted-foreground">Income vs spending, {SAMPLE_FY}</p>
+        <p className="text-sm font-medium text-foreground">Income and spending, {SAMPLE_FY}</p>
         <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <li className="inline-flex items-center gap-1.5">
-            <span className="size-2 rounded-sm bg-income" aria-hidden="true" />
+            <span className="size-2 rounded-full bg-income" aria-hidden="true" />
             <span>Income</span>
           </li>
           <li className="inline-flex items-center gap-1.5">
-            <span className="size-2 rounded-sm bg-expense" aria-hidden="true" />
+            <span className="size-2 rounded-full bg-expense" aria-hidden="true" />
             <span>Spending</span>
           </li>
           <li className="inline-flex items-center gap-1.5">

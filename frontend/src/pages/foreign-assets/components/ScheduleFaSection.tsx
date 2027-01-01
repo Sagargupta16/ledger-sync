@@ -9,7 +9,7 @@ import { formatDate } from '@/lib/formatters'
 import { formatInrWhole } from '@/lib/rsuTaxFx'
 import type { ScheduleFaReport, ScheduleFaRow } from '@/services/api/rsuTax'
 
-import { COMPUTATION_NOTE, flagLabels, formatShares } from '../foreignAssetsLabels'
+import { flagLabels, formatShares } from '../foreignAssetsLabels'
 
 function rupees(value: number | null) {
   return value == null ? <span className="text-muted-foreground">--</span> : <Money value={value} formatter={formatInrWhole} />
@@ -65,9 +65,9 @@ export default function ScheduleFaSection({ query, year }: Readonly<ScheduleFaSe
   const stale = query.isPlaceholderData
 
   return (
-    <section aria-labelledby={headingId} aria-busy={query.isFetching || undefined} className="ledger-panel space-y-4 p-4 sm:p-5">
+    <section aria-labelledby={headingId} aria-busy={query.isFetching || undefined} className="ledger-panel space-y-tile p-panel">
       <div className="space-y-1">
-        <h2 id={headingId} className="text-base font-semibold">
+        <h2 id={headingId} className="text-panel-title">
           Schedule FA, calendar year {year ?? ''}
         </h2>
         {report && <p className="text-xs leading-5 text-muted-foreground">{report.return_label}.</p>}
@@ -101,7 +101,7 @@ export default function ScheduleFaSection({ query, year }: Readonly<ScheduleFaSe
               mobileCards
             />
           )}
-          <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-border pt-4 sm:grid-cols-4">
+          <dl className="mt-4 grid grid-cols-2 gap-tile border-t border-border pt-4 sm:grid-cols-4">
             <div>
               <dt className="text-xs text-muted-foreground">Initial value</dt>
               <dd className="mt-1">{rupees(report.totals.initial_value_inr)}</dd>
@@ -123,12 +123,12 @@ export default function ScheduleFaSection({ query, year }: Readonly<ScheduleFaSe
             </div>
           </dl>
           <p className="mt-4 text-xs leading-5 text-muted-foreground">
-            Peak and closing values use the stock&apos;s daily closes at the {report.rate_basis},
-            with share counts as on each day, so a stock split never shrinks a lot&apos;s value.
+            Peak and closing values use the stock&apos;s daily closes, with share counts as on each
+            day, so a stock split never shrinks a lot&apos;s value. Conversion: {report.rate_basis}.
             Initial value is each lot&apos;s tax value (its cost) for the shares held. Foreign tax
             credit on dividends is claimed through Schedules FSI and TR with Form 67 for AY 2026-27
             (Form 44 from tax year 2026-27). If the shares sit in a broker account, a CA may also
-            report that account in Table A2. {COMPUTATION_NOTE}
+            report that account in Table A2.
           </p>
         </div>
       )}

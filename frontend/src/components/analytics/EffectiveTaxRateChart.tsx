@@ -13,7 +13,6 @@ import ChartEmptyState from '@/components/shared/ChartEmptyState'
 import { chartDataTable } from '@/components/ui/chartDataTable'
 import { useIsMobile } from '@/hooks/useIsMobile'
 import { usePaletteSnapshot } from '@/hooks/usePaletteSnapshot'
-import { formatFYLabel } from '@/lib/dateUtils'
 import { buildTaxRateCurve, effectiveTaxRate, type TaxRateCurvePoint } from '@/lib/finance/taxRateCurve'
 import { formatCurrencyShort, formatPercent } from '@/lib/formatters'
 import { shareOfIncomePercent } from '@/lib/savingsRate'
@@ -22,7 +21,7 @@ import { fadeUpItem } from '@/constants/animations'
 import { rawColors } from '@/constants/colors'
 
 import EffectiveTaxRateFooter from './EffectiveTaxRateFooter'
-import { findCrossoverIncome, nearestCurveIncome, taxRateTooltipSeries } from './effectiveTaxRateModel'
+import { findCrossoverIncome, nearestCurveIncome, plottedCurve, taxRateTooltipSeries } from './effectiveTaxRateModel'
 
 interface EffectiveTaxRateChartProps {
   taxSlabs?: TaxSlab[]
@@ -31,8 +30,7 @@ interface EffectiveTaxRateChartProps {
   currentIncome?: number
   currentTax?: number
   hasEmploymentIncome?: boolean
-  /** 1-indexed FY start month; labels a January year "FY 2024". */
-  fiscalYearStartMonth?: number
+  yearLabel?: string
 }
 
 const BOTH_REGIMES: readonly SeriesSpec[] = [{ key: 'oldRegimeRate' }, { key: 'newRegimeRate' }]
@@ -57,7 +55,7 @@ export default function EffectiveTaxRateChart({
   currentIncome = 0,
   currentTax,
   hasEmploymentIncome = true,
-  fiscalYearStartMonth = 4,
+  yearLabel,
 }: Readonly<EffectiveTaxRateChartProps>) {
   const [maxIncome, setMaxIncome] = useState(5000000)
   const isMobile = useIsMobile()
@@ -68,6 +66,10 @@ export default function EffectiveTaxRateChart({
   const { points: chartData, newRegimeAvailable } = useMemo(
     () => buildTaxRateCurve(maxIncome, fyYear, hasEmploymentIncome),
     [maxIncome, fyYear, hasEmploymentIncome],
+  )
+  const plotted = useMemo(
+    () => (hasEmploymentIncome ? plottedCurve(chartData, fyYear) : chartData),
+    [chartData, fyYear, hasEmploymentIncome],
   )
   const selectedNewRegime = isNewRegime && newRegimeAvailable
 
@@ -98,31 +100,29 @@ export default function EffectiveTaxRateChart({
   return (
     <motion.div
       variants={fadeUpItem}
-      className="ledger-panel p-4 sm:p-5"
+      className="ledger-panel p-panel"
     >
-      <div className="mb-5 flex min-w-0 flex-wrap items-start justify-between gap-4">
+      <div className="mb-4 flex min-w-0 flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 max-w-lg">
           <div className="mb-1 flex items-center gap-2">
-            <h3 className="text-base font-semibold">Effective tax rate</h3>
+            <h3 className="text-panel-title">Effective tax rate</h3>
             <TrendingUp aria-hidden="true" className="size-4 shrink-0 text-app-orange" />
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
             {hasEmploymentIncome
-              ? 'Full-year employment-income curves, including standard deduction and professional tax.'
+              ? 'Full-year employment-income curves, including standard deduction and professional tax. Each line starts where its income tax slabs do.'
               : 'Non-employment income curves, without salary deductions or professional tax.'}
             {' '}Your marker uses the estimate shown above.
           </p>
-          {fyYear !== 0 && (
-            <p className="mt-2 font-mono text-[11px] tabular-nums text-muted-foreground">
-              {formatFYLabel(fyYear, fiscalYearStartMonth)}
-            </p>
+          {fyYear !== 0 && yearLabel && (
+            <p className="mt-2 text-[11px] tabular-nums text-muted-foreground">{yearLabel}</p>
           )}
         </div>
         {fyYear !== 0 && currentPoint && (
           <div className="min-w-0">
             <p className="ledger-meta text-muted-foreground">Your effective rate</p>
-            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-foreground">
-              {currentPoint.effectiveRate.toFixed(2)}<span className="ml-1 text-sm text-muted-foreground">%</span>
+            <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">
+              {formatPercent(currentPoint.effectiveRate)}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {selectedNewRegime ? 'New' : 'Old'} regime at {formatCurrencyShort(currentPoint.income)}
@@ -135,7 +135,7 @@ export default function EffectiveTaxRateChart({
         <ChartEmptyState height={320} message="Select a financial year to view effective tax rates" />
       ) : (
         <CartesianChart
-          data={chartData}
+          data={plotted}
           categoryKey="income"
           series={newRegimeAvailable ? BOTH_REGIMES : OLD_REGIME}
           categoryKind="point"
@@ -191,7 +191,7 @@ export default function EffectiveTaxRateChart({
       <EffectiveTaxRateFooter
         newRegimeAvailable={newRegimeAvailable}
         showCrossover={crossoverIncome !== null}
-        youLabel={currentPoint && `You, ${selectedNewRegime ? 'new' : 'old'} (${currentPoint.effectiveRate}%)`}
+        youLabel={currentPoint && `You, ${selectedNewRegime ? 'new' : 'old'} (${formatPercent(currentPoint.effectiveRate)})`}
         maxIncome={maxIncome}
         onMaxIncomeChange={setMaxIncome}
       />

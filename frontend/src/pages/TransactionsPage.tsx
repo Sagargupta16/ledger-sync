@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react'
 
-import { Download, Receipt } from 'lucide-react'
+import { ArrowLeftRight, Download, Receipt, TrendingDown, TrendingUp } from 'lucide-react'
 import type { SortingState } from '@tanstack/react-table'
+import { useLocation } from 'react-router'
 import { toast } from 'sonner'
 
 import { Button, PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
@@ -13,8 +14,12 @@ import SmartSearchPausedNotice from '@/components/transactions/SmartSearchPaused
 import SmartSearchResults from '@/components/transactions/SmartSearchResults'
 import Pagination from '@/components/transactions/Pagination'
 import PageErrorState from '@/components/shared/PageErrorState'
+import ProgressBar from '@/components/shared/ProgressBar'
+import { StatTile, StatTiles } from '@/components/shared/StatTiles'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
+import { ROUTES } from '@/constants'
+import { colors } from '@/constants/colors'
 import { useSmartSearchMode } from '@/hooks/api/useSemanticSearch'
 import { useTransactionFacets } from '@/hooks/api/useTransactions'
 import { useTransactionPage } from '@/hooks/api/useTransactionPage'
@@ -25,6 +30,18 @@ import { transactionsService, type TransactionFilters as ServiceFilters } from '
 import { isMotionReduced } from '@/store/motionStore'
 
 const URL_FILTER_KEYS = ['query', 'category', 'account', 'type', 'tag', 'start_date', 'end_date'] as const
+
+const TYPE_TILES = [
+  { key: 'income', label: 'Income', color: colors.app.green, icon: TrendingUp },
+  { key: 'expense', label: 'Expense', color: colors.app.red, icon: TrendingDown },
+  { key: 'transfer', label: 'Transfer', color: colors.app.teal, icon: ArrowLeftRight },
+] as const
+
+/** Same filters, ignoring key order and unset values. */
+function sameFilters(a: FilterValues, b: FilterValues): boolean {
+  const keys = Object.keys({ ...a, ...b }) as (keyof FilterValues)[]
+  return keys.every((key) => (a[key] ?? '') === (b[key] ?? ''))
+}
 
 /** Seed the filters from the query string, e.g. /transactions?type=Income&category=Salary. */
 function filtersFromUrl(): FilterValues {
@@ -64,7 +81,16 @@ function buildServerFilters(
   }
 }
 
+/** Each navigation here (a search palette result, a link) starts the page over with that URL's filters. */
 export default function TransactionsPage() {
+  const { key, pathname, hash } = useLocation()
+  const [visit, setVisit] = useState(key)
+  // The skip link (#main-content) and leaving the page also change the location; neither is a new visit.
+  if (key !== visit && pathname === ROUTES.TRANSACTIONS && !hash) setVisit(key)
+  return <TransactionsView key={visit} />
+}
+
+function TransactionsView() {
   const [filters, setFilters] = useState<FilterValues>(filtersFromUrl)
   const [currentPage, setCurrentPage] = useState(1)
   const [itemsPerPage, setItemsPerPage] = useState(10)
@@ -73,6 +99,8 @@ export default function TransactionsPage() {
   // Bumped on each saved-view apply to remount TransactionFilters, which
   // re-seeds its internal state from initialValues.
   const [filtersVersion, setFiltersVersion] = useState(0)
+  // Named while the filters still match the saved view they came from.
+  const [appliedView, setAppliedView] = useState<{ name: string; filters: FilterValues } | null>(null)
   // Smart search ranks the search box by meaning once its index can answer.
   const [smartSearchOn, setSmartSearchOn] = useState(false)
   const smart = useSmartSearchMode(smartSearchOn, filters)
@@ -127,7 +155,8 @@ export default function TransactionsPage() {
     setCurrentPage(1) // Reset to first page when filters change
   }
 
-  const handleApplyView = (viewFilters: FilterValues) => {
+  const handleApplyView = (viewFilters: FilterValues, name: string) => {
+    setAppliedView({ name, filters: viewFilters })
     setFilters(viewFilters)
     setCurrentPage(1)
     setFiltersVersion((v) => v + 1)
@@ -193,6 +222,8 @@ export default function TransactionsPage() {
         savedViewsSlot={<SavedViewsMenu currentFilters={filters} onApply={handleApplyView} />}
         smartSearch={smartSearchOn}
         onSmartSearchChange={setSmartSearchOn}
+        viewName={appliedView && sameFilters(appliedView.filters, filters) ? appliedView.name : undefined}
+        resultCount={smartActive ? undefined : total}
       />
     </StickyToolbar>
   )
@@ -243,56 +274,33 @@ export default function TransactionsPage() {
           }
         />
 
-        <section className="ledger-panel overflow-hidden">
-          <div className="grid grid-cols-3 lg:grid-cols-4">
-            <div className="col-span-3 flex min-h-24 items-center gap-3 border-b border-[var(--hairline-1)] p-4 lg:col-span-1 lg:border-r lg:border-b-0">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-[var(--overlay-3)]">
-                <Receipt className="size-4 text-foreground" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs leading-4 text-muted-foreground">
-                  {isFiltered ? 'Matching transactions' : 'Total transactions'}
-                </p>
-                <p className="ledger-figure mt-1 break-words text-xl font-semibold">
-                  {total.toLocaleString(getActiveLocale())}
-                  {isFiltered && (
-                    <span className="mt-0.5 block text-xs font-medium text-muted-foreground sm:ml-1 sm:inline sm:text-sm">
-                      of {unfilteredTotal.toLocaleString(getActiveLocale())}
-                    </span>
-                  )}
-                </p>
-              </div>
-            </div>
-            {[
-              { label: 'Income', value: typeCounts.income, color: 'text-app-green' },
-              { label: 'Expense', value: typeCounts.expense, color: 'text-app-red' },
-              { label: 'Transfer', value: typeCounts.transfer, color: 'text-app-teal' },
-            ].map((item, index) => (
-              <div
-                key={item.label}
-                className={`min-h-20 p-4 lg:min-h-24 ${index < 2 ? 'border-r border-[var(--hairline-1)]' : ''}`}
-              >
-                <p className="text-xs text-muted-foreground">{item.label}</p>
-                <p className={`ledger-figure mt-2 text-lg font-semibold sm:text-xl ${item.color}`}>
-                  {item.value.toLocaleString(getActiveLocale())}
-                </p>
-              </div>
-            ))}
-          </div>
-          {typeMixTotal > 0 && (
-            <div className="border-t border-[var(--hairline-1)] px-4 py-3">
-              <div
-                className="flex h-1.5 w-full overflow-hidden rounded-full bg-[var(--overlay-2)]"
-                role="img"
-                aria-label={`Transaction type mix: ${typeCounts.income} income, ${typeCounts.expense} expense, ${typeCounts.transfer} transfer`}
-              >
-                <div className="bg-app-green" style={{ width: `${(typeCounts.income / typeMixTotal) * 100}%` }} />
-                <div className="bg-app-red" style={{ width: `${(typeCounts.expense / typeMixTotal) * 100}%` }} />
-                <div className="bg-app-teal" style={{ width: `${(typeCounts.transfer / typeMixTotal) * 100}%` }} />
-              </div>
-            </div>
-          )}
-        </section>
+        <StatTiles label="Transactions by type">
+          <StatTile
+            tone="ink"
+            label={isFiltered ? 'Matching transactions' : 'Total transactions'}
+            value={total.toLocaleString(getActiveLocale())}
+            note={isFiltered ? `of ${unfilteredTotal.toLocaleString(getActiveLocale())}` : undefined}
+            icon={<Receipt />}
+          />
+          {TYPE_TILES.map(({ key, label, color, icon: Icon }, index) => (
+            <StatTile
+              key={key}
+              index={index + 1}
+              label={label}
+              value={typeCounts[key].toLocaleString(getActiveLocale())}
+              // The server counts types over the whole ledger, whatever is filtered.
+              note={isFiltered ? 'Whole ledger' : undefined}
+              icon={<Icon />}
+              color={color}
+            >
+              <ProgressBar
+                value={typeMixTotal > 0 ? (typeCounts[key] / typeMixTotal) * 100 : 0}
+                color={color}
+                ariaLabel={`${label} share of all transactions`}
+              />
+            </StatTile>
+          ))}
+        </StatTiles>
 
         {/* Filters */}
         {filterBar}
@@ -315,19 +323,15 @@ export default function TransactionsPage() {
               sorting={sorting}
               onSortingChange={setSorting}
               availableTags={availableTags}
-            />
-          </div>
-        )}
-
-        {/* Pagination */}
-        {total > 0 && !smartActive && (
-          <div>
-            <Pagination
-              currentPage={currentPage}
-              totalItems={total}
-              itemsPerPage={itemsPerPage}
-              onPageChange={handlePageChange}
-              onItemsPerPageChange={handleItemsPerPageChange}
+              footer={total > 0 && (
+                <Pagination
+                  currentPage={currentPage}
+                  totalItems={total}
+                  itemsPerPage={itemsPerPage}
+                  onPageChange={handlePageChange}
+                  onItemsPerPageChange={handleItemsPerPageChange}
+                />
+              )}
             />
           </div>
         )}

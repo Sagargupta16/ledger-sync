@@ -1,12 +1,12 @@
-import { Info, Landmark } from 'lucide-react'
+import { Landmark } from 'lucide-react'
 import { motion } from 'motion/react'
-import { Link } from 'react-router'
 
 import EmptyState from '@/components/shared/EmptyState'
 import LoadingSkeleton from '@/components/shared/LoadingSkeleton'
 import PageErrorState from '@/components/shared/PageErrorState'
+import PageNotice from '@/components/shared/PageNotice'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
-import { PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
+import { HeaderLink, PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import { staggerContainer } from '@/constants/animations'
 
@@ -18,16 +18,16 @@ import { useGSTAnalysis } from './useGSTAnalysis'
 
 function GSTAnalysisSkeleton() {
   return (
-    <output aria-busy="true" className="block space-y-6">
+    <output aria-busy="true" className="block space-y-tile">
       <span className="sr-only">Loading GST analysis</span>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+      <div className="grid grid-cols-2 gap-tile sm:grid-cols-3">
         {['gst-total', 'gst-rate', 'gst-category'].map((key) => (
           <div
             key={key}
             className={
               key === 'gst-category'
-                ? 'ledger-panel col-span-2 min-w-0 space-y-3 p-3 sm:col-span-1 sm:p-5'
-                : 'ledger-panel min-w-0 space-y-3 p-3 sm:p-5'
+                ? 'ledger-panel col-span-2 min-w-0 space-y-3 p-panel sm:col-span-1'
+                : 'ledger-panel min-w-0 space-y-3 p-panel'
             }
           >
             <LoadingSkeleton className="h-3 w-20 max-w-full" />
@@ -36,12 +36,12 @@ function GSTAnalysisSkeleton() {
           </div>
         ))}
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="ledger-panel p-4 sm:p-5">
+      <div className="grid gap-tile lg:grid-cols-2">
+        <div className="ledger-panel p-panel">
           <LoadingSkeleton className="mb-4 h-5 w-40 max-w-full" />
           <LoadingSkeleton className="h-64 w-full" />
         </div>
-        <div className="ledger-panel p-4 sm:p-5">
+        <div className="ledger-panel p-panel">
           <LoadingSkeleton className="mb-4 h-5 w-40 max-w-full" />
           <LoadingSkeleton className="h-64 w-full" />
         </div>
@@ -63,27 +63,15 @@ export default function GSTAnalysisPage() {
     />
   )
   const incomeTaxLink = (
-    <Link
-      to={ROUTES.TAX_PLANNING}
-      className="inline-flex min-h-11 items-center justify-center gap-2 self-start whitespace-nowrap rounded-lg border border-border bg-[var(--overlay-2)] px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-[var(--overlay-5)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-8 lg:pointer-fine:py-1.5"
-      title="View Income Tax planning"
-    >
-      <Landmark className="size-4" aria-hidden="true" />
-      <span>View Income Tax</span>
-    </Link>
+    <HeaderLink to={ROUTES.TAX_PLANNING} icon={Landmark} label="View Income Tax" title="View Income Tax planning" phoneOnly />
   )
   const disclaimer = (
-    <details className="rounded-lg border border-app-orange/20 bg-app-orange/5 text-sm text-muted-foreground">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)]">
-        <Info className="size-4 shrink-0 text-app-orange" aria-hidden="true" />
-        <strong className="text-foreground">Estimates only, not for filing.</strong>
-        <span className="ml-auto text-xs text-app-orange">How this works</span>
-      </summary>
-      <p className="border-t border-app-orange/15 px-4 py-3 leading-6">
-        Bank statements do not itemize GST, so Ledger Sync applies typical category slab rates
-        to inclusive-of-tax spending. Use these figures for awareness of indirect tax paid.
-      </p>
-    </details>
+    <PageNotice
+      tone="warning"
+      detail="Bank statements do not itemize GST, so Ledger Sync applies typical category slab rates to inclusive-of-tax spending. Use these figures for awareness of indirect tax paid."
+    >
+      <strong className="font-medium">Estimates only, not for filing</strong>
+    </PageNotice>
   )
 
   if (analysis.isError) {
@@ -93,9 +81,9 @@ export default function GSTAnalysisPage() {
         subtitle="Estimated GST paid on your expenses"
         message="We couldn't load the transactions and preferences needed for this estimate."
         onRetry={analysis.retry}
-        className="space-y-6"
+        className="space-y-tile"
       >
-        <div className="flex flex-col gap-3 border-b border-[var(--hairline-1)] pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-[var(--hairline-1)] pb-4 sm:flex-row sm:items-center sm:justify-between">
           {fyNavigator}
           {incomeTaxLink}
         </div>
@@ -105,14 +93,14 @@ export default function GSTAnalysisPage() {
   }
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer className="space-y-tile">
       <PageHeader
         title="Indirect Tax (GST)"
         subtitle="Estimated GST paid on your expenses"
         action={incomeTaxLink}
       />
 
-      {fyNavigator && <StickyToolbar label="Fiscal year">{fyNavigator}</StickyToolbar>}
+      {fyNavigator && <StickyToolbar inline label="Fiscal year">{fyNavigator}</StickyToolbar>}
 
       {analysis.refreshFailed && <RefreshFailedNotice onRetry={analysis.retry} />}
 
@@ -134,7 +122,7 @@ export default function GSTAnalysisPage() {
           variants={staggerContainer}
           initial="hidden"
           animate="visible"
-          className="space-y-6"
+          className="space-y-tile"
         >
           <GSTSummaryCards data={analysis.gstData} />
           <GSTCharts data={analysis.gstData} taxableSlabs={analysis.taxableSlabs} />

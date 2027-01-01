@@ -5,6 +5,7 @@ import type { AisReconciliation } from '@/lib/tax/aisReconcile'
 import type { ReconLedgerRow } from '@/lib/tax/aisTypes'
 
 import { formatAisDate, HEAD_LABEL } from '../aisImportLabels'
+import AisHeadComparison from './AisHeadComparison'
 import AisLinesTable from './AisLinesTable'
 
 interface Props {
@@ -57,9 +58,9 @@ const total = (amounts: readonly number[]) => amounts.reduce((sum, amount) => su
 
 export default function AisReconciliationPanel({ reconciliation, isLoading, isError, onRetry }: Props) {
   return (
-    <section aria-labelledby="ais-recon-title" className="ledger-panel space-y-5 p-4 sm:p-5">
+    <section aria-labelledby="ais-recon-title" className="ledger-panel space-y-tile p-panel">
       <div>
-        <h2 id="ais-recon-title" className="text-base font-semibold">Statement against your ledger</h2>
+        <h2 id="ais-recon-title" className="text-panel-title">Statement against your ledger</h2>
         <p className="mt-1 text-xs leading-5 text-muted-foreground">
           Salary matches by date (the ledger holds take-home pay). Other lines match a credit equal to
           the gross, or the gross less TDS, within 10 days; an annual interest figure matches one
@@ -79,6 +80,8 @@ export default function AisReconciliationPanel({ reconciliation, isLoading, isEr
 
       {reconciliation && (
         <>
+          {reconciliation.heads.length > 0 && <AisHeadComparison heads={reconciliation.heads} />}
+
           <div className="space-y-3">
             <h3 className="text-sm font-semibold">
               In the AIS, not in your ledger
@@ -124,18 +127,6 @@ export default function AisReconciliationPanel({ reconciliation, isLoading, isEr
               emptyState={<p className="py-6 text-center text-sm text-muted-foreground">Every reportable ledger row has an AIS line.</p>}
             />
           </div>
-
-          {reconciliation.heads.length > 0 && (
-            <dl className="grid grid-cols-2 gap-3 border-t border-border pt-4 sm:grid-cols-3 lg:grid-cols-4">
-              {reconciliation.heads.map((head) => (
-                <div key={head.head} className="min-w-0">
-                  <dt className="text-xs text-muted-foreground">{HEAD_LABEL[head.head]}</dt>
-                  <dd className="mt-1 text-sm">AIS <Money value={head.ais} /></dd>
-                  <dd className="text-xs text-muted-foreground">Ledger <Money value={head.ledger} /></dd>
-                </div>
-              ))}
-            </dl>
-          )}
         </>
       )}
     </section>

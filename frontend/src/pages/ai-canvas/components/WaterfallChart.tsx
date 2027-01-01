@@ -55,7 +55,7 @@ function WaterfallBars({ spec, semantic, palette, format, ticks }: Props) {
             <motion.rect
               x={x.start(index)}
               width={x.bandwidth}
-              rx={3}
+              rx={Math.min(8, barHeight / 2)}
               fill={colorOf(step)}
               initial={animate ? { y: y(step.start), height: 0 } : false}
               animate={entered ? { y: top, height: barHeight } : { y: y(step.start), height: 0 }}
@@ -69,7 +69,7 @@ function WaterfallBars({ spec, semantic, palette, format, ticks }: Props) {
                 y={step.change >= 0 ? top - 5 : top + barHeight + 12}
                 textAnchor="middle"
                 fontSize={font}
-                className="fill-(--chart-text-secondary) font-mono"
+                className="fill-(--chart-text-secondary) tabular-nums"
               >
                 {signed(step, changeText(step.change))}
               </text>

@@ -32,6 +32,11 @@ interface TimeSeriesLineChartProps {
   readonly seriesKeys: string[]
   readonly colors: string[]
   readonly legendFormatter?: (value: string) => string
+  /**
+   * The legend shows each series' total over every period instead of the latest one, which for
+   * spending is the month still in progress. Only for per-period flows, never balances or running sums.
+   */
+  readonly legendTotals?: boolean
   readonly emptyMessage?: string
   readonly height?: number
   /** Accessible description of the chart (role=img); also captions the data table. */
@@ -46,6 +51,7 @@ export default function TimeSeriesLineChart({
   seriesKeys,
   colors,
   legendFormatter,
+  legendTotals = false,
   emptyMessage = 'No data available',
   height = 400,
   ariaLabel,
@@ -93,6 +99,13 @@ export default function TimeSeriesLineChart({
 
   const colorFor = (index: number) => colors[index % colors.length] ?? SEMANTIC_COLORS.investment
   const latest = chartData.at(-1)
+  const reading = (key: string) => {
+    const value = legendTotals
+      ? chartData.reduce((sum, row) => sum + (Number(row[key]) || 0), 0)
+      : latest?.[key]
+    return typeof value === 'number' ? formatCurrency(value) : undefined
+  }
+  const latestCaption = latest?.[dateKey] ? `Latest: ${formatChartDate(String(latest[dateKey]))}` : undefined
   const zoomable = chartData.length > ZOOM_AFTER
   // Hidden series leave the scales and the tooltip; the legend, brush and table keep them all. Each
   // series keeps its index, so its colour and entrance timing never shift with what is hidden.
@@ -105,9 +118,9 @@ export default function TimeSeriesLineChart({
           key,
           label: legendFormatter?.(key) ?? key,
           color: colorFor(index),
-          value: typeof latest?.[key] === 'number' ? formatCurrency(latest[key]) : undefined,
+          value: reading(key),
         }))}
-        caption={latest?.[dateKey] ? `Latest: ${formatChartDate(String(latest[dateKey]))}` : undefined}
+        caption={legendTotals ? 'Totals for the period' : latestCaption}
         hidden={hidden}
         onToggle={toggles ? toggleSeries : undefined}
       />

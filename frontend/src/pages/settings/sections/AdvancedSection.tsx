@@ -37,7 +37,7 @@ export default function AdvancedSection({
     <Section
       index={index}
       icon={Shield}
-      title="Advanced"
+      title="Anomalies and Accounts"
       description="Anomaly detection, credit card limits, closed and excluded accounts"
     >
       <AnomalyDetectionSubsection localPrefs={localPrefs} updateLocalPref={updateLocalPref} />

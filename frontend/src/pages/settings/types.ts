@@ -26,15 +26,6 @@ export type LocalPrefKey = keyof LocalPrefs
  */
 export const ACCOUNT_TYPES: readonly AccountTypeValue[] = ACCOUNT_TYPE_VALUES
 
-export const CATEGORY_COLORS: Record<string, string> = {
-  Cash: 'from-app-green to-app-green',
-  'Bank Accounts': 'from-app-blue to-app-teal',
-  'Credit Cards': 'from-app-orange to-app-red',
-  Investments: 'from-app-purple to-app-pink',
-  'Loans/Lended': 'from-app-red to-app-orange',
-  'Other Wallets': 'from-app-indigo to-app-blue',
-}
-
 // Categorization rule match fields
 export const MATCH_FIELDS = [
   { value: 'note', label: 'Note' },

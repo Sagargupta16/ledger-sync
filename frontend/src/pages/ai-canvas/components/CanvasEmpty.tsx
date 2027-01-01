@@ -21,11 +21,11 @@ interface Props {
 export default function CanvasEmpty({ onPick, disabled }: Props) {
   return (
     <div className="ledger-panel flex h-full flex-col items-center justify-center gap-4 px-4 py-8 text-center sm:px-8">
-      <div className="flex size-11 items-center justify-center rounded-md border border-[var(--hairline-1)] bg-[var(--overlay-2)]">
+      <div className="flex size-11 items-center justify-center rounded-full border border-[var(--hairline-1)] bg-[var(--overlay-2)]">
         <Sparkles className="size-5 text-app-purple" aria-hidden="true" />
       </div>
       <div className="max-w-md space-y-1">
-        <h2 className="text-base font-semibold text-foreground">Ask for any chart of your money</h2>
+        <h2 className="text-panel-title text-foreground">Ask for any chart of your money</h2>
         <p className="text-sm text-muted-foreground">
           The assistant looks up your real numbers with read-only tools, then draws the chart here.
           Try one of these, or describe your own.
@@ -43,7 +43,7 @@ export default function CanvasEmpty({ onPick, disabled }: Props) {
               type="button"
               disabled={disabled}
               onClick={() => onPick(prompt)}
-              className="ledger-control flex min-h-11 w-full items-center gap-2.5 rounded-md border px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-[var(--overlay-2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="ledger-control flex min-h-11 w-full items-center gap-2.5 rounded-full border px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-[var(--overlay-2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Icon className="size-4 shrink-0 text-app-blue" aria-hidden="true" />
               {prompt}

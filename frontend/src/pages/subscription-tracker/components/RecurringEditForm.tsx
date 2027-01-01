@@ -1,6 +1,5 @@
-import { useState } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { Check, X } from 'lucide-react'
-import { toast } from 'sonner'
 
 import { Button, Input, Select } from '@/components/ui'
 import type { RecurringTransaction } from '@/hooks/api/useAnalyticsV2'
@@ -28,16 +27,19 @@ export function RecurringEditForm({
   const [editFreq, setEditFreq] = useState(item.frequency ?? 'monthly')
   const [editAmt, setEditAmt] = useState(String(shownAmount))
 
+  const [errors, setErrors] = useState<{ name?: string; amount?: string }>({})
+  const cancelOnEscape = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') onCancel()
+  }
+
   const saveEdit = () => {
     const amt = Number(editAmt)
-    if (!editName.trim()) {
-      toast.error('Name is required')
-      return
+    const next = {
+      name: editName.trim() ? undefined : 'Name is required',
+      amount: Number.isNaN(amt) || amt < 0.005 ? 'Enter a valid amount' : undefined,
     }
-    if (Number.isNaN(amt) || amt < 0.005) {
-      toast.error('Enter a valid amount')
-      return
-    }
+    setErrors(next)
+    if (next.name || next.amount) return
     // A sent amount becomes the user's own, kept beside the detected one, so
     // resending the shown figure on a rename would pin a copy of it.
     onSave({
@@ -48,8 +50,8 @@ export function RecurringEditForm({
   }
 
   return (
-    <div className="ledger-panel space-y-3 border-app-blue/30 p-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div role="group" aria-label={`Edit ${item.name}`} onKeyDown={cancelOnEscape} className="space-y-3 bg-[var(--overlay-2)] p-panel">
+      <div className="grid grid-cols-1 gap-tile sm:grid-cols-3">
         <div className="sm:col-span-2">
           <Input
             id={`e-n-${item.id}`}
@@ -58,6 +60,7 @@ export function RecurringEditForm({
             value={editName}
             onChange={(event) => setEditName(event.target.value)}
             maxLength={255}
+            error={errors.name}
             autoFocus
           />
         </div>
@@ -79,6 +82,7 @@ export function RecurringEditForm({
           step="any"
           value={editAmt}
           onChange={(event) => setEditAmt(event.target.value)}
+          error={errors.amount}
         />
       </div>
       <div className="flex gap-2">

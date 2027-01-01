@@ -55,7 +55,7 @@ function Cells(props: Props) {
           y={HEADER - 10}
           textAnchor="middle"
           fontSize={font}
-          className="fill-(--chart-text-subtle) font-mono"
+          className="fill-(--chart-text-subtle) tabular-nums"
         >
           {entry.label.length > headerChars ? `${entry.label.slice(0, headerChars - 1)}…` : entry.label}
         </text>
@@ -99,7 +99,7 @@ function Cells(props: Props) {
                       dy="0.355em"
                       textAnchor="middle"
                       fontSize={font}
-                      className="pointer-events-none fill-(--chart-text-primary) font-mono"
+                      className="pointer-events-none fill-(--chart-text-primary) tabular-nums"
                     >
                       {cellText(value)}
                     </text>

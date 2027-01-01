@@ -69,8 +69,8 @@ export default defineConfig({
         short_name: 'Ledger',
         description:
           'Self-hosted personal finance dashboard -- analytics, budgeting, and tax planning.',
-        theme_color: '#eaf0f7',
-        background_color: '#eaf0f7',
+        theme_color: '#eaf0f9',
+        background_color: '#eaf0f9',
         display: 'standalone',
         // Follow the device. 'portrait' locked Android installs to one
         // orientation (WCAG 2.1 SC 1.3.4) and iOS ignores the member anyway,
@@ -98,7 +98,8 @@ export default defineConfig({
         // SheetJS (~490 KB) only runs when the upload page parses an Excel or CSV
         // file, so it stays out of the precache every device downloads after
         // first load, and is cached the first time an upload uses it.
-        globIgnores: ['**/xlsx-*.js'],
+        // The link preview picture is for other sites' crawlers only.
+        globIgnores: ['**/xlsx-*.js', 'og-image.png'],
         runtimeCaching: [
           {
             urlPattern: /\/xlsx-[\w-]+\.js$/,

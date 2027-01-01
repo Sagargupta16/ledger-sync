@@ -63,11 +63,6 @@ export function squarify<T extends Valued>(items: readonly T[], box: TreemapRect
   return tiles
 }
 
-/** Categories squarified in the box, each with its children squarified inside its own rect. */
-export function layoutTreemap<N extends TreemapNodeInput>(nodes: readonly N[], box: TreemapRect): TreemapCell<N>[] {
-  return squarify(nodes, box).map((tile) => ({ ...tile, children: squarify(tile.node.children ?? [], tile) }))
-}
-
 /** The worst aspect ratio among a row of items laid along a side of length `side` (Bruls' `worst`). */
 function worstRatio(row: readonly Valued[], side: number, scale: number): number {
   const areas = row.map((item) => item.value * scale)

@@ -9,7 +9,7 @@ interface LogoutButtonProps {
 
 export function LogoutButton({ isPending, disabled, onLogout }: Readonly<LogoutButtonProps>) {
   return (
-    <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline-1)] bg-[var(--overlay-1)] px-4 py-3 sm:px-6">
+    <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline-1)] bg-[var(--overlay-1)] px-panel py-3">
       <p className="text-xs text-muted-foreground">Your current session</p>
       <Button
         type="button"

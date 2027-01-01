@@ -5,7 +5,6 @@ import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import { PageContainer, PageHeader } from '@/components/ui'
 
-import { ChartStatsFooter } from './components/ChartStatsFooter'
 import { GrowthChart } from './components/GrowthChart'
 import { OverviewCards } from './components/OverviewCards'
 import { ProjectionParameters } from './components/ProjectionParameters'
@@ -91,6 +90,7 @@ export default function MutualFundProjectionPage() {
         invested={m.projection.invested}
         value={m.projection.value}
         returns={m.projection.returns}
+        startingBalance={m.effectiveCurrentValue}
         projectionYears={m.projectionYears}
         activeMonthlySIP={m.activeMonthlySIP}
       />
@@ -99,14 +99,6 @@ export default function MutualFundProjectionPage() {
         chartData={m.chartData}
         projectionYears={m.projectionYears}
         onProjectionYearsChange={m.setProjectionYears}
-      />
-
-      <ChartStatsFooter
-        isLoading={m.isLoading}
-        totalHistoricalInvested={m.totalHistoricalInvested}
-        currentBalance={m.effectiveCurrentValue}
-        projectedInvested={m.projection.invested}
-        projectedValue={m.projection.value}
       />
 
       <InstrumentProjections />

@@ -4,73 +4,91 @@ import { ArrowRight, Check, Eye, Target } from 'lucide-react'
 import { EASING } from '@/constants/animations'
 import { useMotionStore } from '@/store/motionStore'
 
-import { MoneyFlow } from './MoneyFlow'
+import { HeroBoard } from './HeroBoard'
+import { HOME_BUTTON, HOME_MEASURE, HOME_SECTION } from './homeButton'
 
-const HIGHLIGHTS = [
-  'Works with Money Manager Pro exports',
-  'Smart duplicate detection',
-  'Secure, private data storage',
-  'India-focused tax calculations',
-  'Light and dark themes',
-  'Multi-account support',
+const FACTS = [
+  'Free and open source',
+  'Works with Money Manager Pro',
+  'Skips repeated entries',
+  'Old and new tax regimes',
+  'All your accounts together',
+  'Installs on your phone',
+  'Light and dark',
 ]
 
-const heroCopy: Variants = {
+const copy: Variants = {
   hidden: {},
-  shown: { transition: { staggerChildren: 0.07, delayChildren: 0.04 } },
+  shown: { transition: { staggerChildren: 0.08, delayChildren: 0.04 } },
 }
 
-const heroLine: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  shown: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASING.cinematic } },
+const line: Variants = {
+  hidden: { opacity: 0, y: 22 },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASING.cinematic } },
 }
 
-const heroVisual: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  shown: { opacity: 1, y: 0, transition: { delay: 0.18, duration: 0.6, ease: EASING.cinematic } },
+/** The pen stroke under "every rupee", drawn once the words have landed. */
+const stroke: Variants = {
+  hidden: { clipPath: 'inset(-100% 100% -100% 0)' },
+  shown: { clipPath: 'inset(-100% -2% -100% 0)', transition: { delay: 0.55, duration: 0.9, ease: EASING.cinematic } },
 }
 
 interface HeroProps {
-  isAuthenticated: boolean
-  onGetStarted: () => void
-  onTryDemo: () => void
+  readonly isAuthenticated: boolean
+  readonly onGetStarted: () => void
+  readonly onTryDemo: () => void
+  readonly onOpenFlow: () => void
 }
 
-export function Hero({ isAuthenticated, onGetStarted, onTryDemo }: Readonly<HeroProps>) {
+export function Hero({ isAuthenticated, onGetStarted, onTryDemo, onOpenFlow }: HeroProps) {
   const reduce = useMotionStore((state) => state.mode === 'reduced')
-  const initial = reduce ? false : 'hidden'
 
   return (
-    <section className="overflow-hidden border-b border-border pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]">
-      <div className="mx-auto max-w-7xl px-4 pb-10 pt-9 sm:px-6 sm:pb-14 sm:pt-16 lg:px-8 lg:pt-18">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:items-center lg:gap-14">
-          <motion.div variants={heroCopy} initial={initial} animate="shown">
-            <motion.p variants={heroLine} className="ledger-meta mb-4 text-muted-foreground">
-              Private personal finance workspace
-            </motion.p>
-            <motion.h1
-              variants={heroLine}
-              className="max-w-2xl text-4xl font-semibold leading-[1.04] tracking-[-0.03em] text-balance text-foreground sm:text-5xl lg:text-6xl"
-            >
-              See where every rupee goes.
-            </motion.h1>
-            <motion.p
-              variants={heroLine}
-              className="mt-5 max-w-xl text-base leading-7 text-pretty text-muted-foreground sm:text-lg sm:leading-8"
-            >
-              Import Excel or CSV bank statements into one private, duplicate-safe ledger. Track
-              cash flow, spending, investments and Indian income tax by April to March fiscal
-              year, and ask the AI assistant about your own numbers.
-            </motion.p>
+    <section className={HOME_SECTION}>
+      <div className={`${HOME_MEASURE} pb-14 pt-10 sm:pb-20 sm:pt-14`}>
+        <motion.div
+          variants={copy}
+          initial={reduce ? false : 'hidden'}
+          animate="shown"
+          className="grid gap-6 pb-8 sm:pb-10 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-end xl:gap-12"
+        >
+          <motion.h1
+            variants={line}
+            className="text-[clamp(1.875rem,9.7vw,5.25rem)] font-semibold leading-[1.02] tracking-[-0.045em] text-foreground"
+          >
+            See where <br />
+            <span className="relative isolate inline-block whitespace-nowrap">
+              every rupee
+              <motion.svg
+                variants={stroke}
+                viewBox="0 0 300 16"
+                preserveAspectRatio="none"
+                className="absolute inset-x-0 -bottom-[0.12em] -z-10 h-[0.16em] w-full overflow-visible"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 11C70 3 150 2 297 8"
+                  fill="none"
+                  stroke="var(--color-fill-amber)"
+                  strokeWidth={7}
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </motion.svg>
+            </span>{' '}
+            goes.
+          </motion.h1>
 
-            <motion.div
-              variants={heroLine}
-              className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
-            >
+          <motion.div variants={line}>
+            <p className="max-w-lg text-pretty text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+              Drop in your bank or Money Manager export. Ledger Sync sorts your spending,
+              investments and Indian income tax, then draws them so you get it at a glance.
+            </p>
+            <div className="mt-6 flex flex-col gap-3 min-[420px]:flex-row">
               <button
                 type="button"
                 onClick={isAuthenticated ? onGetStarted : onTryDemo}
-                className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-[background-color,transform] active:scale-[0.97] hover:bg-app-blue-vibrant hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+                className={HOME_BUTTON.primary}
               >
                 {isAuthenticated ? (
                   <Target className="size-4" aria-hidden="true" />
@@ -81,43 +99,31 @@ export function Hero({ isAuthenticated, onGetStarted, onTryDemo }: Readonly<Hero
                 <ArrowRight className="size-4" aria-hidden="true" />
               </button>
               {!isAuthenticated && (
-                <button
-                  type="button"
-                  onClick={onGetStarted}
-                  className="ledger-control inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md border px-5 text-sm font-medium text-foreground transition-[background-color,border-color,transform] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-                >
-                  <Target className="size-4" aria-hidden="true" />
+                <button type="button" onClick={onGetStarted} className={HOME_BUTTON.secondary}>
                   Get started free
                 </button>
               )}
-              <a
-                href="#features"
-                className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-              >
-                See capabilities
-              </a>
-            </motion.div>
-            <motion.p variants={heroLine} className="mt-4 text-xs text-text-tertiary">
-              No bank login needed. The demo runs on a sample ledger in your browser.
-            </motion.p>
-          </motion.div>
-
-          <motion.div variants={heroVisual} initial={initial} animate="shown" className="min-w-0">
-            <MoneyFlow />
-          </motion.div>
-        </div>
-
-        <div className="mt-10 grid border-x border-b border-t border-border sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
-          {HIGHLIGHTS.map((item) => (
-            <div
-              key={item}
-              className="flex min-h-12 items-center gap-2 border-t border-border px-4 py-3 text-sm text-muted-foreground first:border-t-0 sm:[&:nth-child(-n+2)]:border-t-0 lg:[&:nth-child(-n+3)]:border-t-0"
-            >
-              <Check className="size-4 shrink-0 text-income" aria-hidden="true" />
-              <span>{item}</span>
             </div>
+            <p className="mt-3 text-sm text-text-tertiary">
+              No bank login, no card.{' '}
+              {!isAuthenticated && 'The demo opens with sample data, no sign-up.'}
+            </p>
+          </motion.div>
+        </motion.div>
+
+        <HeroBoard onOpenFlow={onOpenFlow} flowAction={isAuthenticated ? 'Open Cash Flow' : 'See Cash Flow in demo'} />
+
+        <ul className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 lg:justify-center" aria-label="At a glance">
+          {FACTS.map((fact) => (
+            <li
+              key={fact}
+              className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full bg-[var(--overlay-3)] px-3.5 text-sm text-text-secondary"
+            >
+              <Check className="size-3.5 shrink-0 text-income" aria-hidden="true" />
+              {fact}
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   )

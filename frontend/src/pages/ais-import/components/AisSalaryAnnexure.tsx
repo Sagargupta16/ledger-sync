@@ -10,7 +10,7 @@ export default function AisSalaryAnnexure({ entries }: Props) {
     return <p className="py-4 text-sm text-muted-foreground">This statement has no salary annexure.</p>
   }
   return (
-    <div className="space-y-4">
+    <div className="space-y-tile">
       {entries.map((entry) => (
         <section key={entry.key} aria-label={`${entry.description}: ${entry.source}`} className="rounded-lg border border-border p-3">
           <h4 className="text-sm font-semibold text-foreground [overflow-wrap:anywhere]">{entry.source}</h4>

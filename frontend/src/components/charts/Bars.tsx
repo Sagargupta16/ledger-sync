@@ -12,7 +12,7 @@ import { CHART_MOTION, chartTransition, staggerDelay } from './chartMotion'
 import { roundedRectPath, type CornerRadii } from './paths'
 
 /** Far-end corner radius of a plain bar, as BAR_RADIUS had it. */
-const RADIUS = 5
+const RADIUS = 10
 const BAR_SIZE = 36
 const GROUP_GAP = 4
 const DIMMED = 0.45
@@ -131,7 +131,7 @@ export default function Bars(props: BarsProps) {
                   textAnchor={spot.anchor}
                   fontSize={LABEL_SIZE}
                   style={onBar ? { fill: textOn(fill) } : undefined}
-                  className={`pointer-events-none font-mono font-medium ${onBar ? '' : 'fill-(--chart-text-muted)'}`}
+                  className={`pointer-events-none tabular-nums font-medium ${onBar ? '' : 'fill-(--chart-text-muted)'}`}
                 >
                   {text}
                 </motion.text>

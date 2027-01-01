@@ -3,7 +3,7 @@ import { ArrowDown, ChevronRight } from 'lucide-react'
 
 // CSS var() references, not rawColors: every color here lands in a DOM style,
 // and a var() follows a theme toggle where a resolved hex keeps the old theme.
-import { colors } from '@/constants/colors'
+import { colors, readable } from '@/constants/colors'
 import { formatCurrency, formatPercent } from '@/lib/formatters'
 
 import type { DrillCrumb, FlowEntry, SankeyView } from '../sankeyDrilldown'
@@ -89,8 +89,14 @@ export default function MobileFlowView({
   // The folded Other bucket is the last entry and can outgrow the first.
   const incomeMax = incomeByCategory.reduce((m, e) => Math.max(m, e.amount), 0)
   const expenseMax = expenseByCategory.reduce((m, e) => Math.max(m, e.amount), 0)
-  const savingsShare = totalIncome > 0 ? Math.max(netSavings, 0) / totalIncome : 0
-  const expenseShare = totalIncome > 0 ? totalExpense / totalIncome : 0
+  // Every share uses the base the desktop Sankey uses: recorded income plus the
+  // computed TDS at source, which never reached a bank account.
+  const gross = view.rowsTotal
+  const tds = gross - totalIncome
+  const share = (amount: number) => (gross > 0 ? amount / gross : 0)
+  const grossLabel = tds > 0 ? 'Gross Income' : 'Total Income'
+  const savingsShare = share(Math.max(netSavings, 0))
+  const expenseShare = share(totalExpense)
   // The expense categories are the trailing nodes; looking for the Tax and Realised
   // losses branches before them keeps a category of the same name from winning.
   const branchNodes = view.nodes.slice(0, view.nodes.length - expenseByCategory.length)
@@ -106,58 +112,70 @@ export default function MobileFlowView({
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ type: 'spring', stiffness: 260, damping: 26 }}
       style={{ transformOrigin: '50% 15%' }}
-      className="space-y-5"
+      className="space-y-tile"
     >
       {/* Income sources */}
-      <Section step="01" title="Income sources" total={totalIncome} totalColor={colors.app.green}>
+      <Section step="01" title="Income sources" total={gross} totalColor={colors.app.green}>
         {incomeByCategory.map((entry, idx) => (
           <FlowRow
             key={entry.name}
             label={entry.name}
             amount={entry.amount}
-            percent={totalIncome > 0 ? entry.amount / totalIncome : 0}
+            percent={share(entry.amount)}
             barWidth={incomeMax > 0 ? entry.amount / incomeMax : 0}
             color={colors.app.green}
             delay={idx * 0.03}
             onDrill={entry.drill ? () => drillInto(entry.drill!) : undefined}
           />
         ))}
+        {tds > 0 && (
+          <FlowRow
+            label="Tax Deducted at Source"
+            amount={tds}
+            percent={share(tds)}
+            barWidth={incomeMax > 0 ? tds / incomeMax : 0}
+            color={colors.app.orange}
+            delay={incomeByCategory.length * 0.03}
+          />
+        )}
       </Section>
 
       <Arrow />
 
-      {/* Recorded income stays distinct from the desktop gross-income pool. */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         className="border-y border-border bg-[var(--overlay-1)] px-4 py-5"
       >
         <p className="mb-3 flex items-center gap-3 text-xs font-medium text-muted-foreground">
-          <span className="font-mono text-[10px]">02</span>{' '}
-          Total Income
+          <span className="tabular-nums text-[10px]">02</span>{' '}
+          {grossLabel}
         </p>
         <p
-          className="break-words font-mono text-2xl font-semibold tracking-tight tabular-nums text-foreground"
-          title={formatCurrency(totalIncome)}
+          className="break-words text-2xl font-semibold tracking-tight tabular-nums text-foreground"
+          title={formatCurrency(gross)}
         >
-          {formatCurrency(totalIncome)}
+          {formatCurrency(gross)}
         </p>
-        <p className="mt-2 text-xs text-muted-foreground">Recorded income for the selected period</p>
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          {tds > 0
+            ? `Recorded income of ${formatCurrency(totalIncome)} plus computed TDS deducted at source. Every share below uses this total.`
+            : 'Recorded income for the selected period'}
+        </p>
       </motion.div>
 
       <Arrow />
 
-      {/* The bar compares savings and expenses; labels retain their shares of
-          recorded income. Tax remains separate in the allocation below. */}
-      {totalIncome > 0 && (
-        <SplitShareBar savingsShare={savingsShare} expenseShare={expenseShare} />
+      {/* What the bar leaves empty is tax and realised losses, listed below. */}
+      {gross > 0 && (
+        <SplitShareBar savingsShare={savingsShare} expenseShare={expenseShare} base={grossLabel.toLowerCase()} />
       )}
 
       <h4 className="flex items-center gap-3 text-xs font-medium text-muted-foreground">
-        <span className="font-mono text-[10px]">03</span>{' '}
+        <span className="tabular-nums text-[10px]">03</span>{' '}
         Allocation
       </h4>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-tile">
         <SplitCard
           label="Savings"
           amount={Math.max(netSavings, 0)}
@@ -174,7 +192,7 @@ export default function MobileFlowView({
           <SplitCard
             label="Tax"
             amount={totalTax}
-            percent={totalIncome > 0 ? totalTax / totalIncome : 0}
+            percent={share(totalTax)}
             color={colors.app.orange}
             className="col-span-2"
             onDrill={taxDrill ? () => drillInto(taxDrill) : undefined}
@@ -184,21 +202,15 @@ export default function MobileFlowView({
           <SplitCard
             label="Realised losses"
             amount={capitalLosses}
-            percent={totalIncome > 0 ? capitalLosses / totalIncome : 0}
+            percent={share(capitalLosses)}
             color={colors.app.yellow}
             className="col-span-2"
           />
         )}
       </div>
-      {view.rowsTotal !== totalIncome && (
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          Allocation shares use recorded income. Tax also includes computed TDS at source,
-          which is outside recorded income.
-        </p>
-      )}
       {netSavings < 0 && (
         <p className="text-sm text-expense">
-          Deficit: <span className="font-mono font-medium tabular-nums">{formatCurrency(netSavings)}</span>
+          Deficit: <span className="font-medium tabular-nums">{formatCurrency(netSavings)}</span>
         </p>
       )}
 
@@ -218,7 +230,7 @@ export default function MobileFlowView({
                 key={entry.name}
                 label={entry.name}
                 amount={entry.amount}
-                percent={totalExpense > 0 ? entry.amount / totalExpense : 0}
+                percent={share(entry.amount)}
                 barWidth={expenseMax > 0 ? entry.amount / expenseMax : 0}
                 color={colors.app.red}
                 delay={idx * 0.03}
@@ -249,12 +261,12 @@ function Section({
     <div className="min-w-0">
       <div className="mb-2 flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-2 border-b border-border pb-3">
         <h4 className="flex items-center gap-3 text-xs font-medium text-muted-foreground">
-          {step && <span className="font-mono text-[10px]">{step}</span>}
+          {step && <span className="tabular-nums text-[10px]">{step}</span>}
           {title}
         </h4>
         <span
-          className="break-words font-mono text-sm font-semibold tabular-nums"
-          style={{ color: totalColor }}
+          className="break-words text-sm font-semibold tabular-nums"
+          style={{ color: readable(totalColor, 62) }}
           title={formatCurrency(total)}
         >
           {formatCurrency(total)}
@@ -284,12 +296,12 @@ function FlowRow({
 }>) {
   const row = (
     <>
-      <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+      <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-tile">
         <span className="inline-flex min-w-0 items-center gap-1 text-sm font-medium leading-snug text-foreground">
           {label}
           {onDrill && <ChevronRight className="w-3.5 h-3.5 text-text-quaternary shrink-0" aria-hidden />}
         </span>
-        <span className="font-mono text-xs font-medium tabular-nums text-foreground">
+        <span className="text-xs font-medium tabular-nums text-foreground">
           {formatCurrency(amount)}
         </span>
       </div>
@@ -304,7 +316,7 @@ function FlowRow({
           />
         </div>
         <span
-          className="w-12 shrink-0 text-right font-mono text-[10px] tabular-nums text-muted-foreground"
+          className="w-12 shrink-0 text-right text-[10px] tabular-nums text-muted-foreground"
         >
           {formatPercent(percent * 100)}
         </span>
@@ -346,13 +358,13 @@ function FlowRow({
 function SplitShareBar({
   savingsShare,
   expenseShare,
-}: Readonly<{ savingsShare: number; expenseShare: number }>) {
-  // Render widths are normalized so the two segments always fill the track even
-  // in a deficit month (expenseShare > 1, savingsShare 0). The labels keep the
-  // true share-of-income percentages.
-  const total = savingsShare + expenseShare
-  const savingsWidth = total > 0 ? (savingsShare / total) * 100 : 0
-  const expenseWidth = total > 0 ? (expenseShare / total) * 100 : 100
+  base,
+}: Readonly<{ savingsShare: number; expenseShare: number; base: string }>) {
+  // Widths are shrunk only when a deficit month pushes past the track. The
+  // labels keep the true shares.
+  const scale = 100 / Math.max(savingsShare + expenseShare, 1)
+  const savingsWidth = savingsShare * scale
+  const expenseWidth = expenseShare * scale
 
   return (
     <div className="min-w-0 py-1">
@@ -360,7 +372,7 @@ function SplitShareBar({
         <h4 className="text-xs font-medium text-foreground">
           Savings / expenses
         </h4>
-        <span className="text-[10px] text-muted-foreground">share of recorded income</span>
+        <span className="text-[10px] text-muted-foreground">share of {base}</span>
       </div>
       <div className="flex h-3 w-full gap-1 overflow-hidden rounded-sm bg-[var(--overlay-2)]">
         {savingsWidth > 0 && (
@@ -419,21 +431,21 @@ function SplitCard({
 }>) {
   const content = (
     <>
-      <p className="flex items-center gap-2 text-xs font-medium" style={{ color }}>
+      <p className="flex items-center gap-2 text-xs font-medium" style={{ color: readable(color, 62) }}>
         <span className="size-1.5 rounded-full" style={{ background: color }} aria-hidden="true" />
         {label}
         {onDrill && <ChevronRight className="ml-auto size-3.5" aria-hidden="true" />}
       </p>
       <p
-        className="mt-3 break-words font-mono text-sm font-semibold tabular-nums text-foreground min-[400px]:text-base"
+        className="mt-3 break-words text-sm font-semibold tabular-nums text-foreground min-[400px]:text-base"
         title={formatCurrency(amount)}
       >
         {formatCurrency(amount)}
       </p>
-      <p className="mt-1 font-mono text-[10px] tabular-nums text-muted-foreground">{formatPercent(percent * 100)}</p>
+      <p className="mt-1 text-[10px] tabular-nums text-muted-foreground">{formatPercent(percent * 100)}</p>
     </>
   )
-  const classes = `min-w-0 rounded-md border border-border bg-[var(--overlay-1)] p-3 text-left sm:p-4 ${className}`
+  const classes = `min-w-0 rounded-md border border-border bg-[var(--overlay-1)] p-panel text-left ${className}`
   return onDrill ? (
     <button type="button" onClick={onDrill} className={`${classes} transition-colors hover:bg-[var(--overlay-2)]`} aria-label={`${label}: see breakdown`}>
       {content}

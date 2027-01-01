@@ -11,34 +11,8 @@ const STABLE = { staleTime: Infinity, refetchOnWindowFocus: false } as const
 // ─── Query Option Factories ──────────────────────────────────────────────────
 // Exported so mutations / prefetches can reference them for cache invalidation.
 
-// `time_range`, not a date window -- `GET /api/analytics/kpis` declares only
-// `time_range` (`get_kpis` in backend/src/ledger_sync/api/analytics.py). The old
-// `{ start_date, end_date }` params were silently dropped by FastAPI, so a
-// date-filtered KPI read answered with all-time figures under a type that said
-// otherwise. Key shape is unchanged: no caller passes params today.
-const kpisOptions = (params?: { time_range?: TimeRange }) =>
-  queryOptions({ queryKey: ['kpis', params], queryFn: () => analyticsService.getKPIs(params), ...STABLE })
-
-export const recentTransactionsOptions = (limit: number = 5) =>
-  queryOptions({ queryKey: ['transactions', 'recent', limit], queryFn: () => analyticsService.getRecentTransactions(limit), ...STABLE })
-
-const overviewOptions = (timeRange: TimeRange = 'all_time') =>
-  queryOptions({ queryKey: ['analytics', 'overview', timeRange], queryFn: () => analyticsService.getOverview(timeRange), ...STABLE })
-
-const behaviorOptions = (timeRange: TimeRange = 'all_time') =>
-  queryOptions({ queryKey: ['analytics', 'behavior', timeRange], queryFn: () => analyticsService.getBehavior(timeRange), ...STABLE })
-
 export const trendsOptions = (timeRange: TimeRange = 'all_time') =>
   queryOptions({ queryKey: ['analytics', 'trends', timeRange], queryFn: () => analyticsService.getTrends(timeRange), ...STABLE })
-
-// `accountDistributionOptions` / `categoriesChartOptions` / `monthlyTrendsOptions`
-// and their `useAccountDistribution` / `useCategoriesChart` / `useMonthlyTrends`
-// wrappers were removed along with the service methods they called -- zero call
-// sites anywhere under `src/`, and no `DEMO_ROUTES` entry, so unlike the
-// consumerless-but-serviceable `useKPIs` / `useOverview` / `useBehavior` (pinned
-// by `lib/demo/__tests__/seedReaderContract.test.tsx`) they could not have
-// served a page in demo mode either. The `/api/analytics/charts/*` endpoints were
-// removed from the backend on 2026-10-21.
 
 export const categoryBreakdownOptions = (params?: { start_date?: string; end_date?: string; transaction_type?: 'income' | 'expense' }) =>
   queryOptions({
@@ -132,9 +106,6 @@ const incomeFacetsOptions = () =>
 
 // ─── Hook Wrappers ───────────────────────────────────────────────────────────
 
-export const useKPIs = (params?: { time_range?: TimeRange }) => useQuery(kpisOptions(params))
-export const useOverview = (timeRange: TimeRange = 'all_time') => useQuery(overviewOptions(timeRange))
-export const useBehavior = (timeRange: TimeRange = 'all_time') => useQuery(behaviorOptions(timeRange))
 export const useTrends = (timeRange: TimeRange = 'all_time') => useQuery(trendsOptions(timeRange))
 export const useCategoryBreakdown = (params?: { start_date?: string; end_date?: string; transaction_type?: 'income' | 'expense' }) => useQuery(categoryBreakdownOptions(params))
 export const useAccountBalances = (params?: { start_date?: string; end_date?: string }) => useQuery(accountBalancesOptions(params))

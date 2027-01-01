@@ -14,7 +14,7 @@ import { countHeatmapLevel, type HeatmapLegendStop, type HeatmapLevelKey } from 
 
 type HeatmapReview = Pick<
   ReturnType<typeof useYearInReview>,
-  'mode' | 'grid' | 'modeMax' | 'setHoveredDay'
+  'mode' | 'grid' | 'modeScale' | 'setHoveredDay'
 >
 
 /** One stable set of callbacks shared by every cell, so memoised cells skip hover re-renders. */
@@ -32,7 +32,7 @@ export interface HeatmapCellHandlers {
  * day (click, tap, Enter or Space), the legend highlight, the selected month
  * on phones, and the sentence the polite live region reads out.
  */
-export function useHeatmapControls({ mode, grid, modeMax, setHoveredDay }: HeatmapReview) {
+export function useHeatmapControls({ mode, grid, modeScale, setHoveredDay }: HeatmapReview) {
   const [keyboardDate, setKeyboardDate] = useState<string | null>(null)
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const [selectedMonth, setSelectedMonth] = useState<number | null>(null)
@@ -54,9 +54,9 @@ export function useHeatmapControls({ mode, grid, modeMax, setHoveredDay }: Heatm
         return
       }
       setHighlight({ mode, key: stop.key })
-      setAnnouncement(describeHighlight(countHeatmapLevel(grid, mode, modeMax, stop.key), stop.label))
+      setAnnouncement(describeHighlight(countHeatmapLevel(grid, mode, modeScale, stop.key), stop.label))
     },
-    [grid, highlightKey, mode, modeMax],
+    [grid, highlightKey, mode, modeScale],
   )
 
   const selectMonth = useCallback((monthIndex: number) => {

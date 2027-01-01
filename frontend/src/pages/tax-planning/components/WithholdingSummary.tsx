@@ -79,16 +79,16 @@ export default function WithholdingSummary({
   const unmatchedRsu = estimate.unmatchedRsuNetReceipts ?? 0
   const aisYear = fiscalYear ? aisTaxYear(fiscalYear, fiscalYearStartMonth) : null
   return (
-    <section aria-label="Withholding to date" className="ledger-panel p-4 sm:p-5">
+    <section aria-label="Withholding to date" className="ledger-panel p-panel">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-base font-semibold">Withholding to date</h2>
+        <h2 className="text-panel-title">Withholding to date</h2>
         <span className="text-xs text-muted-foreground">{salaryMonths} recorded salary months</span>
       </div>
       <p className="mt-1 text-xs leading-5 text-muted-foreground">
         Payroll uses estimated full-year earnings. RSU withholding is counted on vesting.
         These amounts are separate from the tax liability calculated above.
       </p>
-      <dl className="mt-4 grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-3">
+      <dl className="mt-4 grid grid-cols-1 gap-tile min-[360px]:grid-cols-2 sm:grid-cols-3">
         <div>
           <dt className="text-xs text-muted-foreground">Cash payroll withholding · estimate</dt>
           <dd className="mt-1 text-lg"><Money value={estimate.cashTaxPaid} bold /></dd>

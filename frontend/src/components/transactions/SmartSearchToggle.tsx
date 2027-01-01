@@ -15,13 +15,10 @@ export default function SmartSearchToggle({ pressed, onChange }: Readonly<SmartS
   return (
     <Button
       type="button"
-      variant="ghost"
+      variant={pressed ? 'selected' : 'secondary'}
       size="md"
       onClick={() => onChange(!pressed)}
-      className={`px-3 lg:min-h-10 ${pressed
-          ? 'bg-app-blue/15 text-app-blue hover:text-app-blue'
-          : 'text-muted-foreground'
-        }`}
+      className="px-4"
       aria-pressed={pressed}
       aria-label="Smart search"
       title="Find transactions by meaning, not only matching words"

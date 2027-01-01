@@ -1,8 +1,6 @@
 import { motion } from 'motion/react'
 
-import EmptyState from '@/components/shared/EmptyState'
 import { DataTable, Money, type DataTableColumn } from '@/components/ui'
-import { ROUTES } from '@/constants'
 import { formatDate, formatPercent } from '@/lib/formatters'
 
 import { cadenceLabel, toLabelKind } from '../merchantUtils'
@@ -11,9 +9,6 @@ import type { MerchantRow } from '../types'
 interface MerchantTableProps {
   readonly rows: readonly MerchantRow[]
   readonly trackedSpend: number
-  /** Shown when the filters emptied the table rather than the data being empty. */
-  readonly isFilteredEmpty: boolean
-  readonly onClearFilters: () => void
 }
 
 /**
@@ -96,7 +91,7 @@ function buildColumns(trackedSpend: number): DataTableColumn<MerchantRow>[] {
       mobileLabel: 'Share of tracked spend',
       cell: (row) => (
         <span className="tabular-nums text-text-secondary">
-          {trackedSpend > 0 ? formatPercent((row.total_spent / trackedSpend) * 100) : '--'}
+          {trackedSpend > 0 ? formatPercent((row.total_spent / trackedSpend) * 100) : 'None'}
         </span>
       ),
     },
@@ -139,7 +134,7 @@ function buildColumns(trackedSpend: number): DataTableColumn<MerchantRow>[] {
       mobileLabel: 'Last paid',
       cell: (row) => (
         <span className="whitespace-nowrap text-[11px] text-text-tertiary">
-          {row.last_transaction ? formatDate(row.last_transaction) : '--'}
+          {row.last_transaction ? formatDate(row.last_transaction) : 'Unknown'}
         </span>
       ),
     },
@@ -150,20 +145,15 @@ function buildColumns(trackedSpend: number): DataTableColumn<MerchantRow>[] {
  * The full payee ledger: sortable, mobile-card-friendly, and explicit about
  * which rows are real brands versus raw notes.
  */
-export default function MerchantTable({
-  rows,
-  trackedSpend,
-  isFilteredEmpty,
-  onClearFilters,
-}: MerchantTableProps) {
+export default function MerchantTable({ rows, trackedSpend }: MerchantTableProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="ledger-panel p-4 md:p-6"
+      className="ledger-panel p-panel"
     >
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold text-foreground">Every payee</h2>
+        <h2 className="text-panel-title text-foreground">Every payee</h2>
         <p className="text-xs text-text-tertiary">
           Sort any column. Rows tagged &quot;note&quot; describe what was bought, not who was paid.
         </p>
@@ -178,25 +168,6 @@ export default function MerchantTable({
         mobileCards
         stickyHeader
         maxHeightClass="max-h-[36rem]"
-        emptyState={
-          isFilteredEmpty ? (
-            <EmptyState
-              title="No payees match these filters"
-              description="Clear the filters to see the full payee list."
-              actionLabel="Clear filters"
-              onAction={onClearFilters}
-              variant="card"
-            />
-          ) : (
-            <EmptyState
-              title="No payees yet"
-              description="Payees come from transaction notes. Upload statements that keep the narration column."
-              actionHref={ROUTES.UPLOAD}
-              actionLabel="Upload statements"
-              variant="card"
-            />
-          )
-        }
       />
     </motion.div>
   )

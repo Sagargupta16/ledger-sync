@@ -17,26 +17,27 @@ export function useFireAssumptions(autoValues: FIREInputDefaults) {
   const [baristaMonthlyIncome, setBaristaMonthlyIncome] = useState(0)
   // Years to FIRE starts from today's net worth, the same figure the Monte Carlo
   // tab starts from; it stays zero until the balances load or when they fail.
-  const { netWorth } = useMonteCarloSeed().seed
+  const currentPortfolio = Math.max(0, useMonteCarloSeed().seed.netWorth)
 
   const result = useMemo(() => computeFIRE({
     annualExpenses: autoValues.annualExpenses,
     essentialAnnualExpenses: autoValues.essentialAnnualExpenses,
     annualSavings: autoValues.annualSavings,
     annualIncome: autoValues.annualIncome,
-    currentPortfolio: Math.max(0, netWorth),
+    currentPortfolio,
     swr: swr / 100,
     realReturn: realReturn / 100,
     yearsToRetire,
     baristaAnnualIncome: baristaMonthlyIncome * 12,
-  }), [autoValues, netWorth, swr, realReturn, yearsToRetire, baristaMonthlyIncome])
+  }), [autoValues, currentPortfolio, swr, realReturn, yearsToRetire, baristaMonthlyIncome])
 
   return {
     swr, setSwr, realReturn, setRealReturn, yearsToRetire, setYearsToRetire,
-    baristaMonthlyIncome, setBaristaMonthlyIncome, result,
+    baristaMonthlyIncome, setBaristaMonthlyIncome, currentPortfolio, result,
   }
 }
 
+/** `swr` is the FIRE tab's rate: both tabs turn yearly spending into a corpus with it. */
 export function useRetirementAssumptions(autoValues: FIREInputDefaults, swr: number) {
   const [inflation, setInflation] = useState(6.5)
   const [expectedReturn, setExpectedReturn] = useState(12)
@@ -51,7 +52,7 @@ export function useRetirementAssumptions(autoValues: FIREInputDefaults, swr: num
   }), [autoValues.monthlyExpenses, inflation, expectedReturn, retirementYears, swr])
 
   return {
-    inflation, setInflation, expectedReturn, setExpectedReturn,
+    swr, inflation, setInflation, expectedReturn, setExpectedReturn,
     retirementYears, setRetirementYears, result,
   }
 }

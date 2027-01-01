@@ -54,7 +54,7 @@ export default function ChartSeriesLegend({ items, caption, hidden, onToggle }: 
                 <span className="break-words">{item.label}</span>
               </div>
               {item.value !== undefined && (
-                <p className="mt-1 pl-5 font-mono text-sm font-medium tabular-nums text-foreground">
+                <p className="mt-1 pl-5 text-sm font-medium tabular-nums text-foreground">
                   {item.value}
                 </p>
               )}
@@ -63,7 +63,7 @@ export default function ChartSeriesLegend({ items, caption, hidden, onToggle }: 
         </ul>
       )}
       {caption && (
-        <p className="pt-0.5 font-mono text-[10px] tabular-nums text-muted-foreground">
+        <p className="pt-0.5 text-[10px] tabular-nums text-muted-foreground">
           {caption}
         </p>
       )}
@@ -89,7 +89,7 @@ function SeriesToggle({ item, shown, locked, onToggle }: SeriesToggleProps) {
       aria-disabled={locked || undefined}
       onClick={locked ? undefined : () => onToggle(item.key)}
       className={cn(
-        'group flex min-h-11 max-w-full touch-manipulation flex-col justify-center rounded-md px-2.5 py-1 text-left transition-colors lg:pointer-fine:min-h-8',
+        'group flex min-h-11 max-w-full touch-manipulation flex-col justify-center rounded-full px-3 py-1 text-left transition-colors lg:pointer-fine:min-h-8',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         !locked && 'hover:bg-[var(--ledger-control-bg-hover)]',
       )}
@@ -108,7 +108,7 @@ function SeriesToggle({ item, shown, locked, onToggle }: SeriesToggleProps) {
           {' '}
           <span
             className={cn(
-              'mt-1 block pl-5 font-mono text-sm font-medium tabular-nums transition-colors',
+              'mt-1 block pl-5 text-sm font-medium tabular-nums transition-colors',
               shown ? 'text-foreground' : 'text-muted-foreground',
               hover,
             )}

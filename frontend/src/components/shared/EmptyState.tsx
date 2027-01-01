@@ -86,7 +86,7 @@ export default function EmptyState({
             {[40, 65, 30, 80, 55, 45, 70, 35, 60, 50].map((h) => (
               <div
                 key={`empty-bar-${h}`}
-                className="flex-1 rounded-t bg-[var(--overlay-3)]"
+                className="flex-1 rounded-t-lg bg-[var(--overlay-3)]"
                 style={{ height: `${h}%` }}
               />
             ))}
@@ -94,7 +94,7 @@ export default function EmptyState({
         </div>
         <div className="flex flex-col items-center gap-2">
           {Icon && <Icon className="w-8 h-8 text-text-tertiary" />}
-          <h3 className="text-base font-semibold text-foreground">{title}</h3>
+          <h3 className="text-panel-title text-foreground">{title}</h3>
           {description && <p className="text-sm text-text-tertiary max-w-sm">{description}</p>}
           {actionLabel && actionHref && (
             <div className="mt-2">
@@ -118,7 +118,7 @@ export default function EmptyState({
     >
       {/* Icon */}
       <div
-        className={`mb-4 flex items-center justify-center rounded-lg border border-[var(--hairline-2)] bg-[var(--overlay-3)] ${
+        className={`mb-4 flex items-center justify-center rounded-full bg-[var(--overlay-3)] ${
           getSizeClass(isCompact, 'w-12 h-12', 'w-16 h-16')
         }`}
       >
@@ -139,7 +139,7 @@ export default function EmptyState({
 
       {/* Action Button */}
       {hasAction && (
-        <div className={isCompact ? 'mt-3' : 'mt-5'}>
+        <div className={isCompact ? 'mt-3' : 'mt-4'}>
           <ActionButton
             actionLabel={actionLabel}
             actionHref={actionHref}

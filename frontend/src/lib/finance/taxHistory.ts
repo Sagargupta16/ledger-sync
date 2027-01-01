@@ -25,7 +25,6 @@ interface RecordedPayrollOptions {
   rsuGrants: RsuGrant[]
   growthAssumptions: GrowthAssumptions
   preferredRegime: string
-  regimeOverride?: TaxRegimeOverride
   salaryIsNetOfTds: boolean
   startDate?: string | null
   endDate?: string | null
@@ -173,9 +172,7 @@ function attachRecordedPayrollEstimate(
     fy.replace(/^FY\s+/i, ''), options.salaryStructure, options.rsuGrants,
     options.growthAssumptions, fiscalYearStartMonth,
   )
-  const tax = computeGroupedTax(
-    fy, data, options.regimeOverride ?? null, options.preferredRegime, true,
-  )
+  const tax = computeGroupedTax(fy, data, null, options.preferredRegime, true)
   const { paidEstimate } = buildPayrollPlanning({
     projection: {
       ...projection,

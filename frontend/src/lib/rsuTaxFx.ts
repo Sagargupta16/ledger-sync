@@ -29,7 +29,7 @@ export const SBI_RATE_ARCHIVE_URL = 'https://github.com/sahilgupta/sbi-fx-rateke
 export const FX_SOURCE_LABEL: Record<FxSource, string> = {
   employer: 'Employer figure',
   sbi_ttbr: 'SBI TT buying rate',
-  ecb: 'ECB rate (approximation)',
+  ecb: 'ECB rate, approximate',
 }
 
 /** The last day of the month before `dateKey`'s month, as YYYY-MM-DD. */

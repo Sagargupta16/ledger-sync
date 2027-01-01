@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { AlertTriangle, DatabaseBackup } from 'lucide-react'
+import { AlertTriangle, } from 'lucide-react'
 
 import { Button, Card } from '@/components/ui'
 import { cn } from '@/lib/cn'
@@ -40,22 +40,21 @@ export default function MoneyManagerReview({
 
   return (
     <section aria-labelledby="backup-review-title">
-      <Card className="space-y-5">
+      <Card className="space-y-tile">
         <div className="flex items-start gap-3">
-          <DatabaseBackup className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
           <div className="min-w-0">
-            <h2 id="backup-review-title" className="text-lg font-semibold text-foreground">
+            <h2 id="backup-review-title" className="text-panel-title text-foreground">
               Review your Money Manager backup
             </h2>
-            <p className="mt-1 break-all font-mono text-xs text-muted-foreground">{fileName}</p>
+            <p className="mt-1 break-all tabular-nums text-xs text-muted-foreground">{fileName}</p>
           </div>
         </div>
 
-        <dl className="grid grid-cols-3 gap-4 border-y border-border py-4">
+        <dl className="grid grid-cols-3 gap-tile border-y border-border py-4">
           {contents.map(({ label, value }) => (
             <div key={label} className="min-w-0">
               <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">
+              <dd className="mt-1 text-xl font-semibold tabular-nums text-foreground">
                 {formatCount(value)}
               </dd>
             </div>
@@ -64,7 +63,7 @@ export default function MoneyManagerReview({
 
         <dl className="text-sm">
           <dt className="text-muted-foreground">Dates in this backup</dt>
-          <dd className="mt-1 font-mono text-foreground">
+          <dd className="mt-1 tabular-nums text-foreground">
             {summary.first_date && summary.last_date
               ? `${summary.first_date} to ${summary.last_date}`
               : 'No dated entries'}
@@ -73,11 +72,11 @@ export default function MoneyManagerReview({
 
         <div className="space-y-3">
           <h3 className="text-sm font-semibold text-foreground">What this import changes</h3>
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-tile sm:grid-cols-4">
             {changes.map(({ label, value, tone }) => (
               <div key={label} className="min-w-0 rounded-md border border-border p-3">
                 <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd className={cn('mt-1 font-mono text-lg font-semibold tabular-nums', tone)}>
+                <dd className={cn('mt-1 text-lg font-semibold tabular-nums', tone)}>
                   {formatCount(value)}
                 </dd>
               </div>
@@ -92,13 +91,13 @@ export default function MoneyManagerReview({
 
         {preview.planning_message && (
           <div className="flex items-start gap-3 rounded-md border border-app-yellow/30 bg-app-yellow/10 p-4">
-            <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning-text" aria-hidden="true" />
-            <p className="min-w-0 text-sm leading-6 text-warning-text">{preview.planning_message}</p>
+            <AlertTriangle className="mt-0.5 size-5 shrink-0 text-app-yellow" aria-hidden="true" />
+            <p className="min-w-0 text-sm leading-6 text-app-yellow">{preview.planning_message}</p>
           </div>
         )}
 
         <div className="flex items-start gap-3 rounded-md border border-app-yellow/30 bg-app-yellow/10 p-4">
-          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning-text" aria-hidden="true" />
+          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-app-yellow" aria-hidden="true" />
           <div className="min-w-0 space-y-2 text-sm leading-6">
             <p className="font-semibold text-foreground">Scope: your entire ledger</p>
             <p className="text-muted-foreground">

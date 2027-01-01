@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 
-import { AlertTriangle, FileCheck2 } from 'lucide-react'
+import { AlertTriangle, } from 'lucide-react'
 
 import { Button, Card } from '@/components/ui'
 
@@ -46,20 +46,19 @@ export default function UploadReview({ review, isBusy, onConfirm, onCancel }: Up
 
   return (
     <section aria-labelledby="snapshot-review-title">
-      <Card className="space-y-5">
+      <Card className="space-y-tile">
         <div className="flex items-start gap-3">
-          <FileCheck2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
           <div className="min-w-0">
-            <h2 id="snapshot-review-title" className="text-lg font-semibold text-foreground">
+            <h2 id="snapshot-review-title" className="text-panel-title text-foreground">
               Review your full snapshot
             </h2>
-            <p className="mt-1 break-all font-mono text-xs text-muted-foreground">
+            <p className="mt-1 break-all tabular-nums text-xs text-muted-foreground">
               {parsed.fileName}
             </p>
           </div>
         </div>
 
-        <dl className="grid grid-cols-2 gap-4 border-y border-border py-4 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-tile border-y border-border py-4 sm:grid-cols-4">
           {([
             ['Source rows', parsed.rows.length],
             ['Income rows', summary.income],
@@ -68,17 +67,17 @@ export default function UploadReview({ review, isBusy, onConfirm, onCancel }: Up
           ] as const).map(([label, count]) => (
             <div key={label} className="min-w-0">
               <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="mt-1 font-mono text-xl font-semibold tabular-nums text-foreground">
+              <dd className="mt-1 text-xl font-semibold tabular-nums text-foreground">
                 {formatCount(count)}
               </dd>
             </div>
           ))}
         </dl>
 
-        <dl className="grid gap-4 text-sm sm:grid-cols-2">
+        <dl className="grid gap-tile text-sm sm:grid-cols-2">
           <div>
             <dt className="text-muted-foreground">Dates in this file</dt>
-            <dd className="mt-1 font-mono text-foreground">
+            <dd className="mt-1 tabular-nums text-foreground">
               {summary.firstDate} to {summary.lastDate}
             </dd>
           </div>
@@ -98,7 +97,7 @@ export default function UploadReview({ review, isBusy, onConfirm, onCancel }: Up
         </dl>
 
         <div className="flex items-start gap-3 rounded-md border border-app-yellow/30 bg-app-yellow/10 p-4">
-          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning-text" aria-hidden="true" />
+          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-app-yellow" aria-hidden="true" />
           <div className="min-w-0 space-y-2 text-sm leading-6">
             <p className="font-semibold text-foreground">Scope: your entire ledger</p>
             <p className="text-muted-foreground">

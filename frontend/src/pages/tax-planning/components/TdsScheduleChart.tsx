@@ -39,7 +39,7 @@ function MonthTotal({ row }: Readonly<{ row: ChartRow }>) {
   return (
     <div className="flex items-baseline justify-between gap-x-5">
       <span>Month total</span>
-      <span className="font-mono font-semibold tabular-nums text-foreground">{formatCurrency(total)}</span>
+      <span className="font-semibold tabular-nums text-foreground">{formatCurrency(total)}</span>
     </div>
   )
 }
@@ -70,24 +70,21 @@ export default function TdsScheduleChart({ schedule, paidMonthIndices, paidEstim
   const opacityAt = (_row: ChartRow, index: number) => bars[index].fillOpacity
 
   return (
-    <section aria-label="Payroll and share withholding" className="ledger-panel relative min-w-0 p-4 sm:p-6">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+    <section aria-label="Payroll and share withholding" className="ledger-panel relative min-w-0 p-panel">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-            Monthly salary plan
-          </p>
-          <h3 className="text-xl font-semibold tracking-tight text-foreground">Payroll and share withholding</h3>
+          <h3 className="text-panel-title text-foreground">Payroll and share withholding</h3>
           <p className="mt-1 max-w-prose text-xs leading-relaxed text-muted-foreground">
             Every bar is a projection. Months with salary recorded are solid; remaining months are faded.
             Cash payroll deductions and shares used for tax are shown separately.
           </p>
         </div>
         <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">Projected annual tax liability</p>
-          <p className="mt-1.5 break-words font-mono text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+          <p className="text-xs text-muted-foreground">Tax on configured salary only</p>
+          <p className="mt-1.5 break-words text-2xl font-semibold tracking-tight tabular-nums text-foreground">
             {formatCurrency(summary.totalTax)}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">Salary, bonus, and gross RSU vesting value</p>
+          <p className="mt-1 text-xs text-muted-foreground">Salary, bonus and gross RSU vesting value, without other income</p>
         </div>
       </div>
 
@@ -133,15 +130,15 @@ export default function TdsScheduleChart({ schedule, paidMonthIndices, paidEstim
         )}
       </CartesianChart>
 
-      <dl className="mt-4 grid grid-cols-1 gap-4 border-t border-border pt-4 min-[360px]:grid-cols-2">
+      <dl className="mt-4 grid grid-cols-1 gap-tile border-t border-border pt-4 min-[360px]:grid-cols-2">
         <div className="min-w-0">
           <dt className="text-xs text-muted-foreground">Projected cash take-home</dt>
-          <dd className="mt-1 break-words font-mono text-lg font-semibold tabular-nums">{formatCurrency(summary.cashTakeHome)}</dd>
+          <dd className="mt-1 break-words text-lg font-semibold tabular-nums">{formatCurrency(summary.cashTakeHome)}</dd>
           <dd className="mt-1 text-xs text-muted-foreground">After payroll tax and employee deductions</dd>
         </div>
         <div className="min-w-0">
           <dt className="text-xs text-muted-foreground">Projected retained shares</dt>
-          <dd className="mt-1 break-words font-mono text-lg font-semibold tabular-nums">{formatCurrency(summary.netShareValue)}</dd>
+          <dd className="mt-1 break-words text-lg font-semibold tabular-nums">{formatCurrency(summary.netShareValue)}</dd>
           <dd className="mt-1 text-xs text-muted-foreground">Value held as shares, separate from cash</dd>
         </div>
       </dl>
@@ -150,7 +147,7 @@ export default function TdsScheduleChart({ schedule, paidMonthIndices, paidEstim
         <div className="mt-4 border-t border-border pt-4">
           <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
             <p className="text-xs font-medium text-foreground">Estimated withholding on income received</p>
-            <p className="font-mono text-sm font-medium tabular-nums">{formatCurrency(paidEstimate.taxPaid)}</p>
+            <p className="text-sm font-medium tabular-nums">{formatCurrency(paidEstimate.taxPaid)}</p>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             Cash payroll estimate {formatCurrency(paidEstimate.cashTaxPaid)}.

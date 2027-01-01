@@ -10,6 +10,11 @@ import { parseLocalDate } from '@/lib/dateUtils'
 import { formatMonthYear } from '../helpers'
 import type { GoalProjection } from '../types'
 
+function monthCount(months: number): string {
+  const rounded = Math.round(months)
+  return `${rounded} ${rounded === 1 ? 'month' : 'months'}`
+}
+
 export default function GoalProjections({
   goal,
   projection,
@@ -28,7 +33,7 @@ export default function GoalProjections({
             At {formatCurrencyCompact(avgMonthlySavings)}/mo savings{' '}
             {projection.status === 'achieved' ? (
               <span className="font-medium text-app-green">
-                -- Goal achieved!
+                Goal achieved!
               </span>
             ) : (
               <>
@@ -78,16 +83,16 @@ export default function GoalProjections({
         ) : (
           <Clock className="w-3.5 h-3.5 flex-shrink-0" style={{ color: projection.statusColor }} />
         )}
-        <span className="font-medium" style={{ color: projection.statusColor }}>
-          {projection.statusLabel}
-        </span>
-        {projection.deadlineState === 'scheduled' && projection.monthsDelta != null && projection.monthsDelta !== 0 && projection.status !== 'achieved' && projection.status !== 'no_data' && (
-          <span className="text-text-tertiary">
-            {projection.monthsDelta > 0
-              ? `-- ${Math.round(projection.monthsDelta)} months ahead`
-              : `-- ${Math.round(Math.abs(projection.monthsDelta))} months behind`}
+        <span>
+          <span className="font-medium" style={{ color: projection.statusColor }}>
+            {projection.statusLabel}
           </span>
-        )}
+          {projection.deadlineState === 'scheduled' && projection.monthsDelta != null && projection.monthsDelta !== 0 && projection.status !== 'achieved' && projection.status !== 'no_data' && (
+            <span className="text-text-tertiary">
+              , {monthCount(Math.abs(projection.monthsDelta))} {projection.monthsDelta > 0 ? 'ahead' : 'behind'}
+            </span>
+          )}
+        </span>
       </div>
     </div>
   )

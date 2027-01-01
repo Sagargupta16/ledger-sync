@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 
 import { motion } from 'motion/react'
-import { CreditCard, AlertTriangle, CheckCircle, CircleHelp, Info } from 'lucide-react'
+import { AlertTriangle, CheckCircle, CircleHelp, Info } from 'lucide-react'
 import { Link } from 'react-router'
 
 import EmptyState from '@/components/shared/EmptyState'
@@ -9,7 +9,6 @@ import ErrorState from '@/components/shared/ErrorState'
 import { PanelSkeleton } from '@/components/shared/LoadingSkeleton'
 import ProgressBar from '@/components/shared/ProgressBar'
 import { Money } from '@/components/ui'
-import { colors } from '@/constants/colors'
 import { ROUTES } from '@/constants'
 import { useAccountClassifications } from '@/hooks/api/useAccountClassifications'
 import { useClosedAccounts } from '@/hooks/api/useAccountStatus'
@@ -22,10 +21,11 @@ import {
   summarizeCreditCards,
   type CreditCardAccount,
   type CreditCardCoverageGap,
-  type CreditCardUtilizationStatus,
   type UnmeasuredCreditCard,
 } from '@/lib/finance/creditCardUtilization'
 import { usePreferencesStore, selectCreditCardLimits } from '@/store/preferencesStore'
+
+import { tierOf, tierTint, UTILIZATION_BANDS, UTILIZATION_TIERS } from './creditCardTiers'
 
 // Typed against the wire vocabulary rather than a bare string, so a typo or a
 // rename of the backend enum value fails type-check here instead of silently
@@ -39,63 +39,14 @@ const LIMITS_LOCATION = 'Settings > Advanced > Credit Card Limits'
 // Recommended utilization ceiling -- credit bureaus flag scores above 30%.
 const UTILIZATION_TARGET = 30
 
-// Bullet-graph background zones: low-alpha qualitative ranges (green < 30,
-// blue 30-50, yellow 50-75, red > 75) so a bar reads "where do I sit" even
-// before the fill is interpreted. Tokens only, never raw hex.
-const UTILIZATION_BANDS = [
-  { upTo: 30, color: 'color-mix(in srgb, var(--color-app-green) 18%, transparent)' },
-  { upTo: 50, color: 'color-mix(in srgb, var(--color-app-blue) 18%, transparent)' },
-  { upTo: 75, color: 'color-mix(in srgb, var(--color-app-yellow) 18%, transparent)' },
-  { upTo: 100, color: 'color-mix(in srgb, var(--color-app-red) 18%, transparent)' },
-] as const
-
-const STATUS_CLASS: Record<CreditCardAccount['status'], string> = {
-  low: 'text-app-green',
-  medium: 'text-app-blue',
-  high: 'text-app-yellow',
-  critical: 'text-app-red',
-  unknown: 'text-muted-foreground',
-}
-
-const UTILIZATION_FILL: Record<CreditCardUtilizationStatus, string> = {
-  low: colors.app.green,
-  medium: colors.app.blue,
-  high: colors.app.yellow,
-  critical: colors.app.red,
-}
-
-const UTILIZATION_LEGEND = [
-  { range: '<30%', label: 'Excellent', bg: 'bg-app-green/10', text: 'text-app-green' },
-  { range: '30-50%', label: 'Good', bg: 'bg-app-yellow/10', text: 'text-app-yellow' },
-  { range: '>50%', label: 'Reduce', bg: 'bg-app-red/10', text: 'text-app-red' },
-] as const
+const statusClass = (status: CreditCardAccount['status']) =>
+  status === 'unknown' ? 'text-muted-foreground' : tierOf(status).text
 
 const LINK_CLASS =
   'inline-flex min-h-11 items-center font-medium text-app-blue underline underline-offset-2 hover:text-app-blue-vibrant focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] sm:min-h-0'
 
-/** Solid fill color matching the utilization tier. */
-function utilizationFill(utilization: number): string {
-  return UTILIZATION_FILL[getCreditCardUtilizationStatus(utilization)]
-}
-
 function countLabel(n: number): string {
   return `${n} ${n === 1 ? 'card' : 'cards'}`
-}
-
-/**
- * Header icon tone. Static class pairs -- Tailwind cannot scan an interpolated
- * class name -- keyed by state rather than nested ternaries (S3358). Purple for
- * an unrateable set: it is neither healthy nor not.
- */
-const HEADER_TONE = {
-  unrateable: { bg: 'bg-app-purple/20', text: 'text-app-purple' },
-  elevated: { bg: 'bg-app-yellow/20', text: 'text-app-yellow' },
-  healthy: { bg: 'bg-app-green/20', text: 'text-app-green' },
-} as const
-
-function headerToneFor(overallUtilization: number | null, isElevated: boolean) {
-  if (overallUtilization === null) return HEADER_TONE.unrateable
-  return isElevated ? HEADER_TONE.elevated : HEADER_TONE.healthy
 }
 
 /**
@@ -143,7 +94,7 @@ function utilizationBar(utilization: number, ariaLabel: string) {
   return (
     <ProgressBar
       value={Math.min(100, utilization)}
-      color={utilizationFill(utilization)}
+      color={tierOf(getCreditCardUtilizationStatus(utilization)).fill}
       height={8}
       target={UTILIZATION_TARGET}
       bands={UTILIZATION_BANDS}
@@ -185,7 +136,7 @@ function CardRow({ card }: Readonly<{ card: CreditCardAccount }>) {
   const label = card.name.replace(' Credit Card', '')
 
   return (
-    <div className={`border-t border-[var(--hairline-1)] py-4 first:border-t-0 ${STATUS_CLASS[card.status]}`}>
+    <div className={`border-t border-[var(--hairline-1)] py-4 first:border-t-0 ${statusClass(card.status)}`}>
       <div className="flex items-start justify-between gap-3 mb-2">
         <div className="flex min-w-0 items-center gap-2">
           <StatusIcon status={card.status} />
@@ -283,7 +234,6 @@ export default function CreditCardHealth() {
     measuredBalance,
     measuredLimit,
     overallUtilization,
-    isElevated,
   } = summarizeCreditCards(creditCards)
 
   if (isLoading) {
@@ -308,19 +258,14 @@ export default function CreditCardHealth() {
 
   if (creditCards.length === 0) {
     return (
-      <div className="ledger-panel p-4 sm:p-5">
+      <div className="ledger-panel p-panel">
         <div className="flex items-center gap-3 mb-4">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-app-purple/15">
-            <CreditCard className="size-4 text-app-purple" />
-          </div>
-          <h3 className="text-base font-semibold">Credit Card Health</h3>
+          <h3 className="text-panel-title">Credit Card Health</h3>
         </div>
         <p className="text-muted-foreground">No credit card accounts found in your transactions.</p>
       </div>
     )
   }
-
-  const headerTone = headerToneFor(overallUtilization, isElevated)
 
   const cardCountLabel = countLabel(creditCards.length)
   // The denominator's provenance travels with the number everywhere it appears.
@@ -337,15 +282,11 @@ export default function CreditCardHealth() {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="ledger-panel p-4 sm:p-5"
+      className="ledger-panel p-panel"
     >
-      <div className="mb-5 flex items-center gap-3">
-        {/* Purple, not green: an unrateable card set is neither healthy nor not. */}
-        <div className={`flex size-8 shrink-0 items-center justify-center rounded-md ${headerTone.bg}`}>
-          <CreditCard className={`size-4 ${headerTone.text}`} />
-        </div>
+      <div className="mb-4 flex items-center gap-3">
         <div className="min-w-0">
-          <h3 className="text-base font-semibold">Credit Card Health</h3>
+          <h3 className="text-panel-title">Credit Card Health</h3>
           <p className="text-xs text-muted-foreground">
             {cardCountLabel} &bull; {coverageLabel}
           </p>
@@ -371,7 +312,7 @@ export default function CreditCardHealth() {
           <>
             <div className="flex justify-between items-center gap-3 mb-2">
               <span className="text-sm font-medium">Credit utilization</span>
-              <span className={`font-bold tabular-nums ${isElevated ? 'text-app-yellow' : 'text-app-green'}`}>
+              <span className={`font-bold tabular-nums ${tierOf(getCreditCardUtilizationStatus(overallUtilization)).text}`}>
                 {formatPercent(overallUtilization)}
               </span>
             </div>
@@ -409,7 +350,7 @@ export default function CreditCardHealth() {
 
       {/* Coverage gap -- only when there is a measured ratio to qualify */}
       {measured.length > 0 && unmeasuredCount > 0 && (
-        <output className="mt-4 flex items-start gap-2.5 border-l-2 border-app-blue bg-app-blue/10 px-3 py-2.5 text-sm">
+        <output className="mt-4 flex items-start gap-2.5 rounded-2xl bg-app-blue/10 px-3.5 py-3 text-sm">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-app-blue" aria-hidden />
           <p className="min-w-0 text-foreground">
             {unmeasuredCount} of {creditCards.length} cannot be rated: {gapReason(gap)}. Those balances
@@ -426,7 +367,7 @@ export default function CreditCardHealth() {
 
       {/* Recommendations */}
       {measured.some((c) => c.status === 'critical' || c.status === 'high') && (
-        <div className="mt-4 border-l-2 border-app-yellow bg-app-yellow/10 p-4">
+        <div className="mt-4 rounded-2xl bg-app-yellow/10 px-3.5 py-3">
           <div className="flex items-start gap-2">
             <AlertTriangle className="w-5 h-5 text-app-yellow flex-shrink-0 mt-0.5" />
             <div>
@@ -440,11 +381,11 @@ export default function CreditCardHealth() {
         </div>
       )}
 
-      {/* Tips -- three cells crowd below ~360px, so wrap to 2-up on phones. */}
-      <div className="mt-4 grid grid-cols-2 overflow-hidden rounded-md border border-[var(--hairline-1)] text-center sm:grid-cols-3">
-        {UTILIZATION_LEGEND.map((tier) => (
-          <div key={tier.label} className={`border-r border-[var(--hairline-1)] p-2 last:border-r-0 ${tier.bg}`}>
-            <p className={`text-xs font-medium ${tier.text}`}>{tier.range}</p>
+      {/* The key to every bar above: the same bands in the same tints. */}
+      <div className="mt-4 grid grid-cols-2 gap-1 overflow-hidden rounded-md text-center sm:grid-cols-4">
+        {UTILIZATION_TIERS.map((tier) => (
+          <div key={tier.status} className="p-2" style={{ backgroundColor: tierTint(tier.fill) }}>
+            <p className="text-xs font-medium text-foreground">{tier.range}</p>
             <p className="text-caption text-muted-foreground">{tier.label}</p>
           </div>
         ))}

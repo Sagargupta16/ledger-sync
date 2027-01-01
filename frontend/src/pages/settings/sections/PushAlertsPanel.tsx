@@ -85,7 +85,7 @@ export default function PushAlertsPanel() {
   }
 
   return (
-    <div className="space-y-4 border-t border-border pt-4">
+    <div className="space-y-tile border-t border-border pt-4">
       <div className="flex items-start gap-3">
         <Smartphone className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
         <div>

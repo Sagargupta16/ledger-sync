@@ -15,9 +15,9 @@ export default function AdminAiChart({ daily }: Readonly<{ daily: AdminStats['ai
   const spend = useMemo(() => daily.reduce((sum, day) => sum + day.cost_usd, 0), [daily])
 
   return (
-    <section aria-labelledby="admin-ai-daily" className="ledger-panel space-y-3 p-4">
+    <section aria-labelledby="admin-ai-daily" className="ledger-panel space-y-3 p-panel">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="admin-ai-daily" className="text-sm font-semibold text-foreground">
+        <h2 id="admin-ai-daily" className="text-panel-title text-foreground">
           AI calls per day
         </h2>
         <p className="text-xs text-muted-foreground">

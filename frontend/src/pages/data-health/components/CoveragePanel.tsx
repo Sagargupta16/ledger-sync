@@ -1,4 +1,3 @@
-import { CalendarRange } from 'lucide-react'
 
 import ProgressBar from '@/components/shared/ProgressBar'
 import { colors } from '@/constants/colors'
@@ -24,10 +23,9 @@ export default function CoveragePanel({ coverage }: CoveragePanelProps) {
   const fillColor = isComplete ? colors.app.green : colors.app.orange
 
   return (
-    <section className="ledger-panel space-y-3 p-4">
+    <section className="ledger-panel space-y-3 p-panel">
       <div className="flex items-center gap-2">
-        <CalendarRange className="size-4 shrink-0 text-app-indigo" aria-hidden />
-        <h2 className="text-sm font-semibold text-foreground">Timeline coverage</h2>
+        <h2 className="text-panel-title text-foreground">Timeline coverage</h2>
         <span className="ml-auto text-xs font-medium tabular-nums text-text-tertiary">
           {formatPercent(coveredPct)} filled
         </span>

@@ -69,9 +69,9 @@ them with preferences; pages and chart adapters supply labels and presentation.
 | Dated rate of return | [xirr.ts](../frontend/src/lib/xirr.ts): `calculateXIRR` | Supply dated contributions/withdrawals and a valid ending valuation. The Returns Analysis page reports recorded P&L and book balances, not a market return derived from salary or balance movement. |
 | FIRE and retirement | [fireCalculator.ts](../frontend/src/lib/fireCalculator.ts): `deriveFIREInputs` and FIRE/retirement solvers | [FIRECalculatorPage](../frontend/src/pages/fire-calculator/FIRECalculatorPage.tsx) supplies period totals and observed-month count. Annualization, the one-month fallback, and the existing 60% essentials assumption belong in the library. |
 | Monte Carlo retirement simulation | [finance/monteCarlo.ts](../frontend/src/lib/finance/monteCarlo.ts): `runMonteCarlo`, with the seeded generator in [finance/seededRandom.ts](../frontend/src/lib/finance/seededRandom.ts) | [workers/monteCarlo.worker.ts](../frontend/src/workers/monteCarlo.worker.ts) runs it off the main thread, and `useMonteCarloRunner` falls back to the same function on the main thread. [monteCarloSeed.ts](../frontend/src/pages/fire-calculator/monteCarloSeed.ts) splits net worth into equity, debt and cash pots; [monteCarloPlan.ts](../frontend/src/pages/fire-calculator/monteCarloPlan.ts) holds the default assumptions. See [Monte Carlo simulation](#monte-carlo-simulation). |
-| GST estimate | [gstCalculator.ts](../frontend/src/lib/gstCalculator.ts) | [useGSTAnalysis](../frontend/src/pages/gst-analysis/useGSTAnalysis.ts) supplies expense rows and rate overrides. Category-based GST is an estimate, not invoice tax. |
+| GST estimate | [gstCalculator.ts](../frontend/src/lib/gstCalculator.ts) | [useGSTAnalysis](../frontend/src/pages/gst-analysis/useGSTAnalysis.ts) supplies expense rows and rate overrides. Category-based GST is an estimate, not invoice tax. A tax payment (TDS, income tax, professional tax) is 0%: it is not a purchase. Paying someone to file it stays 18%. |
 | Credit-card debt, utilization, and coverage | [finance/creditCardUtilization.ts](../frontend/src/lib/finance/creditCardUtilization.ts): `buildCreditCardAccount`, `getCreditCardUtilizationStatus`, `summarizeCreditCards` | [CreditCardHealth](../frontend/src/components/analytics/CreditCardHealth.tsx) retains classification, sorting, and UI. Signed positive balances are prepaid assets and contribute zero outstanding; missing/zero limits remain unmeasured. |
-| Medians and concentration cutoff | [distribution.ts](../frontend/src/lib/distribution.ts): `medianOf`, `cumulativeShareCutoff` | [merchantUtils.ts](../frontend/src/pages/merchant-intelligence/merchantUtils.ts) and [ParetoChart](../frontend/src/components/analytics/ParetoChart.tsx) retain row filtering/order/identity and display caps. The threshold includes its crossing row before the chart's synthetic Other bucket. |
+| Medians and concentration cutoff | [distribution.ts](../frontend/src/lib/distribution.ts): `medianOf`, `cumulativeShareCutoff` | [merchantUtils.ts](../frontend/src/pages/merchant-intelligence/merchantUtils.ts) and [CategoryBreakdown](../frontend/src/components/analytics/CategoryBreakdown.tsx) retain row filtering/order/identity. The threshold includes its crossing row. |
 | Buffering and financial health | [ageOfMoneyCalculator.ts](../frontend/src/lib/ageOfMoneyCalculator.ts), [financialHealthCalculator.ts](../frontend/src/lib/financialHealthCalculator.ts): `computeCFPScore`, `liquidAssetsFromFlows` | [healthScoreAnalysis.ts](../frontend/src/components/analytics/health/healthScoreAnalysis.ts) supplies canonical `cfpInputsFromAnalysis` to both summary and detail. Observed balances, including zero, precede the shared flow proxy; FHN and CFP remain separate models. The Dashboard reads Age of Money, Days of Buffering, the investment-transfer split and the health analysis from the server twins in `core/dashboard_metrics_*.py`; demo mode and tests still run these TypeScript calculators. |
 | Advance tax, filing dates and AIS | [tax/advanceTaxRules.ts](../frontend/src/lib/tax/advanceTaxRules.ts) (the INR 10,000 gate, instalments, `advanceTaxDueDates`), [tax/advanceTax.ts](../frontend/src/lib/tax/advanceTax.ts) (the plan and payment matching), [tax/advanceTaxInterest.ts](../frontend/src/lib/tax/advanceTaxInterest.ts), [tax/filingDeadlines.ts](../frontend/src/lib/tax/filingDeadlines.ts); AIS decryption, parsing, totals and reconciliation in [tax/ais*.ts](../frontend/src/lib/tax/) | [AdvanceTaxPlanner](../frontend/src/pages/tax-planning/components/AdvanceTaxPlanner.tsx), [FilingCalendar](../frontend/src/pages/tax-planning/components/FilingCalendar.tsx), the Bill Calendar's `taxBills.ts` and the AIS Import page consume them. Pure functions with explicit inputs and a stated Act and section; a computation aid, not tax advice. See [Advance tax and filing dates](#advance-tax-and-filing-dates). |
 
@@ -212,7 +212,7 @@ pnpm --dir frontend exec vitest run src/lib/__tests__/rsuVesting.test.ts src/lib
 pnpm --dir frontend exec vitest run src/pages/mutual-fund-projection/__tests__ src/pages/goals/__tests__ src/lib/__tests__/dateUtils.test.ts
 pnpm --dir frontend exec vitest run src/lib/__tests__/instrumentCalculators.test.ts src/lib/__tests__/fireCalculator.test.ts src/components/analytics/__tests__/instrumentProjectionUtils.test.ts src/components/analytics/__tests__/CreditCardHealth.test.tsx
 pnpm --dir frontend exec vitest run src/pages/spending-analysis/__tests__ src/components/shared/__tests__/quickInsightsDivisors.test.ts src/components/shared/__tests__/quickInsightsMedians.test.ts src/pages/year-in-review/__tests__/dayOfWeekUtils.test.ts
-pnpm --dir frontend exec vitest run src/lib/__tests__/distribution.test.ts src/pages/merchant-intelligence/__tests__/merchantUtils.test.ts src/components/analytics/__tests__/ParetoChart.test.tsx src/components/analytics/health/__tests__/healthScore.test.ts src/components/analytics/__tests__/FinancialHealthScore.test.tsx
+pnpm --dir frontend exec vitest run src/lib/__tests__/distribution.test.ts src/pages/merchant-intelligence/__tests__/merchantUtils.test.ts src/components/analytics/health/__tests__/healthScore.test.ts src/components/analytics/__tests__/FinancialHealthScore.test.tsx
 pnpm --dir frontend exec vitest run src/pages/investment-analytics/__tests__ src/pages/returns-analysis/__tests__ src/lib/demo/__tests__/demoInvestmentFlows.test.ts
 pnpm --dir frontend exec vitest run src/pages/net-worth/__tests__ src/components/analytics/__tests__/cashFlowUtils.test.ts
 pnpm --dir frontend exec vitest run src/lib/__tests__/recurringCalculations.test.ts src/lib/__tests__/recurrenceFrequency.test.ts src/pages/subscription-tracker/__tests__
@@ -920,6 +920,14 @@ The 50/30/20 endpoint's targets (shown on the Budgets page) default to 50, 30, a
 `needs_target_percent`, `wants_target_percent`, and `savings_target_percent`.
 Expense Analysis uses the separate consumption-savings policy below.
 
+Monthly averages (`avg_monthly`, `period.months`) divide by the calendar months that lie
+wholly inside the range. An empty month counts as zero; the month in progress and a month
+the range cuts into count on neither side, and a range without one complete month has no
+average. Totals and shares still include every row. The page's year presets never start
+before the ledger's first month. Example: the demo ledger with 47 complete months and INR
+32,46,764 of Needs in them averages 32,46,764 / 47 = INR 69,080 a month under both 5 yr
+and All.
+
 ### Which savings target applies where
 
 Two pages show a Savings card, on two different numerators, and each is scored
@@ -1047,6 +1055,10 @@ Returns Analysis requests closing balances through the selected end date,
 without a start-date bound. A period redemption must reduce earlier principal,
 not become a positive holding after an absolute-value conversion. These remain
 signed ledger book balances, without a live market valuation.
+
+Investment Analytics reads the same closing balances as of today for its cards
+and allocation (`useAccountBalances`). Its growth chart is built from recorded
+flows and shifted so that the last day equals those balances.
 
 ## Net Worth
 
@@ -1475,7 +1487,11 @@ FY 2024-25, with older values retained in the versioned configuration.
 Gross mode taxes recorded taxable receipts directly and does not infer tax
 paid. Net-of-TDS mode reconstructs gross only for separately classified
 employment receipts using the same bounded inverse tax engine; other taxable
-receipts remain gross. Before inversion, explicit known employee cash deductions
+receipts remain gross. The inversion, and the withholding to date, use the regime the
+salary is paid under (`paidRegime`: the saved preference, old before FY 2020-21), never the
+one being viewed. Switching the regime on the page therefore keeps the income and changes
+only the tax. Example: receipts that gross up to INR 25,00,160 under the new regime show
+that income in both views, taxed at INR 3,22,250 (new) or INR 5,71,850 (old, before any deductions). Before inversion, explicit known employee cash deductions
 are restored to net employment receipts. `taxHistory.ts` derives those deductions
 from the selected FY's saved `epf_monthly` and distinct salary/stipend months.
 Multiple salary receipts in one month count once; bonus/RSU-only months do not
@@ -1561,8 +1577,11 @@ required_by_date = round(net_liability * cumulative_pct / 100)
 
 - **Projected tax** is the Tax page's income tax for the year with surcharge and cess,
   without professional tax. `tds_and_tcs` starts as the tax on employment income
-  alone (salary TDS, RSU perquisites included); the user can replace it with the
-  Form 26AS or AIS total.
+  alone (salary TDS, RSU perquisites included), under the regime the salary is paid
+  under (`paidRegime`), never the one being viewed; the user can replace it with the
+  Form 26AS or AIS total. Example: salary TDS of INR 3,19,850 under the new regime
+  stays INR 3,19,850 in the old regime's view, where the tax is INR 5,69,450, so INR
+  2,49,600 is left to pay.
 - **Instalments:** 15% by 15 June, 45% by 15 September, 75% by 15 December and 100%
   by 15 March (1961 Act s.211; 2025 Act s.408), for the year starting 1 April. The
   planner covers FY 2020-21 onward and needs an April fiscal year.

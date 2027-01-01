@@ -103,14 +103,14 @@ export default function CurrencySwitcher() {
         type="button"
         onClick={() => setOpen(!open)}
         className={cn(
-          'ledger-control flex min-h-11 items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium transition-colors lg:min-h-8',
+          'ledger-control flex min-h-11 items-center gap-1 rounded-full border px-2 py-1 text-xs font-medium transition-colors lg:min-h-8',
           isConverted
             ? 'bg-app-blue/15 text-app-blue hover:bg-app-blue/25'
             : 'text-text-tertiary hover:text-foreground hover:bg-[var(--overlay-3)]',
         )}
         title={
           ratesFailed
-            ? `Exchange rates could not be loaded -- showing amounts in ${BASE_CURRENCY}`
+            ? `Exchange rates could not be loaded, showing amounts in ${BASE_CURRENCY}`
             : isUnpriced
               ? `No exchange rate for ${displayCurrency} -- showing amounts in ${BASE_CURRENCY}`
               : `Display currency: ${displayCurrency}`
@@ -136,7 +136,7 @@ export default function CurrencySwitcher() {
           amounts really are rupees now, so this only names what is on screen. */}
       {ratesFailed && (
         <output className="absolute left-1/2 mt-1 block -translate-x-1/2 whitespace-nowrap rounded-full border border-warning/20 bg-warning/10 px-2 py-0.5 text-[10px] text-warning">
-          Rates could not be loaded -- in {BASE_CURRENCY}
+          Rates could not be loaded, in {BASE_CURRENCY}
         </output>
       )}
 

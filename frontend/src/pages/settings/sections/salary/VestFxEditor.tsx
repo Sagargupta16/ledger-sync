@@ -29,7 +29,7 @@ export default function VestFxEditor({ grant, vesting, fx, onDone, pricesInInr }
 
   return (
     <div className="mt-3 space-y-3 border-t border-border/60 pt-3">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-tile sm:grid-cols-2">
         <div>
           <FieldLabel htmlFor={`${idBase}-employer`}>Employer perquisite (INR)</FieldLabel>
           <input

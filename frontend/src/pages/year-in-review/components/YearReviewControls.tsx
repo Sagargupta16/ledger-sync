@@ -6,7 +6,7 @@ import { DollarSign, TrendingDown, TrendingUp } from 'lucide-react'
 import AnalyticsTimeFilter from '@/components/shared/AnalyticsTimeFilter'
 import { Button } from '@/components/ui'
 
-import { modeAccent, tint, type HeatmapMode } from '../types'
+import { type HeatmapMode } from '../types'
 import type { useYearInReview } from '../useYearInReview'
 
 type YearReviewState = ReturnType<typeof useYearInReview>
@@ -17,7 +17,7 @@ interface YearReviewControlsProps {
 
 const MODE_OPTIONS = [
   ['expense', 'Spending', TrendingDown],
-  ['income', 'Earning', TrendingUp],
+  ['income', 'Income', TrendingUp],
   ['net', 'Savings', DollarSign],
 ] as const
 
@@ -67,7 +67,7 @@ export default function YearReviewControls({
       </div>
 
       <div
-        className="flex w-full items-center gap-1 rounded-lg border border-[var(--hairline-1)] bg-[var(--overlay-2)] p-1 sm:w-auto"
+        className="pill-group flex w-full items-center sm:w-auto"
         role="tablist"
         aria-label="Heatmap metric"
       >
@@ -84,15 +84,14 @@ export default function YearReviewControls({
             onKeyDown={(event) => handleModeKeyDown(event, value, review.setMode)}
             className={`relative flex-1 overflow-hidden px-2.5 sm:flex-none sm:px-3 ${
               review.mode === value
-                ? 'text-foreground hover:text-foreground'
-                : 'text-muted-foreground'
+                ? 'text-background hover:bg-transparent hover:text-background'
+                : ''
               }`}
           >
             {review.mode === value && (
               <motion.span
                 layoutId="heatmapModeTab"
-                className="absolute inset-0 rounded-md border"
-                style={{ backgroundColor: tint(modeAccent[value], 9), borderColor: tint(modeAccent[value], 31) }}
+                className="pill-thumb"
                 initial={false}
                 transition={{ type: 'spring', stiffness: 500, damping: 35 }}
               />

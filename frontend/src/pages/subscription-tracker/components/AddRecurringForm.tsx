@@ -1,7 +1,6 @@
-import { useState, type SubmitEvent } from 'react'
+import { useState, type KeyboardEvent, type SubmitEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, X } from 'lucide-react'
-import { toast } from 'sonner'
 
 import { Button, Input, Select } from '@/components/ui'
 import { DISCLOSURE_TRANSITION } from '@/constants/animations'
@@ -27,11 +26,20 @@ export function AddRecurringForm({
   const [amount, setAmount] = useState('')
   const [category, setCategory] = useState(initial?.category ?? '')
 
+  const [errors, setErrors] = useState<{ name?: string; amount?: string }>({})
+  const cancelOnEscape = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') onCancel()
+  }
+
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!name.trim()) { toast.error('Name is required'); return }
     const amt = Number(amount)
-    if (Number.isNaN(amt) || amt < 0.005) { toast.error('Enter a valid amount'); return }
+    const next = {
+      name: name.trim() ? undefined : 'Name is required',
+      amount: Number.isNaN(amt) || amt < 0.005 ? 'Enter a valid amount' : undefined,
+    }
+    setErrors(next)
+    if (next.name || next.amount) return
     onSave({ name: name.trim(), type, frequency, amount: amt, category: category.trim() || undefined })
   }
 
@@ -44,10 +52,12 @@ export function AddRecurringForm({
       >
         <form
           onSubmit={handleSubmit}
-          className="ledger-panel space-y-4 border-app-blue/30 p-4 sm:p-5"
+          onKeyDown={cancelOnEscape}
+          aria-label="Add recurring"
+          className="ledger-panel space-y-tile border-app-blue/30 p-panel"
         >
           <h2 className="text-sm font-medium text-foreground">Add Recurring Transaction</h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-tile sm:grid-cols-2 lg:grid-cols-3">
             <div className="sm:col-span-2 lg:col-span-1">
               <Input
                 id="add-name"
@@ -56,6 +66,7 @@ export function AddRecurringForm({
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 placeholder="e.g. House Rent"
+                error={errors.name}
                 maxLength={255}
                 autoFocus
               />
@@ -86,6 +97,7 @@ export function AddRecurringForm({
               value={amount}
               onChange={(event) => setAmount(event.target.value)}
               placeholder="Per cycle"
+              error={errors.amount}
             />
             <Input
               id="add-cat"

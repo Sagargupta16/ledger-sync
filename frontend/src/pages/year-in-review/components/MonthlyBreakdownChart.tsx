@@ -38,10 +38,10 @@ const BAR_OPACITY = 0.9
 
 export default function MonthlyBreakdownChart({ monthlyBarData, dims }: MonthlyBreakdownChartProps) {
   const isPhone = dims.breakpoint === 'mobile'
-  // Angle the month labels only when the density check says so (mobile/tablet)
-  // and there are enough months to collide -- keeps the desktop chart's flat
-  // labels untouched. Rotated labels hang lower, so the bottom margin grows.
-  const angled = dims.angleXLabels && monthlyBarData.length > 6
+  // Phones print one-letter months, all twelve and flat. Tablets angle the full
+  // names when there are enough to collide; rotated labels hang lower, so the
+  // bottom margin grows.
+  const angled = !isPhone && dims.angleXLabels && monthlyBarData.length > 6
   const showBarLabels = dims.showBarLabels && monthlyBarData.length <= 6
   const barLabel = showBarLabels ? formatCurrencyShort : undefined
   const margin = useMemo(
@@ -52,15 +52,14 @@ export default function MonthlyBreakdownChart({ monthlyBarData, dims }: MonthlyB
   return (
     <motion.div
       {...SCROLL_FADE_UP}
-      className="ledger-panel min-w-0 p-4 sm:p-6"
+      className="ledger-panel min-w-0 p-panel"
     >
-      <p className="ledger-meta mb-2 text-app-blue">The year, month by month</p>
-      <h2 className="text-xl font-semibold tracking-tight">Monthly Breakdown</h2>
-      <p className="mb-5 mt-1 text-sm text-muted-foreground">Income, spending, and net cash flow each month</p>
+      <h2 className="text-panel-title">Monthly Breakdown</h2>
+      <p className="mb-4 mt-1 text-sm text-muted-foreground">Income, spending, and net cash flow each month</p>
       <div className="border-y border-border/60 py-3 [&>div]:mb-0">
         <ChartSeriesLegend items={FLOWS} caption="Bars: in / out · Line: net" />
       </div>
-      <div className="mt-5 min-w-0">
+      <div className="mt-4 min-w-0">
         {monthlyBarData.every((d) => d.Spending === 0 && d.Earning === 0) ? (
           <ChartEmptyState height={isPhone ? 280 : 340} />
         ) : (
@@ -73,7 +72,7 @@ export default function MonthlyBreakdownChart({ monthlyBarData, dims }: MonthlyB
               height={340}
               mobileHeight={280}
               margin={margin}
-              ariaLabel="Monthly breakdown -- income and spending bars with a net cash flow line per month, against a break-even baseline"
+              ariaLabel="Monthly breakdown: income and spending bars with a net cash flow line per month, against a break-even baseline"
               tooltip={<CartesianTooltip series={FLOWS} />}
             >
               <Grid />
@@ -81,7 +80,8 @@ export default function MonthlyBreakdownChart({ monthlyBarData, dims }: MonthlyB
                 the Net line's sign crossing (saving above, overspending below)
                 reads at a glance against the income/spend bars. */}
               <ValueAxis />
-              <CategoryAxis angle={angled ? -45 : 0} />
+              <CategoryAxis angle={angled ? -45 : 0} interval={isPhone ? 0 : undefined}
+                tickFormatter={isPhone ? (name) => name.charAt(0) : undefined} />
               {/* Each month's pair grows together, month by month. */}
               <Bars dataKey="Earning" color={colors.app.green} groupIndex={0} groupCount={2}
                 barSize={BAR_SIZE} fillOpacity={BAR_OPACITY} label={barLabel} />

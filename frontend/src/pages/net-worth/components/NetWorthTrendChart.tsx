@@ -17,7 +17,7 @@ import { CATEGORY_CONFIG } from '../netWorthUtils'
 import { NetWorthAreaPlot } from './NetWorthAreaPlot'
 import { NetWorthChartSummary } from './NetWorthChartSummary'
 import { getNetWorthChartView, type NetWorthTrendChartProps } from './netWorthChartView'
-import { toNetWorthPlotRows, type NetWorthPlotRow } from './netWorthPlotRows'
+import { classShare, toNetWorthPlotRows, type NetWorthPlotRow } from './netWorthPlotRows'
 import { NetWorthViewToggles } from './NetWorthViewToggles'
 
 const bandRange = (row: NetWorthPlotRow) =>
@@ -64,18 +64,14 @@ export function NetWorthTrendChart(props: Readonly<NetWorthTrendChartProps>) {
   // One row per date before anything indexes it: the zoom, the plot and the table.
   const rows = useMemo(() => toNetWorthPlotRows(plotData), [plotData])
   const range = useChartRange(rows.map((row) => String(row.date)))
-  const firstPoint = filteredNetWorthData[0]
-  const lastPoint = filteredNetWorthData.at(-1)
   const showProjectionLine = showProjection && monthlyGrowth > 0 && !effectiveStacked
   // The straight line only differs from the compound one when the saving grows or shrinks.
   const showLinearLine = showProjectionLine && savingsGrowth.rate !== 0
   const lastProjection = showProjectionLine ? chartData.at(-1) : undefined
-  const spansYears = String(firstPoint?.date).slice(0, 4) !== String(lastPoint?.date).slice(0, 4)
 
   return (
     <ChartSection
       titleId="net-worth-trend-title"
-      eyebrow="Wealth / transaction trend"
       title="Net Worth Trend"
       description="Cumulative income less expenses through each date."
       headerClassName="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
@@ -133,7 +129,6 @@ export function NetWorthTrendChart(props: Readonly<NetWorthTrendChartProps>) {
               effectiveStacked={effectiveStacked}
               showProjectionLine={showProjectionLine}
               showLinearLine={showLinearLine}
-              spansYears={spansYears}
               anchor={anchor}
               anchorDateIso={anchorDateIso}
               milestoneRows={milestoneRows}
@@ -144,7 +139,7 @@ export function NetWorthTrendChart(props: Readonly<NetWorthTrendChartProps>) {
                   {showProjectionLine
                     ? projectionNote(monthlyGrowth, savingsGrowth)
                     : 'The trend accumulates recorded income less expenses since your first transaction, so a shorter range starts from the balance already built up. Account balance totals above can differ.'}
-                  {effectiveStacked && ' Category bands use current account proportions.'}
+                  {effectiveStacked && ' The bands split that trend by the mix of your accounts today, so they are shares and not past balances.'}
               </p>
             </div>
             {lastProjection && typeof lastProjection.projected === 'number' && (
@@ -156,7 +151,7 @@ export function NetWorthTrendChart(props: Readonly<NetWorthTrendChartProps>) {
                 className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-muted-foreground"
               >
                 Estimated {formatDate(String(lastProjection.date), { month: 'short', year: 'numeric' })}
-                <span className="font-mono text-sm font-semibold tabular-nums text-app-blue">
+                <span className="text-sm font-semibold tabular-nums text-app-blue">
                   {formatCurrency(lastProjection.projected)}
                 </span>
                 {showLinearLine && typeof lastProjection.linear === 'number' && (
@@ -172,8 +167,8 @@ export function NetWorthTrendChart(props: Readonly<NetWorthTrendChartProps>) {
                 { header: 'Date', rowHeader: true, value: (row) => String(row.date ?? '') },
                 { header: 'Cumulative net cash flow', value: (row) => typeof row.netWorth === 'number' ? formatCurrency(row.netWorth) : 'Not applicable' },
                 ...allCategories.map((category) => ({
-                  header: (CATEGORY_CONFIG[category] ?? CATEGORY_CONFIG.other).label,
-                  value: (row: NetWorthPlotRow) => typeof row[category] === 'number' ? formatCurrency(row[category]) : 'Not available',
+                  header: `${(CATEGORY_CONFIG[category] ?? CATEGORY_CONFIG.other).label} share`,
+                  value: (row: NetWorthPlotRow) => typeof row[category] === 'number' ? formatPercent(classShare(row, category, allCategories)) : 'Not available',
                 })),
                 ...(showProjectionLine ? [
                   { header: 'Projected median (estimate)', value: (row: NetWorthPlotRow) => amountOrNa(row.projected) },

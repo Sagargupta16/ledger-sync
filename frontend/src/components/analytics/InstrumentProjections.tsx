@@ -1,15 +1,16 @@
-import { useState, useMemo, type ReactNode } from 'react'
+import { useState, useMemo } from 'react'
 import { motion } from 'motion/react'
-import { Landmark, IndianRupee, PiggyBank, TrendingUp, Percent } from 'lucide-react'
 import { formatCurrency, formatCurrencyCompact, formatPercent } from '@/lib/formatters'
 import { StaleDataBadge } from '@/components/shared/StaleDataBadge'
-import MetricCard from '@/components/shared/MetricCard'
-import { projectPPF, projectEPF, projectNPS, type ProjectionResult } from '@/lib/instrumentCalculators'
+import SplitBar from '@/components/shared/SplitBar'
+import { colors } from '@/constants/colors'
+import { projectPPF, projectEPF, projectNPS } from '@/lib/instrumentCalculators'
 import { useAccountBalances } from '@/hooks/api/useAnalytics'
 import { useInstrumentRates } from '@/hooks/api/useInstrumentRates'
 import type { InstrumentRates } from '@/services/api/rates'
 
 import { ProjectionChart, SliderInput } from './instrumentProjectionComponents'
+import InstrumentResult from './InstrumentResult'
 import {
   TABS,
   computeEpfContribution,
@@ -18,22 +19,6 @@ import {
   rebalanceNpsAllocation,
   type Instrument,
 } from './instrumentProjectionUtils'
-
-/** Maturity, contributions and interest tiles, plus the instrument's own fourth tile. */
-function ProjectionMetrics({
-  result,
-  contributedTitle = 'Total Contributed',
-  children,
-}: Readonly<{ result: ProjectionResult; contributedTitle?: string; children: ReactNode }>) {
-  return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <MetricCard title="Maturity Value" value={formatCurrency(result.projectedValue)} icon={TrendingUp} color="green" />
-      <MetricCard title={contributedTitle} value={formatCurrency(result.totalContributed)} icon={PiggyBank} color="blue" />
-      <MetricCard title="Interest Earned" value={formatCurrency(result.totalReturns)} icon={IndianRupee} color="purple" />
-      {children}
-    </div>
-  )
-}
 
 function PPFTab({
   initialBalance,
@@ -47,11 +32,9 @@ function PPFTab({
   const result = useMemo(() => projectPPF(balance, annual, years, rate), [balance, annual, years, rate])
 
   return (
-    <div className="space-y-5">
-      <ProjectionMetrics result={result} contributedTitle="Total Invested">
-        <MetricCard title="Rate" value={`${rate}% p.a.`} icon={Percent} color="orange" />
-      </ProjectionMetrics>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="space-y-tile">
+      <InstrumentResult result={result} balance={balance} years={years} aside={{ label: 'Rate', value: `${rate}% p.a.` }} />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-tile">
         <SliderInput id="ppf-balance" label="Current Balance" value={balance} onChange={setBalance} min={0} max={5000000} step={10000} formatValue={formatCurrencyCompact} />
         <SliderInput id="ppf-annual" label="Annual Contribution" value={annual} onChange={setAnnual} min={500} max={150000} step={500} formatValue={formatCurrencyCompact} />
         <SliderInput id="ppf-years" label="Tenure" value={years} onChange={setYears} min={5} max={30} step={1} suffix=" yrs" />
@@ -81,12 +64,18 @@ function EPFTab({
   const { yourShare, employerEpf, totalMonthly, minContrib } = computeEpfContribution(salary, contribPct)
 
   return (
-    <div className="space-y-5">
-      <ProjectionMetrics result={result}>
-        <MetricCard title="Monthly (You + Employer)" value={formatCurrency(totalMonthly)} icon={Percent} color="orange"
-          subtitle={`You ${formatCurrencyCompact(yourShare)} + Employer ${formatCurrencyCompact(employerEpf)}`} />
-      </ProjectionMetrics>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="space-y-tile">
+      <InstrumentResult
+        result={result}
+        balance={balance}
+        years={years}
+        aside={{
+          label: 'Monthly (You + Employer)',
+          value: formatCurrency(totalMonthly),
+          note: `You ${formatCurrencyCompact(yourShare)} + Employer ${formatCurrencyCompact(employerEpf)}`,
+        }}
+      />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-tile">
         <SliderInput id="epf-balance" label="Current EPF Balance" value={balance} onChange={setBalance} min={0} max={10000000} step={10000} formatValue={formatCurrencyCompact} />
         <SliderInput id="epf-salary" label="Monthly Basic Salary" value={salary} onChange={setSalary} min={15000} max={500000} step={1000} formatValue={formatCurrencyCompact} />
         <SliderInput id="epf-pct" label={`Contribution (min ${formatCurrencyCompact(minContrib)})`} value={contribPct} onChange={setContribPct} min={12} max={20} step={0.5} suffix="%" />
@@ -130,11 +119,15 @@ function NPSTab({ rates }: Readonly<{ rates: InstrumentRates }>) {
   const weightedReturn = computeWeightedReturn(equity, corp, govt, returns)
 
   return (
-    <div className="space-y-5">
-      <ProjectionMetrics result={result}>
-        <MetricCard title="Weighted Return" value={`${formatPercent(weightedReturn)} p.a.`} icon={Percent} color="orange" />
-      </ProjectionMetrics>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="space-y-tile">
+      <InstrumentResult
+        result={result}
+        balance={balance}
+        years={years}
+        aside={{ label: 'Weighted Return', value: `${formatPercent(weightedReturn)} p.a.` }}
+        gainLabel="Projected returns"
+      />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-tile">
         <SliderInput id="nps-balance" label="Current Balance" value={balance} onChange={setBalance} min={0} max={10000000} step={10000} formatValue={formatCurrencyCompact} />
         <SliderInput id="nps-monthly" label="Monthly Contribution" value={monthly} onChange={setMonthly} min={500} max={100000} step={500} formatValue={formatCurrencyCompact} />
         <SliderInput id="nps-equity" label="Equity (E)" value={equity} onChange={handleEquity} min={0} max={75} step={5} suffix="%" />
@@ -143,23 +136,26 @@ function NPSTab({ rates }: Readonly<{ rates: InstrumentRates }>) {
       {/* Allocation as a 100% stacked bar -- segment widths show the E/C/G
           split at a glance instead of a "E 50% | C 30% | G 20%" text string. */}
       <div>
-        <div className="flex h-2.5 w-full overflow-hidden rounded-full" role="img"
-          aria-label={`NPS allocation: equity ${equity} percent, corporate bonds ${corp} percent, government bonds ${govt} percent`}>
-          <div className="bg-app-blue" style={{ width: `${equity}%` }} />
-          <div className="bg-app-teal" style={{ width: `${corp}%` }} />
-          <div className="bg-app-green" style={{ width: `${govt}%` }} />
-        </div>
+        <SplitBar
+          height={12}
+          ariaLabel={`NPS allocation: equity ${equity} percent, corporate bonds ${corp} percent, government bonds ${govt} percent`}
+          parts={[
+            { label: 'Equity', value: equity, fill: colors.app.blue },
+            { label: 'Corporate', value: corp, fill: colors.app.teal },
+            { label: 'Govt', value: govt, fill: colors.app.green },
+          ]}
+        />
         <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-tertiary">
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-app-blue" />
+            <span className="w-2.5 h-2.5 rounded-full bg-app-blue" />
             Equity {equity}%
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-app-teal" />
+            <span className="w-2.5 h-2.5 rounded-full bg-app-teal" />
             Corporate {corp}%
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-app-green" />
+            <span className="w-2.5 h-2.5 rounded-full bg-app-green" />
             Govt {govt}%
           </span>
         </div>
@@ -179,34 +175,33 @@ export default function InstrumentProjections() {
 
   return (
     <motion.section
-      className="border-t border-[var(--hairline-2)] pt-6"
+      className="ledger-panel p-panel"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1 }}
       aria-labelledby="instrument-projections-title"
     >
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <Landmark className="w-5 h-5 text-app-blue" />
           <h2
             id="instrument-projections-title"
-            className="min-w-0 text-base font-semibold text-foreground sm:text-lg"
+            className="min-w-0 text-panel-title text-foreground"
           >
             Instrument Maturity Projections
           </h2>
           <StaleDataBadge
             isFallback={isFallback}
-            reason="Couldn't fetch the latest instrument rates -- using compiled-in defaults until the next refresh."
+            reason="Could not load the latest rates, so these are the ones that ship with the app."
           />
         </div>
-        <div className="grid w-full grid-cols-3 gap-1 rounded-lg bg-muted/20 p-0.5 sm:flex sm:w-auto">
+        <div className="pill-group grid w-full grid-cols-3 sm:flex sm:w-auto">
           {TABS.map(({ key, label }) => (
             <button
               key={key}
               type="button"
               onClick={() => setTab(key)}
               aria-pressed={tab === key}
-              className={`min-h-11 rounded-md px-3 py-1.5 text-xs font-medium transition-colors lg:pointer-fine:min-h-8 ${tab === key ? 'bg-[var(--overlay-5)] text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+              className="pill-option min-h-11 px-3 py-1.5 text-xs font-medium lg:pointer-fine:min-h-8"
             >
               {label}
             </button>

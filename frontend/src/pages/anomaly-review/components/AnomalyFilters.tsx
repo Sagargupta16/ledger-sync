@@ -1,18 +1,14 @@
-import { motion } from 'motion/react'
+import { EMITTED_ANOMALY_SEVERITIES, type AnomalyTypeValue } from '@/services/api/analyticsV2'
 
-import { Select } from '@/components/ui'
-import { EMITTED_ANOMALY_SEVERITIES } from '@/services/api/analyticsV2'
-
-import { ANOMALY_TYPE_FILTER_OPTIONS, SEVERITY_LABELS } from '../constants'
+import { anomalyTypeLabel, SEVERITY_LABELS } from '../constants'
+import type { AnomalySummaryCounts } from '../types'
 
 /**
  * Only severities a detector writes. `anomalies.py` grades everything `"high"` or
- * `"medium"`, so the `Low` option this list used to carry selected an
- * always-empty result -- a control whose only possible outcome is "no anomalies
- * detected" on a page that has anomalies.
+ * `"medium"`, so a `Low` option could only ever select an empty list.
  */
 const SEVERITY_OPTIONS = [
-  { value: '', label: 'All Severities' },
+  { value: '', label: 'All' },
   ...EMITTED_ANOMALY_SEVERITIES.map((severity) => ({
     value: severity,
     label: SEVERITY_LABELS[severity],
@@ -20,6 +16,7 @@ const SEVERITY_OPTIONS = [
 ]
 
 interface Props {
+  byType: AnomalySummaryCounts['byType']
   typeFilter: string
   severityFilter: string
   includeReviewed: boolean
@@ -28,7 +25,9 @@ interface Props {
   onIncludeReviewedChange: (value: boolean) => void
 }
 
+/** Severity, reviewed or not, and one chip per type that has findings (a second press clears it). */
 export default function AnomalyFilters({
+  byType,
   typeFilter,
   severityFilter,
   includeReviewed,
@@ -36,42 +35,54 @@ export default function AnomalyFilters({
   onSeverityFilterChange,
   onIncludeReviewedChange,
 }: Readonly<Props>) {
+  // A type picked from a link stays visible, and clearable, with nothing left in it.
+  const types = typeFilter && !byType.some(({ type }) => type === typeFilter)
+    ? [...byType, { type: typeFilter as AnomalyTypeValue, count: 0 }]
+    : byType
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="ledger-panel p-3 sm:p-4"
-    >
-      {/* Type and severity share a row on a phone, so the pinned filter bar
-          stays two rows tall. */}
-      <div className="grid grid-cols-2 items-center gap-x-3 gap-y-1 sm:flex sm:flex-wrap sm:gap-4">
-        <div className="min-w-0 sm:w-56">
-          <Select
-            value={typeFilter}
-            onChange={(event) => onTypeFilterChange(event.target.value)}
-            aria-label="Filter by anomaly type"
-            options={[...ANOMALY_TYPE_FILTER_OPTIONS]}
-          />
-        </div>
-        <div className="min-w-0 sm:w-48">
-          <Select
-            value={severityFilter}
-            onChange={(event) => onSeverityFilterChange(event.target.value)}
-            aria-label="Filter by severity"
-            options={SEVERITY_OPTIONS}
-          />
-        </div>
-        <label className="col-span-2 flex min-h-11 cursor-pointer items-center gap-2 text-sm text-foreground lg:pointer-fine:min-h-8">
-          <input
-            type="checkbox"
-            checked={includeReviewed}
-            onChange={(event) => onIncludeReviewedChange(event.target.checked)}
-            aria-label="Include reviewed anomalies"
-            className="rounded border-border-strong bg-surface-dropdown"
-          />
-          <span>Include Reviewed</span>
-        </label>
+    <div className="flex flex-wrap items-center gap-2">
+      <fieldset className="pill-group flex">
+        <legend className="sr-only">Severity</legend>
+        {SEVERITY_OPTIONS.map(({ value, label }) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={severityFilter === value}
+            onClick={() => onSeverityFilterChange(value)}
+            className="pill-option min-h-11 px-3.5 text-sm font-medium lg:pointer-fine:min-h-9"
+          >
+            {label}
+          </button>
+        ))}
+      </fieldset>
+      <button
+        type="button"
+        aria-pressed={includeReviewed}
+        onClick={() => onIncludeReviewedChange(!includeReviewed)}
+        className="pill-toggle pill-option min-h-11 px-3.5 text-sm font-medium max-sm:ml-auto lg:pointer-fine:min-h-9"
+      >
+        Show reviewed
+      </button>
+      {/* One scrolling row on a phone, so the pinned bar stays two rows tall. */}
+      <div
+        role="group"
+        aria-label="Type"
+        className="scrollbar-none flex min-w-0 gap-2 max-sm:-mx-4 max-sm:basis-[calc(100%+2rem)] max-sm:overflow-x-auto max-sm:px-4 sm:flex-wrap"
+      >
+        {types.map(({ type, count }) => (
+          <button
+            key={type}
+            type="button"
+            aria-pressed={typeFilter === type}
+            onClick={() => onTypeFilterChange(typeFilter === type ? '' : type)}
+            className="pill-toggle pill-option inline-flex min-h-11 shrink-0 items-center gap-2 px-3.5 text-sm font-medium lg:pointer-fine:min-h-9"
+          >
+            {anomalyTypeLabel(type)}
+            <span className="tabular-nums opacity-70">{count}</span>
+          </button>
+        ))}
       </div>
-    </motion.div>
+    </div>
   )
 }

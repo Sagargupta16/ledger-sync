@@ -1,11 +1,13 @@
-import { Coins, Percent, RefreshCw, TrendingUp, Wallet } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 
-import MetricCard from '@/components/shared/MetricCard'
+import SplitFigure from '@/components/analytics/SplitFigure'
 import { Button } from '@/components/ui'
+import { colors } from '@/constants/colors'
 import { formatCurrency, formatDate, formatPercent } from '@/lib/formatters'
 import type { MfHoldingsResponse } from '@/services/api/cas'
 
 import { describeImport, partialCoverage } from '../mfHoldingsUtils'
+import { mfValueParts, NO_COST_FILL } from '../mfValueParts'
 
 interface MfSummaryProps {
   readonly data: MfHoldingsResponse
@@ -19,14 +21,17 @@ function signed(value: number): string {
 
 export function MfSummary({ data, isRefreshing, onRefresh }: MfSummaryProps) {
   const { summary, nav, imports } = data
-  const gainUp = (summary.gain ?? 0) >= 0
   // Market value skips schemes with no NAV, and Cost and Gain skip those with no cost
-  // or no NAV, so say so rather than let the three cards read as one set of schemes.
+  // or no NAV, so say so rather than let the bar read as one set of schemes.
   const priced = partialCoverage(summary.holdings - summary.unpriced_schemes, summary.holdings)
   const costed = partialCoverage(summary.cost_schemes, summary.holdings)
   let costSubtitle = 'What the units still held cost'
   if (summary.cost === null) costSubtitle = 'Cost not on the statement'
   else if (costed) costSubtitle = `${costed} have a cost`
+  const loss = (summary.gain ?? 0) < 0
+  const gainFill = loss ? colors.app.red : colors.app.green
+  const parts = mfValueParts(summary)
+  const uncosted = parts.find((part) => part.fill === NO_COST_FILL)
   const xirrScope =
     summary.xirr_schemes > 0
       ? `Over ${summary.xirr_schemes} scheme${summary.xirr_schemes === 1 ? '' : 's'} with a full history`
@@ -43,45 +48,43 @@ export function MfSummary({ data, isRefreshing, onRefresh }: MfSummaryProps) {
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <MetricCard
-          title="Market value"
-          value={formatCurrency(summary.current_value)}
-          subtitle={
-            priced
-              ? `${priced} have a NAV`
-              : `${summary.holdings} scheme${summary.holdings === 1 ? '' : 's'} at the latest NAV`
-          }
-          icon={TrendingUp}
-          color="green"
-        />
-        <MetricCard
-          title="Cost"
-          value={summary.cost === null ? '-' : formatCurrency(summary.cost)}
-          subtitle={costSubtitle}
-          icon={Wallet}
-          color="blue"
-        />
-        <MetricCard
-          title="Gain"
-          value={summary.gain === null ? '-' : signed(summary.gain)}
-          subtitle={
-            summary.gain_pct === null
-              ? 'Cost not on the statement'
-              : `${formatPercent(summary.gain_pct, true)} on cost${costed ? ` (${costed})` : ''}`
-          }
-          icon={Coins}
-          color={gainUp ? 'green' : 'red'}
-        />
-        <MetricCard
-          title="XIRR"
-          value={summary.xirr === null ? '-' : `${formatPercent(summary.xirr, true)} p.a.`}
-          subtitle={xirrScope}
-          icon={Percent}
-          color="purple"
-          titleInfo="Annualised return from the statement's dated purchases, redemptions and payouts, with today's value as the last flow, on a 365-day year like Excel's XIRR. Redeemed schemes count too."
-        />
-      </div>
+      <SplitFigure
+        label="Market value"
+        value={formatCurrency(summary.current_value)}
+        note={
+          priced
+            ? `${priced} have a NAV`
+            : `${summary.holdings} scheme${summary.holdings === 1 ? '' : 's'} at the latest NAV`
+        }
+        aside={{
+          label: 'XIRR',
+          value: summary.xirr === null ? '-' : `${formatPercent(summary.xirr, true)} p.a.`,
+          note: xirrScope,
+          hint: "Annualised return from the statement's dated purchases, redemptions and payouts, with today's value as the last flow, on a 365-day year like Excel's XIRR. Redeemed schemes count too.",
+        }}
+        parts={parts}
+        barLabel={parts.map((part) => `${part.label} ${formatCurrency(part.value)}`).join(', ')}
+        legend={[
+          {
+            label: 'Cost',
+            value: summary.cost === null ? '-' : formatCurrency(summary.cost),
+            note: loss ? `${costSubtitle}; the red part is lost` : costSubtitle,
+            fill: colors.app.blue,
+          },
+          {
+            label: loss ? 'Loss' : 'Gain',
+            value: summary.gain === null ? '-' : signed(summary.gain),
+            note:
+              summary.gain_pct === null
+                ? 'Cost not on the statement'
+                : `${formatPercent(summary.gain_pct, true)} on cost${costed ? ` (${costed})` : ''}`,
+            fill: gainFill,
+          },
+          ...(uncosted
+            ? [{ label: uncosted.label, value: formatCurrency(uncosted.value), note: 'Its gain is not known', fill: uncosted.fill }]
+            : []),
+        ]}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <p>

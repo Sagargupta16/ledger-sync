@@ -31,6 +31,10 @@ export default function PickerSheet({ item, options, onPick, onClose }: PickerSh
     if (!dialog) return
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     if (!dialog.open) dialog.showModal()
+    // With a mouse, typing should search at once; on touch this would raise the keyboard.
+    if (window.matchMedia?.('(pointer: fine)').matches) {
+      dialog.querySelector<HTMLInputElement>('input[type="search"]')?.focus()
+    }
     return () => {
       if (dialog.open) dialog.close()
       opener?.focus()
@@ -65,7 +69,7 @@ export default function PickerSheet({ item, options, onPick, onClose }: PickerSh
       >
         <header className="flex items-start justify-between gap-3 border-b border-[var(--hairline-2)] px-4 pb-3 pt-4">
           <div className="min-w-0">
-            <h2 id="review-picker-title" className="text-base font-semibold text-foreground">
+            <h2 id="review-picker-title" className="text-panel-title text-foreground">
               Change category
             </h2>
             <p className="mt-0.5 truncate text-xs text-text-tertiary">

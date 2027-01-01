@@ -15,7 +15,7 @@ import { useSavedViewPins } from './useSavedViewPins'
 
 interface SavedViewsMenuProps {
   currentFilters: FilterValues
-  onApply: (filters: FilterValues) => void
+  onApply: (filters: FilterValues, name: string) => void
 }
 
 /**
@@ -82,16 +82,13 @@ export default function SavedViewsMenu({ currentFilters, onApply }: Readonly<Sav
         variant="secondary"
         size="md"
         onClick={() => setOpen(!open)}
-        className={`px-4 ${open
-            ? 'text-foreground'
-            : 'text-muted-foreground hover:text-foreground'
-          }`}
+        className="px-4"
         aria-haspopup="true"
         aria-expanded={open}
         aria-label="Saved views"
       >
         <Bookmark className="w-4 h-4" aria-hidden="true" />
-        <span className="text-sm font-medium hidden sm:inline">Views</span>
+        <span className="text-sm font-medium">Views</span>
       </Button>
 
       {open && (
@@ -115,7 +112,7 @@ export default function SavedViewsMenu({ currentFilters, onApply }: Readonly<Sav
                       variant="ghost"
                       size="md"
                       onClick={() => {
-                        onApply(view.filters)
+                        onApply(view.filters, view.name)
                         setOpen(false)
                       }}
                       className="min-w-0 flex-1 justify-start truncate px-3 text-sm"

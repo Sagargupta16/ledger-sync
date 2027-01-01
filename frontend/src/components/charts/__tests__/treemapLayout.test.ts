@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { layoutTreemap, rankByValue, squarify, type TreemapNodeInput, type TreemapRect } from '../treemapLayout'
+import { rankByValue, squarify, type TreemapNodeInput, type TreemapRect } from '../treemapLayout'
 import { fitLabel, mapRect, treemapView, type TreemapNode } from '../treemapModel'
 
 const EPS = 1e-6
@@ -126,37 +126,6 @@ describe('squarify', () => {
   })
 })
 
-describe('layoutTreemap', () => {
-  const nodes = [
-    node('housing', 360_000, [node('rent', 300_000), node('maintenance', 60_000)]),
-    node('food', 100_000, [node('groceries', 55_000), node('restaurants', 30_000), node('delivery', 15_000), node('none', 0)]),
-    node('travel', 40_000),
-  ]
-
-  it('lays each category out in the box and its children inside its rect', () => {
-    const cells = layoutTreemap(nodes, BOXES.phone)
-
-    expect(cells.map((cell) => cell.node.id)).toEqual(['housing', 'food', 'travel'])
-    expectNoOverlaps(cells)
-    for (const cell of cells) {
-      expectInside(cell, BOXES.phone)
-      const childTotal = (cell.node.children ?? []).reduce((sum, child) => sum + Math.max(0, child.value), 0)
-      for (const child of cell.children) {
-        expectInside(child, cell)
-        expect(area(child) / area(cell)).toBeCloseTo(child.node.value / childTotal, 9)
-      }
-      expectNoOverlaps(cell.children)
-    }
-  })
-
-  it('gives a category without positive children an empty child list', () => {
-    const cells = layoutTreemap(nodes, BOXES.desktop)
-
-    expect(cells.find((cell) => cell.node.id === 'travel')?.children).toEqual([])
-    expect(cells.find((cell) => cell.node.id === 'food')?.children.map((child) => child.node.id)).toEqual(['groceries', 'restaurants', 'delivery'])
-  })
-})
-
 describe('treemapView zoom geometry', () => {
   const box = BOXES.offset
   const color = 'var(--color-app-orange)'
@@ -216,8 +185,8 @@ describe('fitLabel', () => {
 
   it('shortens a long name with an ellipsis, then shows nothing once even that cannot fit', () => {
     // One 16px row plus 8px padding above and below needs 32px of height.
-    expect(fitLabel('Entertainment & Recreations', '₹1.00', 100, 40, false)).toEqual({ name: 'Entertainm…' })
-    // Six characters of room cut "Food & Dining" to "Food " and the trailing space goes before the ellipsis.
+    expect(fitLabel('Entertainment & Recreations', '₹1.00', 100, 40, false)).toEqual({ name: 'Entertainmen…' })
+    // One row of "Food & Dining" holds "Food &"; the dangling "&" goes before the ellipsis.
     expect(fitLabel('Food & Dining', '₹1.00', 60, 40, false)).toEqual({ name: 'Food…' })
     expect(fitLabel('Groceries', '₹5,000.00', 40, 60, false)).toBeNull()
     expect(fitLabel('Groceries', '₹5,000.00', 160, 30, false)).toBeNull()

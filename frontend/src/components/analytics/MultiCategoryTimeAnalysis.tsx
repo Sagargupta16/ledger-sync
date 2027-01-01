@@ -3,25 +3,22 @@ import { useQuery } from '@tanstack/react-query'
 import { motion } from 'motion/react'
 import { Download } from 'lucide-react'
 import { expenseDailySeriesOptions } from '@/components/analytics/categoryDailySeriesQueries'
-import { CHART_COLORS_WARM } from '@/constants/chartColors'
+import { CHART_COLORS } from '@/constants/chartColors'
 import { usePaletteSnapshot } from '@/hooks/usePaletteSnapshot'
-import {
-  bucketDate,
-  calculateCumulativeData,
-  formatBucketLabel,
-  granularityAdverb,
-  type Granularity,
-} from '@/lib/chartPeriodUtils'
+import { granularityAdverb, type Granularity } from '@/lib/chartPeriodUtils'
+import { buildMonthGrid, buildTrendLines, monthGridRows } from '@/components/analytics/categoryTrendModel'
+import MonthGridHeatmap from '@/components/analytics/MonthGridHeatmap'
+import TrendViewSwitch, { type TrendView } from '@/components/analytics/TrendViewSwitch'
 import TimeSeriesLineChart from '@/components/analytics/TimeSeriesLineChart'
 import {
   GRANULARITY_OPTIONS,
   TOTAL_MODE_OPTIONS,
-  resolveGranularity,
 } from '@/components/analytics/timeSeriesControls'
 import ErrorState from '@/components/shared/ErrorState'
 import { ChartSkeleton } from '@/components/shared/LoadingSkeleton'
 import { Button, Select } from '@/components/ui'
 import { exportChartAsCsv } from '@/lib/exportCsv'
+import { formatCurrency } from '@/lib/formatters'
 
 const SERIES_COLOR_COUNT = 6
 
@@ -30,13 +27,14 @@ interface MultiCategoryTimeAnalysisProps {
 }
 
 export default function MultiCategoryTimeAnalysis({ dateRange }: MultiCategoryTimeAnalysisProps) {
+  const [view, setView] = useState<TrendView>('heatmap')
   // Default to per-period (non-cumulative) so the chart shows WHEN spending
   // happened; cumulative fans upward and hides the timing. Toggle still available.
   const [cumulative, setCumulative] = useState(false)
   const [granularityOverride, setGranularityOverride] = useState<Granularity | 'auto'>('auto')
   // Sliced per theme: a module-level slice copied the load-time hex and froze it.
-  const warmColors = usePaletteSnapshot(CHART_COLORS_WARM)
-  const seriesColors = useMemo(() => warmColors.slice(0, SERIES_COLOR_COUNT), [warmColors])
+  const chartColors = usePaletteSnapshot(CHART_COLORS)
+  const seriesColors = useMemo(() => chartColors.slice(0, SERIES_COLOR_COUNT), [chartColors])
 
   // Daily per-category sums, aggregated server-side (date-range applied in SQL).
   // The client keeps its own day/week/month bucketing so the ISO-week + label
@@ -45,70 +43,23 @@ export default function MultiCategoryTimeAnalysis({ dateRange }: MultiCategoryTi
   // window, so by the time this section receives it the series is cached.
   const { data: series, isLoading, isError, refetch } = useQuery(expenseDailySeriesOptions(dateRange))
 
-  // Process data for multi-category time analysis
-  const { chartData, totalTransactions, granularity } = useMemo(() => {
-    const rows = series?.data ?? []
-    if (rows.length === 0) {
-      const granularity: Granularity = 'day'
-      return { chartData: [], totalTransactions: 0, granularity }
-    }
-
-    // Auto-pick granularity based on the actual data span so daily noise
-    // doesn't drown the trend over multi-year ranges.
-    const gran = resolveGranularity(rows.map((r) => r.date), granularityOverride)
-
-    const groupedData: Record<string, Record<string, number>> = {}
-
-    rows.forEach((row) => {
-      const period = bucketDate(row.date, gran)
-      if (!groupedData[period]) groupedData[period] = {}
-      if (!groupedData[period][row.category]) groupedData[period][row.category] = 0
-      groupedData[period][row.category] += row.amount
-    })
-
-    // Get top 6 categories by total spending
-    const categoryTotals: Record<string, number> = {}
-    Object.values(groupedData).forEach((periodData) => {
-      Object.entries(periodData).forEach(([category, amount]) => {
-        categoryTotals[category] = (categoryTotals[category] || 0) + amount
-      })
-    })
-
-    const topCategories = Object.entries(categoryTotals)
-      .sort(([, a], [, b]) => b - a)
-      .slice(0, 6)
-      .map(([category]) => category)
-
-    const allPeriods = Object.keys(groupedData).sort((a, b) => a.localeCompare(b))
-
-    const data = allPeriods.map((period) => {
-      const entry: Record<string, number | string> = {
-        period,
-        displayPeriod: formatBucketLabel(period, gran),
-      }
-      topCategories.forEach((category) => {
-        entry[category] = groupedData[period]?.[category] || 0
-      })
-      return entry
-    })
-
-    const finalData = cumulative ? calculateCumulativeData(data, topCategories) : data
-
-    return {
-      chartData: finalData,
-      totalTransactions: series?.transaction_count ?? 0,
-      granularity: gran,
-    }
-  }, [series, cumulative, granularityOverride])
-
-  const topCategories = useMemo(() => {
-    if (chartData.length === 0) return []
-    const firstEntry = chartData[0]
-    return Object.keys(firstEntry).filter((key) => key !== 'period' && key !== 'displayPeriod')
-  }, [chartData])
+  const rows = useMemo(
+    () => (series?.data ?? []).map(({ date, category, amount }) => ({ date, name: category, amount })),
+    [series],
+  )
+  const grid = useMemo(() => buildMonthGrid(rows), [rows])
+  const { chartData, names, granularity } = useMemo(
+    () => buildTrendLines(rows, { granularity: granularityOverride, cumulative, foldRest: false }),
+    [rows, granularityOverride, cumulative],
+  )
+  // One month draws as ranked bars whatever the switch says, so it is not offered.
+  const oneMonth = grid.months.length === 1
+  const showLines = view === 'lines' && !oneMonth
+  const periodTotal = grid.rows.reduce((sum, row) => sum + row.total, 0)
 
   const handleExport = () => {
-    exportChartAsCsv('multi-category-analysis.csv', topCategories, chartData)
+    if (showLines) exportChartAsCsv('multi-category-analysis.csv', names, chartData)
+    else exportChartAsCsv('multi-category-analysis.csv', grid.rows.map((row) => row.name), monthGridRows(grid))
   }
 
   if (isLoading) return <ChartSkeleton height="h-80" />
@@ -126,40 +77,47 @@ export default function MultiCategoryTimeAnalysis({ dateRange }: MultiCategoryTi
 
   return (
     <motion.div
-      className="ledger-panel p-4 sm:p-5"
+      className="ledger-panel p-panel"
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
     >
-      <div className="space-y-4">
+      <div className="space-y-tile">
         {/* Header */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 className="text-base font-semibold text-foreground">Category trends</h3>
+            <h3 className="text-panel-title text-foreground">Category trends</h3>
             <p className="text-xs text-muted-foreground mt-1">
-              {totalTransactions} expense transactions
+              {series?.transaction_count ?? 0} expense transactions
+              <span className="text-text-quaternary"> · </span>
+              <span className="tabular-nums">{formatCurrency(periodTotal)} total</span>
               <span className="text-text-quaternary"> · </span>
               <span className="text-text-tertiary">
-                bucketed {granularityAdverb(granularity)}
+                {showLines ? `bucketed ${granularityAdverb(granularity)}` : 'by month'}
               </span>
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {/* Granularity */}
-            <Select
-              value={granularityOverride}
-              onChange={(e) => setGranularityOverride(e.target.value as Granularity | 'auto')}
-              options={GRANULARITY_OPTIONS}
-              aria-label="Time granularity"
-            />
+            {!oneMonth && <TrendViewSwitch view={view} onChange={setView} />}
+            {showLines && (
+              <>
+                {/* Granularity */}
+                <Select
+                  value={granularityOverride}
+                  onChange={(e) => setGranularityOverride(e.target.value as Granularity | 'auto')}
+                  options={GRANULARITY_OPTIONS}
+                  aria-label="Time granularity"
+                />
 
-            {/* Cumulative Toggle */}
-            <Select
-              value={cumulative ? 'cumulative' : 'regular'}
-              onChange={(e) => setCumulative(e.target.value === 'cumulative')}
-              options={TOTAL_MODE_OPTIONS}
-              aria-label="Cumulative or regular totals"
-            />
+                {/* Cumulative Toggle */}
+                <Select
+                  value={cumulative ? 'cumulative' : 'regular'}
+                  onChange={(e) => setCumulative(e.target.value === 'cumulative')}
+                  options={TOTAL_MODE_OPTIONS}
+                  aria-label="Cumulative or regular totals"
+                />
+              </>
+            )}
 
             {/* Export */}
             <Button
@@ -178,12 +136,21 @@ export default function MultiCategoryTimeAnalysis({ dateRange }: MultiCategoryTi
         </div>
 
         {/* Chart */}
-        <TimeSeriesLineChart
-          chartData={chartData}
-          seriesKeys={topCategories}
-          colors={seriesColors}
-          ariaLabel="Line chart of spending over time for the top expense categories"
-        />
+        {showLines ? (
+          <TimeSeriesLineChart
+            chartData={chartData}
+            seriesKeys={names}
+            colors={seriesColors}
+            legendTotals={!cumulative}
+            ariaLabel="Line chart of spending over time for the top expense categories"
+          />
+        ) : (
+          <MonthGridHeatmap
+            grid={grid}
+            rowNoun="Category"
+            ariaLabel="Spending by month for every expense category"
+          />
+        )}
       </div>
     </motion.div>
   )

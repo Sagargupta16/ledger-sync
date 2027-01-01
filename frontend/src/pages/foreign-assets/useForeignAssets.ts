@@ -32,5 +32,3 @@ export function useForeignAssets() {
 
   return { isDemoMode, lots, years, year, setYear, hasLots, schedule, fastDs }
 }
-
-export type ForeignAssetsModel = ReturnType<typeof useForeignAssets>

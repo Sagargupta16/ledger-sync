@@ -1,4 +1,4 @@
-import { formatCurrency, formatPercent } from '@/lib/formatters'
+import { formatCurrency, formatPercent, percentChange } from '@/lib/formatters'
 import type { PeriodSummary, CategoryDelta } from './types'
 import { pctChange } from './utils'
 
@@ -31,7 +31,8 @@ function generateCategorySwingInsight(expenseDeltas: CategoryDelta[]): string | 
   const biggest = expenseDeltas.reduce((top, d) => (Math.abs(d.changeAbs) > Math.abs(top.changeAbs) ? d : top))
   if (Math.abs(biggest.changeAbs) === 0) return null
   const direction = biggest.changeAbs > 0 ? 'increased' : 'decreased'
-  return `"${biggest.category}" ${direction} the most: ${formatCurrency(Math.abs(biggest.changeAbs))} (${formatPercent(biggest.change, true)}).`
+  const share = percentChange(biggest.periodB, biggest.periodA) === null ? 'new' : formatPercent(biggest.change, true)
+  return `"${biggest.category}" ${direction} the most: ${formatCurrency(Math.abs(biggest.changeAbs))} (${share}).`
 }
 
 function generateNewCategoriesInsight(periodA: PeriodSummary, periodB: PeriodSummary): string | null {

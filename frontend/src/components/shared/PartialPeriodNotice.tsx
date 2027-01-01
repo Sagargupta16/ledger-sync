@@ -1,4 +1,4 @@
-import { Info } from 'lucide-react'
+import PageNotice from './PageNotice'
 
 interface PartialPeriodNoticeProps {
   /** Human label for the incomplete period, e.g. "Jul 2026" or "FY 2026-27". */
@@ -32,15 +32,9 @@ export default function PartialPeriodNotice({
   if (daysElapsed >= daysTotal) return null
 
   return (
-    <output className="flex items-start gap-2.5 rounded-lg border border-warning/20 bg-warning/10 px-3 py-2.5 text-sm">
-      <Info className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />
-      <p className="text-foreground">
-        <span className="font-medium">{label}</span> is still in progress -{' '}
-        <span className="tabular-nums">
-          {daysElapsed} of {daysTotal}
-        </span>{' '}
-        days elapsed. {treatment}
-      </p>
-    </output>
+    <PageNotice tone="warning" detail={treatment}>
+      <span className="font-medium">{label}</span> is still in progress,{' '}
+      <span className="tabular-nums">day {daysElapsed} of {daysTotal}</span>
+    </PageNotice>
   )
 }

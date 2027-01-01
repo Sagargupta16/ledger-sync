@@ -44,6 +44,8 @@ export interface SlopeLayout {
   readonly x0: number; readonly x1: number; readonly top: number; readonly bottom: number
   /** Start values sit between the names and the left axis (narrow frames drop them); names end `nameEnd` px before them. */
   readonly startValues: boolean; readonly nameEnd: number
+  /** Where the name repeats after the end value, from the right label's x; 0 when the frame has no room for it. */
+  readonly endName: number
   /** Font size, label row height, and the gap between each label column and its axis, where the leaders run. */
   readonly font: number; readonly line: number; readonly lead: number
   readonly headers: readonly [SlopeHeader, SlopeHeader]
@@ -51,7 +53,7 @@ export interface SlopeLayout {
 
 type Size = { readonly width: number; readonly height: number }
 
-const [GOOD, BAD, FLAT] = ['var(--color-income)', 'var(--color-expense)', 'var(--chart-neutral)']
+const [GOOD, BAD, FLAT] = ['var(--mark-green)', 'var(--mark-red)', 'var(--chart-neutral)']
 /** Average Inter advance, and JetBrains Mono's fixed one with a little room, as shares of the font size. */
 const [SANS_EM, MONO_EM] = [0.58, 0.62]
 /** The plot keeps this width (px, and share of the frame) before names give way, and stops growing at MAX_PLOT. */
@@ -89,10 +91,9 @@ export function changeText(start: number, end: number, format: (value: number) =
   return percent === null ? amount : `${amount} (${formatPercent(percent, true)})`
 }
 
-/** The rank move printed beside an end value: "+2", "-1", or nothing when the rank held. */
+/** The rank move printed after its arrow: "2" whichever way it went, or nothing when the rank held. */
 export function moveText(move: number): string {
-  if (move === 0) return ''
-  return move > 0 ? `+${move}` : String(move)
+  return move === 0 ? '' : String(Math.abs(move))
 }
 
 /** Ranks in words, for the live region, the readout and data tables: "3 to 1, up 2" or "2, unchanged". */
@@ -106,7 +107,7 @@ export function describeItem(item: SlopeItem, startLabel: string, endLabel: stri
   return `${item.label}: ${startLabel} ${item.startText}, ${endLabel} ${item.endText}, ${item.change}, rank ${rankWords(item.rank)}`
 }
 
-/** Muted when both values read the same; otherwise the income colour for good news and the expense colour for bad. */
+/** Muted when the change is flat; otherwise the income colour for good news and the expense colour for bad. */
 function lineColor(flat: boolean, rose: boolean, direction: SlopeDirection): string {
   if (flat) return FLAT
   return rose === (direction === 'income') ? GOOD : BAD
@@ -119,8 +120,10 @@ export function slopeItems(data: readonly SlopeDatum[], direction: SlopeDirectio
   return clean.map((item, index) => {
     const [startText, endText] = [format(item.start), format(item.end)]
     const flat = startText === endText
+    // Under 1% draws as flat, the rule the comparison tables use; the change text still names the difference.
+    const level = flat || Math.abs(percentChange(item.end, item.start) ?? 100) < 1
     return {
-      ...item, startText, endText, rank: ranks[index], color: lineColor(flat, item.end > item.start, direction),
+      ...item, startText, endText, rank: ranks[index], color: lineColor(level, item.end > item.start, direction),
       change: flat ? 'no change' : changeText(item.start, item.end, format),
     }
   }).sort((a, b) => b.end - a.end)
@@ -181,9 +184,12 @@ export function layoutSlope(items: readonly SlopeItem[], { width, height, mobile
   const nameEnd = startValues ? values + NAME_GAP : 0
   const nameWidth = Math.max(sans * 4, Math.min(names, NAME_MAX, room - nameEnd))
   const left = nameWidth + nameEnd
-  const plot = clamp(width - left - right - lead * 2, 0, MAX_PLOT)
+  // Lines cross and bunch, so a frame with room for it names each line on the right as well.
+  const endName = startValues && room - left >= nameWidth + NAME_GAP ? right + NAME_GAP : 0
+  const after = endName > 0 ? endName + nameWidth : right
+  const plot = clamp(width - left - after - lead * 2, 0, MAX_PLOT)
   // A frame wider than the chart needs centres it, so the slopes never flatten across a wide panel.
-  const x0 = Math.max(0, (width - left - right - lead * 2 - plot) / 2) + left + lead
+  const x0 = Math.max(0, (width - left - after - lead * 2 - plot) / 2) + left + lead
   const x1 = x0 + plot
   const middle = (x0 + x1) / 2
   const fit = (span: number) => Math.max(4, Math.floor(span / sans))
@@ -208,7 +214,7 @@ export function layoutSlope(items: readonly SlopeItem[], { width, height, mobile
     const [y0, y1] = [scale(item.start), scale(item.end)]
     return { ...item, name: truncate(item.label, chars), y0, y1, label0: starts.get(item.key) ?? y0, label1: ends.get(item.key) ?? y1 }
   })
-  return { points, x0, x1, top, bottom, startValues, nameEnd, font, line, lead, headers }
+  return { points, x0, x1, top, bottom, startValues, nameEnd, endName, font, line, lead, headers }
 }
 
 /** Frame height for `count` items: room per item for its slope, under one or two header lines. */

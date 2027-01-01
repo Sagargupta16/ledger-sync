@@ -43,7 +43,7 @@ export default function SpendingRuleFields({ localPrefs, updateLocalPref }: Read
   return (
     <div className="md:col-span-2 lg:col-span-3">
       <FieldLegend>Spending Rule</FieldLegend>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-tile">
         <div>
           <label htmlFor="needs-percent" className="text-xs text-muted-foreground mb-1 block">
             Needs %
@@ -102,7 +102,7 @@ export default function SpendingRuleFields({ localPrefs, updateLocalPref }: Read
       </div>
       <FieldHint>
         Scores the Budget Rule page. Savings % here means income moved into
-        investment accounts, not income left over -- a harder bar at the same
+        investment accounts, not income left over, so it is a harder bar at the same
         number. For the leftover-income target, use Savings Goal above.
       </FieldHint>
     </div>

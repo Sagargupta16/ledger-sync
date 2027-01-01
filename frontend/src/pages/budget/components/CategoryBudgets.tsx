@@ -1,14 +1,13 @@
-import { useId } from 'react'
+import { useId, useRef } from 'react'
 
-import { AnimatePresence, motion } from 'motion/react'
-import { Plus, Target, Wallet } from 'lucide-react'
+import { AnimatePresence } from 'motion/react'
+import { Plus, Target } from 'lucide-react'
 import { toast } from 'sonner'
 
 import EmptyState from '@/components/shared/EmptyState'
 import ErrorState from '@/components/shared/ErrorState'
 import LoadingSkeleton, { SkeletonStatus } from '@/components/shared/LoadingSkeleton'
 import { Button, ConfirmDialog } from '@/components/ui'
-import { staggerFast } from '@/constants/animations'
 import { getCurrentMonth } from '@/lib/dateUtils'
 import { formatDate } from '@/lib/formatters'
 import type { Budget } from '@/services/api/analyticsV2'
@@ -30,17 +29,17 @@ export function CategoryBudgets() {
   const state = useCategoryBudgets()
   const titleId = useId()
   const formId = useId()
+  const addButtonRef = useRef<HTMLButtonElement>(null)
+  const closeForm = () => {
+    state.setIsAdding(false)
+    addButtonRef.current?.focus()
+  }
   const monthLabel = formatDate(`${getCurrentMonth()}-01`, { month: 'long', year: 'numeric' })
   const { query, active, paused, pendingDelete } = state
 
   const renderRows = (rows: readonly Budget[]) => (
     <div className="ledger-panel overflow-hidden">
-      <motion.ul
-        variants={staggerFast}
-        initial="hidden"
-        animate="visible"
-        className="divide-y divide-[var(--hairline-1)]"
-      >
+      <ul className="divide-y divide-[var(--hairline-1)]">
         <AnimatePresence>
           {rows.map((budget) => (
             <BudgetRow
@@ -59,7 +58,7 @@ export function CategoryBudgets() {
             />
           ))}
         </AnimatePresence>
-      </motion.ul>
+      </ul>
     </div>
   )
 
@@ -97,14 +96,14 @@ export function CategoryBudgets() {
       )
     }
     return (
-      <div className="space-y-4">
+      <div className="space-y-tile">
         {active.length > 0 ? (
           <>
             <BudgetTotalsBand totals={state.totals} activeCount={active.length} />
             {renderRows(active)}
           </>
         ) : (
-          <p className="ledger-panel p-4 text-sm text-muted-foreground">
+          <p className="ledger-panel p-panel text-sm text-muted-foreground">
             No active budgets. Resume a paused one below or add a new budget.
           </p>
         )}
@@ -119,23 +118,23 @@ export function CategoryBudgets() {
   }
 
   return (
-    <section aria-labelledby={titleId} className="space-y-4">
+    <section aria-labelledby={titleId} className="space-y-tile">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h2 id={titleId} className="flex items-center gap-2 text-base font-semibold text-foreground">
-            <Wallet className="size-4 text-app-blue" aria-hidden="true" />
+          <h2 id={titleId} className="text-panel-title text-foreground">
             Category budgets
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Monthly limits for {monthLabel}. Spending updates after each import.
           </p>
         </div>
+        {/* Not disabled while the form is open: that would drop the focus it holds. */}
         <Button
+          ref={addButtonRef}
           icon={<Plus className="size-4" />}
           aria-expanded={state.isAdding}
           aria-controls={formId}
-          disabled={state.isAdding}
-          onClick={() => state.setIsAdding(true)}
+          onClick={() => (state.isAdding ? closeForm() : state.setIsAdding(true))}
         >
           Add budget
         </Button>
@@ -146,9 +145,9 @@ export function CategoryBudgets() {
           <CreateBudgetForm
             defaultAlertThreshold={state.defaultAlertThreshold}
             description={ADD_DESCRIPTION}
-            onCancel={() => state.setIsAdding(false)}
+            onCancel={closeForm}
             onCreated={(category) => {
-              state.setIsAdding(false)
+              closeForm()
               toast.success(`Monthly budget saved for ${category}`)
             }}
           />

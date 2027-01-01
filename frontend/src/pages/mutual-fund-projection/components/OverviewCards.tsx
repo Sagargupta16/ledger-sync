@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react'
-
-import { Calculator, CalendarRange, Percent, TrendingUp, type LucideIcon } from 'lucide-react'
+import { Calculator, CalendarRange, Percent, TrendingUp } from 'lucide-react'
 
 import { CardGridSkeleton } from '@/components/shared/LoadingSkeleton'
+import { StatTile, StatTiles } from '@/components/shared/StatTiles'
+import { colors } from '@/constants/colors'
 import { formatCurrency } from '@/lib/formatters'
 
 interface OverviewCardsProps {
@@ -14,47 +14,6 @@ interface OverviewCardsProps {
   totalHistoricalInvested: number
   /** Months spanned by the contribution history. A duration, not a return. */
   investmentDurationYears: number
-}
-
-interface OverviewCardProps {
-  readonly icon: LucideIcon
-  readonly iconClassName: string
-  readonly iconBackgroundClassName: string
-  readonly label: string
-  readonly value: string
-  readonly detail?: ReactNode
-  readonly valueClassName?: string
-}
-
-function OverviewCard({
-  icon: Icon,
-  iconClassName,
-  iconBackgroundClassName,
-  label,
-  value,
-  detail,
-  valueClassName = 'text-foreground',
-}: OverviewCardProps) {
-  return (
-    <article className="ledger-panel p-4">
-      <div className="flex min-w-0 items-start gap-3">
-        <span className={`shrink-0 rounded-md p-2 ${iconBackgroundClassName}`}>
-          <Icon className={`size-5 ${iconClassName}`} aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-xs font-medium text-muted-foreground">{label}</p>
-          <p className={`ledger-figure break-words text-xl font-semibold ${valueClassName}`}>
-            {value}
-          </p>
-          {detail && (
-            <p className="mt-1 break-words text-xs leading-relaxed text-text-tertiary">
-              {detail}
-            </p>
-          )}
-        </div>
-      </div>
-    </article>
-  )
 }
 
 export function OverviewCards(props: Readonly<OverviewCardsProps>) {
@@ -82,34 +41,32 @@ export function OverviewCards(props: Readonly<OverviewCardsProps>) {
   const avgPerMonth = durationMonths > 0 ? totalHistoricalInvested / durationMonths : 0
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
-      <OverviewCard
-        icon={TrendingUp}
-        iconClassName="text-app-purple"
-        iconBackgroundClassName="bg-app-purple/15"
+    <StatTiles label="Fund overview">
+      <StatTile
+        tone="ink"
+        icon={<TrendingUp />}
+        color={colors.app.purple}
         label="Current Balance"
         value={currentBalanceDisplay}
-        detail={primaryAccountName ?? undefined}
+        note={primaryAccountName ?? undefined}
       />
-      <OverviewCard
-        icon={Calculator}
-        iconClassName="text-app-green"
-        iconBackgroundClassName="bg-app-green/15"
+      <StatTile
+        icon={<Calculator />}
+        color={colors.app.green}
         label="Monthly SIP"
         value={monthlySipDisplay}
-        detail={
+        note={
           <>
             <span className="ledger-figure">{transactionCount}</span> transactions
           </>
         }
       />
-      <OverviewCard
-        icon={Percent}
-        iconClassName="text-app-blue"
-        iconBackgroundClassName="bg-app-blue/15"
+      <StatTile
+        icon={<Percent />}
+        color={colors.app.blue}
         label="Total Invested"
         value={totalInvestedDisplay}
-        detail="Actual contributions"
+        note="Actual contributions"
       />
 
       {/* Was "Realized Gain": current balance minus contributions. Both sides of
@@ -118,19 +75,18 @@ export function OverviewCards(props: Readonly<OverviewCardsProps>) {
           real contributions, printed as "+0.14% returns". Nothing was realised
           and no gain was measured. Contribution span is a fact the ledger holds.
           A real gain needs the Current Value input further down the page. */}
-      <OverviewCard
-        icon={CalendarRange}
-        iconClassName="text-app-teal"
-        iconBackgroundClassName="bg-app-teal/15"
+      <StatTile
+        icon={<CalendarRange />}
+        color={colors.app.teal}
         label="Contributing Since"
         value={`${durationMonths} mo`}
-        valueClassName="text-app-teal"
-        detail={
+        valueClass="text-app-teal"
+        note={
           <>
             <span className="ledger-figure">{formatCurrency(avgPerMonth)}</span> avg / month
           </>
         }
       />
-    </div>
+    </StatTiles>
   )
 }

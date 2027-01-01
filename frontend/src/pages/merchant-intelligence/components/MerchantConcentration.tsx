@@ -11,14 +11,13 @@ import type { MerchantRow, MerchantStats } from '../types'
 interface MerchantConcentrationProps {
   readonly rows: readonly MerchantRow[]
   readonly stats: MerchantStats
-  readonly threshold: number
 }
 
-/** How many leaders to list beside the Pareto chart. */
+/** How many leaders to list beside the payee curve. */
 const LEADER_COUNT = 6
 
 /**
- * The "vital few" leaderboard that sits under the Pareto chart.
+ * The "vital few" leaderboard that sits beside the payee curve.
  *
  * The chart answers how concentrated spending is; this answers who the
  * concentration actually is, with each payee's share drawn against the largest
@@ -27,7 +26,6 @@ const LEADER_COUNT = 6
 export default function MerchantConcentration({
   rows,
   stats,
-  threshold,
 }: MerchantConcentrationProps) {
   const leaders = [...rows]
     .sort((a, b) => b.total_spent - a.total_spent)
@@ -41,14 +39,12 @@ export default function MerchantConcentration({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="ledger-panel p-4 md:p-6"
+      className="ledger-panel h-full p-panel"
     >
       <div className="mb-4">
-        <h2 className="text-lg font-semibold text-foreground">Who the concentration is</h2>
+        <h2 className="text-panel-title text-foreground">Who the concentration is</h2>
         <p className="text-xs text-text-tertiary">
-          {stats.vitalFewCount} of {stats.merchantCount} payees reach{' '}
-          {formatPercent(stats.vitalFewShare)} of tracked spend. The {threshold}% line is where the
-          long tail starts.
+          The biggest payees, each with its share of tracked spend.
         </p>
       </div>
 
@@ -66,7 +62,7 @@ export default function MerchantConcentration({
                   {row.merchant}
                   {isNote && <span className="ml-1.5 text-xs text-text-tertiary">(note)</span>}
                 </p>
-                <Money value={row.total_spent} width="sm" />
+                <Money value={row.total_spent} className="text-sm" />
               </div>
               <div className="mt-1 flex items-center gap-2.5">
                 {/* Wrapper, not `flex-1` on ProgressBar itself: it renders its
@@ -77,9 +73,8 @@ export default function MerchantConcentration({
                     value={row.total_spent}
                     max={maxSpend}
                     color={
-                      index < stats.vitalFewCount ? colors.app.orange : colors.text.tertiary
+                      index < stats.vitalFewCount ? colors.app.blue : colors.text.tertiary
                     }
-                    height={6}
                     ariaLabel={`${row.merchant} spend relative to the largest payee`}
                   />
                 </div>

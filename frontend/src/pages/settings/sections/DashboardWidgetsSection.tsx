@@ -37,7 +37,7 @@ export default function DashboardWidgetsSection({
       index={index}
       icon={LayoutGrid}
       title="Dashboard Widgets"
-      description="Choose which Quick Insight cards appear on your Dashboard"
+      description="Choose which cards appear in the Full dashboard view"
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
          {DASHBOARD_WIDGETS.map((widget) => {

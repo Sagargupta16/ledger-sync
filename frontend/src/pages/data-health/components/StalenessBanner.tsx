@@ -78,7 +78,7 @@ export default function StalenessBanner({ freshness }: StalenessBannerProps) {
     >
       <Icon className={`size-6 shrink-0 ${styles.icon}`} aria-hidden />
       <div className="min-w-0 flex-1">
-        <h2 className="text-sm font-semibold text-foreground">{LEVEL_TITLE[freshness.level]}</h2>
+        <h2 className="text-panel-title text-foreground">{LEVEL_TITLE[freshness.level]}</h2>
         <p className="mt-0.5 text-sm text-foreground">{freshness.headline}</p>
         <p className="mt-0.5 text-xs text-text-tertiary">{freshness.detail}</p>
       </div>

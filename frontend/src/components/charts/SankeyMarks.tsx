@@ -23,7 +23,7 @@ const ENTER = { duration: 0.3, ease: CHART_EASE, delay: CHART_MOTION.update * 0.
 const LEAVE = { duration: 0.2, ease: CHART_EASE }
 const RIBBON: Record<Emphasis, number> = { rest: 0.35, on: 0.6, off: 0.08 } // fill opacity at rest, on the path, off it
 const BEAD: Record<Emphasis, number> = { rest: 0.5, on: 0.9, off: 0 }
-const HALO = '[paint-order:stroke] stroke-card stroke-3 [stroke-linejoin:round]'
+const HALO = '[paint-order:stroke] stroke-card stroke-[5px] [stroke-linejoin:round]'
 
 /** Fade-in for marks a data change adds and fade-out for the ones it removes; entrance marks skip both. */
 const PRESENCE: Record<Phase, Pick<MotionProps, 'initial' | 'animate' | 'exit'>> = {
@@ -67,6 +67,7 @@ export function NodeMark({ node, label, phase, frame, dim, ...handlers }: NodeMa
   const collapsed = { attrX: node.x0, attrY: mid, height: 0 }
   const { font, line } = textSize(frame.isMobile)
   const row = (index: number) => index * line + line / 2 + font * 0.35
+  const valueRow = label?.nameRest ? 2 : 1
   // No <title>: the frame's readout already shows the full name and value, and a native tooltip doubles it.
   return (
     <motion.g {...PRESENCE[phase]} {...handlers} className={node.selectable ? 'cursor-pointer' : undefined}>
@@ -78,13 +79,14 @@ export function NodeMark({ node, label, phase, frame, dim, ...handlers }: NodeMa
             transition={intro ? { duration: 0.35, ease: CHART_EASE, delay: delay + 0.3 } : glide}>
             <text textAnchor={label.anchor} fontSize={font} className={`${HALO} fill-foreground`}>
               <tspan x={0} y={row(0)} className="font-medium">{label.name}</tspan>
+              {label.nameRest && <tspan x={0} y={row(1)} className="font-medium">{label.nameRest}</tspan>}
               {label.value && (
-                <tspan x={0} y={row(1)} className="font-mono font-semibold">
+                <tspan x={0} y={row(valueRow)} className="tabular-nums font-semibold">
                   {label.value}
                   {label.detail && label.inline && <tspan dx={6} className="fill-muted-foreground font-normal">{label.detail}</tspan>}
                 </tspan>
               )}
-              {label.detail && !label.inline && <tspan x={0} y={row(2)} className="fill-muted-foreground font-mono">{label.detail}</tspan>}
+              {label.detail && !label.inline && <tspan x={0} y={row(valueRow + 1)} className="fill-muted-foreground tabular-nums">{label.detail}</tspan>}
             </text>
           </motion.g>
         )}

@@ -18,7 +18,7 @@ export default function DashboardTiles({ totals, categories, period, settling }:
   settling: boolean
 }>) {
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-6 lg:gap-4">
+    <div className="grid grid-cols-2 gap-tile lg:grid-cols-6">
       <SpendTile index={0} className="col-span-2 lg:col-span-4" />
       <SavedTile index={1} className="lg:col-span-2" totals={totals} period={period} settling={settling} />
       <SafeToSpendTile index={2} className="lg:col-span-2" />

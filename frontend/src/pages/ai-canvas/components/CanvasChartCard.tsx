@@ -43,16 +43,14 @@ const TIME_FORMAT = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: 
 
 function ViewSwitch({ view, onChange }: Readonly<{ view: View; onChange: (view: View) => void }>) {
   return (
-    <div role="group" aria-label="Show as" className="inline-flex rounded-md border border-[var(--hairline-1)] p-0.5">
+    <div role="group" aria-label="Show as" className="pill-group inline-flex">
       {(['chart', 'table'] as const).map((option) => (
         <button
           key={option}
           type="button"
           aria-pressed={view === option}
           onClick={() => onChange(option)}
-          className={`min-h-11 rounded px-3 text-xs capitalize transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-7 ${
-            view === option ? 'bg-[var(--overlay-5)] text-foreground' : 'text-muted-foreground hover:text-foreground'
-          }`}
+          className="pill-option min-h-11 px-3 text-xs capitalize focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-7"
         >
           {option}
         </button>
@@ -72,13 +70,13 @@ function CanvasChartCard({ chart, onRemove, onAsk, busy }: Props) {
       initial="hidden"
       animate="visible"
       exit={{ opacity: 0, scale: 0.97 }}
-      className="ledger-panel flex min-w-0 flex-col gap-3 p-4"
+      className="ledger-panel flex min-w-0 flex-col gap-3 p-panel"
       aria-label={spec.title}
     >
       {/* On a narrow card the controls wrap under the title instead of squeezing it. */}
       <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="min-w-0 flex-1 basis-48">
-          <h2 className="text-sm font-semibold text-foreground">{spec.title}</h2>
+          <h2 className="text-panel-title text-foreground">{spec.title}</h2>
           {spec.subtitle && <p className="mt-0.5 text-xs text-muted-foreground">{spec.subtitle}</p>}
           <div className="mt-1.5">
             <SourceBadge source={spec.source} note={spec.sourceNote} />

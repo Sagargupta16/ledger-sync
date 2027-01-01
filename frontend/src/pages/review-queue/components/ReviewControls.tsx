@@ -20,7 +20,7 @@ function Key({ children }: Readonly<{ children: string }>) {
   return (
     <kbd
       aria-hidden="true"
-      className="ml-1 hidden rounded border border-[var(--hairline-3)] bg-[var(--overlay-2)] px-1.5 py-0.5 text-[10px] font-medium leading-none text-text-tertiary lg:inline-block"
+      className="ml-1 hidden rounded-full border border-current/40 px-1.5 py-0.5 text-[10px] font-medium leading-none lg:inline-block"
     >
       {children}
     </kbd>

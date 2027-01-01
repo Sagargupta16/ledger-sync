@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { Flag, Hourglass, Landmark, ShieldCheck } from 'lucide-react'
+import { Flag, Hourglass, Landmark } from 'lucide-react'
 
 import MetricCard from '@/components/shared/MetricCard'
 import type { MetricColor } from '@/constants/colors'
@@ -8,6 +8,7 @@ import type { MonteCarloInputs, MonteCarloResult } from '@/lib/finance/monteCarl
 import { formatCurrencyShort, formatPercent, getActiveLocale } from '@/lib/formatters'
 
 import { formatRunShare, samplingMarginPoints } from '../monteCarloFormat'
+import SuccessRateCard from './SuccessRateCard'
 
 interface MonteCarloSummaryProps {
   readonly result: MonteCarloResult
@@ -40,15 +41,15 @@ export default function MonteCarloSummary({ result, inputs }: MonteCarloSummaryP
     : `With a ${fall} equity fall at retirement; ${formatRunShare(result.successWithoutDrawdown)} without it`
   const failure = result.failureAge
   return (
-    <motion.div variants={fadeUpItem} className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-6">
-      <MetricCard
-        title="Success rate"
-        value={formatRunShare(result.successRate)}
-        icon={ShieldCheck}
-        color={successColor(result.successRate)}
-        subtitle={stressNote}
-        titleInfo={successInfo(result, locale)}
-      />
+    <motion.div variants={fadeUpItem} className="grid grid-cols-2 gap-tile lg:grid-cols-5">
+      <div className="col-span-2">
+        <SuccessRateCard
+          rate={result.successRate}
+          color={successColor(result.successRate)}
+          note={stressNote}
+          info={successInfo(result, locale)}
+        />
+      </div>
       <MetricCard
         title={`Median at ${inputs.retireAge}`}
         value={formatCurrencyShort(result.medianAtRetirement)}
@@ -65,15 +66,17 @@ export default function MonteCarloSummary({ result, inputs }: MonteCarloSummaryP
         color="blue"
         subtitle="Left at the end age; runs that ran out count as zero"
       />
-      <MetricCard
-        title="Failure age"
-        value={failure ? `${failure.median}` : 'None'}
-        icon={Hourglass}
-        color="orange"
-        subtitle={failure
-          ? `Median age when runs ran out; the earliest tenth by ${failure.earlyTenth}`
-          : `No run ran out before ${inputs.endAge}`}
-      />
+      <div className="col-span-2 lg:col-span-1">
+        <MetricCard
+          title="Failure age"
+          value={failure ? `${failure.median}` : 'None'}
+          icon={Hourglass}
+          color="orange"
+          subtitle={failure
+            ? `Median age when runs ran out; the earliest tenth by ${failure.earlyTenth}`
+            : `No run ran out before ${inputs.endAge}`}
+        />
+      </div>
     </motion.div>
   )
 }

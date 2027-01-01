@@ -43,7 +43,7 @@ export default function AnomalyTypeToggles({
   onAutoDismissChange,
 }: Readonly<Props>) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-tile">
       <div>
         <h3 className="text-sm font-medium text-foreground">Detectors</h3>
         <div className="mt-1 grid grid-cols-1 gap-x-6 md:grid-cols-2">

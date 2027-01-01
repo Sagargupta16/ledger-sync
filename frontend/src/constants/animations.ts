@@ -50,15 +50,6 @@ export const fadeUpItem: Variants = {
   },
 }
 
-export const slideInLeftItem: Variants = {
-  hidden: { opacity: 0, x: -ITEM_OFFSET },
-  visible: {
-    opacity: 1,
-    x: 0,
-    transition: { duration: 0.35, ease: EASING.cinematic },
-  },
-}
-
 export const FADE_UP = {
   initial: { opacity: 0, y: ITEM_OFFSET },
   animate: { opacity: 1, y: 0 },
@@ -83,15 +74,6 @@ export const SCROLL_FADE_UP = {
   viewport: { once: true, margin: VIEWPORT_MARGIN },
   transition: { duration: 0.5, ease: EASING.cinematic },
 } as const
-
-export const sectionReveal: Variants = {
-  hidden: { opacity: 0, y: SECTION_OFFSET },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: EASING.cinematic },
-  },
-}
 
 // Scroll-in reveal of a chart section (`panel`); the plot inside it animates
 // through the chart kit's own in-view entrance. With motion off, it renders in place.

@@ -37,9 +37,9 @@ export function ThresholdForm({ threshold, onChange }: Readonly<{ threshold: num
         placeholder="Not set"
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
-        className="w-40 tabular-nums"
+        className="w-40 tabular-nums lg:pointer-fine:h-10"
       />
-      <Button type="submit" variant="secondary" size="sm">
+      <Button type="submit" variant="secondary" size="md" className="lg:pointer-fine:min-h-10">
         Apply
       </Button>
     </form>
@@ -73,7 +73,7 @@ export function ProjectionAccountList({ accounts, threshold }: Readonly<{ accoun
                 <Money value={account.start_balance} formatter={formatCurrencyCompact} />
               </p>
               <p>
-                <span className="text-muted-foreground">Lowest </span>
+                <span className="text-muted-foreground">Lowest ahead </span>
                 <Money value={account.lowest} formatter={formatCurrencyCompact} className={account.lowest < 0 ? 'text-app-red' : undefined} />
               </p>
             </div>

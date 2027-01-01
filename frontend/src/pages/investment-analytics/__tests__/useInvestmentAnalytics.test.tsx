@@ -4,7 +4,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { useInvestmentAnalytics } from '../useInvestmentAnalytics'
 
 vi.mock('@/hooks/api/useAnalytics', () => ({
-  useAccountBalances: () => ({ data: { accounts: {} }, isLoading: false, isError: false }),
+  useAccountBalances: () => ({
+    data: { accounts: { Bank: { balance: -5900 }, 'Fund A': { balance: 0 }, 'Fund B': { balance: 6000 } } },
+    isLoading: false, isError: false,
+  }),
 }))
 const preferencesState = vi.hoisted(() => ({ isError: false }))
 vi.mock('@/hooks/api/usePreferences', () => ({

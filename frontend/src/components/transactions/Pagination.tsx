@@ -1,6 +1,7 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'
 import { Button, Select } from '@/components/ui'
 import { cn } from '@/lib/cn'
+import { getActiveLocale } from '@/lib/formatters'
 
 interface PaginationProps {
   currentPage: number
@@ -22,7 +23,7 @@ export default function Pagination({
   const endItem = Math.min(currentPage * itemsPerPage, totalItems)
 
   return (
-    <div className="ledger-panel p-3 sm:p-4">
+    <div className="border-t border-[var(--hairline-1)] px-panel py-3">
       <div className="flex items-center justify-between flex-wrap gap-4">
         {/* Items per page */}
         <div className="flex w-full items-center justify-center gap-2 sm:w-auto">
@@ -42,19 +43,30 @@ export default function Pagination({
 
         {/* Page info -- hidden on the narrowest phones to keep the controls roomy */}
         <div className="hidden sm:block text-sm text-text-tertiary">
-          Showing <span className="font-medium text-foreground">{startItem}</span> to{' '}
-          <span className="font-medium text-foreground">{endItem}</span> of{' '}
-          <span className="font-medium text-foreground">{totalItems}</span> transactions
+          Showing <span className="font-medium text-foreground">{startItem.toLocaleString(getActiveLocale())}</span> to{' '}
+          <span className="font-medium text-foreground">{endItem.toLocaleString(getActiveLocale())}</span> of{' '}
+          <span className="font-medium text-foreground">{totalItems.toLocaleString(getActiveLocale())}</span> transactions
         </div>
 
         {/* Compact position label for narrow phones. */}
         <div className="w-full text-center text-xs text-text-tertiary sm:hidden">
           Page <span className="font-medium text-foreground">{currentPage}</span> of{' '}
-          <span className="font-medium text-foreground">{totalPages}</span>
+          <span className="font-medium text-foreground">{totalPages.toLocaleString(getActiveLocale())}</span>
         </div>
 
         {/* Pagination controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex w-full items-center justify-center sm:w-auto sm:gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => onPageChange(1)}
+            disabled={currentPage === 1}
+            aria-label="First page"
+            className="p-0 text-text-tertiary disabled:opacity-30"
+          >
+            <ChevronsLeft className="size-4" aria-hidden="true" />
+          </Button>
           <Button
             type="button"
             variant="ghost"
@@ -67,7 +79,7 @@ export default function Pagination({
             <ChevronLeft className="size-4" aria-hidden="true" />
           </Button>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center sm:gap-1">
             {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
               let pageNum
               if (totalPages <= 5) {
@@ -89,7 +101,7 @@ export default function Pagination({
                   onClick={() => onPageChange(pageNum)}
                   aria-current={currentPage === pageNum ? 'page' : undefined}
                   className={cn(
-                    'px-3',
+                    'px-2 sm:px-3',
                     Math.abs(pageNum - currentPage) > 1 && 'hidden min-[400px]:inline-flex',
                     currentPage === pageNum
                       ? 'bg-app-blue/20 text-app-blue'
@@ -112,6 +124,17 @@ export default function Pagination({
             className="p-0 text-text-tertiary disabled:opacity-30"
           >
             <ChevronRight className="size-4" aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => onPageChange(totalPages)}
+            disabled={currentPage === totalPages}
+            aria-label="Last page"
+            className="p-0 text-text-tertiary disabled:opacity-30"
+          >
+            <ChevronsRight className="size-4" aria-hidden="true" />
           </Button>
         </div>
       </div>

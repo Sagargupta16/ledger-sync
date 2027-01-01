@@ -58,8 +58,8 @@ export default function MonteCarloResults({ mc }: Readonly<{ mc: MonteCarloPlanS
         </motion.output>
       )}
       <MonteCarloSummary result={result} inputs={resultInputs} />
-      <motion.section variants={fadeUpItem} className="ledger-panel p-4 sm:p-5" aria-labelledby="mc-fan-title">
-        <h3 id="mc-fan-title" className="text-lg font-semibold">Portfolio by age</h3>
+      <motion.section variants={fadeUpItem} className="ledger-panel p-panel" aria-labelledby="mc-fan-title">
+        <h3 id="mc-fan-title" className="text-panel-title">Portfolio by age</h3>
         <p className="mb-4 mt-1 text-xs leading-5 text-muted-foreground">
           {result.runs.toLocaleString(locale)} simulated lifetimes in today&apos;s money. A band that reaches zero means
           those runs ran out of money; {formatRunShare(out)} had run out by age {resultInputs.endAge}.

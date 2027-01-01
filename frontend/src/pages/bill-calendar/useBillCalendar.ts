@@ -164,7 +164,13 @@ export function useBillCalendar() {
       nextBillDaysUntil = Math.round((due.getTime() - today.getTime()) / MS_PER_DAY)
     }
 
-    return { totalDue, billCount, nextBill, nextBillDaysUntil, maxBillAmount }
+    // Others owed on that same day, so the tile does not name one as the only one.
+    const sameDay = upcoming
+      ? billMapForMonth(upcoming.year, upcoming.month).get(upcoming.bill.day) ?? []
+      : []
+    const nextBillOthers = Math.max(0, sameDay.filter((bill) => !bill.informational).length - 1)
+
+    return { totalDue, billCount, nextBill, nextBillOthers, nextBillDaysUntil, maxBillAmount }
   }, [billMap, billMapForMonth, viewYear, viewMonth, now])
 
   const selectedDayBills = useMemo<PlacedBill[]>(() => {

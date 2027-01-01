@@ -6,12 +6,9 @@
 export { generateDemoPreferences } from './demoPreferences'
 export {
   generateDemoAccountBalances,
-  generateDemoBehavior,
   generateDemoCategoryBreakdown,
-  generateDemoKPIs,
   generateDemoMasterCategories,
   generateDemoMonthlyAggregation,
-  generateDemoOverview,
   generateDemoTotals,
   generateDemoTrends,
 } from './demoCalculations'

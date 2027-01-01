@@ -15,7 +15,7 @@ export interface TimelineStop {
   /** Centre of the dot, px from the left edge. */
   readonly x: number
   readonly size: number
-  /** False when a larger neighbour's label already takes this space. */
+  /** False when the next due date or a larger neighbour already takes this space. */
   readonly labelled: boolean
 }
 
@@ -41,10 +41,11 @@ export function layoutBills(
   const inset = LABEL_WIDTH / 2
   const track = Math.max(0, width - inset * 2)
 
+  const next = totals.reduce((first, stop) => (stop.date < first ? stop.date : first), end)
   const labelledAt: number[] = []
   return totals
-    // Largest first, so a crowded stretch keeps the label of its biggest bill.
-    .sort((a, b) => b.total - a.total)
+    // The next due date first, then largest, so a crowded stretch keeps its biggest bill.
+    .sort((a, b) => Number(b.date === next) - Number(a.date === next) || b.total - a.total)
     .map((stop) => {
       const x = inset + ((inclusiveDaySpan(start, stop.date) - 1) / lastDay) * track
       const labelled = labelledAt.every((other) => Math.abs(other - x) >= LABEL_WIDTH)

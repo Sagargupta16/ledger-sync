@@ -1,6 +1,6 @@
 import { ArrowRight, Receipt } from 'lucide-react'
 
-import { formatCurrency } from '@/lib/formatters'
+import { formatCurrency, formatDate } from '@/lib/formatters'
 
 import type {
   PageResult,
@@ -34,7 +34,7 @@ export function PaletteResults(props: Readonly<PaletteResultsProps>) {
 
       {results.some((r) => r.kind === 'page') && (
         <div>
-          <div className="px-5 py-1.5 text-xs font-medium uppercase tracking-wider text-text-tertiary">
+          <div className="px-5 py-1.5 text-xs font-medium text-text-tertiary">
             Pages
           </div>
           {results
@@ -83,7 +83,7 @@ export function PaletteResults(props: Readonly<PaletteResultsProps>) {
 
       {results.some((r) => r.kind === 'transaction') && (
         <div>
-          <div className="px-5 py-1.5 mt-1 text-xs font-medium uppercase tracking-wider text-text-tertiary">
+          <div className="px-5 py-1.5 mt-1 text-xs font-medium text-text-tertiary">
             Transactions
           </div>
           {results
@@ -138,7 +138,7 @@ export function PaletteResults(props: Readonly<PaletteResultsProps>) {
                         {tx.note || tx.category}
                       </p>
                       <p className="text-xs truncate text-text-tertiary">
-                        {tx.category}
+                        {formatDate(tx.date, { day: 'numeric', month: 'short', year: 'numeric' })} · {tx.category}
                         {tx.account ? ` · ${tx.account}` : ''}
                       </p>
                     </div>

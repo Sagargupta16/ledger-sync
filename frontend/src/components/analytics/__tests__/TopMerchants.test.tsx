@@ -128,7 +128,7 @@ describe('TopMerchants', () => {
     expect(screen.getAllByText('(note)')).toHaveLength(1)
     // Footer totals cover the 2 kept rows only: 837 + 195 payments, not the
     // 1,392 you would get by counting the dropped placeholder row too.
-    expect(screen.getByText('1032')).toBeInTheDocument()
+    expect(screen.getByText(/over 1032 payments/)).toBeInTheDocument()
   })
 
   it('states its all-time scope instead of accepting a date window it cannot apply', () => {
@@ -137,7 +137,9 @@ describe('TopMerchants', () => {
     // is gone and the scope is stated unconditionally.
     renderCard()
     expect(
-      screen.getByText('All-time totals per payee, not filtered by the date range above'),
+      screen.getByText(
+        'All-time totals per payee, not filtered by the date range above. Payments from May 2023 to Jul 2026.',
+      ),
     ).toBeInTheDocument()
   })
 
@@ -148,7 +150,9 @@ describe('TopMerchants', () => {
     expect(screen.getByText('Uber')).toBeInTheDocument()
     expect(screen.queryByText('Fruits')).not.toBeInTheDocument()
     expect(
-      screen.getByText('All-time payees whose main category is Transportation, at their full spend'),
+      screen.getByText(
+        'All-time payees whose main category is Transportation, at their full spend. Payments from May 2023 to Jul 2026.',
+      ),
     ).toBeInTheDocument()
   })
 

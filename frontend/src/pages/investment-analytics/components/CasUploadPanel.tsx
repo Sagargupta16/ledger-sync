@@ -49,7 +49,7 @@ export function CasUploadPanel({ onImported }: CasUploadPanelProps) {
       onSubmit={handleSubmit}
       aria-labelledby={`${formId}-title`}
       aria-busy={busy}
-      className="space-y-4 rounded-md border border-[var(--hairline-2)] bg-[var(--overlay-2)] p-4"
+      className="space-y-tile rounded-md border border-[var(--hairline-2)] bg-[var(--overlay-2)] p-4"
     >
       <div>
         <h3 id={`${formId}-title`} className="text-sm font-semibold text-foreground">

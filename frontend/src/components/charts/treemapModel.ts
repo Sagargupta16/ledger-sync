@@ -40,6 +40,7 @@ export interface TileView {
 }
 
 export interface TileLabel {
+  /** One row per line, split on "\n". */
   readonly name: string
   readonly value?: string
 }
@@ -55,10 +56,15 @@ const ACTIVE_LIFT = 0.06
 const KEY_JOIN = '\u001f'
 
 const TEXT = { phone: { font: 11, line: 14, pad: 6 }, wide: { font: 12, line: 16, pad: 8 } } as const
-/** Width per character in ems; names and tabular digits run wider than average, so these err long. */
-const NAME_EM = 0.6
+/**
+ * Width per character in ems. Names run about 0.5 to 0.57, and one that runs long still has the right
+ * padding to spill into; tabular digits are wider, and their figure errs long.
+ */
+const NAME_EM = 0.53
 const DIGIT_EM = 0.62
 const MIN_CHARS = 5
+/** Rows narrower than this do not hyphenate: the pieces of a word would be too short to read. */
+const MIN_HYPHEN_CHARS = 8
 
 export const tileText = (mobile: boolean) => (mobile ? TEXT.phone : TEXT.wide)
 
@@ -111,16 +117,45 @@ export function tilePaint(color: string, strength: number, active: boolean) {
   }
 }
 
-/** Name and value when both fit; else the name alone, cut short if it must be; else nothing. */
+/** `name` in rows of at most `chars`, broken between words; a word wider than a row is hyphenated. */
+function wrapName(name: string, chars: number): string[] {
+  const lines: string[] = []
+  let line = ''
+  for (const word of name.split(' ')) {
+    if (line && line.length + 1 + word.length <= chars) {
+      line = `${line} ${word}`
+      continue
+    }
+    if (line) lines.push(line)
+    line = word
+    while (line.length > chars) {
+      // At least three letters go to the next row, so none is left stranded.
+      const take = Math.min(chars - 1, line.length - 3)
+      lines.push(`${line.slice(0, take)}-`)
+      line = line.slice(take)
+    }
+  }
+  return [...lines, line]
+}
+
+/** The name over as many rows as fit, with the amount under it when there is a row left; else nothing. */
 export function fitLabel(name: string, value: string, width: number, height: number, mobile: boolean): TileLabel | null {
   const { font, line, pad } = tileText(mobile)
   const room = width - pad * 2
   const rows = Math.floor((height - pad * 2) / line)
-  const chars = Math.floor(room / (font * NAME_EM))
+  // Names may use half of the right padding.
+  const chars = Math.floor((room + pad / 2) / (font * NAME_EM))
   if (rows < 1 || chars < Math.min(MIN_CHARS, name.length)) return null
-  const shown = name.length <= chars ? name : `${name.slice(0, chars - 1).trimEnd()}…`
+  const [first] = name.split(' ')
+  if (chars < MIN_HYPHEN_CHARS && first.length > chars) return null
+  const lines = wrapName(name, chars)
+  if (lines.length > rows) {
+    const last = lines[rows - 1].slice(0, chars - 1).replace(/[ &-]+$/, '')
+    return { name: [...lines.slice(0, rows - 1), `${last}…`].join('\n') }
+  }
+  const shown = lines.join('\n')
   // The amount is never cut: a clipped figure misreads, so it shows whole or not at all.
-  return rows >= 2 && value.length * font * DIGIT_EM <= room ? { name: shown, value } : { name: shown }
+  return rows > lines.length && value.length * font * DIGIT_EM <= room ? { name: shown, value } : { name: shown }
 }
 
 /** "23.4% of total", or of the opened category. */

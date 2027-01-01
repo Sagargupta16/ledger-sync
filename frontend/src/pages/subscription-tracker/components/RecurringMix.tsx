@@ -1,34 +1,37 @@
-import { motion } from 'motion/react'
-
-import { chartTransition } from '@/components/charts/chartMotion'
+import SplitBar, { type SplitPart } from '@/components/shared/SplitBar'
 import { Money } from '@/components/ui'
+import { colors } from '@/constants/colors'
 import { cn } from '@/lib/cn'
 import { formatCurrency, formatCurrencyCompact } from '@/lib/formatters'
-import { useMotionStore } from '@/store/motionStore'
 
 import type { RecurringSummary } from '../types'
 
-/** What is left of recurring income after recurring bills, and the split behind it. */
-export default function RecurringMix({ summary }: Readonly<{ summary: RecurringSummary }>) {
-  const reduced = useMotionStore((state) => state.mode === 'reduced')
+const AMOUNT = { formatter: formatCurrencyCompact }
+
+/** Recurring income as one bar: what the bills take and what is left, or how far the bills run past it. */
+export default function RecurringMix({
+  summary,
+  monthlyTransfers,
+}: Readonly<{ summary: RecurringSummary; monthlyTransfers: number }>) {
   const { monthlyIncome: income, monthlyExpense: expense, netMonthly: net } = summary
-  const total = income + expense
   // Without a recurring income on record the bills are a total, not a shortfall.
   const billsOnly = income === 0 && expense > 0
+  const short = net < 0 && !billsOnly
   let meaning = net < 0 ? 'short each month' : 'left each month'
   if (billsOnly) meaning = 'in bills each month'
-  const legend = [
-    { label: 'Income', value: income, dot: 'bg-app-green' },
-    { label: 'Bills', value: expense, dot: 'bg-app-red' },
-    ...(summary.pausedExpenseCount > 0
-      ? [{ label: `Paused expenses (${summary.pausedExpenseCount})`, value: summary.pausedMonthlyExpense, dot: 'bg-[var(--chart-neutral)]' }]
-      : []),
-  ]
+
+  const rest: SplitPart = short
+    ? { label: 'Bills past income', value: -net, fill: colors.app.orange }
+    : { label: 'Left', value: billsOnly ? 0 : net, fill: colors.app.green }
+  const parts: SplitPart[] = [
+    { label: short ? 'Bills covered by income' : 'Bills', value: short ? income : expense, fill: colors.app.red },
+    rest,
+  ].filter((part) => part.value > 0)
 
   return (
-    <section aria-label="Recurring each month" className="ledger-panel space-y-3 p-4 sm:p-5">
+    <section aria-label="Recurring each month" className="ledger-panel ink-surface space-y-3 p-panel">
       <p className="flex flex-wrap items-baseline gap-x-2.5">
-        <span className={cn('ledger-figure text-3xl font-semibold leading-tight tracking-tight', net < 0 && !billsOnly ? 'text-app-red' : 'text-foreground')}>
+        <span className={cn('ledger-figure text-3xl font-semibold leading-tight tracking-tight', short ? 'text-app-red' : 'text-foreground')}>
           {formatCurrencyCompact(Math.abs(net))}
         </span>
         <span className="text-xs text-muted-foreground">
@@ -37,27 +40,46 @@ export default function RecurringMix({ summary }: Readonly<{ summary: RecurringS
         </span>
       </p>
 
-      {total > 0 && (
-        <motion.div
-          role="img"
-          aria-label={`${formatCurrency(income)} recurring income and ${formatCurrency(expense)} recurring expenses per month`}
-          className="flex h-4 w-full gap-0.5 overflow-hidden rounded"
-          initial={reduced ? false : { clipPath: 'inset(0 100% 0 0)' }}
-          animate={{ clipPath: 'inset(0 0% 0 0)' }}
-          transition={chartTransition('area', !reduced)}
-        >
-          {income > 0 && <span className="h-full bg-app-green" style={{ width: `${(income / total) * 100}%` }} />}
-          {expense > 0 && <span className="h-full bg-app-red" style={{ width: `${(expense / total) * 100}%` }} />}
-        </motion.div>
+      {parts.length > 0 && (
+        <div className={cn('relative', short && 'py-1')}>
+          <SplitBar
+            parts={parts}
+            ariaLabel={`${formatCurrency(income)} recurring income and ${formatCurrency(expense)} recurring expenses per month`}
+          />
+          {short && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 w-0.5 -translate-x-1/2 rounded-full bg-foreground"
+              style={{ left: `${(income / expense) * 100}%` }}
+            />
+          )}
+        </div>
       )}
 
       <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
-        {legend.map(({ label, value, dot }) => (
+        {parts.map(({ label, value, fill }) => (
           <li key={label} className="flex items-center gap-1.5">
-            <span className={cn('size-2 shrink-0 rounded-[2px]', dot)} aria-hidden="true" />
-            {label} <Money value={value} formatter={formatCurrencyCompact} />
+            <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: fill }} aria-hidden="true" />
+            {label} <Money value={value} {...AMOUNT} />
           </li>
         ))}
+        {income > 0 && (
+          <li className="flex items-center gap-1.5">
+            {short && <span className="h-3 w-0.5 shrink-0 rounded-full bg-foreground" aria-hidden="true" />}
+            {short ? 'Income mark' : 'Income, the full bar'} <Money value={income} {...AMOUNT} />
+          </li>
+        )}
+        {short && <li>All bills <Money value={expense} {...AMOUNT} /></li>}
+        {/* Paused items stand outside the bar, so they carry no swatch. */}
+        {summary.pausedExpenseCount > 0 && (
+          <li className="flex items-center gap-1.5">
+            <span>Paused expenses ({summary.pausedExpenseCount})</span>
+            <Money value={summary.pausedMonthlyExpense} {...AMOUNT} />
+          </li>
+        )}
+        {monthlyTransfers > 0 && (
+          <li>Transfers <Money value={monthlyTransfers} {...AMOUNT} /> each month, not counted</li>
+        )}
         <li>{summary.count} active</li>
       </ul>
     </section>

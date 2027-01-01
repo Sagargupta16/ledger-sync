@@ -2,16 +2,16 @@
 
 User guide for the current Ledger Sync workspace.
 
-Checked against the frontend source on 2026-10-27. For exact routes and data sources, see [PAGES.md](PAGES.md). For formulas, see [CALCULATIONS.md](CALCULATIONS.md). For request contracts, see [API.md](API.md).
+Checked against the frontend source on 2027-01-01. For exact routes and data sources, see [PAGES.md](PAGES.md). For formulas, see [CALCULATIONS.md](CALCULATIONS.md). For request contracts, see [API.md](API.md).
 
 ## Start Here
 
 Open the public Home page and choose one of these paths:
 
-- **Sign in** or **Get started free** opens the OAuth dialog.
-- **Explore demo** opens a seeded sample workspace without an account.
-- **Open workspace** or **Open dashboard** appears when already authenticated.
-- **See capabilities** moves to the product capabilities section.
+- **Sign in** (top bar), **Get started free** (top of the page) or **Create free account** (end of the page) opens the OAuth dialog.
+- **Try the demo** or **Explore demo** opens a seeded sample workspace without an account.
+- When already signed in, **Open workspace** (**Open** on phones), **Open dashboard** and **Upload your data** appear instead.
+- On wide screens the top bar also links to the page's Ask, Features, How it works, Privacy and Questions sections. Each feature card opens the page it shows, in the demo if you are signed out.
 
 Google and GitHub buttons appear only when the backend reports those providers as configured.
 
@@ -31,37 +31,42 @@ If the dialog says it could not reach the sign-in service, use Try again once. I
 
 ### Desktop
 
-The left sidebar contains:
+On a window 1440px or wider, a sidebar on the left names every page. Its groups (Analytics, Wealth, Commitments, Planning, Tax) fold, and a folded group shows its alert count. Search is at the top; Upload, Settings, display currency, theme, notifications, Ask AI, your profile and sign out are at the bottom.
+
+On a smaller window, a floating icon rail takes its place and contains:
 
 - Dashboard and Transactions at the top.
-- Analytics, Wealth, Commitments, Planning, and Tax groups.
-- A utility area with currency, theme, and motion controls, followed by Upload and Sync, Settings, and sign out.
-- The current user profile at the bottom.
+- Analytics, Wealth, Commitments, Planning, and Tax group icons. Hover or select one to open a panel with its pages.
+- Upload and Sync, Settings, and the theme control.
+- **Show names**, which swaps the rail for the full sidebar. **Show icons only** swaps back. Wide and smaller windows each remember their own choice on this device.
+- Your avatar, whose panel holds the profile, display currency, motion control, and sign out (**Exit demo** in the demo).
 
-The global workspace header shows the current page and provides Search, Ask AI, and notifications when available.
+While the rail shows, a floating strip above the page lists the pages of the group you are in, with counts on Budgets and Anomaly Review when items need attention. On pages outside a group, the page name appears there once the page title scrolls away. A second pill beside it holds Search, Ask AI, and notifications when available.
+
+A page's short description sits behind the info button beside its title.
 
 ### Phone
 
-The bottom bar exposes:
+A floating bottom dock has four entries:
 
-- Dashboard
-- Transactions
-- Cash Flow
+- Home (Dashboard)
+- Txns (Transactions)
+- Flow (Cash Flow)
 - More
 
 More mirrors every remaining desktop group. The menu button also opens the full sidebar. Primary touch targets are at least 44px.
 
 ### Search
 
-Use the sidebar Search control, the workspace header, or `Ctrl+K` to open the command palette.
+Use **Search** at the top of the page, the full sidebar's search box (on a phone, open the menu), or `Ctrl+K` to open the command palette.
 
 ### Themes
 
-Settings and the sidebar theme control switch between Light and Dark. Before you choose, the app follows your operating system setting. Switching themes keeps the current page, filters, tabs, searches, and form values in place while charts redraw with the resolved palette.
+Settings and the theme button on the rail or sidebar switch between Light and Dark. Before you choose, the app follows your operating system setting. Switching themes keeps the current page, filters, tabs, searches, and form values in place while charts redraw with the resolved palette.
 
 ### Motion
 
-The sidebar motion control and Display Preferences switch between Full and Reduced motion. The choice is stored on this device and applies immediately without resetting the current page, filters, or form values.
+The motion control (in the rail's avatar panel, or at the bottom of the full sidebar) and Display Preferences switch between Full and Reduced motion. The choice is stored on this device and applies immediately without resetting the current page, filters, or form values.
 
 ### Data errors and recovery
 
@@ -248,7 +253,7 @@ button is disabled while an upload is running or a review is open.
 
 **Route:** `/transactions`
 
-The transaction ledger is server-paginated.
+The transaction ledger is server-paginated. Search, Smart search, Views and Filters sit in one row above it. Applied filters show under it as chips that you can remove one by one, and on phones Filters opens a sheet from the bottom. Choosing a transaction in the command palette opens this page searched for its note, or filtered to its category when it has none.
 
 Columns:
 
@@ -276,7 +281,7 @@ New or edited transactions show as pending until you choose **Update index**. Th
 
 **Route:** `/dashboard`
 
-Dashboard has two views, switched at the top right and remembered on this device.
+Dashboard has two views, switched beside the page title and remembered on this device.
 
 **Tiles**, the default, shows eight pictures: spending this month, what you saved, safe to spend, net worth, where the money went, budgets, goals and the bills of the next seven days. Select a tile's title to open the page behind it. Only Saved and Where it went follow the period filter.
 
@@ -321,7 +326,7 @@ Quick Insights include configurable items such as:
 - Days of Buffering from classified liquid accounts.
 - Weekend and weekday spending context.
 
-Dashboard settings control which available items appear.
+Dashboard settings control which available items appear in the Full view.
 
 ### Financial Health Score
 
@@ -357,10 +362,13 @@ It combines:
 
 - Total and average spending.
 - Largest expense and category count.
-- Needs, Wants, and Savings context.
+- Needs, Wants, and Savings context, as one bar split between the three with a card for each.
 - Category and subcategory breakdown, as a treemap above the list. Tap or click a category to zoom into its subcategories, and use the breadcrumb (or Escape) to zoom out.
 - Monthly trend.
-- Multi-category and cohort analysis.
+- Category and subcategory trends as a month-by-month heatmap, with a **Lines** switch for a line chart (hidden when the range is one month).
+
+Under a category filter the Needs, Wants and Savings card, the category trends card and the cohort card are hidden.
+- Cohort analysis.
 
 Category deep links keep the selected category visible until cleared, and open the treemap on that category.
 
@@ -374,7 +382,7 @@ not match; each card names its own definition and target.
 
 **Route:** `/income`
 
-Use this page to review income sources, monthly trend, primary-source share, and configured tax buckets. Selecting an income category filters the page to that source.
+Use this page to review income sources, monthly trend, and primary-source share. One Income Sources card shows each source's share of a single bar and a row per source. Select a row to see its subcategories, or its arrow to open those transactions.
 
 Income classification comes from Settings. Unclassified items should be resolved there before relying on tax planning.
 
@@ -390,7 +398,7 @@ Small categories are grouped into Other so the visible flows reconcile with the 
 
 **Route:** `/comparison`
 
-Choose Month, Year, or FY, then select two independent periods. The page compares income, expenses, savings, savings rate, expense distribution, and category movement. The slope chart draws your top 10 expense categories from period A to period B: a rising line means you spent more, and the marker beside each end value shows how its rank moved.
+Choose Month, Year, or FY, then select two independent periods. Each side steps through periods with arrows (hidden on phones) and a list. The page compares income, expenses, savings, and savings rate as tiles with one bar per period, then category movement. The expense and income category tables draw each category as two dots on a shared scale, hollow for period A and solid for period B. The slope chart draws your top 10 expense categories from period A to period B: a rising line means you spent more, and the marker beside each end value shows how its rank moved.
 
 There is no custom date-range comparison.
 
@@ -398,12 +406,12 @@ There is no custom date-range comparison.
 
 **Route:** `/year-in-review`
 
-Choose a calendar year or fiscal year.
+Choose a calendar year or fiscal year. In the first 14 days of a new one, the page opens on the previous one when your data reaches back before it.
 
 The page includes:
 
 - Total Spending
-- Total Earning
+- Total Income
 - Savings Rate
 - Daily Average
 - Spending heatmap
@@ -446,19 +454,21 @@ It includes:
 - Total liabilities
 - Book-value trend
 - Compound projection band, with the previous straight line kept beside it
-- Milestone ladder
+- Milestone staircase: steps already reached are solid, expected ones dashed, and every milestone with its date is listed below
+- One bar with each asset group's share, when there are two or more groups
+- A **By asset type** view of the trend, which splits it by your accounts' mix today and shows shares, not past balances
 - Expandable account groups
 - Credit-card health
 
 Investment values are book-value estimates unless a connected balance or current value is available. The page is not a live brokerage valuation.
 
-The projection compounds your saving, not market returns. Your average monthly saving grows each year at the measured growth of your yearly savings (the last up to three complete years; it needs 24 complete months and is held within plus or minus 15% a year) for the five years the chart draws, then stays at its fifth-year level. With no measurable growth it is the straight line. When it compounds, the previous straight line stays on the chart as a grey dashed line for comparison. The milestone ladder's estimated dates follow the same path. It is a computation aid, not financial advice.
+The projection compounds your saving, not market returns. Your average monthly saving grows each year at the measured growth of your yearly savings (the last up to three complete years; it needs 24 complete months and is held within plus or minus 15% a year) for the five years the chart draws, then stays at its fifth-year level. With no measurable growth it is the straight line. When it compounds, the previous straight line stays on the chart as a grey dashed line for comparison. The milestone estimated dates follow the same path. It is a computation aid, not financial advice.
 
 ### Trends and Forecasts
 
 **Route:** `/forecasts`
 
-Review filtered monthly income, expenses, savings, rolling context, daily savings progression, and monthly breakdowns. Historical charts stop at today.
+Review filtered monthly income, expenses, savings, rolling context, the savings rate (a bar for each completed month against your goal, with the running rate as a line), and monthly breakdowns (the last 8 months, with **Show all** for the whole selected range). Historical charts stop at today.
 
 ### Investment Analytics
 
@@ -473,11 +483,11 @@ Settings map accounts into four display categories:
 
 The page shows book-value contributions, portfolio asset count, recorded
 investment P and L, the largest holding, an optional monthly target,
-allocation, growth, and an account table. These are cost-basis figures. The page explains why portfolio
+allocation, growth, and an account table. The cards and allocation are as of today and use the same account balances as Net Worth and Returns; the time range changes the growth chart only. These are cost-basis figures. The page explains why portfolio
 return and XIRR require market valuations that the imported statements do not
 contain.
 
-**Mutual funds from your CAS.** Import the original CAS PDF (a CAMS or KFintech Detailed or Summary CAS, or an NSDL or CDSL CAS) with its password. For CAMS and KFintech that is the password you chose when requesting it; for NSDL and CDSL it is your PAN in capitals. The server reads the PDF in memory for that one request, and neither the PDF nor the password is stored or logged; only folios, schemes, units and dated transactions are saved. Each scheme is valued at AMFI's latest NAV, checked at most once a day after 10:30 IST and falling back to the statement's own NAV, with cost, gain and XIRR (Excel's convention, on a 365-day year). XIRR needs a Detailed CAS that starts before your first purchase; a statement with an opening balance, a Summary CAS or a demat CAS shows a dash and a short reason. A new import replaces earlier holdings of the same kind (CAMS and KFintech, or NSDL and CDSL). MFCentral statements and re-printed or Save as PDF copies are refused with a message saying what to request. These figures are computation aids, not financial advice. Demo mode shows sample holdings and cannot import.
+**Mutual funds from your CAS.** Import the original CAS PDF (a CAMS or KFintech Detailed or Summary CAS, or an NSDL or CDSL CAS) with its password. For CAMS and KFintech that is the password you chose when requesting it; for NSDL and CDSL it is your PAN in capitals. The server reads the PDF in memory for that one request, and neither the PDF nor the password is stored or logged; only folios, schemes, units and dated transactions are saved. The totals show as market value with XIRR beside it, split in one bar into cost and gain or loss. Each scheme is valued at AMFI's latest NAV, checked at most once a day after 10:30 IST and falling back to the statement's own NAV, with cost, gain and XIRR (Excel's convention, on a 365-day year). XIRR needs a Detailed CAS that starts before your first purchase; a statement with an opening balance, a Summary CAS or a demat CAS shows a dash and a short reason. A new import replaces earlier holdings of the same kind (CAMS and KFintech, or NSDL and CDSL). MFCentral statements and re-printed or Save as PDF copies are refused with a message saying what to request. These figures are computation aids, not financial advice. Demo mode shows sample holdings and cannot import.
 
 ### Projections
 
@@ -501,7 +511,7 @@ includes PPF, EPF, and NPS calculators using configured instrument rates.
 **Route:** `/investments/returns`
 
 Review realised investment income, booked costs, net investment P and L, event
-counts, monthly cash flows, and book-value holdings. Dividends, interest, booked
+counts, monthly cash flows, and book-value holdings. A waterfall chart steps from profit, dividends and interest through losses and fees to the net. Dividends, interest, booked
 profit or loss, and broker costs come from the ledger. CAGR and monthly ROI are
 not inferred from salary or contributions; actual returns require market
 valuations.
@@ -512,13 +522,15 @@ valuations.
 
 **Route:** `/subscriptions`
 
-A bar at the top shows what recurs each month, and a timeline shows the next bills. Below them the page separates:
+A bar at the top shows how much of your recurring income the recurring bills take and what is left, or how far the bills run past it, and a timeline shows the next bills. Below them the page separates:
 
-- Active confirmed commitments.
+- Confirmed commitments.
 - Detected candidates awaiting confirmation.
-- Inactive commitments.
+- Commitments that need review, with no matching entry for more than two expected intervals plus one week.
+- Repeat spending that is not a bill.
+- Paused commitments.
 
-You can confirm detected items, add one manually, change its cadence or amount, deactivate it, or delete it.
+You can confirm detected items, add one manually, change its cadence or amount, pause it, or delete it. Transfers are left out of the headline figures, and the page says how much they come to each month.
 
 Tap an amount to change it in place; Enter saves and Escape cancels. On a detected commitment, the amount you set is kept beside the detected one: each refresh still updates the detected amount from your history but never replaces yours. Such an item shows an Edited chip and its detected amount, with Reset to go back to it. Setting the detected amount itself clears the edit. An item you added by hand has no detected amount, so its amount is always the one you typed. Amounts typed on this page are in INR, the currency the ledger stores, whatever the display currency. Changing a detected bill's amount also confirms it, and un-confirming a bill clears an amount you set. Totals, sorting, the Bill Calendar, reminders and Safe to spend use your amount.
 
@@ -526,7 +538,7 @@ Tap an amount to change it in place; Enter saves and Escape cancels. On a detect
 
 **Route:** `/bill-calendar`
 
-Use the month grid to inspect upcoming, paid, missed, and variable recurring amounts. Dot size increases with the bill amount. Select a day to see its detail list.
+Use the month grid to inspect upcoming, paid, missed, and variable recurring amounts. Step through months with the arrows above it. On wider screens a day shows its first bill as a pill with the name and amount, plus a count of the others. On phones it shows dots that grow with the amount. Select a day to see its detail list.
 
 Each credit card's due date also appears on the calendar, and a Card statements panel below it shows every card's cycle (see below). The four advance tax dates (15 June, 15 September, 15 December and 15 March) appear as orange Tax date markers. A marker carries no amount, stays outside the month's total and the next-bill pick, and opens the Income Tax page, where the amount is worked out. It shows even when nothing may be owed, because advance tax is due only when the tax left after TDS is INR 10,000 or more.
 
@@ -568,7 +580,7 @@ In demo mode the list shows sample budgets tracked against the demo ledger. Ever
 - Wants
 - Savings
 
-Each card shows target, actual, delta, and score. Category averages are grouped below each bucket. Choose 3 months, 6 months, 1 year, 2 years, 5 years, All, FY, or Custom. The period picker sticks to the top of the page once you scroll to it and applies only to this part.
+A **Where the income went** card draws the period's income as one bar split into Needs, Wants, Savings and Unallocated, over a thinner bar of the targets. Each bucket card shows target, actual, delta, and score. Category averages are grouped below each bucket. Choose 3 months, 6 months, 1 year, 2 years, 5 years, All, FY, or Custom. The period picker sticks to the top of the page once you scroll to it and applies only to this part.
 
 Targets and category rules come from Settings.
 
@@ -613,7 +625,7 @@ successful choice, the app reports that separately from the saved change.
 
 **Route:** `/fire-calculator`
 
-The calculator supports Lean, Barista, Standard, and Fat variants.
+The calculator supports Lean, Barista, Standard, and Fat variants, drawn as bars on one scale with a **You today** line at your current net worth.
 
 Adjust:
 
@@ -627,7 +639,7 @@ Adjust:
 
 Ledger totals and monthly history seed starting values when available. Results are scenario estimates, not financial advice.
 
-The page has three tabs: FIRE, Retirement and Monte Carlo. The FIRE and Retirement tabs use fixed rates. **Monte Carlo** asks a different question: will the money last? One tap runs 1,000, 5,000 or 10,000 seeded simulated lifetimes, from your age today to the end age. Your net worth is split into equity, debt and cash pots (investment accounts are equity unless mapped as PPF/EPF or fixed deposits, which count as debt; everything else, net of cards and loans, is cash), each with its own expected return and volatility, plus INR inflation that varies from year to year. A run fails in the first year the portfolio cannot pay that year's spending. The tab reports the success rate, the median balance at retirement and at the end age, the ages at which failing runs ran out, and a percentile fan (10th to 90th and 25th to 75th). The optional stress test, Equity falls as you retire, drops the equity pot once, by 10% to 60%, as retirement starts. The same inputs always give the same fan, and **New seed** draws another sample. Starting savings and spending come from your ledger, every assumption can be edited, and **Reset to my data and the defaults** restores them. Balances load when the tab opens, and the simulation runs on demand in a Web Worker so the page stays responsive. Results are computation aids built on your assumptions, not forecasts or financial advice.
+The page has three tabs: FIRE, Retirement and Monte Carlo. The FIRE and Retirement tabs use fixed rates. **Monte Carlo** asks a different question: will the money last? One tap runs 1,000, 5,000 or 10,000 seeded simulated lifetimes, from your age today to the end age. Your net worth is split into equity, debt and cash pots (investment accounts are equity unless mapped as PPF/EPF or fixed deposits, which count as debt; everything else, net of cards and loans, is cash), each with its own expected return and volatility, plus INR inflation that varies from year to year. A run fails in the first year the portfolio cannot pay that year's spending. The tab reports the success rate (also drawn as 100 dots, one per lifetime in 100), the median balance at retirement and at the end age, the ages at which failing runs ran out, and a percentile fan (10th to 90th and 25th to 75th). The optional stress test, Equity falls as you retire, drops the equity pot once, by 10% to 60%, as retirement starts. The same inputs always give the same fan, and **New seed** draws another sample. Starting savings and spending come from your ledger, every assumption can be edited, and **Reset to my data and the defaults** restores them. Balances load when the tab opens, and the simulation runs on demand in a Web Worker so the page stays responsive. Results are computation aids built on your assumptions, not forecasts or financial advice.
 
 ### Anomaly Review
 
@@ -646,7 +658,7 @@ Every analytics refresh runs these checks against your own history. Each card sa
 
 Each card offers two outcomes in the check's own words, such as Duplicate or Not a duplicate, and an optional note. With no note typed, the outcome you pick is saved as the note. For a missing entry, Still expected asks again when a later entry is missed too, and Ended or paid elsewhere stays quiet until an entry arrives and a later one goes missing. A card links to the page that owns the fix: commitments, budgets, closed accounts in Settings, or Spending on the category.
 
-Open findings sort first, then by check in the order above, severity and month. Findings show as one-line rows, 20 at a time; select one to open it. The chips under the totals count findings per check and filter the list (`/anomalies?type=fee_charge` opens one type), and a line totals what flagged fees and card interest cost. Include Reviewed shows reviewed and dismissed findings.
+Open findings sort first, then by check in the order above, severity and month. Findings show as one-line rows, 20 at a time; select one to open it. Where a finding has an expected amount, its row shows how many times that amount was seen, with a bar on a log scale. A card at the top splits the total by severity, and a line totals what flagged fees and card interest cost. The filter bar has severity pills, **Show reviewed** (reviewed and dismissed findings), and one chip per check with its count (`/anomalies?type=fee_charge` opens one type); press a chip again to clear it.
 
 The Anomaly Detection panel turns each check on or off and sets the threshold, which also sets how far a category's month must sit above its typical month. It also sets auto-dismiss: with it on, a large expense that is an entry of a recurring pattern, or a category month explained by a bill on a longer-than-monthly schedule, is filed as dismissed with an Auto-dismissed note, and turning it off brings them back. Saving re-runs detection.
 
@@ -664,7 +676,7 @@ Keep only marks the row as reviewed: if the source later recategorizes it, the n
 
 **Route:** `/data-health`
 
-Data Health says how current the ledger is and what the importer did to it. It shows a freshness banner, the days since the newest transaction that you have not imported, the last import, the transactions stored and the date range covered, a timeline of covered days, and a list of issues with actions: analytics that are behind the last import (with a Recompute analytics action), placeholder notes, catch-all categories and future-dated rows. Realised investment losses can be classified here: a classified loss leaves every spending total and category ranking, but still reduces what you saved. The last import's row counts close the page.
+Data Health says how current the ledger is and what the importer did to it. It shows a freshness banner, the days since the newest transaction that you have not imported, the last import, the transactions stored and the date range covered, a timeline of covered days, and a list of issues with actions: analytics that are behind the last import (with a Recompute analytics action), placeholder notes, catch-all categories and future-dated rows; a check that passes says what passing means. Realised investment losses can be classified here: a classified loss leaves every spending total and category ranking, but still reduces what you saved. The last import's row counts close the page.
 
 A Reconciliation panel gives one verdict on whether your ledger agrees with your bank: **Ledger agrees with the bank** when every account you checked matches its statement balance and no bank alert is missing, **Ledger needs attention** when an account is off or an alert has no ledger row, and **Not checked yet** until you record a balance check. It also shows the share of checked accounts that match and four counts: accounts matched, accounts mismatched, accounts with rows added since their last check, and missing bank alerts from the last 60 days. It is worked out from the Balance checks and Bank alerts below it, so recording a check or ignoring an alert changes it, and a re-import changes it at once. If it cannot be worked out, the panel is left out and the rest of the page is unaffected.
 
@@ -724,13 +736,13 @@ The panel lists missing alerts newest first with the payee, Debit or Credit, dat
 
 **Route:** `/tax`
 
-The page compares India's old and new tax regimes using the selected fiscal year and configured income classifications.
+The page compares India's old and new tax regimes using the selected fiscal year and configured income classifications. Arrows step between fiscal years.
 
 It includes:
 
 - Recorded-income analysis.
 - Deductions.
-- Regime comparison and recommendation.
+- Regime comparison and recommendation, as a tax bar per regime with the saving marked.
 - Salary and RSU projection mode.
 - Multi-year projections.
 - Optional projected TDS schedule for the current FY.
@@ -753,17 +765,19 @@ Tax rules are versioned by fiscal year, but results remain estimates. Verify fin
 
 **Tax Year 2026-27.** From Tax Year 2026-27 the page follows the Income-tax Act 2025, which replaced the 1961 Act on 1 April 2026 and calls the year a tax year. Deduction labels show the new section with the old one beside it, such as s.123 (old 80C), s.124(3) (old 80CCD(1B)), s.126 (old 80D) and s.22 (old 24(b)); hover a field for what it covers. HRA keeps its plain label, and its hover text names Schedule III. Tax Year 2026-27 uses the FY 2025-26 slabs, standard deduction and rebate, which Finance Act 2026 left unchanged, so no estimate moves. In demo mode the amounts are filled in from the sample ledger and cannot be saved.
 
-**Withholding to date** shows the actual payroll TDS from an imported AIS for the selected year, beside the estimate, with a link to [AIS Import](#ais-import). Without an imported AIS it shows -- and a link to import one.
+**Withholding to date** appears for the running year and shows the actual payroll TDS from an imported AIS beside the estimate, with a link to [AIS Import](#ais-import). Without an imported AIS it shows -- and a link to import one. For a year without that estimate but with a saved AIS, **TDS from your AIS** shows the TDS on salary, on other income and the total.
 
-**Advance tax.** The Advance tax panel takes the page's tax for the selected year (income tax with surcharge and cess, without professional tax) and subtracts TDS and TCS. That field starts with the tax on salary alone (salary TDS, RSU perquisites included); type the Form 26AS or AIS total to replace it, and leave it blank to use the estimate again. When what remains is INR 10,000 or more, the panel lists the four cumulative instalments: 15 June 15%, 15 September 45%, 15 December 75% and 15 March 100%. Expense rows whose category or subcategory says Advance Tax count against the next due date on or after their date; payments made 16 to 31 March count for the year, but after the last instalment. Each date shows what is due, paid and short, a bar with the 12% (June) and 36% (September) safe-harbour tick, and estimated deferment interest (s.234C, or s.425 from Tax Year 2026-27). After the year ends it also estimates default interest (s.234B), assuming the balance is paid with the return by 31 July, or earlier when self-assessment rows in the ledger clear it. Not modelled: the relief for a shortfall caused by capital gains or dividends, presumptive income, and the exemption for resident seniors. The panel needs a fiscal year that starts in April and covers FY 2020-21 onward. It is a computation aid, not tax advice.
+**Switching the regime** changes the tax, not the income. Net salary is turned back into gross once, under the regime saved in Settings, because that is the one your employer deducted TDS under.
 
-**Filing calendar.** Return, belated and revised dates for an individual with no business income and no audit, with the days left. For AY 2026-27 (FY 2025-26) they are 31 July 2026, 31 December 2026 and 31 March 2027, under the Income-tax Act 1961 as amended by Finance Act 2026 (a 12-month revision window, and the s.234I fee for a revision after 31 December). From Tax Year 2026-27 they are 31 July and 31 December of the following year, and 31 March a year after that (Income-tax Act 2025, s.263(1), (4) and (5), with the s.428(b) fee). When business or professional income is recorded, the calendar adjusts the date or adds a caveat, because that return can be due later. With RSU grants on file, a note explains that a resident holder of foreign assets must file a return even at zero tax and report them in Schedule FA. These are statutory dates that CBDT can extend; a computation aid, not tax advice.
+**Advance tax.** The Advance tax panel takes the page's tax for the selected year (income tax with surcharge and cess, without professional tax) and subtracts TDS and TCS. That field starts with the tax on salary alone (salary TDS, RSU perquisites included), under the regime saved in Settings even while you view the other one; type the Form 26AS or AIS total to replace it, and leave it blank to use the estimate again. For a year that has ended and has a saved AIS, **Use your AIS total** fills it in; the saved total leaves out TCS. When what remains is INR 10,000 or more, the panel lists the four cumulative instalments: 15 June 15%, 15 September 45%, 15 December 75% and 15 March 100%. Expense rows whose category or subcategory says Advance Tax count against the next due date on or after their date; payments made 16 to 31 March count for the year, but after the last instalment. Each date shows what is due, paid and short, a bar with the 12% (June) and 36% (September) safe-harbour tick, and estimated deferment interest (s.234C, or s.425 from Tax Year 2026-27). After the year ends it also estimates default interest (s.234B), assuming the balance is paid with the return by 31 July, or earlier when self-assessment rows in the ledger clear it. Not modelled: the relief for a shortfall caused by capital gains or dividends, presumptive income, and the exemption for resident seniors. The panel needs a fiscal year that starts in April and covers FY 2020-21 onward. It is a computation aid, not tax advice.
+
+**Filing calendar.** Return, belated and revised dates for an individual with no business income and no audit, on a timeline with today marked and the days left. For AY 2026-27 (FY 2025-26) they are 31 July 2026, 31 December 2026 and 31 March 2027, under the Income-tax Act 1961 as amended by Finance Act 2026 (a 12-month revision window, and the s.234I fee for a revision after 31 December). From Tax Year 2026-27 they are 31 July and 31 December of the following year, and 31 March a year after that (Income-tax Act 2025, s.263(1), (4) and (5), with the s.428(b) fee). When business or professional income is recorded, the calendar adjusts the date or adds a caveat, because that return can be due later. With RSU grants on file, a note explains that a resident holder of foreign assets must file a return even at zero tax and report them in Schedule FA. These are statutory dates that CBDT can extend; a computation aid, not tax advice.
 
 ### Indirect Tax (GST)
 
 **Route:** `/tax/gst`
 
-The GST page estimates indirect tax from categorized expenses and date-aware slab assumptions. Bank statements do not expose invoice tax components, so this is an approximation.
+The GST page estimates indirect tax from categorized expenses and date-aware slab assumptions. Arrows and a list choose the fiscal year. Bank statements do not expose invoice tax components, so this is an approximation.
 
 ### Foreign Assets
 
@@ -771,11 +785,11 @@ The GST page estimates indirect tax from categorized expenses and date-aware sla
 
 For RSU shares of a foreign employer, this page builds the worksheet for Schedule FA (foreign assets) of an Indian return and checks the FAST-DS 2026 scheme. Each vest that has happened becomes a lot. Add your RSU grants and vest dates in Settings, under Income and Salary Structure; until a vest has happened the page shows an empty state.
 
-- **Calendar year.** Schedule FA covers 1 January to 31 December, not the financial year; 2025 is AY 2026-27 under the Income-tax Act 1961. **Export CSV** downloads the worksheet.
+- **Calendar year.** Schedule FA covers 1 January to 31 December, not the financial year; 2025 is AY 2026-27 under the Income-tax Act 1961. Choose the year with the arrows or the list. **Export CSV** downloads the worksheet.
 - **Schedule FA** shows Table A3 (foreign equity interest) rows per lot: the initial value (the lot's tax value), peak and closing values from the stock's daily closes at the ECB rate of the day, dividends credited and sale proceeds. The CSV adds the figures behind each value.
 - **Lot ledger** lists each lot with its cost per vest share, the shares still held and its initial value, plus a flag where a figure is an estimate, such as received units that are not entered yet or a stock split since the vest.
 - **Sales and dividends** are entered from your broker statement. A sale links to the vest it sold from, a dividend to its stock, with the foreign tax withheld and an optional SBI TT buying rate for that entry; without a rate the ECB rate of the day is used. A record the worksheet cannot place (no vest linked, dated before its vest, no shares held that day) is listed with the reason and an action to link it.
-- **FAST-DS 2026 check.** Values each lot held on 31 March 2026 at the higher of cost and that day's average high-low quote, and counts down to 31 December 2026. It is only relevant if an earlier return left the shares out of Schedule FA.
+- **FAST-DS 2026 check.** Values each lot held on 31 March 2026 at the higher of cost and that day's average high-low quote. It counted down to the 31 December 2026 deadline; now that it has passed, the card sits collapsed at the bottom of the page, marked Closed. It is only relevant if an earlier return left the shares out of Schedule FA.
 
 Every figure is a computation aid, not tax advice: confirm with a CA before filing. Demo mode shows a synthetic stock and is read-only.
 
@@ -790,9 +804,10 @@ The page shows:
 - TDS on salary (section 192), other TDS, interest and dividends for the year, and TCS as a note. Interest and dividends count each payer once: the larger of its SFT report and its TDS lines.
 - **In the AIS, not in your ledger:** income lines no ledger credit accounts for, such as interest on a deposit that is never paid out.
 - **In your ledger, not in the AIS:** salary, interest, dividend, rent and gain rows, plus rows you classified as taxable or investment income, that have no AIS line.
+- Each income head as two bars, AIS and ledger, with the gap between them.
 - Every TDS and TCS line, interest and dividends reported under SFT, securities and mutual fund transactions, the salary annexure, and tax payments, refunds and other information, each in a collapsed section.
 
-**Save totals** stores only four numbers for the year: TDS on salary, other TDS, interest and dividends. The Income Tax page then shows the TDS on salary as actual payroll TDS in Withholding to date, beside its estimate. Saving a year again replaces its totals; Saved AIS totals lists and removes them. In demo mode the page opens a sample statement built from the demo ledger and saves nothing.
+**Save totals** stores only four numbers for the year: TDS on salary, other TDS, interest and dividends. The Income Tax page then shows the TDS for that year, and can use it in the advance tax plan once the year has ended. Saving a year again replaces its totals; Saved AIS totals lists and removes them. In demo mode the page opens a sample statement built from the demo ledger and saves nothing.
 
 The decryption follows the reverse-engineered AIS utility scheme (ported from itr-agent), not a documented one, so a portal change can stop a file from opening, and the ledger matching is heuristic. Treat everything here as a computation aid, not tax advice.
 
@@ -846,7 +861,7 @@ Remove a device in the list to stop its alerts; signing out removes the device y
 
 ### Advanced
 
-12. **Advanced** - anomaly detection threshold, excluded accounts, closed accounts, credit-card limits, and other power-user controls.
+12. **Anomalies and Accounts** - anomaly detection threshold, excluded accounts, closed accounts, credit-card limits, and other power-user controls.
 13. **Access Tokens** - single-purpose tokens for an iPhone Shortcut, Claude Code and bank alerts.
 
 Both sections start collapsed.
@@ -933,8 +948,9 @@ plus a helper that returns today's date, with a Claude MCP read access token
 
 **Route:** `/admin`, for the server owner only.
 
-An account whose email the server lists in `LEDGER_SYNC_ADMIN_EMAILS` sees an
-Owner section with Admin at the end of the sidebar, and an Admin tile on More.
+An account whose email the server lists in `LEDGER_SYNC_ADMIN_EMAILS` sees Admin
+after the groups on the rail (an Owner section in the full sidebar), and an
+Admin tile on More.
 The page shows:
 
 - **Accounts:** how many there are, how many were active recently (a sign-in,
@@ -965,7 +981,7 @@ Demo mode seeds deterministic sample transactions and analytics in the browser.
 
 ## Time and Currency
 
-The shared analytics filter provides All Time, FY, Yearly, and Monthly modes on supported pages. Year in Review provides only FY and Yearly.
+The shared analytics filter is one control with All time, FY, Year, and Month on supported pages. The chosen range holds previous and next arrows and, where your data dates are known, a list to jump to any period. Year in Review provides only FY and Year. On wide screens the control sits in the title's row, and it stays pinned while you scroll.
 
 Changing display currency changes formatting and converted display values. It does not rewrite imported ledger rows.
 

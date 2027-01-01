@@ -17,7 +17,7 @@ export default function TooltipValueList({ rows }: Readonly<{ rows: readonly Too
             <span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: row.color }} aria-hidden="true" />
             {row.label}
           </dt>
-          <dd className="font-mono text-xs font-semibold tabular-nums text-foreground">{formatCurrency(row.value)}</dd>
+          <dd className="text-xs font-semibold tabular-nums text-foreground">{formatCurrency(row.value)}</dd>
         </div>
       ))}
     </dl>

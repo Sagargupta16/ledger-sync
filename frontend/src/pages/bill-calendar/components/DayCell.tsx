@@ -1,6 +1,6 @@
 import type { FocusEventHandler, KeyboardEventHandler } from 'react'
 
-import { formatCurrency, formatDate } from '@/lib/formatters'
+import { formatCurrency, formatCurrencyShort, formatDate } from '@/lib/formatters'
 import { getBillDotColor } from '../billUtils'
 import type { PlacedBill } from '../types'
 
@@ -45,6 +45,7 @@ export default function DayCell({
 }: Readonly<Props>) {
   const hasBills = bills.length > 0
   const maxDotsShown = 3
+  const firstBill = bills.at(0)
 
   const dotSize = (amount: number): number => {
     if (maxBillAmount <= 0) return MIN_DOT_PX
@@ -56,7 +57,7 @@ export default function DayCell({
   const selectionClass = (() => {
     if (isSelected) return 'bg-app-blue/20 border border-app-blue/40'
     const hoverClass = isCurrentMonth ? 'hover:bg-[var(--overlay-4)]' : ''
-    return `${hoverClass} border border-transparent`
+    return `${hoverClass} border border-transparent ${isCurrentMonth ? 'bg-[var(--overlay-1)]' : ''}`
   })()
   const todayBorderClass = isToday && !isSelected ? 'ring-2 ring-app-blue/50' : ''
   const interactionClass = isCurrentMonth ? 'cursor-pointer' : 'cursor-default'
@@ -70,7 +71,8 @@ export default function DayCell({
 
   const billLabel = (() => {
     if (!hasBills) return 'no bills'
-    return `${bills.length} bill${bills.length === 1 ? '' : 's'}`
+    const named = bills.map((bill) => (bill.amount > 0 ? `${bill.name} ${formatCurrency(bill.amount)}` : bill.name))
+    return `${bills.length} bill${bills.length === 1 ? '' : 's'}: ${named.join(', ')}`
   })()
   const dateLabel = formatDate(new Date(year, month, day), {
     day: 'numeric',
@@ -96,18 +98,25 @@ export default function DayCell({
       aria-label={ariaLabel}
       aria-pressed={isCurrentMonth ? isSelected : undefined}
       className={`
-        group relative flex min-h-[60px] min-w-11 w-full flex-col items-center justify-start rounded-md p-1
-        transition-colors duration-150 sm:min-h-[72px] sm:p-2
+        group relative flex min-h-[60px] min-w-11 w-full flex-col items-center justify-start rounded-2xl p-1 pt-2
+        transition-colors duration-150 sm:min-h-24 sm:items-stretch sm:p-1.5
         ${interactionClass}
         ${opacityClass}
         ${selectionClass}
         ${todayBorderClass}
       `}
     >
-      <span className={`text-sm font-medium leading-none ${dayNumberClass}`}>{day}</span>
+      <span className="flex items-start justify-center sm:justify-between">
+        <span className={`text-sm font-medium leading-none sm:ml-1 ${isToday ? '' : 'sm:mt-1'} ${dayNumberClass}`}>{day}</span>
+        {bills.length > 1 && (
+          <span className="mr-1 mt-1 hidden text-xs leading-none tabular-nums text-muted-foreground sm:inline" aria-hidden="true">
+            +{bills.length - 1}
+          </span>
+        )}
+      </span>
 
       {hasBills && (
-        <div className="flex items-center gap-0.5 mt-1.5 flex-wrap justify-center" aria-hidden="true">
+        <div className="flex items-center gap-0.5 mt-1.5 flex-wrap justify-center sm:hidden" aria-hidden="true">
           {bills.slice(0, maxDotsShown).map((bill) => {
             const size = dotSize(bill.amount)
             // Faded: a paid statement or open-cycle spend, outside the totals.
@@ -130,6 +139,23 @@ export default function DayCell({
             </span>
           )}
         </div>
+      )}
+      {firstBill && (
+        <span className="mt-auto hidden min-w-0 pt-1.5 text-left text-xs leading-4 sm:block" aria-hidden="true">
+          <span
+            className={`block rounded-xl px-2 py-1 ${firstBill.informational ? 'opacity-60' : ''}`}
+            style={{ backgroundColor: `color-mix(in srgb, ${getBillDotColor(firstBill)} 16%, transparent)` }}
+            title={firstBill.name}
+          >
+            <span className="flex items-center gap-1.5">
+              <span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: getBillDotColor(firstBill) }} />
+              <span className="min-w-0 truncate font-medium text-foreground">{firstBill.name}</span>
+            </span>
+            {firstBill.amount > 0 && (
+              <span className="block tabular-nums text-muted-foreground">{formatCurrencyShort(firstBill.amount)}</span>
+            )}
+          </span>
+        </span>
       )}
     </button>
   )

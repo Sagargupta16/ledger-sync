@@ -36,10 +36,11 @@ function GrowthChartContent(props: Readonly<GrowthChartContentProps>) {
   const { chartData, projectionYears, motionEnabled, hasExpected } = props
   const lastPoint = chartData.at(-1)
   const firstProjection = chartData.find((point) => !point.isHistorical)
+  const paidSoFar = chartData.findLast((point) => point.isHistorical)?.invested ?? 0
 
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-y border-border/70 py-4">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-4 border-y border-border/70 py-4">
         <div className="min-w-0">
           <p className="text-xs text-muted-foreground">{firstProjection ? 'Projected portfolio value' : 'Latest allocated portfolio value'}</p>
           <motion.p
@@ -47,16 +48,20 @@ function GrowthChartContent(props: Readonly<GrowthChartContentProps>) {
             initial={motionEnabled ? { opacity: 0, y: 8 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: motionEnabled ? 0.25 : 0 }}
-            className="mt-1 break-words font-mono text-2xl font-semibold tracking-tight tabular-nums text-app-blue sm:text-3xl"
+            className="mt-1 break-words text-2xl font-semibold tracking-tight tabular-nums text-app-blue sm:text-3xl"
           >
             {formatCurrency(lastPoint?.value ?? 0)}
           </motion.p>
-          <p className="mt-1 font-mono text-[10px] text-muted-foreground">{lastPoint?.month}</p>
+          <p className="mt-1 tabular-nums text-[10px] text-muted-foreground">{lastPoint?.month}</p>
         </div>
         <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">{firstProjection ? 'Contributed principal at horizon' : 'Contributed principal'}</p>
-          <p className="mt-1 break-words font-mono text-lg font-semibold tabular-nums text-foreground">{formatCurrency(lastPoint?.invested ?? 0)}</p>
-          {firstProjection && <p className="mt-1 text-[11px] text-muted-foreground">{projectionYears}-year scenario</p>}
+          <p className="text-xs text-muted-foreground">{firstProjection ? 'Paid in so far' : 'Contributed principal'}</p>
+          <p className="mt-1 break-words text-lg font-semibold tabular-nums text-foreground">{formatCurrency(firstProjection ? paidSoFar : lastPoint?.invested ?? 0)}</p>
+          {firstProjection && (
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              {projectionYears}-year scenario. The invested line adds your new SIPs to this.
+            </p>
+          )}
         </div>
       </div>
       <GrowthPlot chartData={chartData} hasExpected={hasExpected} />
@@ -89,12 +94,11 @@ export function GrowthChart(props: Readonly<GrowthChartProps>) {
   return (
     <ChartSection
       titleId="investment-growth-title"
-      eyebrow="Wealth / scenario planner"
       title="Investment Growth Path"
       description="Historical contributions and portfolio value with the selected projection scenario"
       headerClassName="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
       action={(
-        <fieldset className="ledger-control m-0 grid w-full grid-cols-3 gap-1 rounded-md border p-1 sm:w-auto sm:grid-cols-6">
+        <fieldset className="pill-group m-0 grid w-full grid-cols-3 sm:w-auto sm:grid-cols-6">
           <legend className="sr-only">Projection period presets</legend>
           {PRESETS.map((preset) => (
             <motion.button
@@ -103,15 +107,12 @@ export function GrowthChart(props: Readonly<GrowthChartProps>) {
               onClick={() => onProjectionYearsChange(preset.years)}
               aria-pressed={projectionYears === preset.years}
               whileTap={motionEnabled ? { scale: 0.95 } : undefined}
-              className={`relative isolate min-h-11 min-w-11 rounded px-3 font-mono text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${projectionYears === preset.years
-                  ? 'text-app-blue'
-                  : 'text-muted-foreground hover:bg-[var(--overlay-2)] hover:text-foreground'
-                }`}
+              className="pill-option relative isolate min-h-11 min-w-11 px-3 tabular-nums text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-8"
             >
               {projectionYears === preset.years && (
                 <motion.span
                   layoutId={`${periodId}-period`}
-                  className="absolute inset-0 -z-10 rounded bg-app-blue/15"
+                  className="pill-thumb -z-10"
                   transition={{ duration: motionEnabled ? 0.22 : 0, ease: [0.22, 1, 0.36, 1] }}
                   aria-hidden="true"
                 />

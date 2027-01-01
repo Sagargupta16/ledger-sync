@@ -67,9 +67,12 @@ export function BudgetRow({
   return (
     <motion.li
       layout="position"
+      // Its own start and end: inside AnimatePresence the list's states never arrive and rows stay hidden.
       variants={fadeUpItem}
+      initial="hidden"
+      animate="visible"
       exit={{ opacity: 0, transition: { duration: DURATION.quick } }}
-      className="px-4 py-3.5 sm:px-5"
+      className="px-panel py-3.5"
     >
       {/* Phones: name and actions share the top line, the bar runs full width
           under them. From md: name | bar | actions on one line. DOM order
@@ -96,7 +99,7 @@ export function BudgetRow({
               <span className="min-w-0 text-muted-foreground">
                 <Money value={budget.current_spent} /> of <Money value={budget.monthly_limit} muted />
               </span>
-              <span className={`shrink-0 font-mono font-medium tabular-nums ${style.textClass}`}>
+              <span className={`shrink-0 font-medium tabular-nums ${style.textClass}`}>
                 {formatPercent(budget.usage_pct)}
               </span>
             </div>
@@ -104,7 +107,6 @@ export function BudgetRow({
               value={budget.usage_pct}
               target={budget.alert_threshold}
               color={style.barColor}
-              height={6}
               ariaLabel={`${label}: ${formatPercent(budget.usage_pct)} of the monthly limit used`}
             />
             <p className="mt-1.5 text-xs leading-5 text-text-tertiary">

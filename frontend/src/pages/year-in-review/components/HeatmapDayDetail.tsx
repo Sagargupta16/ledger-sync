@@ -33,7 +33,7 @@ export default function HeatmapDayDetail({
           })}
         </span>
         <span className="text-app-red">Spending: {formatCurrency(day.expense)}</span>
-        <span className="text-app-green">Earning: {formatCurrency(day.income)}</span>
+        <span className="text-app-green">Income: {formatCurrency(day.income)}</span>
         <span className={day.net >= 0 ? 'text-app-blue' : 'text-app-orange'}>
           Savings: {day.net >= 0 ? '+' : ''}
           {formatCurrency(day.net)}
@@ -50,7 +50,7 @@ export default function HeatmapDayDetail({
           Spending: {formatCurrency(monthlyDetail.expense)}
         </span>
         <span className="text-app-green">
-          Earning: {formatCurrency(monthlyDetail.income)}
+          Income: {formatCurrency(monthlyDetail.income)}
         </span>
         <span className={monthlyDetail.net >= 0 ? 'text-app-blue' : 'text-app-orange'}>
           Savings: {monthlyDetail.net >= 0 ? '+' : ''}
@@ -65,7 +65,7 @@ export default function HeatmapDayDetail({
       <span className="hidden text-text-tertiary lg:inline">
         Hover over a day to see details
       </span>
-      <span className="text-text-tertiary lg:hidden">Tap a day or month to see details</span>
+      <span className="text-text-tertiary lg:hidden">Tap a month to see details</span>
     </>
   )
 }

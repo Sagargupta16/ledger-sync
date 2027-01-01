@@ -1,4 +1,3 @@
-import { Scale } from 'lucide-react'
 
 import { PanelSkeleton } from '@/components/shared/LoadingSkeleton'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
@@ -16,8 +15,7 @@ function Header() {
   return (
     <div className="space-y-1">
       <div className="flex items-center gap-2">
-        <Scale className="size-4 shrink-0 text-app-indigo" aria-hidden />
-        <h2 id={HEADING_ID} className="text-sm font-semibold text-foreground">
+        <h2 id={HEADING_ID} className="text-panel-title text-foreground">
           Balance checks
         </h2>
       </div>
@@ -65,7 +63,7 @@ export default function BalanceChecksPanel() {
   // A failed refetch keeps the summary it had; the notice below says so.
   if (query.isError && query.data === undefined) {
     return (
-      <section className="ledger-panel space-y-3 p-4" aria-labelledby={HEADING_ID}>
+      <section className="ledger-panel space-y-3 p-panel" aria-labelledby={HEADING_ID}>
         <Header />
         <div className="flex flex-wrap items-center gap-3" role="alert">
           <p className="min-w-0 flex-1 text-xs text-app-red">
@@ -83,7 +81,7 @@ export default function BalanceChecksPanel() {
   if (summary === undefined || summary.accounts.length === 0) return null
 
   return (
-    <section className="ledger-panel space-y-4 p-4" aria-labelledby={HEADING_ID}>
+    <section className="ledger-panel space-y-tile p-panel" aria-labelledby={HEADING_ID}>
       {query.isError && <RefreshFailedNotice onRetry={() => void query.refetch()} />}
       <Header />
       <StatusTally accounts={summary.accounts} />

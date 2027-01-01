@@ -34,7 +34,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           ref={ref}
           id={inputId}
           className={cn(
-            'ledger-control min-h-11 w-full rounded-md px-3 py-2 lg:pointer-fine:min-h-10',
+            'ledger-control min-h-11 w-full rounded-full px-3 py-2 lg:pointer-fine:min-h-10',
             // Border color comes from `.ledger-control` (rest/hover/focus tokens).
             'border text-foreground placeholder:text-text-quaternary',
             'transition-[color,background-color,border-color] duration-150 ease-out',
@@ -104,7 +104,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         ref={ref}
         id={selectId}
         className={cn(
-          'ledger-control min-h-11 w-full rounded-md px-3 py-2 lg:pointer-fine:min-h-10',
+          'ledger-control min-h-11 w-full rounded-full px-3 py-2 lg:pointer-fine:min-h-10',
           'border text-foreground',
           'transition-[color,background-color,border-color] duration-150 ease-out',
           'focus:outline-none',

@@ -5,6 +5,9 @@ import { motion } from 'motion/react'
 
 import { useIsMobile } from '@/hooks/useIsMobile'
 
+/** Card rows a phone shows before "Show all", where the desktop table would scroll inside `maxHeightClass`. */
+const MOBILE_ROW_LIMIT = 10
+
 type Align = 'left' | 'right' | 'center'
 type SortDir = 'asc' | 'desc'
 
@@ -52,7 +55,7 @@ interface DataTableProps<T> {
   readonly ariaLabel?: string
   /** Keep the header row pinned while the body scrolls. Pair with `maxHeight`. */
   readonly stickyHeader?: boolean
-  /** Max height (e.g. `max-h-96`) for a scrollable body. */
+  /** Max height (e.g. `max-h-96`) for a scrollable body. Phone cards never scroll in a box: they show the first rows and a "Show all" button. */
   readonly maxHeightClass?: string
   /**
    * Below the `sm` breakpoint (640px), render each row as a stacked label/value
@@ -111,6 +114,7 @@ export default function DataTable<T>({
   const mobileSortId = useId()
   const [sortKey, setSortKey] = useState<string | null>(initialSort?.key ?? null)
   const [sortDir, setSortDir] = useState<SortDir>(initialSort?.dir ?? 'desc')
+  const [showAll, setShowAll] = useState(false)
 
   const sortedRows = useMemo(() => {
     if (sortKey === null) return rows
@@ -154,10 +158,8 @@ export default function DataTable<T>({
     const labelFor = (col: DataTableColumn<T>) =>
       col.mobileLabel ?? (typeof col.header === 'string' ? col.header : '')
     const sortableColumns = columns.filter((col) => col.sortable === true)
-    const cardsClass = [
-      'm-0 list-none divide-y divide-[var(--hairline-1)] border-y border-[var(--hairline-1)] p-0',
-      maxHeightClass ? `${maxHeightClass} overflow-y-auto pr-1` : '',
-    ].join(' ').trim()
+    const capped = maxHeightClass !== undefined && sortedRows.length > MOBILE_ROW_LIMIT
+    const shownRows = capped && !showAll ? sortedRows.slice(0, MOBILE_ROW_LIMIT) : sortedRows
 
     return (
       <div className="space-y-2">
@@ -197,8 +199,11 @@ export default function DataTable<T>({
             </button>
           </div>
         )}
-        <ul className={cardsClass} aria-label={ariaLabel}>
-          {sortedRows.map((row, i) => {
+        <ul
+          className="m-0 list-none divide-y divide-[var(--hairline-1)] border-y border-[var(--hairline-1)] p-0"
+          aria-label={ariaLabel}
+        >
+          {shownRows.map((row, i) => {
             const primary = columns.find((c) => c.mobilePrimary)
             const rest = columns.filter((c) => !c.mobilePrimary)
             return (
@@ -225,6 +230,16 @@ export default function DataTable<T>({
             )
           })}
         </ul>
+        {capped && (
+          <button
+            type="button"
+            onClick={() => setShowAll((all) => !all)}
+            aria-expanded={showAll}
+            className="min-h-11 w-full rounded-full border border-border text-sm font-medium text-foreground"
+          >
+            {showAll ? 'Show fewer' : `Show all ${sortedRows.length}`}
+          </button>
+        )}
       </div>
     )
   }
@@ -233,7 +248,7 @@ export default function DataTable<T>({
     'overflow-x-auto data-table-scroll',
     maxHeightClass ? `${maxHeightClass} overflow-y-auto` : '',
   ].join(' ').trim()
-  const theadClass = stickyHeader ? 'sticky top-0 z-10 bg-surface-3' : 'bg-surface-3'
+  const theadClass = stickyHeader ? 'table-head sticky top-0 z-10' : 'table-head'
   const justifyForAlign: Record<Align, string> = {
     left: 'justify-start',
     right: 'justify-end',
@@ -244,11 +259,11 @@ export default function DataTable<T>({
     <div className={scrollClass}>
       <table className="w-full" aria-label={ariaLabel}>
         <thead className={theadClass}>
-          <tr className="border-b border-[var(--hairline-2)]">
+          <tr>
             {columns.map((col) => {
               const alignClass = ALIGN_CLASS[col.align ?? 'left']
               const widthClass = col.widthClass ?? ''
-              const baseClass = `px-3 py-2.5 text-[11px] font-medium text-text-tertiary ${alignClass} ${widthClass}`
+              const baseClass = `px-3 py-1 text-[11px] font-medium text-text-tertiary ${alignClass} ${widthClass}`
 
               if (col.sortable !== true) {
                 return (

@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MemoryRouter } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import TransactionsPage from '../TransactionsPage'
@@ -12,7 +14,7 @@ const { mockGet } = vi.hoisted(() => ({
 vi.mock('@/services/api/client', () => ({ apiClient: { get: mockGet } }))
 vi.mock('@/components/transactions/TransactionFilters', () => ({ default: () => null }))
 vi.mock('@/components/transactions/SavedViewsMenu', () => ({ default: () => null }))
-vi.mock('@/components/transactions/TransactionTable', () => ({ default: () => <div>Ledger rows</div> }))
+vi.mock('@/components/transactions/TransactionTable', () => ({ default: ({ footer }: { footer: ReactNode }) => <div>Ledger rows{footer}</div> }))
 
 afterEach(cleanup)
 
@@ -28,7 +30,7 @@ it('the real numbered pagination sends a cursor on Next and an offset on an unca
       data: [], total: 100, offset, limit: 10, has_more: true, next_cursor: 'first-cursor',
     } })
   })
-  const view = render(<QueryClientProvider client={client}><TransactionsPage /></QueryClientProvider>)
+  const view = render(<MemoryRouter><QueryClientProvider client={client}><TransactionsPage /></QueryClientProvider></MemoryRouter>)
   await screen.findByRole('button', { name: 'Next page' })
   fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
   await waitFor(() => expect(screen.getByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page'))

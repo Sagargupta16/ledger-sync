@@ -1,5 +1,7 @@
 import { ChevronRight, CornerUpLeft } from 'lucide-react'
 
+import { Button } from '@/components/ui'
+
 import type { DrillCrumb } from '../sankeyDrilldown'
 
 /** Breadcrumb: "All cash flow / Family". Earlier crumbs are buttons that
@@ -48,15 +50,16 @@ export default function DrillBreadcrumb({
           </span>
         )
       })}
-      <button
-        type="button"
+      <Button
+        variant="outline"
+        size="sm"
         onClick={drillBack}
-        className="ml-2 flex min-h-11 shrink-0 items-center gap-1 rounded-md border border-border px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-[var(--overlay-2)] hover:text-foreground"
+        className="ml-2 shrink-0"
+        icon={<CornerUpLeft className="size-3" />}
         aria-label="Back one level"
       >
-        <CornerUpLeft className="w-3 h-3" aria-hidden />
         Back
-      </button>
+      </Button>
     </nav>
   )
 }

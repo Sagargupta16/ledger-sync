@@ -53,30 +53,24 @@ function renderInDemoMode() {
 }
 
 describe('/merchants in demo mode', () => {
-  it('shows a Notes chip and no Unclassified chip', async () => {
+  it('shows no kind switch when every payee is the same kind', async () => {
     renderInDemoMode()
 
-    const notes = await screen.findByRole('button', { name: /^Notes/ }, { timeout: 5000 })
-    // The chip's trailing count is the row set it yields -- a nonzero count is
-    // what proves the demo rows landed in the descriptor bucket.
-    expect(notes.textContent).toMatch(/^Notes\d+$/)
-    expect(Number(notes.textContent?.replace('Notes', ''))).toBeGreaterThan(0)
-
-    // MerchantFilters hides a zero-count kind, so the bucket reserved for
-    // pre-label_kind rollups must not offer a chip at all.
-    expect(screen.queryByRole('button', { name: /^Unclassified/ })).not.toBeInTheDocument()
+    await screen.findByRole('button', { name: 'Recurring only' }, { timeout: 5000 })
+    // Demo rows are all notes, so "All" and "Notes" would be the same set.
+    expect(screen.queryByRole('button', { name: /^(All|Notes|Unclassified)/ })).not.toBeInTheDocument()
   })
 
   it('drops the pre-label_kind honesty banner', async () => {
     renderInDemoMode()
-    await screen.findByRole('button', { name: /^Notes/ }, { timeout: 5000 })
+    await screen.findByRole('button', { name: 'Recurring only' }, { timeout: 5000 })
     // Demo mode is not a stale rollup, so it must not claim to be one.
     expect(screen.queryByText(/predates payee classification/)).not.toBeInTheDocument()
   })
 
   it('badges rows as notes rather than leaving them unlabelled', async () => {
     renderInDemoMode()
-    await screen.findByRole('button', { name: /^Notes/ }, { timeout: 5000 })
+    await screen.findByRole('button', { name: 'Recurring only' }, { timeout: 5000 })
     expect(
       screen.getAllByTitle('Raw transaction note, not a confirmed payee. This is what was bought.')
         .length,

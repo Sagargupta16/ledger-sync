@@ -150,8 +150,8 @@ export interface SpendingRuleResponse {
   period: {
     start: string
     end: string
-    /** COMPLETE calendar months in the range (empty months count, the month
-     *  in progress does not); 0 when the range sits inside the current month. */
+    /** Calendar months wholly inside the range (empty months count; the month in
+     *  progress and a month the range cuts short do not). 0 when there is none. */
     months: number
   }
   income_total: number

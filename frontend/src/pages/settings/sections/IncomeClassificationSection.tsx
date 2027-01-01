@@ -79,7 +79,7 @@ export default function IncomeClassificationSection({
           actionHref="/upload"
         />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-tile">
           <IncomeClassificationAudit
             audit={incomeAudit}
             onClassify={handleClassify}
@@ -89,7 +89,7 @@ export default function IncomeClassificationSection({
 
           {Object.entries(allIncomeCategories).map(([parentCat, subs]) => (
             <div key={parentCat}>
-              <h4 className="mb-2 text-xs font-medium uppercase text-muted-foreground">
+              <h4 className="mb-2 text-xs font-medium text-muted-foreground">
                 {parentCat}
               </h4>
               <div className="space-y-1">

@@ -76,8 +76,8 @@ export default function SourcePanel({ kind, data, total, children }: Readonly<{
   }
 
   return (
-    <section className="dashboard-source ledger-panel p-4 sm:p-5">
-      <h2 className="mb-5 flex items-center gap-2.5 text-base font-semibold">
+    <section className="dashboard-source ledger-panel self-start p-panel">
+      <h2 className="mb-4 flex items-center gap-2.5 text-panel-title">
         <span className={`flex size-7 items-center justify-center ${textClass}`}>
           <Icon className={`size-3.5 ${textClass}`} />
         </span>
