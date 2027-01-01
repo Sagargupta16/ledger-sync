@@ -17,6 +17,7 @@ Paths and links below are relative to the repo root.
 - **API client**: OAuth uses an isolated client without cookies or demo interception. Demo mode answers every GET from `DEMO_ROUTES` in `services/api/client.ts` (first substring match wins); feature resolvers in `lib/demo/` load through `lazyDemo(...)` to stay out of the first-load bundle.
 - **Stores**: `preferencesStore` is the public import path for preference types, defaults and hydration.
 - **Tax data**: `lib/tax-config/` holds versioned fiscal-year rules with newest-first fallback (from Tax Year 2026-27 the Income-tax Act 2025 applies). The AIS modules in `lib/tax/` run in the browser: the PAN, date of birth and file never leave the tab.
+- **Settings links**: link to a section with `settingsLink('<section title>')` (`constants/settingsSections.ts`), which opens it and scrolls to it, never to bare `ROUTES.SETTINGS`.
 - **Settings save**: ordinary preferences and salary, RSU and growth inputs batch into one preferences request; classification and rule writes stay separate. Save waits for the affected writes before final rehydration and keeps drafts on partial failure.
 - **Workers** are bundled from an inline `new Worker(new URL(...), { type: 'module' })`; the CSP allows `worker-src 'self'`.
 - **SheetJS** comes from the vendor CDN tarball in `package.json`, not npm; keep that pin.

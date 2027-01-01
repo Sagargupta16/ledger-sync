@@ -52,7 +52,7 @@ export default function YearInsightsPanel({ stats }: YearInsightsPanelProps) {
       <InsightRow
         icon={Flame}
         label="Longest no-spend streak"
-        value={`${stats.maxStreak} days`}
+        value={`${stats.maxStreak} ${stats.maxStreak === 1 ? 'day' : 'days'}`}
         color={colors.app.orange}
       />
       <InsightRow

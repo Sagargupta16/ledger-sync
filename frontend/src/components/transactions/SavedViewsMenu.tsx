@@ -78,6 +78,8 @@ export default function SavedViewsMenu({ currentFilters, onApply }: Readonly<Sav
     // filter bar instead of hanging off a button that may have wrapped to the row start.
     <div ref={ref} className="sm:relative">
       <Button
+        // TransactionsPage hands focus back here after a view is applied.
+        id="saved-views-button"
         type="button"
         variant="secondary"
         size="md"

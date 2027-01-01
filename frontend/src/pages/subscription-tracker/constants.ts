@@ -41,6 +41,12 @@ const FREQUENCY_LABELS: Readonly<Record<RecurrenceFrequency, string>> = {
   yearly: 'Yearly',
 }
 
+/** Day choices for a monthly item; a short month clamps the 29th to the 31st. */
+export const DUE_DAY_OPTIONS = [
+  { value: '', label: 'No date' },
+  ...Array.from({ length: 31 }, (_, index) => ({ value: String(index + 1), label: String(index + 1) })),
+]
+
 export const FREQUENCY_OPTIONS = RECURRENCE_FREQUENCIES.map((value) => ({
   value,
   label: FREQUENCY_LABELS[value],

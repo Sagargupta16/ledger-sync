@@ -7,10 +7,8 @@ import { useAnalyticsTimeFilter } from '@/hooks/useAnalyticsTimeFilter'
 import { usePaletteSnapshot } from '@/hooks/usePaletteSnapshot'
 import { capSeriesToToday, getCurrentMonth, getTodayKey } from '@/lib/dateUtils'
 import { blockingError, refreshFailed, retryFailed } from '@/lib/queryStatus'
-import { calculateXIRR, type CashFlow } from '@/lib/xirr'
 import {
   investmentAccountTest,
-  investmentTransferDelta,
   netInvestmentTransferFlow,
 } from '@/lib/finance/investmentFlows'
 import { investmentReturnRules } from '@/lib/finance/investmentReturns'
@@ -105,28 +103,6 @@ export function useInvestmentAnalytics() {
   }, [accounts, investmentAccounts, isInvestment, accountToCategory])
 
   const totalInvestmentValue = filteredInvestmentTotals.total
-
-  // Same as-of-today row set as the value above: the terminal cash flow is that
-  // value, so a future contribution in the flows would count against it twice.
-  const portfolioXIRR = useMemo((): number => {
-    if (!investmentAccounts.length || !pastTransactions.length) return 0
-
-    const cashflows: CashFlow[] = []
-
-    for (const tx of pastTransactions) {
-      if (tx.type !== 'Transfer') continue
-      const d = new Date(tx.date)
-      if (Number.isNaN(d.getTime())) continue
-      const amount = investmentTransferDelta(tx, isInvestment)
-      if (amount !== 0) cashflows.push({ date: d, amount })
-    }
-    if (cashflows.length < 1 || totalInvestmentValue <= 0) return 0
-
-    cashflows.push({ date: new Date(), amount: -totalInvestmentValue })
-    cashflows.sort((a, b) => a.date.getTime() - b.date.getTime())
-
-    return calculateXIRR(cashflows)
-  }, [pastTransactions, investmentAccounts, isInvestment, totalInvestmentValue])
 
   const returnRules = useMemo(
     () => investmentReturnRules(preferences ? resolveIncomeClassification(preferences) : undefined),
@@ -264,7 +240,6 @@ export function useInvestmentAnalytics() {
     retry,
     investmentAccounts,
     totalInvestmentValue,
-    portfolioXIRR,
     netInvestmentPL,
     plPercent,
     monthlyInvestmentTarget,

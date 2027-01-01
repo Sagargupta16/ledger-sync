@@ -6,7 +6,7 @@ import { Button, Input, Select } from '@/components/ui'
 import { DISCLOSURE_TRANSITION } from '@/constants/animations'
 import { BASE_CURRENCY } from '@/constants/currencies'
 
-import { FREQUENCY_OPTIONS } from '../constants'
+import { DUE_DAY_OPTIONS, FREQUENCY_OPTIONS } from '../constants'
 import type { RecurringFormData, Suggestion } from '../types'
 
 export function AddRecurringForm({
@@ -25,6 +25,7 @@ export function AddRecurringForm({
   const [frequency, setFrequency] = useState(initial?.frequency ?? 'monthly')
   const [amount, setAmount] = useState('')
   const [category, setCategory] = useState(initial?.category ?? '')
+  const [dueDay, setDueDay] = useState('')
 
   const [errors, setErrors] = useState<{ name?: string; amount?: string }>({})
   const cancelOnEscape = (event: KeyboardEvent) => {
@@ -40,7 +41,14 @@ export function AddRecurringForm({
     }
     setErrors(next)
     if (next.name || next.amount) return
-    onSave({ name: name.trim(), type, frequency, amount: amt, category: category.trim() || undefined })
+    onSave({
+      name: name.trim(),
+      type,
+      frequency,
+      amount: amt,
+      category: category.trim() || undefined,
+      expected_day: frequency === 'monthly' && dueDay ? Number(dueDay) : undefined,
+    })
   }
 
   return (
@@ -108,6 +116,15 @@ export function AddRecurringForm({
               placeholder="e.g. Housing"
               maxLength={255}
             />
+            {frequency === 'monthly' && (
+              <Select
+                id="add-day"
+                label="Day of month (optional)"
+                value={dueDay}
+                onChange={(event) => setDueDay(event.target.value)}
+                options={DUE_DAY_OPTIONS}
+              />
+            )}
           </div>
           <div className="flex gap-2">
             <Button

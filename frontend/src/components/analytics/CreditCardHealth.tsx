@@ -9,7 +9,7 @@ import ErrorState from '@/components/shared/ErrorState'
 import { PanelSkeleton } from '@/components/shared/LoadingSkeleton'
 import ProgressBar from '@/components/shared/ProgressBar'
 import { Money } from '@/components/ui'
-import { ROUTES } from '@/constants'
+import { settingsLink } from '@/constants/settingsSections'
 import { useAccountClassifications } from '@/hooks/api/useAccountClassifications'
 import { useClosedAccounts } from '@/hooks/api/useAccountStatus'
 import { useAccountBalances } from '@/hooks/api/useAnalytics'
@@ -305,7 +305,7 @@ export default function CreditCardHealth() {
             }
             description={emptyStateDescription(cardCountLabel, gap)}
             actionLabel={limitsAction ? 'Open credit card limits' : undefined}
-            actionHref={limitsAction ? ROUTES.SETTINGS : undefined}
+            actionHref={limitsAction ? settingsLink('Anomalies and Accounts') : undefined}
             variant="compact"
           />
         ) : (
@@ -357,7 +357,7 @@ export default function CreditCardHealth() {
             are in the total above but out of every ratio, because guessing a limit would fake the
             percentage.{' '}
             {limitsAction && (
-              <Link to={ROUTES.SETTINGS} className={LINK_CLASS}>
+              <Link to={settingsLink('Anomalies and Accounts')} className={LINK_CLASS}>
                 Fix this in {LIMITS_LOCATION}
               </Link>
             )}

@@ -45,7 +45,8 @@ export default function Pagination({
         <div className="hidden sm:block text-sm text-text-tertiary">
           Showing <span className="font-medium text-foreground">{startItem.toLocaleString(getActiveLocale())}</span> to{' '}
           <span className="font-medium text-foreground">{endItem.toLocaleString(getActiveLocale())}</span> of{' '}
-          <span className="font-medium text-foreground">{totalItems.toLocaleString(getActiveLocale())}</span> transactions
+          <span className="font-medium text-foreground">{totalItems.toLocaleString(getActiveLocale())}</span>{' '}
+          {totalItems === 1 ? 'transaction' : 'transactions'}
         </div>
 
         {/* Compact position label for narrow phones. */}

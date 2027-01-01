@@ -140,14 +140,15 @@ describe('CategoryTreemap', () => {
     expect(document.activeElement).toBe(chart())
   })
 
-  it('opens a deep-linked category on arrival and ignores one it does not have', () => {
+  it('opens a deep-linked category on arrival and says so when it has no spending', () => {
     const { container, unmount } = renderTreemap('Food & Dining')
     expect(within(crumbs()).getByText('Food & Dining')).toHaveAttribute('aria-current', 'location')
     expect(tileKeys(container)).toContain(`Food & Dining${JOIN}Groceries`)
     unmount()
 
     renderTreemap('Gone')
-    expect(within(crumbs()).getByText('All expenses')).toHaveAttribute('aria-current', 'location')
+    expect(screen.getByText('No Gone spending in this range')).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: /treemap of expenses/i })).toBeNull()
   })
 
   it('shows an empty state when there is no spending to map', () => {

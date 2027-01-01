@@ -37,6 +37,8 @@ export default function AdvancedFilterFields({
   }
   const { min_amount: min, max_amount: max } = filters
   const badRange = min !== undefined && max !== undefined && min > max
+  const { start_date: start, end_date: end } = filters
+  const badDates = Boolean(start && end && start > end)
 
   return (
     <div className="space-y-2">
@@ -135,6 +137,11 @@ export default function AdvancedFilterFields({
             value={filters.end_date || ''}
             onChange={(e) => handleDateChange('end_date', e.target.value)}
           />
+          {badDates && (
+            <p role="alert" className="text-sm text-app-red">
+              Start date is after end date, so nothing can match.
+            </p>
+          )}
         </div>
 
         {/* Min Amount */}

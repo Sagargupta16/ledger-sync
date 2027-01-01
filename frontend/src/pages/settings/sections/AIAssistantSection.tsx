@@ -5,6 +5,7 @@ import { isAxiosError } from 'axios'
 import { AlertCircle, CheckCircle, Sparkles, Trash2 } from 'lucide-react'
 
 import ErrorState from '@/components/shared/ErrorState'
+import LoadingSkeleton, { SkeletonStatus } from '@/components/shared/LoadingSkeleton'
 import Button from '@/components/ui/Button'
 import {
   ANTHROPIC_MESSAGES_URL,
@@ -321,7 +322,20 @@ export default function AIAssistantSection({ index }: Readonly<Props>) {
     }
   }
 
-  if (isLoading) return null
+  if (isLoading) {
+    return (
+      <Section
+        index={index}
+        icon={Sparkles}
+        title="AI Assistant"
+        description="Chat with your financial data"
+      >
+        <SkeletonStatus>
+          <LoadingSkeleton className="h-40 w-full" />
+        </SkeletonStatus>
+      </Section>
+    )
+  }
   if (isError && !config) {
     return (
       <Section

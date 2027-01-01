@@ -123,9 +123,10 @@ export function useNetWorth() {
 
   // Fill inactive months before excluding the current partial month so a gap
   // before today's last observation still contributes complete calendar months.
+  // The whole history, like the hero card it sits on: the time range does not move either.
   const completeMonthSeries: NetWorthPoint[] = useMemo(
-    () => dropPartialMonth(monthEndSeries, 'date'),
-    [monthEndSeries],
+    () => dropPartialMonth(buildMonthlyNetWorthBalances(fullSeries), 'date'),
+    [fullSeries],
   )
 
   const monthlyNet = useMemo(

@@ -740,6 +740,8 @@ amount.
   the user's amount, because refresh deletes and re-derives unconfirmed rows.
 - An entry added by hand keeps its amount in `expected_amount` and is never
   `amount_edited`.
+- `{"expected_day": n}` (1-31) sets the day of the month an entry added by hand
+  falls due. On a detected entry the next refresh derives the day again.
 - Any edit confirms the entry unless the body sets `is_confirmed` itself.
 - Every response carries `status`, `id`, `expected_amount`, `detected_amount`
   and `amount_edited`. A missing entry returns 404, and an invalid frequency,

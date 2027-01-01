@@ -8,6 +8,7 @@ import { PanelSkeleton } from '@/components/shared/LoadingSkeleton'
 import MetricCard from '@/components/shared/MetricCard'
 import { Button } from '@/components/ui'
 import { ROUTES } from '@/constants'
+import { settingsLink } from '@/constants/settingsSections'
 import { useExplainWeeklyRecap, useWeeklyRecap } from '@/hooks/api/useWeeklyRecap'
 import { useDemoGuard } from '@/hooks/useDemoGuard'
 import { getApiErrorMessage } from '@/lib/errorUtils'
@@ -60,7 +61,7 @@ function RecapTiles({ recap }: Readonly<{ recap: WeeklyRecap }>) {
         value={payday.days_until === 0 ? 'Today' : countLabel(payday.days_until, 'day')}
         icon={CalendarDays}
         color="blue"
-        href={ROUTES.SETTINGS}
+        href={settingsLink('Financial Settings')}
         subtitle={`${recapDay(payday.next_date)}, payday on the ${ordinalDay(payday.day_of_month)} (Settings)`}
       />
     </div>
@@ -73,7 +74,7 @@ type RecapExplain = ReturnType<typeof useExplainWeeklyRecap>
 function ExplainControl({ explain, onExplain }: Readonly<{ explain: RecapExplain; onExplain: () => void }>) {
   const costId = useId()
   if (explain.needsSetup && !explain.isDemoMode) {
-    return <RecapLink to={ROUTES.SETTINGS}>Set up AI to explain</RecapLink>
+    return <RecapLink to={settingsLink('AI Assistant')}>Set up AI to explain</RecapLink>
   }
   if (explain.retryConfig && !explain.isDemoMode) {
     return (

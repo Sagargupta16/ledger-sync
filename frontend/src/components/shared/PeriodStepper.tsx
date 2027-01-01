@@ -39,6 +39,19 @@ function StepButton({ icon: Icon, label, onClick, compact }: Readonly<{ icon: Lu
   )
 }
 
+const MONTH_KEY = /^\d{4}-\d{2}$/
+
+/** Years of months get a heading each; years and fiscal years are one short list. */
+function PeriodOptions({ options }: Readonly<{ options: readonly PeriodOption[] }>) {
+  const items = (list: readonly PeriodOption[]) =>
+    list.map(({ value, label }) => <option key={value} value={value}>{label}</option>)
+  if (!options.every(({ value }) => MONTH_KEY.test(value))) return items(options)
+  const years = [...new Set(options.map(({ value }) => value.slice(0, 4)))]
+  return years.map((year) => (
+    <optgroup key={year} label={year}>{items(options.filter(({ value }) => value.startsWith(year)))}</optgroup>
+  ))
+}
+
 /** Arrows around the chosen period. It takes the text color of whatever it sits on. */
 export default function PeriodStepper({ noun, label, options, value, onSelect, onPrevious, onNext, compact }: PeriodStepperProps) {
   const reduced = useMotionStore((state) => state.mode === 'reduced')
@@ -66,7 +79,7 @@ export default function PeriodStepper({ noun, label, options, value, onSelect, o
               onChange={(event) => onSelect?.(event.target.value)}
               className="absolute inset-0 size-full cursor-pointer bg-surface-1 text-foreground opacity-0"
             >
-              {options?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              <PeriodOptions options={options ?? []} />
             </select>
           </>
         )}

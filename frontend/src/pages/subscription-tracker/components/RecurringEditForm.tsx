@@ -5,12 +5,16 @@ import { Button, Input, Select } from '@/components/ui'
 import type { RecurringTransaction } from '@/hooks/api/useAnalyticsV2'
 import { BASE_CURRENCY } from '@/constants/currencies'
 
-import { FREQUENCY_OPTIONS } from '../constants'
+import { DUE_DAY_OPTIONS, FREQUENCY_OPTIONS } from '../constants'
+
+/** The account the backend gives a row added by hand (`MANUAL_ACCOUNT`). */
+const MANUAL_ACCOUNT = 'Manual'
 
 export interface RecurringEditPatch {
   pattern_name: string
   frequency: string
   expected_amount?: number
+  expected_day?: number
 }
 
 export function RecurringEditForm({
@@ -26,6 +30,11 @@ export function RecurringEditForm({
   const [editName, setEditName] = useState(item.name)
   const [editFreq, setEditFreq] = useState(item.frequency ?? 'monthly')
   const [editAmt, setEditAmt] = useState(String(shownAmount))
+  const savedDay = item.expected_day ? String(item.expected_day) : ''
+  const [editDay, setEditDay] = useState(savedDay)
+  // A detected item takes its day from the ledger, and a refresh re-derives it. One
+  // added by hand keeps its own, also once payments in the ledger match it.
+  const canSetDay = item.account === MANUAL_ACCOUNT && editFreq === 'monthly'
 
   const [errors, setErrors] = useState<{ name?: string; amount?: string }>({})
   const cancelOnEscape = (event: KeyboardEvent) => {
@@ -46,6 +55,7 @@ export function RecurringEditForm({
       pattern_name: editName.trim(),
       frequency: editFreq,
       ...(amt === shownAmount ? {} : { expected_amount: amt }),
+      ...(canSetDay && editDay && editDay !== savedDay ? { expected_day: Number(editDay) } : {}),
     })
   }
 
@@ -72,7 +82,7 @@ export function RecurringEditForm({
           options={FREQUENCY_OPTIONS}
         />
       </div>
-      <div className="w-full sm:max-w-[200px]">
+      <div className="grid grid-cols-1 gap-tile sm:grid-cols-3">
         <Input
           id={`e-a-${item.id}`}
           // Amounts are stored in the base currency, whatever the display currency.
@@ -84,6 +94,15 @@ export function RecurringEditForm({
           onChange={(event) => setEditAmt(event.target.value)}
           error={errors.amount}
         />
+        {canSetDay && (
+          <Select
+            id={`e-d-${item.id}`}
+            label="Day of month"
+            value={editDay}
+            onChange={(event) => setEditDay(event.target.value)}
+            options={savedDay ? DUE_DAY_OPTIONS.slice(1) : DUE_DAY_OPTIONS}
+          />
+        )}
       </div>
       <div className="flex gap-2">
         <Button

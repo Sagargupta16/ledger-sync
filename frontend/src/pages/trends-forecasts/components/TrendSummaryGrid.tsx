@@ -9,11 +9,13 @@ type TrendMetrics = ReturnType<typeof useTrendsForecasts>['metrics']
 interface TrendSummaryGridProps {
   readonly metrics: TrendMetrics
   readonly isLoading: boolean
+  readonly hasData: boolean
 }
 
 export default function TrendSummaryGrid({
   metrics,
   isLoading,
+  hasData,
 }: TrendSummaryGridProps) {
   return (
     <div className="tile-row lg:grid-cols-3">
@@ -25,6 +27,7 @@ export default function TrendSummaryGrid({
         label="Spending Trend"
         isPositiveGood={false}
         isLoading={isLoading}
+        hasData={hasData}
       />
       <TrendCard
         metrics={metrics.income}
@@ -34,6 +37,7 @@ export default function TrendSummaryGrid({
         label="Income Trend"
         isPositiveGood
         isLoading={isLoading}
+        hasData={hasData}
       />
       <TrendCard
         metrics={metrics.savings}
@@ -43,6 +47,7 @@ export default function TrendSummaryGrid({
         label="Savings Trend"
         isPositiveGood
         isLoading={isLoading}
+        hasData={hasData}
         valueClassName={metrics.savings.current >= 0 ? 'text-foreground' : 'text-app-red'}
         averageClassName={metrics.savings.average >= 0 ? 'text-foreground' : 'text-app-red'}
         secondStatLabel="Best Month"

@@ -252,11 +252,11 @@ export function buildCombinedChartData(
   return [...historicalData, ...projectionData]
 }
 
-/** Compute XIRR percent from SIP cashflows. */
+/** XIRR percent from SIP cashflows; null when no rate explains them, as after a near-total loss. */
 export function computeXirrPercent(
   sipTransfers: Array<{ date: string; amount: number }>,
   effectiveCurrentValue: number,
-): number {
+): number | null {
   if (sipTransfers.length === 0 || effectiveCurrentValue <= 0) return 0
 
   const cashFlows: { date: Date; amount: number }[] = sipTransfers.map((tx) => ({
@@ -305,13 +305,13 @@ export function filterSipTransfers(
  * since the balance is itself the sum of those contributions the result was a
  * rounding residue dressed up as a return.
  */
-export function computeGainsDisplay(overrideGainsPercent: number, xirrPercent: number) {
+export function computeGainsDisplay(overrideGainsPercent: number, xirrPercent: number | null) {
   const positive = 'text-app-green'
   const negative = 'text-app-red'
   return {
     totalReturnColorClass: overrideGainsPercent >= 0 ? positive : negative,
     totalReturnSignPrefix: overrideGainsPercent >= 0 ? '+' : '',
-    xirrColorClass: xirrPercent >= 0 ? positive : negative,
-    xirrSignPrefix: xirrPercent >= 0 ? '+' : '',
+    xirrColorClass: (xirrPercent ?? 0) >= 0 ? positive : negative,
+    xirrSignPrefix: (xirrPercent ?? 0) >= 0 ? '+' : '',
   }
 }

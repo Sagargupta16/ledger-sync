@@ -5,7 +5,9 @@
 import { useId, useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { ChevronDown } from 'lucide-react'
+import { useLocation } from 'react-router'
 import { DISCLOSURE_TRANSITION } from '@/constants/animations'
+import { settingsSectionId, type SettingsSectionTitle } from '@/constants/settingsSections'
 import { sectionVariants } from './styles'
 
 // ---------------------------------------------------------------------------
@@ -22,7 +24,7 @@ export function Section({
 }: Readonly<{
   index: number
   icon: React.ElementType
-  title: string
+  title: SettingsSectionTitle
   description?: string
   children: React.ReactNode
   /**
@@ -33,11 +35,15 @@ export function Section({
    */
   defaultCollapsed?: boolean
 }>) {
-  const [expanded, setExpanded] = useState(!defaultCollapsed)
+  const sectionId = settingsSectionId(title)
+  // A link to this section opens it; SettingsPage scrolls to it.
+  const isLinked = useLocation().hash === `#${sectionId}`
+  const [expanded, setExpanded] = useState(!defaultCollapsed || isLinked)
   const panelId = useId()
 
   return (
     <motion.div
+      id={sectionId}
       layout="position"
       custom={index}
       initial="hidden"

@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 
-import { ROUTES } from '@/constants'
+import { settingsLink } from '@/constants/settingsSections'
 import { bankAlertIngestUrl } from '@/services/api/bankAlerts'
 
 const CODE = 'break-all font-mono text-[11px] text-foreground'
@@ -31,7 +31,7 @@ export default function BankAlertsSetup() {
           <code className={CODE}>{BODY}</code> (sender is optional).
         </li>
       </ol>
-      <Link to={ROUTES.SETTINGS} className={LINK_CLASS}>
+      <Link to={settingsLink('Access Tokens')} className={LINK_CLASS}>
         Create a token in Settings
       </Link>
     </div>

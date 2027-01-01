@@ -13,6 +13,8 @@ interface Props {
   label: string
   isPositiveGood: boolean
   isLoading: boolean
+  /** False when the period has no completed month, so there is nothing to measure. */
+  hasData: boolean
   valueClassName?: string
   averageClassName?: string
   secondStatLabel?: string
@@ -34,6 +36,7 @@ export default function TrendCard({
   label,
   isPositiveGood,
   isLoading,
+  hasData,
   valueClassName = 'text-foreground',
   averageClassName = 'text-foreground',
   secondStatLabel = 'Peak',
@@ -51,16 +54,21 @@ export default function TrendCard({
             <Icon className={`size-4 ${iconColorClass}`} aria-hidden="true" />
           </div>
         </div>
-        {isLoading ? (
-          <LoadingSkeleton className="mt-2 h-7 w-28" />
-        ) : (
+        {isLoading && <LoadingSkeleton className="mt-2 h-7 w-28" />}
+        {!isLoading && !hasData && (
+          <>
+            <p className="mt-2 text-2xl font-semibold tracking-tight text-muted-foreground">Not available</p>
+            <p className="mt-3 text-sm text-muted-foreground">No completed month in this period yet</p>
+          </>
+        )}
+        {!isLoading && hasData && (
           <p className={`mt-2 text-2xl font-semibold tracking-tight tabular-nums ${valueClassName}`}>
             <Money value={metrics.current} compactBelowSm bold className={`text-left ${valueClassName}`} />
           </p>
         )}
       </div>
 
-      {!isLoading && (
+      {!isLoading && hasData && (
         <div className="space-y-3">
           <div
             className={`flex flex-wrap items-center gap-x-2 gap-y-1 ${getTrendColor(metrics.direction, isPositiveGood)}`}

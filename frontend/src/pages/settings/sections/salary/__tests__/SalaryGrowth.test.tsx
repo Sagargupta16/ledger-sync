@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { DEFAULT_GROWTH_ASSUMPTIONS, DEFAULT_SALARY_COMPONENTS } from '@/types/salary'
@@ -21,6 +22,7 @@ describe('salary growth choices', () => {
         updateGrowthAssumptions={updateGrowth}
         defaultCollapsed={false}
       />,
+      { wrapper: MemoryRouter },
     )
 
     const mode = screen.getByRole('combobox', { name: 'Bonus in Future Years' })

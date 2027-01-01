@@ -173,7 +173,7 @@ export function calculateXIRR(
   guess = 0.1,
   maxIterations = 100,
   tolerance = 1e-7,
-): number {
+): number | null {
   if (cashFlows.length < 2) return 0
 
   const times = cashFlows.map((cf) => cf.date.getTime())
@@ -190,5 +190,5 @@ export function calculateXIRR(
   if (newtonRate !== null) return newtonRate * 100
 
   const bisectionRate = solveWithBisection(flows, tolerance)
-  return bisectionRate === null ? 0 : bisectionRate * 100
+  return bisectionRate === null ? null : bisectionRate * 100
 }

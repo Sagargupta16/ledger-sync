@@ -62,17 +62,18 @@ export default function EnhancedSubcategoryAnalysis({ dateRange, categoryFilter,
     end_date: dateRange?.end_date,
   })
   const categories = useMemo(
-    () => Object.keys(categoryData?.categories ?? {}).sort((a, b) => a.localeCompare(b)),
-    [categoryData],
+    () => [...new Set([...Object.keys(categoryData?.categories ?? {}), ...(categoryFilter ? [categoryFilter] : [])])]
+      .sort((a, b) => a.localeCompare(b)),
+    [categoryData, categoryFilter],
   )
-  // The opening default or a deep link can be missing from the selected window.
+  // A filtered page keeps its category, empty or not. The opening default can be missing from the selected window.
   // Follow the dropdown to that window's largest category so the select, the
   // query and the chart name the same one.
   const activeCategory = useMemo(() => {
     const entries = Object.entries(categoryData?.categories ?? {})
-    if (entries.length === 0 || entries.some(([name]) => name === selectedCategory)) return selectedCategory
+    if (categoryFilter || entries.length === 0 || entries.some(([name]) => name === selectedCategory)) return selectedCategory
     return entries.reduce((top, entry) => (entry[1].total > top[1].total ? entry : top))[0]
-  }, [categoryData, selectedCategory])
+  }, [categoryData, categoryFilter, selectedCategory])
 
   // Daily per-subcategory sums for the selected category, aggregated
   // server-side (date range + category filter in SQL). Client keeps its own

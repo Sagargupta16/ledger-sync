@@ -26,6 +26,7 @@ import { RecurringEditForm } from './RecurringEditForm'
 interface RecurringCardPatch {
   pattern_name?: string
   frequency?: string
+  expected_day?: number
   expected_amount?: number
   is_active?: boolean
   is_confirmed?: boolean

@@ -6,6 +6,31 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## 2.43.0 - 2027-01-01
+
+Dropdown lists match the app, recurring items added by hand can have a due day, and a sweep of every page fixed the small things it found. No migration; the recurring `PATCH` takes one new optional field.
+
+### Added
+
+- **Due day for recurring items you add yourself.** A monthly item takes a day of the month, so it shows on the Bill Calendar and among upcoming bills. `PATCH /api/analytics/v2/recurring-transactions/{item_id}` accepts `expected_day` (1-31).
+
+### Changed
+
+- **Dropdown lists use the app's own look** in both themes: rounded, readable and clear of the screen edges. Browsers without customizable selects keep their own list. The month picker groups its months by year.
+- **Links to Settings open the section they name** and scroll to it, from Data Health, Safe to Spend, the weekly recap, AI Canvas, Anomaly Review, Income Tax, Upload and the credit card panel.
+
+### Fixed
+
+- **Transactions**: Apply in the tag editor no longer hides under the phone tab bar, a tap outside closes the filter sheet, focus returns to the button you came from, and a start date after the end date says why nothing matches.
+- **Expense Analysis** never shows other categories under a category filter. With nothing spent, it says so.
+- **Projections**: the number fields can be cleared and retyped, and settle inside their limits. The yearly return reads "Not available" when no rate fits the value, instead of a wrong figure.
+- **Income Tax** no longer compares against a finished year that has no records.
+- **Net Worth**: the month-on-month badge stays the same whatever range the trend shows, and the page says that its cards are as of today.
+- **Trends & Forecasts** says "Not available" when a period has no completed month, instead of zero.
+- **Bill Calendar** cards name the month you are looking at.
+- **Anomaly Review**: type counts follow the severity filter, and descriptions name the month in words (after the next analytics refresh).
+- **Counts of one** read "1 day", "1 payee" and "1 transaction". Long GST categories wrap on a phone, and the phone sort button waits for a column to sort by.
+
 ## 2.42.0 - 2027-01-01
 
 Two drawings of the same data now share one card with a switch, and a review of every page fixed what it found. No migration and no API change.

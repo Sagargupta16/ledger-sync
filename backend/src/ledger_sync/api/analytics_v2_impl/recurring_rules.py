@@ -76,6 +76,7 @@ _VALID_PATTERN_KINDS = {"commitment", "habit"}
 _USER_EDITABLE_FIELDS = (
     "pattern_name",
     "frequency",
+    "expected_day",
     "expected_amount",
     "is_active",
     "pattern_kind",

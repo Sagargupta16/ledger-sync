@@ -6,7 +6,7 @@ import EmptyState from '@/components/shared/EmptyState'
 import { TableSkeleton } from '@/components/shared/LoadingSkeleton'
 import ProgressBar from '@/components/shared/ProgressBar'
 import { Money } from '@/components/ui'
-import { formatPercent } from '@/lib/formatters'
+import { formatPercent, getActiveLocale } from '@/lib/formatters'
 
 import { ariaSort } from '../netWorthUtils'
 
@@ -305,7 +305,7 @@ export function AccountCategoryTable({
                           />
                         </td>
                         <td className="hidden sm:table-cell py-3 px-4 text-right text-sm text-muted-foreground tabular-nums">
-                          {accountData.transactions}
+                          {accountData.transactions.toLocaleString(getActiveLocale())}
                         </td>
                       </tr>,
                     )
