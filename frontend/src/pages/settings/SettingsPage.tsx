@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Save, RotateCcw } from 'lucide-react'
 import { useLocation } from 'react-router'
 import PageErrorState from '@/components/shared/PageErrorState'
@@ -42,16 +42,22 @@ export default function SettingsPage() {
   const { hash } = useLocation()
   const s = useSettingsState()
   const isPending = s.isSaving || s.isResetting || s.applyingRules
-  const isReady = s.localPrefs !== null
+  const isReady = !s.isLoading && !s.loadError && s.localPrefs !== null
+  const scrolledTo = useRef('')
 
-  // A link such as /settings#rsu-grants lands on its section. Wait for the draft:
-  // half the sections render with it and would push the linked one down again.
+  // A link such as /settings#rsu-grants lands on its section, once. Wait for the
+  // page and its draft: half the sections render with the draft and would push the
+  // linked one down again. A reset seeds a new draft, which is not a new visit.
   useEffect(() => {
-    if (!isReady || !hash) return
+    if (!isReady || !hash || scrolledTo.current === hash) return
     // The layout scrolls a new page to its top in its own effect, which runs after this one.
-    const frame = requestAnimationFrame(() => scrollToSection(hash.slice(1)))
+    const frame = requestAnimationFrame(() => {
+      scrolledTo.current = hash
+      scrollToSection(hash.slice(1))
+    })
     return () => cancelAnimationFrame(frame)
   }, [isReady, hash])
+
   const splitTotal = s.localPrefs ? spendingSplitTotal(s.localPrefs) : 100
   const splitBlocked = !isSpendingSplitValid(splitTotal)
   const saveActionLabel = s.saveError ? 'Retry save' : 'Save changes'

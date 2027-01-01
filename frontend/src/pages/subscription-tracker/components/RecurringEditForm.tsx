@@ -7,6 +7,9 @@ import { BASE_CURRENCY } from '@/constants/currencies'
 
 import { DUE_DAY_OPTIONS, FREQUENCY_OPTIONS } from '../constants'
 
+/** The account the backend gives a row added by hand (`MANUAL_ACCOUNT`). */
+const MANUAL_ACCOUNT = 'Manual'
+
 export interface RecurringEditPatch {
   pattern_name: string
   frequency: string
@@ -29,8 +32,9 @@ export function RecurringEditForm({
   const [editAmt, setEditAmt] = useState(String(shownAmount))
   const savedDay = item.expected_day ? String(item.expected_day) : ''
   const [editDay, setEditDay] = useState(savedDay)
-  // A detected item takes its date from the ledger, and a refresh re-derives it.
-  const canSetDay = !item.last_occurrence && editFreq === 'monthly'
+  // A detected item takes its day from the ledger, and a refresh re-derives it. One
+  // added by hand keeps its own, also once payments in the ledger match it.
+  const canSetDay = item.account === MANUAL_ACCOUNT && editFreq === 'monthly'
 
   const [errors, setErrors] = useState<{ name?: string; amount?: string }>({})
   const cancelOnEscape = (event: KeyboardEvent) => {
