@@ -22,13 +22,12 @@ export interface RecurringMonthlySubtotal {
   count: number
 }
 
+/** The headline figures count confirmed commitments and detections seen recently. */
 export interface RecurringCommitmentSummary extends RecurringMonthlySubtotal {
   netMonthly: number
-  /** Confirmed commitments, plus detections still within their review window. */
-  current: RecurringMonthlySubtotal
-  /** Old unconfirmed detections; still included in the full totals. */
+  /** Old unconfirmed detections; outside the headline figures. */
   needsReview: RecurringMonthlySubtotal
-  /** Detections whose date or cadence does not support a freshness assessment. */
+  /** Detections whose date or cadence cannot be assessed; outside the headline figures. */
   unassessed: RecurringMonthlySubtotal
   pausedMonthlyExpense: number
   pausedExpenseCount: number
@@ -71,7 +70,7 @@ export function getRecurringFreshness(
   return age > reviewWindow ? 'needs-review' : 'recent'
 }
 
-/** Current bill sources share this rule; old detections stay available for review. */
+/** Current bill sources and fixed-cost totals share this rule; old detections stay available for review. */
 export function isAcceptedRecurringCommitment(
   item: RecurringFreshnessInput & Pick<RecurringTransaction, 'pattern_kind'>,
   asOfDateKey: string,
@@ -96,9 +95,11 @@ function addMonthlyAmount(
 }
 
 /**
- * All active commitments stay in the headline totals, including old or
- * unassessed detections. Habits stay outside fixed costs; paused expenses are
- * reported separately without assuming the obligation was cancelled.
+ * The headline totals count what `isAcceptedRecurringCommitment` accepts, so a
+ * rent that ended years ago no longer inflates today's fixed costs. Old and
+ * unassessed detections keep their own subtotals until the user confirms them.
+ * Habits stay outside fixed costs; paused expenses are reported separately
+ * without assuming the obligation was cancelled.
  */
 export function summarizeRecurringCommitments(
   items: readonly RecurringCalculationInput[],
@@ -107,7 +108,6 @@ export function summarizeRecurringCommitments(
   const summary: RecurringCommitmentSummary = {
     ...emptySubtotal(),
     netMonthly: 0,
-    current: emptySubtotal(),
     needsReview: emptySubtotal(),
     unassessed: emptySubtotal(),
     pausedMonthlyExpense: 0,
@@ -124,11 +124,10 @@ export function summarizeRecurringCommitments(
       continue
     }
     const freshness = getRecurringFreshness(item, asOfDateKey)
-    let subtotal = summary.current
+    let subtotal: RecurringMonthlySubtotal = summary
     if (freshness === 'needs-review') subtotal = summary.needsReview
     if (freshness === 'unassessed') subtotal = summary.unassessed
     addMonthlyAmount(subtotal, item.type, monthly)
-    addMonthlyAmount(summary, item.type, monthly)
   }
   summary.netMonthly = summary.monthlyIncome - summary.monthlyExpense
   return summary

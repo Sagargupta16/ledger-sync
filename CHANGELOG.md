@@ -6,6 +6,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## 2.41.1 - 2027-01-01
+
+Two figures are calculated differently. No migration and no API change.
+
+### Fixed
+
+- **Fixed costs count only current bills.** The Dashboard, Recurring and the AI assistant add up bills you confirmed or that were seen recently. Older ones nobody confirmed, such as a rent that ended years ago, used to count too. They now sit under Needs review, with their amount shown as left out, and confirming one brings it back.
+- **FIRE: yearly spending and income are the average full month since you began earning, times 12.** Every month on record used to count, so years before your first salary pulled the FIRE number down. Retirement and Monte Carlo start from the same figures, and the page names the month it averages from.
+
 ## 2.41.0 - 2027-01-01
 
 A new look for the whole app: floating navigation, rounded panels, one set of gaps and titles, and charts picked card by card. No migration and no API change. Five figures are calculated differently; they are listed first under Fixed.

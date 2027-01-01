@@ -40,11 +40,11 @@ export default function DashboardFull({ metrics, recurring, onFocusCurrentFY }: 
 
   // Fixed Commitments from active recurring.
   //
-  // Commitments only, confirmed OR detected. Requiring is_confirmed read 0 until
-  // rows are confirmed on the Subscriptions page, so a ledger full of real rent
-  // reported no fixed costs. Habit rows (the daily lunch) are excluded because
-  // they repeat without being owed. The shared params object keeps this on the
-  // same cache entry as every other "active commitments" reader.
+  // Commitments only, confirmed OR detected recently. Requiring is_confirmed read
+  // 0 until rows are confirmed on the Subscriptions page, so a ledger full of
+  // real rent reported no fixed costs. Habit rows (the daily lunch) are excluded
+  // because they repeat without being owed. The shared params object keeps this on
+  // the same cache entry as every other "active commitments" reader.
   const fixedCommitments = useMemo(
     () => recurring.filter((r) => r.type === 'Expense'),
     [recurring],
@@ -54,6 +54,8 @@ export default function DashboardFull({ metrics, recurring, onFocusCurrentFY }: 
     () => summarizeRecurringCommitments(fixedCommitments, today),
     [fixedCommitments, today],
   )
+  const { needsReview, unassessed } = commitmentSummary
+  const leftOutCount = needsReview.count + unassessed.count
 
   const incomeBreakdownTotal = useMemo(
     () => Object.values(incomeBreakdown ?? {}).reduce((a, b) => a + b, 0),
@@ -115,12 +117,11 @@ export default function DashboardFull({ metrics, recurring, onFocusCurrentFY }: 
             fixedCount={commitmentSummary.count}
             momChanges={momChanges}
           />
-          {commitmentSummary.needsReview.count > 0 && (
+          {leftOutCount > 0 && (
             <aside aria-label="Recurring estimates needing review" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-app-orange/20 bg-app-orange/5 px-4 py-3">
               <p className="min-w-0 text-xs leading-5 text-muted-foreground">
-                Fixed costs include {formatCurrency(commitmentSummary.needsReview.monthlyExpense)}/month
-                {' '}from {commitmentSummary.needsReview.count} older, unconfirmed detections.
-                {' '}{formatCurrency(commitmentSummary.current.monthlyExpense)}/month is recent or confirmed.
+                Fixed costs leave out {formatCurrency(needsReview.monthlyExpense + unassessed.monthlyExpense)}/month
+                {' '}from {leftOutCount} {leftOutCount === 1 ? 'bill' : 'bills'} not seen recently. Confirm the ones you still pay.
               </p>
               <Link to={ROUTES.SUBSCRIPTIONS} className="inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]">
                 Review recurring items <ArrowUpRight className="size-3.5" aria-hidden="true" />

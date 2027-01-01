@@ -1,23 +1,24 @@
 import { PanelSkeleton } from '@/components/shared/LoadingSkeleton'
 import { DataTable, Money, type DataTableColumn } from '@/components/ui'
+import type { RecurringMonthlySubtotal } from '@/lib/recurringCalculations'
 
 import type { RecurringSummary } from '../types'
 import RecurringMix from './RecurringMix'
 
 interface FreshnessRow {
   readonly label: string
-  readonly subtotal: RecurringSummary['current']
+  readonly subtotal: RecurringMonthlySubtotal
 }
 
 const FRESHNESS_COLUMNS: readonly DataTableColumn<FreshnessRow>[] = [
   {
     key: 'label',
-    header: 'Included in totals',
+    header: 'Status',
     mobilePrimary: true,
     cell: ({ label, subtotal }) => (
       <span className="text-xs font-medium text-foreground">
         <span className="block">{label}</span>
-        <span className="mt-0.5 block font-normal text-text-tertiary">{subtotal.count} items</span>
+        <span className="mt-0.5 block font-normal text-text-tertiary">{subtotal.count} {subtotal.count === 1 ? 'item' : 'items'}</span>
       </span>
     ),
   },
@@ -44,8 +45,8 @@ interface RecurringSummarySectionProps {
 export default function RecurringSummarySection({ isLoading, summary, monthlyTransfers }: RecurringSummarySectionProps) {
   if (isLoading) return <PanelSkeleton blockClassName="h-24" />
 
-  const freshnessRows = [
-    { label: 'Confirmed or recent', subtotal: summary.current },
+  const freshnessRows: FreshnessRow[] = [
+    { label: 'Confirmed or recent, in your totals', subtotal: summary },
     { label: 'Needs review', subtotal: summary.needsReview },
   ]
   if (summary.unassessed.count > 0) {
@@ -61,7 +62,7 @@ export default function RecurringSummarySection({ isLoading, summary, monthlyTra
           <div className="space-y-1">
             <h2 className="text-sm font-medium text-foreground">Commitment freshness</h2>
             <p className="text-xs text-muted-foreground">
-              Every active commitment stays in the totals. Review older detections to confirm whether they still recur.
+              Only confirmed and recently seen items count in the totals. Confirm an older one if you still pay it.
             </p>
           </div>
           <DataTable

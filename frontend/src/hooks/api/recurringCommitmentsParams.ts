@@ -10,8 +10,8 @@
  * so there is one request, one cache entry and one count.
  *
  * `min_confidence: 0` because a commitment detected from a few occurrences is
- * still owed -- `summarizeRecurringCommitments` separates older unconfirmed
- * detections for review instead of hiding them.
+ * still owed -- `summarizeRecurringCommitments` keeps older unconfirmed
+ * detections out of the totals and reports them for review instead of hiding them.
  */
 export const RECURRING_COMMITMENTS_PARAMS = {
   active_only: true,

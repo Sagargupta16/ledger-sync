@@ -80,7 +80,7 @@ export default function RecurringMix({
         {monthlyTransfers > 0 && (
           <li>Transfers <Money value={monthlyTransfers} {...AMOUNT} /> each month, not counted</li>
         )}
-        <li>{summary.count} active</li>
+        <li>{summary.count} confirmed or recent</li>
       </ul>
     </section>
   )

@@ -321,7 +321,7 @@ Quick Insights include configurable items such as:
 - Income, expenses, net savings, and savings rate.
 - Net cashback.
 - Average, median, and largest expense.
-- Fixed commitments from active recurring expenses, confirmed or detected; habits such as a daily lunch are left out.
+- Fixed commitments from recurring expenses you confirmed or that were seen recently. Older unconfirmed ones are named below as left out, and habits such as a daily lunch never count.
 - Age of Money.
 - Days of Buffering from classified liquid accounts.
 - Weekend and weekday spending context.
@@ -526,7 +526,7 @@ A bar at the top shows how much of your recurring income the recurring bills tak
 
 - Confirmed commitments.
 - Detected candidates awaiting confirmation.
-- Commitments that need review, with no matching entry for more than two expected intervals plus one week.
+- Commitments that need review, with no matching entry for more than two expected intervals plus one week. They stay out of the totals until you confirm them.
 - Repeat spending that is not a bill.
 - Paused commitments.
 
@@ -637,7 +637,7 @@ Adjust:
 - Expected nominal return
 - Retirement duration
 
-Ledger totals and monthly history seed starting values when available. Results are scenario estimates, not financial advice.
+Starting values come from your average full month since you began earning (**Earning Start Date** in Settings, else your first salary), and the line under the title names that month. Results are scenario estimates, not financial advice.
 
 The page has three tabs: FIRE, Retirement and Monte Carlo. The FIRE and Retirement tabs use fixed rates. **Monte Carlo** asks a different question: will the money last? One tap runs 1,000, 5,000 or 10,000 seeded simulated lifetimes, from your age today to the end age. Your net worth is split into equity, debt and cash pots (investment accounts are equity unless mapped as PPF/EPF or fixed deposits, which count as debt; everything else, net of cards and loans, is cash), each with its own expected return and volatility, plus INR inflation that varies from year to year. A run fails in the first year the portfolio cannot pay that year's spending. The tab reports the success rate (also drawn as 100 dots, one per lifetime in 100), the median balance at retirement and at the end age, the ages at which failing runs ran out, and a percentile fan (10th to 90th and 25th to 75th). The optional stress test, Equity falls as you retire, drops the equity pot once, by 10% to 60%, as retirement starts. The same inputs always give the same fan, and **New seed** draws another sample. Starting savings and spending come from your ledger, every assumption can be edited, and **Reset to my data and the defaults** restores them. Balances load when the tab opens, and the simulation runs on demand in a Web Worker so the page stays responsive. Results are computation aids built on your assumptions, not forecasts or financial advice.
 

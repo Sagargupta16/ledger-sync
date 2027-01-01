@@ -216,7 +216,7 @@ export function buildQuickInsights(
     items.push({ icon: icons.ShieldCheck, color: 'text-app-teal', bg: 'bg-app-teal/10', title: 'Days of Buffering', value: `${p.daysOfBuffering} days`, subtitle: 'Liquid accounts at current spending' })
   }
   if (p.fixedCommitmentsMonthly > 0) {
-    items.push({ icon: icons.Lock, color: 'text-app-orange', bg: 'bg-app-orange/10', title: 'Fixed Commitments', value: formatCurrency(p.fixedCommitmentsMonthly), subtitle: `${p.fixedCount} active recurring` })
+    items.push({ icon: icons.Lock, color: 'text-app-orange', bg: 'bg-app-orange/10', title: 'Fixed Commitments', value: formatCurrency(p.fixedCommitmentsMonthly), subtitle: `${p.fixedCount} confirmed or recent` })
     // Coverage is a separate gate: the commitment total stands on its own, but the
     // ratio needs a recent-income denominator it may not have.
     if (p.recurringCoverage != null) {

@@ -6,8 +6,12 @@ import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import EmptyState from '@/components/shared/EmptyState'
 import PageErrorState from '@/components/shared/PageErrorState'
 import { PageContainer, PageHeader } from '@/components/ui'
-import { useTotals, useMonthlyAggregation } from '@/hooks/api/useAnalytics'
-import { deriveFIREInputs } from '@/lib/fireCalculator'
+import { useMonthlyAggregation } from '@/hooks/api/useAnalytics'
+import { useEarningStartEvidence } from '@/hooks/api/useCalculations'
+import { usePreferences } from '@/hooks/api/usePreferences'
+import { formatMonthKey } from '@/lib/dateUtils'
+import { resolveEarningStart } from '@/lib/finance/analysisPeriod'
+import { measureFIREInputs } from '@/lib/fireCalculator'
 import { blockingError, refreshFailed, retryFailed } from '@/lib/queryStatus'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
 import { staggerContainer } from '@/constants/animations'
@@ -24,22 +28,23 @@ const SUBTITLE = 'Plan your financial independence using your actual spending da
 
 export default function FIRECalculatorPage() {
   const monthlyQuery = useMonthlyAggregation()
-  const totalsQuery = useTotals()
+  const preferencesQuery = usePreferences()
   const monthlyData = monthlyQuery.data
-  const totals = totalsQuery.data
-  const queries = [monthlyQuery, totalsQuery] as const
+  const savedStart = preferencesQuery.data?.earning_start_date
+  // The saved employment start, else the first salary-like income day.
+  const evidenceQuery = useEarningStartEvidence(
+    preferencesQuery.isSuccess && resolveEarningStart(savedStart, []).source !== 'saved',
+  )
+  const evidence = evidenceQuery.data
+  const queries = [monthlyQuery, preferencesQuery, evidenceQuery] as const
   const isLoading = queries.some((query) => query.isLoading)
   const hasError = blockingError(queries)
   const [activeTab, setActiveTab] = useState<CalculatorTab>('fire')
 
-  // FIRE inputs with defaults from transaction data. The distinct-month count
-  // is the number of keys in the monthly rollup (one per YYYY-MM) -- no need to
-  // pull the full ledger just to count months.
-  const autoValues = useMemo(() => deriveFIREInputs(
-    totals?.total_income ?? 0,
-    totals?.total_expenses ?? 0,
-    Object.keys(monthlyData ?? {}).length,
-  ), [monthlyData, totals])
+  const autoValues = useMemo(() => measureFIREInputs(
+    monthlyData ?? {},
+    resolveEarningStart(savedStart, (evidence ?? []).map((row) => ({ ...row, type: 'Income' }))).date,
+  ), [monthlyData, savedStart, evidence])
 
   // Every tab's state lives here, so switching tabs keeps each one's edits and
   // results. The Monte Carlo balances load in its panel, once that tab opens.
@@ -56,11 +61,16 @@ export default function FIRECalculatorPage() {
   if (isLoading) return <PageSkeleton />
 
   const hasData = autoValues.annualExpenses > 0
+  const { months } = autoValues
+  const basis = months.length > 0
+    ? `Based on your average month since ${formatMonthKey(months[0])}`
+    : 'Based on this month so far'
   return (
     <PageContainer>
       <PageHeader
         title={TITLE}
         subtitle={SUBTITLE}
+        note={hasData ? basis : undefined}
         // Only render the tablist when the panels it controls exist (no-data
         // shows an EmptyState instead, so aria-controls would dangle).
         action={hasData ? <CalculatorTabs active={activeTab} onChange={setActiveTab} /> : undefined}

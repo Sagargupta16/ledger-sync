@@ -491,7 +491,7 @@ preference, and renders charts.
 | Hypothetical effective tax curve | [taxRateCurve.ts](../frontend/src/lib/finance/taxRateCurve.ts) | Same FY, employment eligibility, and tax engine as the planning model; pre-2020 curves display the old regime only. |
 | Vest quantities, price basis, withholding | [rsuVesting.ts](../frontend/src/lib/rsuVesting.ts) | Canonical valued events shared by Settings, annual projections, and TDS. |
 | Cash/share settlement and salary growth | [salaryCompensation.ts](../frontend/src/lib/salaryCompensation.ts), [projectionCalculator.ts](../frontend/src/lib/projectionCalculator.ts), [tdsScheduleCalculator.ts](../frontend/src/lib/tdsScheduleCalculator.ts) | Monthly settlement primitive, growth inputs, and TDS schedule compose through `buildSalaryPayroll`; derived projections carry `fyStartMonth`. |
-| Recurring amounts, income coverage, and review status | [recurringCalculations.ts](../frontend/src/lib/recurringCalculations.ts), [recurrenceFrequency.ts](../frontend/src/lib/recurrenceFrequency.ts) | Shared recent positive-income median/coverage, cadence/annualization, explicit as-of date, and all active commitments retained in totals. |
+| Recurring amounts, income coverage, and review status | [recurringCalculations.ts](../frontend/src/lib/recurringCalculations.ts), [recurrenceFrequency.ts](../frontend/src/lib/recurrenceFrequency.ts) | Shared recent positive-income median/coverage, cadence/annualization, explicit as-of date, and only confirmed or recently seen commitments in totals. |
 | Median or concentration threshold | [distribution.ts](../frontend/src/lib/distribution.ts) | `medianOf` and `cumulativeShareCutoff`; callers retain row order/identity and the chart's Other cap. |
 | Financial-health inputs and liquid-assets proxy | [financialHealthCalculator.ts](../frontend/src/lib/financialHealthCalculator.ts), [healthScoreAnalysis.ts](../frontend/src/components/analytics/health/healthScoreAnalysis.ts) | Summary/detail share `cfpInputsFromAnalysis`; `liquidAssetsFromFlows` is used only without observed balances. FHN and CFP remain separate. |
 | Instrument or FIRE assumptions | [instrumentCalculators.ts](../frontend/src/lib/instrumentCalculators.ts), [fireCalculator.ts](../frontend/src/lib/fireCalculator.ts) | One NPS weighted-return kernel, EPF split/minimum, and FIRE input annualization/60% essentials assumption; no generic merged projection engine. |
@@ -547,7 +547,8 @@ The contracts that presentation must preserve are:
   milestone ETAs share calendar-month/fractional-day stepping, with presentation
   outside the math domains.
 - Estimate and freshness flags travel with values. Active recurring items
-  needing review remain in totals; a gap is not cancellation. Stale analytics
+  needing review stay out of totals and are reported beside them; a gap is not
+  cancellation. Stale analytics
   and missing payroll observations are not made trustworthy by a chart.
 
 RSU prices still use the legacy display-currency field convention. The shared

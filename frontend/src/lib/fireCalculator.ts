@@ -8,6 +8,7 @@
  */
 
 import { MONTHS_PER_YEAR } from '@/lib/dateUtils'
+import { completeMonthSpine } from '@/lib/finance/monthlyAverage'
 import { savingsRatePercentFromNet } from '@/lib/savingsRate'
 
 export interface FIREInputDefaults {
@@ -37,6 +38,33 @@ export function deriveFIREInputs(
     monthlyExpenses: annualExpenses / MONTHS_PER_YEAR,
     essentialAnnualExpenses: annualExpenses * 0.6,
   }
+}
+
+export interface MeasuredFIREInputs extends FIREInputDefaults {
+  /** Complete months averaged, oldest first; empty when only the month in progress exists. */
+  months: readonly string[]
+}
+
+/**
+ * Yearly income and spending from the average complete month since earning
+ * began, so student years do not pull a working life's target down. Income and
+ * spending share the same months. With no complete month since the start, every
+ * complete month counts; with none at all, the month in progress stands in.
+ */
+export function measureFIREInputs(
+  monthly: Readonly<Record<string, { income: number; expense: number }>>,
+  earningStart: string | null,
+  now: Date = new Date(),
+): MeasuredFIREInputs {
+  const observed = Object.keys(monthly).sort((a, b) => a.localeCompare(b))
+  // A start saved from before the first import must not add months with no ledger.
+  const start = earningStart && earningStart > observed[0] ? earningStart : observed[0]
+  const sinceStart = completeMonthSpine(observed, { start }, now)
+  const months = sinceStart.length > 0 ? sinceStart : completeMonthSpine(observed, {}, now)
+  const counted = months.length > 0 ? months : observed
+  const sum = (field: 'income' | 'expense') =>
+    counted.reduce((total, month) => total + (monthly[month]?.[field] ?? 0), 0)
+  return { ...deriveFIREInputs(sum('income'), sum('expense'), counted.length), months }
 }
 
 export interface FIREResult {

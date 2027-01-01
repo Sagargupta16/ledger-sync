@@ -136,7 +136,7 @@ Full displays, from the top. The first three sit below the time filter, outside 
 Then, for the selected period:
 
 - Ledger snapshot through configurable Quick Insights.
-- Confirmed active recurring expenses as fixed commitments.
+- Confirmed or recently seen recurring expenses as fixed commitments, with the older unconfirmed ones named as left out.
 - Age of Money and Days of Buffering. Buffering uses only accounts classified as Cash, Bank Accounts, or Other Wallets, then subtracts credit-card debt and overdrawn balances. See [CALCULATIONS.md](CALCULATIONS.md) for the definition.
 - Financial Health Score.
 - Income Sources and Expense Sources pies with drill-down links.
@@ -421,7 +421,7 @@ ROI cannot be derived from these cost-basis statements.
 
 **Source:** `frontend/src/pages/subscription-tracker/SubscriptionTrackerPage.tsx`
 
-Displays recurring income as one bar split into bills and what is left (or the bills past income), the next bills on a timeline, then Confirmed, Detected, Needs review, Repeat spending and Paused items. Card amounts are effective amounts; an edited commitment shows an Edited chip and its detected amount with Reset.
+Displays recurring income as one bar split into bills and what is left (or the bills past income), the next bills on a timeline, then Confirmed, Detected, Needs review, Repeat spending and Paused items. The headline counts confirmed and recently seen items; the rest sit in a Commitment freshness table until confirmed. Card amounts are effective amounts; an edited commitment shows an Edited chip and its detected amount with Reset.
 
 Actions:
 
@@ -535,7 +535,7 @@ Displays:
 - Retirement corpus and contribution projections.
 - Monte Carlo tab: success rate (also as 100 dots), median balances at retirement and at the end age, failure ages, a 10th to 90th and 25th to 75th percentile fan, and an optional equity drawdown stress test.
 
-Inputs include safe withdrawal rate, real return, retirement horizon, Barista income, inflation, and expected nominal return. Defaults are seeded from ledger totals and monthly history where available.
+Inputs include safe withdrawal rate, real return, retirement horizon, Barista income, inflation, and expected nominal return. Defaults are seeded from the average complete month since the earning start (`GET /api/calculations/monthly-aggregation` and `preferences.earning_start_date`, else the first salary-like income); the header note names the first month.
 
 The Monte Carlo tab runs on demand (1,000, 5,000 or 10,000 seeded lifetimes) in a Web Worker built from `src/workers/monteCarlo.worker.ts`, with a main-thread fallback when workers are unavailable. It seeds equity, debt and cash pots from net worth, so it also reads `GET /api/calculations/account-balances`, `GET /api/account-classifications` and `preferences.investment_account_mappings`; those requests start when the tab opens. The engine is `lib/finance/monteCarlo.ts` (see [CALCULATIONS.md](CALCULATIONS.md)).
 

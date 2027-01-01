@@ -89,7 +89,7 @@ const PageHeader = memo(function PageHeader({
           </div>
         )}
       </div>
-      {note && <p className="text-pretty text-xs leading-5 text-muted-foreground">{note}</p>}
+      {note && <p className={cn('text-pretty text-xs leading-5 text-muted-foreground', action && 'mt-1.5 sm:mt-0')}>{note}</p>}
       {subtitle && (
         // Collapsed by height, not unmounted: a screen reader still finds it under the heading.
         <div
