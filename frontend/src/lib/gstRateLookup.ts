@@ -38,11 +38,15 @@ function isGenericLabel(words: string[]): boolean {
 }
 
 /**
- * "Utilities (Electricity, Internet)" is the "Utilities" label: the bracket only
- * lists examples. A label that is nothing but a bracket is kept whole.
+ * Words of a label with its bracket text left out: "Utilities (Electricity,
+ * Internet)" only lists examples. A "()" token stands in for the bracket, so the
+ * label still counts as longer than its name and "Tax (Property)" cannot pass
+ * for a part of the "Income Tax Filing" key. A bare "(Internet)" is kept whole.
  */
-function withoutBrackets(label: string): string {
-  return label.replaceAll(/\([^)]*\)/g, ' ').trim() || label
+function labelTokens(label: string): string[] {
+  const words = wordTokens(label.replaceAll(/\([^)]*\)/g, ' '))
+  if (words.length === 0) return wordTokens(label)
+  return /\([^)]*\)/.test(label) ? [...words, '()'] : words
 }
 
 /**
@@ -107,8 +111,7 @@ function matchRate(
 
   // Exact match (case-insensitive), else word-boundary containment.
   const exact = cache.exact.get(lower)
-  const result =
-    exact ?? bestContainmentRate(wordTokens(withoutBrackets(label)), cache.tokenized)
+  const result = exact ?? bestContainmentRate(labelTokens(label), cache.tokenized)
 
   cache.resolved.set(lower, result)
   return result
@@ -130,7 +133,10 @@ function bestContainmentRate(
   for (const { words: keyWords, rate } of tokenized) {
     let length = 0
     if (containsSequence(labelWords, keyWords)) length = keyWords.length
-    else if (containsSequence(keyWords, labelWords)) length = labelWords.length
+    // A key with a catch-all word needs all its words: "Insurances" is not
+    // "General Insurance".
+    else if (!keyWords.some((word) => GENERIC_LABELS.has(word)) && containsSequence(keyWords, labelWords))
+      length = labelWords.length
     if (length === 0) continue
     if (best === null || length > best.length || (length === best.length && rate > best.rate)) {
       best = { length, rate }
