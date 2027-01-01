@@ -16,7 +16,7 @@ permissions:
 jobs:
   # Frontend: lint -> build (tsc -b) -> test, via the shared reusable workflow.
   frontend:
-    uses: Sagargupta16/shared-workflows/.github/workflows/node-ci.yml@3dcd204661611b1b386a532e1901afb5518d4a38 # main
+    uses: Sagargupta16/shared-workflows/.github/workflows/node-ci.yml@706e4d97015de0029ef13be126e98d73850d1101 # main
     permissions:
       contents: read
     with:
@@ -307,7 +307,7 @@ jobs:
           branch: ${{ steps.neon.outputs.branch_id }}
 
   security:
-    uses: Sagargupta16/shared-workflows/.github/workflows/security-scan.yml@3dcd204661611b1b386a532e1901afb5518d4a38 # main
+    uses: Sagargupta16/shared-workflows/.github/workflows/security-scan.yml@706e4d97015de0029ef13be126e98d73850d1101 # main
     permissions:
       contents: read
       security-events: write
