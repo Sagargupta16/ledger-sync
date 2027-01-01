@@ -56,8 +56,10 @@ export function measureFIREInputs(
   earningStart: string | null,
   now: Date = new Date(),
 ): MeasuredFIREInputs {
-  const observed = Object.keys(monthly)
-  const sinceStart = completeMonthSpine(observed, { start: earningStart }, now)
+  const observed = Object.keys(monthly).sort((a, b) => a.localeCompare(b))
+  // A start saved from before the first import must not add months with no ledger.
+  const start = earningStart && earningStart > observed[0] ? earningStart : observed[0]
+  const sinceStart = completeMonthSpine(observed, { start }, now)
   const months = sinceStart.length > 0 ? sinceStart : completeMonthSpine(observed, {}, now)
   const counted = months.length > 0 ? months : observed
   const sum = (field: 'income' | 'expense') =>

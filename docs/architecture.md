@@ -547,7 +547,8 @@ The contracts that presentation must preserve are:
   milestone ETAs share calendar-month/fractional-day stepping, with presentation
   outside the math domains.
 - Estimate and freshness flags travel with values. Active recurring items
-  needing review remain in totals; a gap is not cancellation. Stale analytics
+  needing review stay out of totals and are reported beside them; a gap is not
+  cancellation. Stale analytics
   and missing payroll observations are not made trustworthy by a chart.
 
 RSU prices still use the legacy display-currency field convention. The shared

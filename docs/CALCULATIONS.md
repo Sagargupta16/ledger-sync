@@ -1845,9 +1845,10 @@ Defaults are India-oriented:
 - Nominal retirement return: 12 percent
 
 `fireCalculator.measureFIREInputs` averages the complete calendar months since the
-[earning start](#earning-start-date) (saved, else inferred), gaps counted as
-zero, and multiplies by 12 (owner decision, 2027-01-01). Income and expenses use
-the same months. Years before you earned are left out because they pulled the
+[earning start](#earning-start-date) (saved, else inferred) or the first recorded
+month, whichever is later, and multiplies by 12 (owner decision, 2027-01-01).
+Gaps after that first month count as zero. Income and expenses use the same
+months. Years before you earned are left out because they pulled the
 target far below what a working life costs. When no complete month has passed
 since the start, every complete month counts; with none at all, the month in
 progress stands in. The page names the first month it averages. FIRE, Retirement
