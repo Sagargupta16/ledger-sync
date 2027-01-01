@@ -15,7 +15,7 @@ overrides:
   brace-expansion@>=3.0.0 <5.0.7: 5.1.6
   fast-uri@>=3.0.0 <4.1.2: 4.2.4
   sharp: 0.35.6
-  workbox-build>glob: 15.0.14
+  workbox-build>glob: 15.0.18
 
 importers:
 
@@ -2287,8 +2287,8 @@ packages:
     resolution: {integrity: sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A==}
     engines: {node: '>=10.13.0'}
 
-  glob@15.0.14:
-    resolution: {integrity: sha512-JkjkvDiWnQ5FkEJrS8ttopgKak3MZMshiBVQBEEiisSdiw1bcE8rGmAz/WkfLXNU9XljJwpWyqvZQIlyg5YTgw==}
+  glob@15.0.18:
+    resolution: {integrity: sha512-H51vLx+XGHSwcERb13Q1eH43CDH/I9JvoP1w08Bpzz93O1S/EhtEA/ru7xIxWVT+UBcn8WWLA6KN4VV47eGLxA==}
     engines: {node: 20 || >=22}
 
   globals@17.13.0:
@@ -5736,7 +5736,7 @@ snapshots:
     dependencies:
       is-glob: 4.0.3
 
-  glob@15.0.14:
+  glob@15.0.18:
     dependencies:
       minimatch: 11.0.31
       path-scurry: 4.1.8
@@ -6974,7 +6974,7 @@ snapshots:
       eta: 4.6.0
       fast-json-stable-stringify: 2.1.0
       fs-extra: 9.1.0
-      glob: 15.0.14
+      glob: 15.0.18
       pretty-bytes: 5.6.0
       rollup: 4.65.0
       source-map: 0.8.0
