@@ -66,7 +66,7 @@ export function DangerActionRow(props: Readonly<DangerActionRowProps>) {
           initial={reduceMotion ? false : { opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduceMotion ? 0 : DURATION.quick, ease: EASING.cinematic }}
-          className="mb-3 rounded-md border border-app-red/20 bg-app-red/5 p-3 sm:p-4"
+          className="mb-3 rounded-md border border-app-red/20 bg-app-red/5 p-panel"
         >
           <form className="space-y-3" onSubmit={(event) => {
             event.preventDefault()

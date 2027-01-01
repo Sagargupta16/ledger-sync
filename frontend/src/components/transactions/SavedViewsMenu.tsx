@@ -82,10 +82,7 @@ export default function SavedViewsMenu({ currentFilters, onApply }: Readonly<Sav
         variant="secondary"
         size="md"
         onClick={() => setOpen(!open)}
-        className={`px-4 ${open
-            ? 'text-foreground'
-            : 'text-muted-foreground hover:text-foreground'
-          }`}
+        className="px-4"
         aria-haspopup="true"
         aria-expanded={open}
         aria-label="Saved views"

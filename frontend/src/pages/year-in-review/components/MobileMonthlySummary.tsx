@@ -46,7 +46,7 @@ export default function MobileMonthlySummary({
             className="min-h-16 rounded-lg p-3 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-pressed:ring-2 aria-pressed:ring-primary"
             style={{ backgroundColor: color }}
           >
-            <div className="mb-1 text-xs text-muted-foreground">{m}</div>
+            <div className="mb-1 text-xs text-foreground">{m}</div>
             <div className="text-sm font-semibold text-foreground">{displayAmount}</div>
           </button>
         )

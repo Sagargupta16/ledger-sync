@@ -148,7 +148,7 @@ function AxisFrame({ side, source, label, need, interval = 'auto', gap, angle = 
   const at = edge + outward * gap
   // Side labels anchor toward the plot; bottom labels centre, or hang from their end when rotated.
   const anchor = (['end', 'middle', 'start'] as const)[Math.sign(along === 'y' ? outward : angle) + 1]
-  const font = source.kind === 'category' && along === 'y' ? 'font-sans' : 'font-mono'
+  const font = source.kind === 'category' && along === 'y' ? 'font-sans' : 'tabular-nums'
   const line = along === 'x'
     ? { x1: plot.x, x2: plot.x + plot.width, y1: edge, y2: edge }
     : { x1: edge, x2: edge, y1: plot.y, y2: plot.y + plot.height }

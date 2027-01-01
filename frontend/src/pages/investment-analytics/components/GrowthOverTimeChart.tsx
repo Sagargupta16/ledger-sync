@@ -43,7 +43,7 @@ function TooltipTotal({ value }: Readonly<{ value: number }>) {
   return (
     <div className="flex items-baseline justify-between gap-x-5">
       <span>Total</span>
-      <span className="font-mono font-semibold tabular-nums text-foreground">{formatCurrency(value)}</span>
+      <span className="font-semibold tabular-nums text-foreground">{formatCurrency(value)}</span>
     </div>
   )
 }
@@ -62,16 +62,16 @@ function InvestmentBalanceSummary({
   }
 
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-y border-border/70 py-4">
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-4 border-y border-border/70 py-4">
       <div className="min-w-0">
         <p className="text-xs text-muted-foreground">Latest invested balance</p>
-        <p className="mt-1 break-words font-mono text-2xl font-semibold tracking-tight tabular-nums text-app-blue sm:text-3xl">
+        <p className="mt-1 break-words text-2xl font-semibold tracking-tight tabular-nums text-app-blue sm:text-3xl">
           {formatCurrency(latestBalance)}
         </p>
       </div>
       <div className="min-w-0">
         <p className="text-xs text-muted-foreground">Balance change in this period</p>
-        <p className={`mt-1 break-words font-mono text-base font-semibold tabular-nums ${changeColor}`}>
+        <p className={`mt-1 break-words text-base font-semibold tabular-nums ${changeColor}`}>
           {balanceChange > 0 ? '+' : ''}{formatCurrency(balanceChange)}
         </p>
       </div>
@@ -98,7 +98,6 @@ export function GrowthOverTimeChart({
   return (
     <ChartSection
       titleId="investment-growth-title"
-      eyebrow="Wealth / contribution history"
       title="Investment Growth Over Time"
       description="How your recorded investment balances build across asset classes."
     >

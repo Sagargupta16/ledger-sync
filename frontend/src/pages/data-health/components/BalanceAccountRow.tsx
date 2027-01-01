@@ -46,7 +46,7 @@ export default function BalanceAccountRow({
         onClick={onToggle}
         aria-expanded={isOpen}
         aria-controls={isOpen ? detailsId : undefined}
-        className="flex min-h-14 w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors duration-150 hover:bg-[var(--overlay-2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+        className="flex min-h-14 items-center -mx-2 w-[calc(100%+1rem)] gap-3 rounded-xl px-2 py-2.5 text-left transition-colors duration-150 hover:bg-[var(--overlay-2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
       >
         <BalanceStatusDot status={health.status} />
         <span className="min-w-0 flex-1">

@@ -10,8 +10,8 @@ export default function FundingBreakdown({
   rows,
 }: Readonly<{ rows: AdminStats['ai']['by_funding_30d'] }>) {
   return (
-    <section aria-labelledby="admin-ai-funding" className="ledger-panel space-y-3 p-4">
-      <h2 id="admin-ai-funding" className="text-sm font-semibold text-foreground">
+    <section aria-labelledby="admin-ai-funding" className="ledger-panel space-y-3 p-panel">
+      <h2 id="admin-ai-funding" className="text-panel-title text-foreground">
         AI by funding, 30 days
       </h2>
       {rows.length === 0 ? (

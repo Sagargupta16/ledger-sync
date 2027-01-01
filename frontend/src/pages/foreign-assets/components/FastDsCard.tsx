@@ -62,9 +62,9 @@ export default function FastDsCard({ query }: Readonly<{ query: UseQueryResult<F
   const closesOn = report ? formatDate(report.deadline) : ''
 
   return (
-    <section aria-labelledby={headingId} className="ledger-panel space-y-4 p-4 sm:p-5">
+    <section aria-labelledby={headingId} className="ledger-panel space-y-tile p-panel">
       <div className="space-y-1">
-        <h2 id={headingId} className="text-base font-semibold">FAST-DS 2026 check</h2>
+        <h2 id={headingId} className="text-panel-title">FAST-DS 2026 check</h2>
         <p className="text-xs leading-5 text-muted-foreground">
           Only relevant if an earlier return left these shares out of Schedule FA.
           {report && ` Declarations under the scheme close on ${closesOn}; holdings are valued as on ${valuedOn}.`}
@@ -81,7 +81,7 @@ export default function FastDsCard({ query }: Readonly<{ query: UseQueryResult<F
 
       {report && (
         <>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-tile">
             <MetricCard
               title={`Holdings on ${valuedOn}`}
               value={formatInrWhole(report.total_value_inr)}

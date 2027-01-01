@@ -62,17 +62,14 @@ export function SankeyChart(props: Readonly<SankeyChartProps>) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.2 }}
-      className="ledger-panel min-w-0 p-4 sm:p-6"
+      className="ledger-panel min-w-0 p-panel"
       onKeyDown={(e) => {
         if (e.key === 'Escape' && depth > 0) drillBack()
       }}
     >
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="mb-2 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-              Money in / money out
-            </p>
-            <h3 className="text-xl font-semibold tracking-tight text-foreground">
+            <h3 className="text-panel-title text-foreground">
               <span className="sm:hidden">Cash Flow</span>
               <span className="hidden sm:inline">Cash Flow Sankey</span>
             </h3>

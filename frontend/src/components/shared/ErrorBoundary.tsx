@@ -42,21 +42,21 @@ export class ErrorBoundary extends Component<Props, State> {
 
       return (
         <div className="min-h-[60vh] flex items-center justify-center p-4">
-          <div className="ledger-panel w-full max-w-md space-y-6 p-6 sm:p-8">
+          <div className="ledger-panel w-full max-w-md space-y-tile p-6 sm:p-8">
             <div className="flex items-center justify-center">
-              <div className="rounded-lg border border-app-red/20 bg-app-red/10 p-4">
-                <AlertTriangle className="w-12 h-12 text-app-red" />
+              <div className="rounded-full bg-app-red/10 p-5">
+                <AlertTriangle className="size-8 text-app-red" />
               </div>
             </div>
             <div className="text-center space-y-2">
-              <h2 className="text-2xl font-bold text-foreground">Something went wrong</h2>
+              <h2 className="text-2xl font-semibold tracking-tight text-foreground">Something went wrong</h2>
               <p className="text-muted-foreground">
                 An unexpected error occurred. Don't worry, your data is safe.
               </p>
             </div>
             {this.state.error && import.meta.env.DEV && (
-              <div className="bg-[var(--overlay-2)] rounded-lg p-4 border border-app-red/20">
-                <p className="text-sm text-app-red font-mono break-words">
+              <div className="bg-[var(--overlay-2)] rounded-md p-4">
+                <p className="text-sm text-app-red tabular-nums break-words">
                   {this.state.error.message}
                 </p>
               </div>

@@ -195,11 +195,11 @@ function SlopeLine({ point, layout, phase, entered, move, delay, on, dimmed }: L
       {/* The name, cut to its column, right-aligned before the start value when the frame has room for one. */}
       <motion.g initial={moving && { ...left, opacity: 0 }} animate={{ ...left, opacity }} transition={fade(start)}>
         <text x={-layout.nameEnd} dy="0.35em" textAnchor="end" className="fill-foreground font-medium">{point.name}</text>
-        {layout.startValues && <text dy="0.35em" textAnchor="end" className="fill-muted-foreground font-mono">{point.startText}</text>}
+        {layout.startValues && <text dy="0.35em" textAnchor="end" className="fill-muted-foreground tabular-nums">{point.startText}</text>}
       </motion.g>
       {/* The end value, then its rank move: a glyph for the eye and "+2" or "-1" as the text. */}
       <motion.g initial={moving && { ...right, opacity: 0 }} animate={{ ...right, opacity }} transition={fade(arrive)}>
-        <text dy="0.35em" className="fill-foreground font-mono">
+        <text dy="0.35em" className="fill-foreground tabular-nums">
           {point.endText}
           {point.rank.move !== 0 && (
             <tspan dx={RANK_GAP} className="fill-muted-foreground">
@@ -228,12 +228,12 @@ function SlopeReadout(shared: SharedProps) {
           animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }}
           transition={frame.animate ? { duration: CHART_MOTION.hover, ease: CHART_EASE } : INSTANT}>
           <p className="flex min-w-0 items-baseline gap-2 font-medium text-foreground">
-            <span className="size-2 shrink-0 rounded-sm" style={{ backgroundColor: point.color }} />
+            <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: point.color }} />
             <span className="break-words">{point.label}</span>
           </p>
-          <p className="mt-1.5 font-mono text-sm font-semibold text-foreground">{point.startText} → {point.endText}</p>
+          <p className="mt-1.5 tabular-nums text-sm font-semibold text-foreground">{point.startText} → {point.endText}</p>
           <p className="mt-1 flex flex-wrap gap-x-3 text-muted-foreground">
-            <span className="font-mono">{point.change}</span>
+            <span className="tabular-nums">{point.change}</span>
             <span>Rank {rankWords(point.rank)}</span>
           </p>
         </motion.div>

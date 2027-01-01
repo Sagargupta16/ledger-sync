@@ -24,7 +24,7 @@ export default function WatchTileSuggestions({
   const monthLabel = month ? formatMonthKey(month, { month: 'long', year: 'numeric' }) : ''
 
   return (
-    <div className="ledger-panel space-y-3 p-4">
+    <div className="ledger-panel space-y-3 p-panel">
       <p className="text-sm leading-6 text-foreground">
         Pin a saved view to watch its spending here, no budget needed.
       </p>

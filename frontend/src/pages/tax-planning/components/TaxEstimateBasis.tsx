@@ -27,9 +27,9 @@ export default function TaxEstimateBasis({ planning }: Readonly<Props>) {
   return (
     <section
       aria-label="Tax estimate assumptions"
-      className="space-y-3 border-b border-[var(--hairline-1)] pb-5"
+      className="ledger-panel space-y-3 p-panel"
     >
-      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6">
+      <dl className="grid grid-cols-2 gap-tile sm:grid-cols-3">
         <div className="col-span-2 min-w-0 sm:col-span-1">
           <dt className="text-xs text-muted-foreground">Income basis</dt>
           <dd className="mt-1 text-sm font-medium text-foreground">{incomeBasis}</dd>

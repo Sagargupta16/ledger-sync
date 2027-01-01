@@ -52,15 +52,14 @@ export default function MonthlyBreakdownChart({ monthlyBarData, dims }: MonthlyB
   return (
     <motion.div
       {...SCROLL_FADE_UP}
-      className="ledger-panel min-w-0 p-4 sm:p-6"
+      className="ledger-panel min-w-0 p-panel"
     >
-      <p className="ledger-meta mb-2 text-app-blue">The year, month by month</p>
-      <h2 className="text-xl font-semibold tracking-tight">Monthly Breakdown</h2>
-      <p className="mb-5 mt-1 text-sm text-muted-foreground">Income, spending, and net cash flow each month</p>
+      <h2 className="text-panel-title">Monthly Breakdown</h2>
+      <p className="mb-4 mt-1 text-sm text-muted-foreground">Income, spending, and net cash flow each month</p>
       <div className="border-y border-border/60 py-3 [&>div]:mb-0">
         <ChartSeriesLegend items={FLOWS} caption="Bars: in / out · Line: net" />
       </div>
-      <div className="mt-5 min-w-0">
+      <div className="mt-4 min-w-0">
         {monthlyBarData.every((d) => d.Spending === 0 && d.Earning === 0) ? (
           <ChartEmptyState height={isPhone ? 280 : 340} />
         ) : (

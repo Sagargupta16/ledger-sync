@@ -5,7 +5,7 @@ import { bankAlertIngestUrl } from '@/services/api/bankAlerts'
 
 const CODE = 'break-all font-mono text-[11px] text-foreground'
 const LINK_CLASS =
-  'inline-flex min-h-11 items-center rounded-md border border-[var(--hairline-3)] px-3 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-[var(--overlay-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-8'
+  'inline-flex min-h-11 items-center rounded-full border border-[var(--hairline-3)] px-3 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-[var(--overlay-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-8'
 /** The same body Settings shows for an alert inbox token; `sender` is optional. */
 const BODY = '{"text": "<the SMS or email>", "sender": "AX-HDFCBK"}'
 

@@ -8,6 +8,7 @@ import {
   filterByKind,
   isPlaceholderLabel,
   paretoCut,
+  payeeSummary,
   toLabelKind,
   toSpendByLabel,
   usableMerchants,
@@ -271,5 +272,13 @@ describe('cadenceLabel', () => {
     expect(cadenceLabel(row({ merchant: 'A', transaction_count: 1 }))).toBe('One-off pattern')
     expect(cadenceLabel(row({ merchant: 'A', avg_days_between: null }))).toBe('One-off pattern')
     expect(cadenceLabel(row({ merchant: 'A', avg_days_between: 0 }))).toBe('One-off pattern')
+  })
+})
+
+describe('payeeSummary', () => {
+  it('counts the payees up to the threshold, and asks the question when there are none', () => {
+    expect(payeeSummary(139, 32, 80)).toBe('32 payees make up 80% of your spend; the rest are the long tail')
+    expect(payeeSummary(5, 1, 80)).toBe('1 payee makes up 80% of your spend; the rest are the long tail')
+    expect(payeeSummary(0, 0, 80)).toBe('Which payees make up 80% of your spend')
   })
 })

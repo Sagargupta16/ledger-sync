@@ -57,11 +57,11 @@ export default function GeneratingCard({ steps, startedAt, onStop }: Props) {
       exit={{ opacity: 0, scale: 0.97 }}
       aria-busy="true"
       aria-label="Drawing your chart"
-      className="ledger-panel flex min-w-0 flex-col gap-4 p-4"
+      className="ledger-panel flex min-w-0 flex-col gap-4 p-panel"
     >
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-foreground">Drawing your chart</h2>
+          <h2 className="text-panel-title text-foreground">Drawing your chart</h2>
           <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
             {done} of {steps.length} steps · {seconds}s
           </p>

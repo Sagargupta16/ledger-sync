@@ -4,10 +4,13 @@ import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Link } from 'react-router'
 
+import BillsTimeline from '@/components/shared/BillsTimeline'
+import ProgressBar from '@/components/shared/ProgressBar'
 import { Money } from '@/components/ui'
+import { colors } from '@/constants/colors'
 import { DURATION, EASING } from '@/constants/animations'
 import { cn } from '@/lib/cn'
-import { formatPercent } from '@/lib/formatters'
+import { formatCurrency, formatPercent } from '@/lib/formatters'
 import type { CategoryMover, RecapAnomaly, RecapBills } from '@/services/api/weeklyRecap'
 import { useMotionStore } from '@/store/motionStore'
 
@@ -34,7 +37,7 @@ function Panel({ title, subtitle, children, footer }: Readonly<{
   footer?: ReactNode
 }>) {
   return (
-    <section className="ledger-panel flex min-w-0 flex-col p-4 sm:p-5">
+    <section className="ledger-panel flex min-w-0 flex-col p-panel">
       <h3 className="text-sm font-semibold text-foreground">{title}</h3>
       <p className="mt-0.5 text-xs leading-5 text-muted-foreground">{subtitle}</p>
       <div className="mt-3 flex-1">{children}</div>
@@ -65,17 +68,28 @@ export function MoversPanel({ movers, averageLabel, footer }: Readonly<{
   averageLabel: string
   footer?: ReactNode
 }>) {
+  // A little past the largest figure, so its mark does not fall off the end of the bar.
+  const scale = Math.max(...movers.flatMap((mover) => [mover.this_week, mover.weekly_average])) * 1.02
   return (
-    <Panel title="Top category movers" subtitle={`Last week against ${averageLabel}.`} footer={footer}>
+    <Panel title="Top category movers" subtitle={`Last week against ${averageLabel}${movers.length > 0 ? ', which is the mark on each bar' : ''}.`} footer={footer}>
       {movers.length === 0 ? emptyLine('No category spending moved last week.') : (
         <ul>
           {movers.map((mover) => (
-            <li key={mover.category} className={ROW_CLASS}>
-              <span className="min-w-0">
-                <span className="block truncate text-sm text-foreground">{mover.category}</span>
-                <MoverChange mover={mover} />
-              </span>
-              <Money value={mover.this_week} />
+            <li key={mover.category} className="border-b border-[var(--hairline-1)] py-3 last:border-b-0">
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <span className="min-w-0">
+                  <span className="block truncate text-sm text-foreground">{mover.category}</span>
+                  <MoverChange mover={mover} />
+                </span>
+                <Money value={mover.this_week} />
+              </div>
+              <ProgressBar
+                value={mover.this_week}
+                max={scale}
+                target={mover.weekly_average}
+                color={mover.change > 0 ? colors.app.red : colors.app.green}
+                ariaLabel={`${mover.category}: ${formatCurrency(mover.this_week)} last week, ${formatCurrency(mover.weekly_average)} on average`}
+              />
             </li>
           ))}
         </ul>
@@ -92,21 +106,33 @@ export function UpcomingPanel({ bills, href }: Readonly<{ bills: RecapBills; hre
       footer={<RecapLink to={href}>Open bill calendar</RecapLink>}
     >
       {bills.items.length === 0 ? emptyLine('No recurring bills fall due in the next 7 days.') : (
-        <ul>
-          {bills.items.map((bill) => (
-            <li key={bill.id} className={ROW_CLASS}>
-              <span className="min-w-0">
-                <span className="block truncate text-sm text-foreground">{bill.name}</span>
-                <span className="block text-xs text-text-tertiary">
-                  {bill.days_until <= 1 ? daysText(bill.days_until) : recapDay(bill.due_date)}
-                  {bill.occurrences > 1 && `, ${countLabel(bill.occurrences, 'payment')}`}
-                  {!bill.is_confirmed && ', detected'}
+        <>
+          <BillsTimeline
+            start={bills.window_start}
+            end={bills.window_end}
+            bills={bills.items.map((bill) => ({
+              key: String(bill.id),
+              name: bill.occurrences > 1 ? `${bill.name} (${bill.occurrences} times)` : bill.name,
+              date: bill.due_date,
+              amount: bill.total,
+            }))}
+          />
+          <ul className="mt-2 border-t border-[var(--hairline-1)]">
+            {bills.items.map((bill) => (
+              <li key={bill.id} className={ROW_CLASS}>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm text-foreground">{bill.name}</span>
+                  <span className="block text-xs text-text-tertiary">
+                    {bill.days_until <= 1 ? daysText(bill.days_until) : recapDay(bill.due_date)}
+                    {bill.occurrences > 1 && `, ${countLabel(bill.occurrences, 'payment')}`}
+                    {!bill.is_confirmed && ', detected'}
+                  </span>
                 </span>
-              </span>
-              <Money value={bill.total} />
-            </li>
-          ))}
-        </ul>
+                <Money value={bill.total} />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </Panel>
   )
@@ -154,7 +180,7 @@ export function ExplanationPanel({ narrative }: Readonly<{ narrative: string }>)
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduceMotion ? 0 : DURATION.default, ease: EASING.cinematic }}
-      className="ledger-panel p-4 sm:p-5"
+      className="ledger-panel p-panel"
     >
       <p className="text-sm leading-6 text-foreground">{narrative}</p>
       <p className="mt-2 text-xs leading-5 text-text-tertiary">

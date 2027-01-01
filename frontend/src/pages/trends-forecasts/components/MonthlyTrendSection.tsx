@@ -1,7 +1,7 @@
+import { LineChart as LineChartIcon } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 
 import { motion } from 'motion/react'
-import { LineChart as LineChartIcon } from 'lucide-react'
 
 import ChartBrush from '@/components/charts/ChartBrush'
 import EmptyState from '@/components/shared/EmptyState'
@@ -69,18 +69,14 @@ export default function MonthlyTrendSection({
   return (
     <motion.section
       {...SCROLL_FADE_UP}
-      className="ledger-panel min-w-0 p-4 sm:p-6"
+      className="ledger-panel min-w-0 p-panel"
       aria-labelledby="income-expense-trends-title"
     >
-      <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="mb-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="min-w-0">
-          <div className="mb-2 flex items-center gap-2 text-app-blue">
-            <LineChartIcon className="size-4 shrink-0" aria-hidden="true" />
-            <p className="ledger-meta">Your monthly trajectory</p>
-          </div>
           <h2
             id="income-expense-trends-title"
-            className="text-xl font-semibold tracking-tight text-foreground"
+            className="text-panel-title text-foreground"
           >
             Income & Expense Trends
           </h2>
@@ -89,7 +85,7 @@ export default function MonthlyTrendSection({
           </p>
         </div>
         {data.length > 0 && (
-          <p className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
+          <p className="shrink-0 text-xs tabular-nums text-muted-foreground">
             {formatChartPeriod(data[0].month)} to {formatChartPeriod(months.at(-1)!)}{soFar && ' (so far)'}
           </p>
         )}
@@ -117,7 +113,7 @@ export default function MonthlyTrendSection({
           </div>
           {/* One brush zooms all three panels; it lines up with their plot column. */}
           {months.length > 6 && (
-            <div className="grid min-w-0 lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-6">
+            <div className="grid min-w-0 lg:grid-cols-[10rem_minmax(0,1fr)] gap-tile">
               <div className="min-w-0 lg:col-start-2">
                 <ChartBrush range={range} values={brushValues} ariaLabel="Monthly trends zoom" />
               </div>
@@ -126,7 +122,7 @@ export default function MonthlyTrendSection({
         </>
       )}
       {!isLoading && data.length > 0 && (
-        <p className="mt-5 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-4 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
           Each plot uses its own amount scale. Dotted horizontal lines mark peak months; the savings plot also marks break-even.
         </p>
       )}

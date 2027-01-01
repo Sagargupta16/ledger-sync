@@ -88,7 +88,7 @@ export default function EditGoalForm({
               onChange={(e) => setGoalType(e.target.value)}
               options={typeOptions}
             />
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-tile sm:grid-cols-2">
               <Input
                 id={`edit-amount-${goal.id}`}
                 label={`Target amount (${BASE_CURRENCY})`}

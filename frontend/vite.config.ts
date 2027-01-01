@@ -98,7 +98,8 @@ export default defineConfig({
         // SheetJS (~490 KB) only runs when the upload page parses an Excel or CSV
         // file, so it stays out of the precache every device downloads after
         // first load, and is cached the first time an upload uses it.
-        globIgnores: ['**/xlsx-*.js'],
+        // The link preview picture is for other sites' crawlers only.
+        globIgnores: ['**/xlsx-*.js', 'og-image.png'],
         runtimeCaching: [
           {
             urlPattern: /\/xlsx-[\w-]+\.js$/,

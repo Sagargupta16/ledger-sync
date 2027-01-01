@@ -34,7 +34,7 @@ function InstalmentRow({ instalment, today, deferralSection }: Readonly<RowProps
   const rows = instalment.rowsInWindow
 
   return (
-    <li className="rounded-lg border border-[var(--hairline-1)] p-3 sm:p-4">
+    <li className="rounded-lg border border-[var(--hairline-1)] p-panel">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-foreground">{dateLabel}</p>
@@ -46,7 +46,7 @@ function InstalmentRow({ instalment, today, deferralSection }: Readonly<RowProps
       </div>
 
       {/* Two-up below sm: short figures there so an 8-digit amount never collides with its neighbour. */}
-      <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="mt-3 grid grid-cols-2 gap-tile sm:grid-cols-4">
         <div className="min-w-0">
           <dt className="text-xs text-muted-foreground">Due by this date</dt>
           <dd className="mt-0.5 text-sm"><Money value={instalment.requiredCumulative} compactBelowSm /></dd>

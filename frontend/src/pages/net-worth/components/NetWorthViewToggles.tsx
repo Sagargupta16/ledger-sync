@@ -15,6 +15,9 @@ interface NetWorthViewTogglesProps {
   compounding: boolean
 }
 
+const TOGGLE_CLASS =
+  'pill-toggle pill-option inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:cursor-not-allowed disabled:opacity-40 lg:pointer-fine:min-h-9 lg:pointer-fine:py-1'
+
 function projectTitle(monthlyGrowth: number, compounding: boolean): string {
   if (monthlyGrowth <= 0) return 'Need positive monthly growth to project'
   return compounding
@@ -46,10 +49,7 @@ export function NetWorthViewToggles({
         disabled={monthlyGrowth <= 0}
         aria-pressed={showProjection}
         title={projectTitle(monthlyGrowth, compounding)}
-        className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-blue/50 ${showProjection
-            ? 'border-app-blue/40 bg-app-blue/15 text-foreground'
-            : 'border-border bg-[var(--overlay-2)] text-muted-foreground hover:bg-[var(--overlay-5)]'
-          } disabled:opacity-40 disabled:cursor-not-allowed`}
+        className={TOGGLE_CLASS}
       >
         <Sparkles className="w-4 h-4" aria-hidden />
         {showProjection ? 'Projecting' : 'Project'}
@@ -64,10 +64,7 @@ export function NetWorthViewToggles({
         disabled={!stackedAllowed}
         aria-pressed={effectiveStacked}
         title={stackedAllowed ? undefined : 'Stacked view is unavailable in this range: it needs asset categories and a net worth that stays above zero'}
-        className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-blue/50 disabled:cursor-not-allowed disabled:opacity-40 ${effectiveStacked
-            ? 'border-primary bg-primary text-primary-foreground'
-            : 'border-border bg-[var(--overlay-2)] text-muted-foreground hover:bg-[var(--overlay-5)]'
-          }`}
+        className={TOGGLE_CLASS}
       >
         {effectiveStacked ? (
           <BarChart3 className="w-4 h-4" aria-hidden />

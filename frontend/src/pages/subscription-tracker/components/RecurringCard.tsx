@@ -74,7 +74,7 @@ export function RecurringCard({
   }
 
   return (
-    <div className={`ledger-panel p-4 ${
+    <div className={`ledger-panel p-panel ${
       item.is_active ? '' : 'border-[var(--hairline-1)] opacity-70'
     }`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

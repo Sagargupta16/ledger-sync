@@ -15,9 +15,9 @@ export default function AisDetailSections({ statement }: Props) {
   // SFT reports and Other Information lines (such as interest on an income tax refund); TDS interest stays under TDS.
   const interestAndDividends = [...statement.interest, ...statement.dividends]
   return (
-    <section aria-label="Statement detail" className="space-y-4">
+    <section aria-label="Statement detail" className="space-y-tile">
       <CollapsibleSection title="TDS and TCS" icon={Landmark} badge={statement.tds.length + statement.tcs.length} defaultExpanded={false}>
-        <div className="space-y-4">
+        <div className="space-y-tile">
           <AisLinesTable lines={statement.tds} ariaLabel="TDS lines" emptyText="No TDS lines in this statement." showTax showHead />
           {statement.tcs.length > 0 && (
             <>

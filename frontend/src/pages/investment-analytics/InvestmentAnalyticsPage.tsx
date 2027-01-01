@@ -59,10 +59,8 @@ export default function InvestmentAnalyticsPage() {
         subtitle="Review cost-basis contributions, allocation, and investment activity"
       />
 
-      <StickyToolbar label="Time range">
-        <div className="w-full sm:w-auto [&_button]:min-h-11 [&_button]:min-w-11">
-          <AnalyticsTimeFilter {...m.timeFilterProps} />
-        </div>
+      <StickyToolbar inline label="Time range">
+        <AnalyticsTimeFilter {...m.timeFilterProps} />
       </StickyToolbar>
 
       {m.refreshFailed && <RefreshFailedNotice onRetry={m.retry} />}

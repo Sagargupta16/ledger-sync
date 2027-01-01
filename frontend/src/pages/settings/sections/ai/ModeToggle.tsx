@@ -100,7 +100,7 @@ function AppMessageBadge({
   const ratio = used / cap
   const tone = usageTone(ratio)
   return (
-    <span className={`text-xs font-mono ${tone}`}>
+    <span className={`text-xs tabular-nums ${tone}`}>
       {remaining} / {cap} calls left
     </span>
   )

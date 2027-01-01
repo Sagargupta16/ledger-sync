@@ -103,7 +103,7 @@ export default function UploadTokensSection({ index }: Readonly<Props>) {
           </p>
         )}
 
-        <form onSubmit={handleCreate} className="space-y-4">
+        <form onSubmit={handleCreate} className="space-y-tile">
           {/* Outside the disabled fieldset: demo visitors can still compare purposes. */}
           <UploadTokenPurposePicker value={scope} onChange={handlePurpose} tokens={tokensQuery.data} />
           <UploadTokenUsage scope={scope} />

@@ -58,7 +58,7 @@ export default function YearInReviewPage() {
         title={PAGE_TITLE}
         subtitle={PAGE_SUBTITLE}
       />
-      <StickyToolbar label="Year and heatmap metric">
+      <StickyToolbar inline label="Year and heatmap metric">
         <YearReviewControls review={review} />
         <PeriodSettlingBar active={review.isSettling} />
       </StickyToolbar>
@@ -67,7 +67,7 @@ export default function YearInReviewPage() {
         <YearStatsGrid stats={review.stats} />
         <MonthlyBreakdownChart monthlyBarData={review.monthlyBarData} dims={dims} />
         <YearHeatmapSection review={review} />
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-tile xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <DayOfWeekSection grid={review.grid} />
           <YearInsightsPanel stats={review.stats} />
         </div>

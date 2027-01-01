@@ -72,7 +72,7 @@ export default function WatchTiles() {
     )
   } else {
     body = (
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <ul className="grid grid-cols-2 gap-tile lg:grid-cols-4">
         {tiles.map((tile, index) => (
           <WatchTileCard
             key={tile.view_id}
@@ -95,7 +95,7 @@ export default function WatchTiles() {
     <section aria-labelledby="watch-tiles-heading" className="space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="watch-tiles-heading" className="text-sm font-semibold text-foreground">
+          <h2 id="watch-tiles-heading" className="text-panel-title text-foreground">
             Watchlist
           </h2>
           <p className="mt-0.5 text-xs leading-5 text-muted-foreground">

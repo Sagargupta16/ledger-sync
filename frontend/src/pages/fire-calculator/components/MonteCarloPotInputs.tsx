@@ -17,14 +17,14 @@ export default function MonteCarloPotInputs({ mc }: Readonly<{ mc: MonteCarloPla
   const share = (id: (typeof POT_IDS)[number]) => (total > 0 ? plan.pots[id].balance / total : FALLBACK_MIX[id])
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-tile lg:grid-cols-3">
         {POT_IDS.map((id) => {
           const pot = plan.pots[id]
           return (
-            <fieldset key={id} className="min-w-0 space-y-4 rounded-md border border-[var(--hairline-2)] p-3 sm:p-4">
+            <fieldset key={id} className="min-w-0 space-y-tile rounded-md border border-[var(--hairline-2)] p-panel">
               <legend className="px-1 text-sm font-semibold text-foreground">
                 {POT_COPY[id].label}
-                <span className="ml-2 font-mono text-xs font-normal tabular-nums text-text-tertiary">
+                <span className="ml-2 text-xs font-normal tabular-nums text-text-tertiary">
                   {formatPercent(share(id) * 100, false, 0)} of mix
                 </span>
               </legend>

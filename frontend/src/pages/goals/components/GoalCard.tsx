@@ -43,7 +43,7 @@ export default function GoalCard({
       initial={reduceMotion ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduceMotion ? 0 : 0.35, ease: EASING.cinematic }}
-      className={cn('@container/goal ledger-panel min-w-0 p-4', isOpen && 'col-span-full')}
+      className={cn('@container/goal ledger-panel min-w-0 p-panel', isOpen && 'col-span-full')}
     >
       <div className={cn('relative flex gap-3', isOpen ? 'flex-row items-center' : 'flex-col items-center text-center')}>
         <div className="relative flex shrink-0 items-center justify-center">

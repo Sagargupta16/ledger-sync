@@ -80,7 +80,7 @@ function Readout({ row, series }: Readonly<{ row: ChartRow; series: readonly Too
       <div className="mb-3 flex items-baseline justify-between gap-x-4 border-b border-border/60 pb-2">
         <span className="text-xs font-medium text-foreground">{formatChartDate(String(row.date))}</span>
         {isForecast(row) && (
-          <span className="rounded-full border border-app-blue/40 px-1.5 font-mono text-[10px] uppercase tracking-wider text-app-blue">
+          <span className="rounded-full border border-app-blue/40 px-1.5 tabular-nums text-[10px] text-app-blue">
             Estimate
           </span>
         )}
@@ -89,10 +89,10 @@ function Readout({ row, series }: Readonly<{ row: ChartRow; series: readonly Too
         {readings.map((reading) => (
           <div key={reading.key} className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
             <dt className="flex items-baseline gap-2 text-xs text-muted-foreground">
-              <span className="size-2 shrink-0 rounded-sm" style={{ backgroundColor: reading.color }} aria-hidden="true" />
+              <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: reading.color }} aria-hidden="true" />
               {reading.label}
             </dt>
-            <dd className="flex flex-wrap gap-x-1 font-mono text-xs font-semibold tabular-nums text-foreground">
+            <dd className="flex flex-wrap gap-x-1 text-xs font-semibold tabular-nums text-foreground">
               {reading.value}
             </dd>
           </div>
@@ -106,7 +106,7 @@ function Total({ value }: Readonly<{ value: number }>) {
   return (
     <div className="flex items-baseline justify-between gap-x-5">
       <span>Total</span>
-      <span className="font-mono font-semibold tabular-nums text-foreground">{formatCurrency(value)}</span>
+      <span className="font-semibold tabular-nums text-foreground">{formatCurrency(value)}</span>
     </div>
   )
 }

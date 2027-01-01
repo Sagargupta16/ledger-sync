@@ -67,11 +67,11 @@ export default function ExpenseCategoriesSection({
           {/* Legend */}
           <div className="flex items-center gap-4 mb-3">
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-3 h-3 rounded-sm bg-app-green/30 border border-app-green/50" />{' '}
+              <span className="w-3 h-3 rounded-full bg-app-green/30 border border-app-green/50" />{' '}
               Essential
             </span>
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-3 h-3 rounded-sm bg-app-orange/30 border border-app-orange/50" />{' '}
+              <span className="w-3 h-3 rounded-full bg-app-orange/30 border border-app-orange/50" />{' '}
               Fixed
             </span>
           </div>

@@ -53,7 +53,7 @@ const IncomeExpenseFlowPage = () => {
         subtitle="Follow your income through tax, spending, and savings."
       />
 
-      <StickyToolbar label="Time range">
+      <StickyToolbar inline label="Time range">
         <AnalyticsTimeFilter {...m.timeFilterProps} />
       </StickyToolbar>
 

@@ -1,20 +1,19 @@
 import type { KeyboardEvent } from 'react'
 
 import { motion, AnimatePresence } from 'motion/react'
-import { TrendingUp, TrendingDown, Equal, Upload, Lightbulb } from 'lucide-react'
+import { TrendingUp, TrendingDown, Upload, Percent, PiggyBank } from 'lucide-react'
 import { colors } from '@/constants/colors'
 import EmptyState from '@/components/shared/EmptyState'
 import PageErrorState from '@/components/shared/PageErrorState'
 import PartialPeriodNotice from '@/components/shared/PartialPeriodNotice'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
 import LoadingSkeleton, { CardGridSkeleton } from '@/components/shared/LoadingSkeleton'
+import { StatTiles } from '@/components/shared/StatTiles'
 import { PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
 import { useComparisonData } from './useComparisonData'
 import { PeriodSelector } from './components/PeriodSelector'
 import { KpiCard } from './components/KpiCard'
-import { OverviewMetricRow } from './components/OverviewMetricRow'
 import { QuickStat } from './components/QuickStat'
-import { SpendingDistribution } from './components/SpendingDistribution'
 import { CategorySlopeChart } from './components/CategorySlopeChart'
 import { CategorySection } from './components/CategorySection'
 
@@ -58,7 +57,6 @@ export default function ComparisonPage() {
     setMonthA, setMonthB, setYearA, setYearB, setFyA, setFyB,
     periodA, periodB, partialPeriod,
     expenseDeltas, incomeDeltas,
-    distributionA, distributionB,
     insights,
   } = useComparisonData()
 
@@ -99,8 +97,6 @@ export default function ComparisonPage() {
     )
   }
 
-  const overviewMax = Math.max(periodA.income, periodB.income, periodA.expense, periodB.expense, 1)
-
   return (
     <PageContainer>
       {/* Header */}
@@ -111,10 +107,10 @@ export default function ComparisonPage() {
 
       {/* Period type + Period A vs B, pinned so either side can change from
           anywhere on the page. A vs B share one row even on a phone. */}
-      <StickyToolbar label="Comparison periods">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:gap-6">
+      <StickyToolbar inline label="Comparison periods">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
           <div
-            className="ledger-control flex items-center gap-1 self-start rounded-lg border p-1"
+            className="pill-group flex items-center self-start"
             role="tablist"
             aria-label="Comparison period type"
           >
@@ -127,15 +123,13 @@ export default function ComparisonPage() {
                 tabIndex={mode === val ? 0 : -1}
                 onClick={() => setMode(val)}
                 onKeyDown={(event) => handleModeKeyDown(event, val, setMode)}
-                className={`relative min-h-11 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors lg:pointer-fine:min-h-0 lg:pointer-fine:py-1.5 ${
-                  mode === val ? 'text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-[var(--overlay-5)]'
-                  }`}
+                className="pill-option relative min-h-11 px-4 text-sm font-medium lg:pointer-fine:min-h-9"
                 whileTap={{ scale: 0.97 }}
               >
                 {mode === val && (
                   <motion.div
                     layoutId="comparisonModeTab"
-                    className="absolute inset-0 rounded-md border border-app-blue/30 bg-app-blue/10"
+                    className="pill-thumb"
                     initial={false}
                     transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                   />
@@ -148,20 +142,17 @@ export default function ComparisonPage() {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 sm:gap-4 lg:flex-1"
+            className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:flex sm:gap-3"
           >
             <PeriodSelector
-              mode={mode} label="Period A"
+              mode={mode} label="period A"
               monthOptions={monthOptions} yearOptions={yearOptions} fyOptions={fyOptions}
               month={effectiveMonthA} year={yearA} fy={fyA}
               onMonth={setMonthA} onYear={setYearA} onFy={setFyA}
             />
-            <div className="flex min-h-11 items-center justify-center gap-1.5 text-muted-foreground sm:gap-2">
-              <Equal className="size-4 sm:size-5" />
-              <span className="text-sm font-medium">vs</span>
-            </div>
+            <span className="text-sm font-medium text-muted-foreground">vs</span>
             <PeriodSelector
-              mode={mode} label="Period B"
+              mode={mode} label="period B"
               monthOptions={monthOptions} yearOptions={yearOptions} fyOptions={fyOptions}
               month={effectiveMonthB} year={yearB} fy={fyB}
               onMonth={setMonthB} onYear={setYearB} onFy={setFyB}
@@ -188,40 +179,22 @@ export default function ComparisonPage() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
-          className="grid grid-cols-1 gap-x-6 gap-y-6 border-b border-border pb-6 min-[360px]:grid-cols-2 xl:grid-cols-4"
         >
-          <KpiCard title="Income" valueA={periodA.income} valueB={periodB.income} labelA={periodA.label} labelB={periodB.label} color={colors.financial.income} />
-          <KpiCard title="Expenses" valueA={periodA.expense} valueB={periodB.expense} labelA={periodA.label} labelB={periodB.label} color={colors.financial.expense} invertChange />
-          <KpiCard title="Savings" valueA={periodA.savings} valueB={periodB.savings} labelA={periodA.label} labelB={periodB.label} color={colors.financial.savings} />
-          <KpiCard title="Savings Rate" valueA={periodA.savingsRate} valueB={periodB.savingsRate} labelA={periodA.label} labelB={periodB.label} color={colors.app.blue} isPercent />
+          <StatTiles label="Period comparison">
+          <KpiCard title="Income" valueA={periodA.income} valueB={periodB.income} labelA={periodA.label} labelB={periodB.label} color={colors.financial.income} icon={<TrendingUp />} index={0} />
+          <KpiCard title="Expenses" valueA={periodA.expense} valueB={periodB.expense} labelA={periodA.label} labelB={periodB.label} color={colors.financial.expense} invertChange icon={<TrendingDown />} index={1} />
+          <KpiCard title="Savings" valueA={periodA.savings} valueB={periodB.savings} labelA={periodA.label} labelB={periodB.label} color={colors.financial.savings} icon={<PiggyBank />} index={2} tone="ink" />
+          <KpiCard title="Savings Rate" valueA={periodA.savingsRate} valueB={periodB.savingsRate} labelA={periodA.label} labelB={periodB.label} color={colors.app.blue} isPercent icon={<Percent />} index={3} />
+          </StatTiles>
         </motion.div>
       </AnimatePresence>
-
-      {/* Financial Overview */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="ledger-panel p-4 md:p-6">
-        <p className="ledger-meta mb-2 text-app-blue">Two periods, one scale</p>
-        <h2 className="text-xl font-semibold tracking-tight">Financial Overview</h2>
-        <p className="mb-6 mt-1 text-sm leading-relaxed text-muted-foreground">
-          Faded bars show {periodA.label}; solid bars show {periodB.label}. Bar length shows magnitude; values retain their sign.
-        </p>
-        <div className="divide-y divide-border/60">
-          <OverviewMetricRow label="Income" valueA={periodA.income} valueB={periodB.income} labelA={periodA.label} labelB={periodB.label} color={colors.financial.income} maxValue={overviewMax} />
-          <OverviewMetricRow label="Expenses" valueA={periodA.expense} valueB={periodB.expense} labelA={periodA.label} labelB={periodB.label} color={colors.financial.expense} maxValue={overviewMax} invertChange />
-          <OverviewMetricRow label="Savings" valueA={periodA.savings} valueB={periodB.savings} labelA={periodA.label} labelB={periodB.label} color={colors.financial.savings} maxValue={overviewMax} />
-          <OverviewMetricRow label="Savings Rate" valueA={periodA.savingsRate} valueB={periodB.savingsRate} labelA={periodA.label} labelB={periodB.label} color={colors.app.blue} maxValue={100} isPercent />
-        </div>
-      </motion.div>
-
-      {/* Spending Distribution (Butterfly Chart) */}
-      <SpendingDistribution periodA={periodA} periodB={periodB} distributionA={distributionA} distributionB={distributionB} />
 
       {/* Category Ranks (Slope Chart) */}
       <CategorySlopeChart deltas={expenseDeltas} periodA={periodA} periodB={periodB} />
 
       {/* Category Breakdown */}
-      <div className="grid grid-cols-1 gap-6">
+      <div className="grid grid-cols-1 gap-tile">
         <CategorySection
-          icon={<TrendingDown className="w-5 h-5 text-app-red" />}
           title="Expense Categories"
           deltas={expenseDeltas}
           periodA={periodA} periodB={periodB}
@@ -229,7 +202,6 @@ export default function ComparisonPage() {
           delay={0.04}
         />
         <CategorySection
-          icon={<TrendingUp className="w-5 h-5 text-app-green" />}
           title="Income Categories"
           deltas={incomeDeltas}
           periodA={periodA} periodB={periodB}
@@ -238,22 +210,22 @@ export default function ComparisonPage() {
       </div>
 
       {/* Quick Stats */}
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18, ease: 'easeOut' }} className="ledger-panel p-4 md:p-6">
-        <h2 className="text-lg font-semibold mb-4">Quick Stats</h2>
-        <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-          <QuickStat label="Transactions" valueA={periodA.transactions} valueB={periodB.transactions} labelA={periodA.label} labelB={periodB.label} />
-          <QuickStat label="Avg Daily Spend" valueA={periodA.expense / periodA.days} valueB={periodB.expense / periodB.days} labelA={periodA.label} labelB={periodB.label} isCurrency />
-          <QuickStat label="Categories Used" valueA={Object.keys(periodA.categories).length} valueB={Object.keys(periodB.categories).length} labelA={periodA.label} labelB={periodB.label} />
-          <QuickStat label="Top Expense" valueA={Math.max(...Object.values(periodA.categories).map((c) => c.expense), 0)} valueB={Math.max(...Object.values(periodB.categories).map((c) => c.expense), 0)} labelA={periodA.label} labelB={periodB.label} isCurrency />
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18, ease: 'easeOut' }} className="ledger-panel p-panel">
+        <h2 className="text-panel-title">Quick Stats</h2>
+        <p className="mb-4 mt-1 text-xs text-muted-foreground">{periodB.label}, against {periodA.label}</p>
+        <div className="grid grid-cols-1 gap-tile min-[360px]:grid-cols-2 lg:grid-cols-4">
+          <QuickStat label="Transactions" valueA={periodA.transactions} valueB={periodB.transactions} />
+          <QuickStat label="Avg Daily Spend" valueA={periodA.expense / periodA.days} valueB={periodB.expense / periodB.days} isCurrency />
+          <QuickStat label="Categories Used" valueA={Object.keys(periodA.categories).length} valueB={Object.keys(periodB.categories).length} />
+          <QuickStat label="Top Expense" valueA={Math.max(...Object.values(periodA.categories).map((c) => c.expense), 0)} valueB={Math.max(...Object.values(periodB.categories).map((c) => c.expense), 0)} isCurrency />
         </div>
       </motion.div>
 
       {/* Insights */}
       {insights.length > 0 && (
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18, ease: 'easeOut' }} className="ledger-panel p-4 md:p-6">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18, ease: 'easeOut' }} className="ledger-panel p-panel">
           <div className="flex items-center gap-2 mb-4">
-            <Lightbulb className="w-5 h-5 text-app-orange" />
-            <h2 className="text-lg font-semibold">Key Insights</h2>
+            <h2 className="text-panel-title">Key Insights</h2>
           </div>
           <div className="space-y-2">
             {insights.map((insight, i) => (

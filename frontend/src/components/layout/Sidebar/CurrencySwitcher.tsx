@@ -103,7 +103,7 @@ export default function CurrencySwitcher() {
         type="button"
         onClick={() => setOpen(!open)}
         className={cn(
-          'ledger-control flex min-h-11 items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium transition-colors lg:min-h-8',
+          'ledger-control flex min-h-11 items-center gap-1 rounded-full border px-2 py-1 text-xs font-medium transition-colors lg:min-h-8',
           isConverted
             ? 'bg-app-blue/15 text-app-blue hover:bg-app-blue/25'
             : 'text-text-tertiary hover:text-foreground hover:bg-[var(--overlay-3)]',

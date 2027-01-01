@@ -228,7 +228,7 @@ export default function NotificationCenter() {
                   Notifications
                 </span>
                 {totalCount > 0 && (
-                  <span className="rounded-md bg-app-blue/10 px-1.5 py-0.5 text-[10px] font-bold text-app-blue">
+                  <span className="rounded-full bg-app-blue/10 px-1.5 py-0.5 text-[10px] font-bold text-app-blue">
                     {totalCount}
                   </span>
                 )}
@@ -262,7 +262,7 @@ export default function NotificationCenter() {
             <ul className="m-0 max-h-[calc(70vh-48px)] list-none overflow-y-auto p-0 scrollbar-none">
               {totalCount === 0 ? (
                 <li className="flex flex-col items-center justify-center py-12 px-4">
-                  <div className={cn('mb-3 rounded-lg p-3', empty.bgClass)}>
+                  <div className={cn('mb-3 rounded-full p-3.5', empty.bgClass)}>
                     <Bell size={24} className={empty.colorClass} />
                   </div>
                   <p className="text-sm font-medium text-foreground">{empty.title}</p>
@@ -282,14 +282,14 @@ export default function NotificationCenter() {
                     <li key={type} className="py-1">
                       {/* Group header */}
                       <div className="flex items-center gap-2 px-4 py-2">
-                        <div className={cn('p-1 rounded-md', config.bgClass)}>
+                        <div className={cn('p-1 rounded-full', config.bgClass)}>
                           <GroupIcon size={12} className={config.colorClass} />
                         </div>
-                        <span className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-text-tertiary">
+                        <span className="tabular-nums text-xs font-medium text-text-tertiary">
                           {config.label}
                         </span>
                         <span
-                          className={cn('ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-md', config.bgClass, config.colorClass)}
+                          className={cn('ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full', config.bgClass, config.colorClass)}
                         >
                           {items.length + hidden}
                         </span>

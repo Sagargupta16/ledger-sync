@@ -33,10 +33,10 @@ export default function GSTCategoryTable({ data }: Readonly<Props>) {
   return (
     <motion.div
       variants={fadeUpItem}
-      className="ledger-panel overflow-hidden"
+      className="ledger-panel p-panel"
     >
-      <div className="px-5 py-4 border-b border-border">
-        <h3 className="text-base font-semibold text-foreground">Estimated GST by category</h3>
+      <div className="mb-4">
+        <h3 className="text-panel-title text-foreground">Estimated GST by category</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Spending, applied rate, and estimated tax contribution
         </p>
@@ -49,7 +49,7 @@ export default function GSTCategoryTable({ data }: Readonly<Props>) {
         ariaLabel="GST estimated per category"
         mobileCards
       />
-      <div className="border-t border-border bg-[var(--overlay-1)] px-4 py-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm">
+      <div className="mt-2 rounded-xl bg-[var(--overlay-2)] px-4 py-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm">
         <span className="font-semibold text-foreground">Total</span>
         <span className="flex items-center gap-4 tabular-nums">
           <Money value={data.totalSpending} formatter={formatCurrencyCompact} bold />
@@ -93,11 +93,10 @@ function buildColumns(maxSpending: number): DataTableColumn<GSTCategoryBreakdown
             value={category.spending}
             max={maxSpending}
             color={colors.app.indigo}
-            height={6}
             className="w-16 sm:w-20 shrink-0"
             ariaLabel={`${category.category} spending share`}
           />
-          <span className="tabular-nums">{formatCurrencyCompact(category.spending)}</span>
+          <Money value={category.spending} formatter={formatCurrencyCompact} width="sm" />
         </div>
       ),
     },
@@ -107,7 +106,7 @@ function buildColumns(maxSpending: number): DataTableColumn<GSTCategoryBreakdown
       align: 'right',
       cell: (category) => (
         <span
-          className={`inline-flex px-2 py-0.5 rounded-md text-xs font-medium ${
+          className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${
             GST_SLAB_BADGE_CLASS[category.gstRate] ?? 'bg-app-blue/12 text-app-blue'
           }`}
         >

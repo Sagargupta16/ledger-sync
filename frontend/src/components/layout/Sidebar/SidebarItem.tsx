@@ -12,6 +12,8 @@ interface SidebarItemProps {
   badge?: number
   badgeVariant?: 'default' | 'alert'
   onNavigate?: () => void
+  /** Lists on screen together need their own sliding pill. */
+  pillId?: string
 }
 
 export default function SidebarItem({
@@ -21,6 +23,7 @@ export default function SidebarItem({
   badge,
   badgeVariant = 'default',
   onNavigate,
+  pillId = 'sidebar-active-pill',
 }: Readonly<SidebarItemProps>) {
   return (
     <NavLink
@@ -42,7 +45,7 @@ export default function SidebarItem({
               snapping -- same pattern the mobile tab bar already uses. */}
           {isActive && (
             <motion.span
-              layoutId="sidebar-active-pill"
+              layoutId={pillId}
               className="absolute inset-0 rounded-md bg-[var(--overlay-4)]"
               transition={SPRING.activePill}
               aria-hidden
@@ -58,7 +61,7 @@ export default function SidebarItem({
           {badge !== undefined && badge > 0 && (
             <span
               className={cn(
-                'min-w-5 shrink-0 rounded-md px-1.5 py-0.5 text-center text-[10px] font-semibold tabular-nums',
+                'min-w-5 shrink-0 rounded-full px-1.5 py-0.5 text-center text-[10px] font-semibold tabular-nums',
                 badgeVariant === 'alert'
                   ? 'bg-app-red/10 text-app-red'
                   : 'bg-app-green/10 text-app-green',

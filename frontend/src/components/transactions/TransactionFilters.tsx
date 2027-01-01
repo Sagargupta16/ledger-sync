@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useEffectEvent, useRef, type ReactNode } from 'react'
-import { Search, Filter, X, Calendar, Sparkles } from 'lucide-react'
+import { Search, Filter, X, Sparkles } from 'lucide-react'
 import { motion, AnimatePresence } from 'motion/react'
 import { Button, Input, Select } from '@/components/ui'
 import { DISCLOSURE_TRANSITION } from '@/constants/animations'
@@ -126,11 +126,10 @@ export default function TransactionFilters({
   ).length
 
   return (
-    <motion.div layout className="relative space-y-4">
+    <motion.div layout className="relative space-y-tile">
       {/* Search Bar */}
-      <div className="ledger-panel p-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="min-w-[12rem] flex-1">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="min-w-[12rem] flex-1 max-sm:basis-full">
             <Input
               type="text"
               placeholder={smartSearch
@@ -139,7 +138,7 @@ export default function TransactionFilters({
               value={searchQuery}
               onChange={(e) => handleFilterChange('query', e.target.value)}
               icon={smartSearch ? <Sparkles className="size-4" /> : <Search className="size-4" />}
-              className="lg:min-h-10"
+              className="lg:pointer-fine:min-h-9"
               aria-label={smartSearch ? 'Smart search transactions by meaning' : 'Search transactions'}
             />
           </div>
@@ -149,13 +148,10 @@ export default function TransactionFilters({
           {savedViewsSlot}
           <Button
             type="button"
-            variant="ghost"
+            variant={showAdvanced ? 'selected' : 'secondary'}
             size="md"
             onClick={() => setShowAdvanced(!showAdvanced)}
-            className={`px-3 lg:min-h-10 ${showAdvanced
-                ? 'bg-[var(--overlay-4)] text-foreground'
-                : 'text-muted-foreground'
-              }`}
+            className="px-4"
             aria-expanded={showAdvanced}
             aria-controls="advanced-filters"
             aria-label={showAdvanced ? 'Hide filters' : 'Show filters'}
@@ -185,7 +181,6 @@ export default function TransactionFilters({
             </Button>
           )}
         </div>
-      </div>
 
       {/* Advanced Filters */}
       <AnimatePresence mode="popLayout">
@@ -200,7 +195,7 @@ export default function TransactionFilters({
             layoutDependency={hasActiveFilters}
             // Capped and scrollable: the filter bar is a sticky toolbar, so an
             // uncapped panel would pin over the whole table on a phone.
-            className="ledger-panel max-h-[45dvh] space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-5"
+            className="ledger-panel max-h-[45dvh] space-y-tile overflow-y-auto overscroll-contain p-panel"
             role="region"
             aria-label="Advanced filters"
           >
@@ -209,10 +204,10 @@ export default function TransactionFilters({
               Advanced Filters
             </h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-tile">
               {/* Type Filter */}
               <div className="space-y-2">
-                <label htmlFor="filter-type" className="text-sm font-medium text-muted-foreground">Type</label>
+                <label htmlFor="filter-type" className="block text-sm font-medium text-muted-foreground">Type</label>
                 <Select
                   id="filter-type"
                   value={filters.type || ''}
@@ -227,7 +222,7 @@ export default function TransactionFilters({
 
               {/* Category Filter */}
               <div className="space-y-2">
-                <label htmlFor="filter-category" className="text-sm font-medium text-muted-foreground">Category</label>
+                <label htmlFor="filter-category" className="block text-sm font-medium text-muted-foreground">Category</label>
                 <Select
                   id="filter-category"
                   value={filters.category || ''}
@@ -250,7 +245,7 @@ export default function TransactionFilters({
 
               {/* Account Filter */}
               <div className="space-y-2">
-                <label htmlFor="filter-account" className="text-sm font-medium text-muted-foreground">Account</label>
+                <label htmlFor="filter-account" className="block text-sm font-medium text-muted-foreground">Account</label>
                 <Select
                   id="filter-account"
                   value={filters.account || ''}
@@ -264,7 +259,7 @@ export default function TransactionFilters({
 
               {/* Tag Filter */}
               <div className="space-y-2">
-                <label htmlFor="filter-tag" className="text-sm font-medium text-muted-foreground">Tag</label>
+                <label htmlFor="filter-tag" className="block text-sm font-medium text-muted-foreground">Tag</label>
                 <Select
                   id="filter-tag"
                   value={filters.tag || ''}
@@ -282,8 +277,7 @@ export default function TransactionFilters({
 
               {/* Start Date */}
               <div className="space-y-2">
-                <label htmlFor="filter-start-date" className="text-sm font-medium text-muted-foreground flex items-center gap-1">
-                  <Calendar className="w-3 h-3" />
+                <label htmlFor="filter-start-date" className="block text-sm font-medium text-muted-foreground">
                   Start Date
                 </label>
                 <Input
@@ -296,8 +290,7 @@ export default function TransactionFilters({
 
               {/* End Date */}
               <div className="space-y-2">
-                <label htmlFor="filter-end-date" className="text-sm font-medium text-muted-foreground flex items-center gap-1">
-                  <Calendar className="w-3 h-3" />
+                <label htmlFor="filter-end-date" className="block text-sm font-medium text-muted-foreground">
                   End Date
                 </label>
                 <Input
@@ -310,7 +303,7 @@ export default function TransactionFilters({
 
               {/* Min Amount */}
               <div className="space-y-2">
-                <label htmlFor="filter-min-amount" className="text-sm font-medium text-muted-foreground">Min Amount ({BASE_CURRENCY_SYMBOL})</label>
+                <label htmlFor="filter-min-amount" className="block text-sm font-medium text-muted-foreground">Min Amount ({BASE_CURRENCY_SYMBOL})</label>
                 <Input
                   id="filter-min-amount"
                   type="number"
@@ -323,7 +316,7 @@ export default function TransactionFilters({
 
               {/* Max Amount */}
               <div className="space-y-2">
-                <label htmlFor="filter-max-amount" className="text-sm font-medium text-muted-foreground">Max Amount ({BASE_CURRENCY_SYMBOL})</label>
+                <label htmlFor="filter-max-amount" className="block text-sm font-medium text-muted-foreground">Max Amount ({BASE_CURRENCY_SYMBOL})</label>
                 <Input
                   id="filter-max-amount"
                   type="number"

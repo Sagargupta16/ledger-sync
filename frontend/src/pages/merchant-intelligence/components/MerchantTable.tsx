@@ -160,10 +160,10 @@ export default function MerchantTable({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="ledger-panel p-4 md:p-6"
+      className="ledger-panel p-panel"
     >
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold text-foreground">Every payee</h2>
+        <h2 className="text-panel-title text-foreground">Every payee</h2>
         <p className="text-xs text-text-tertiary">
           Sort any column. Rows tagged &quot;note&quot; describe what was bought, not who was paid.
         </p>

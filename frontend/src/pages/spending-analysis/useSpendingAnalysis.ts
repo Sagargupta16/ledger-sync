@@ -445,7 +445,7 @@ export function useSpendingAnalysis() {
     refreshFailed: refreshHasFailed,
     retry,
     totalSpending, monthlyAvgSpending, monthlyAvgSubtitle, monthlyAvgLineLabel, savings,
-    categoryBreakdown, categoriesCount, subcategoriesCount,
+    categoriesCount, subcategoriesCount,
     topCategory, topCategoryAmount,
     spendingBreakdown, spendingChartData,
     budgetRuleMetrics,

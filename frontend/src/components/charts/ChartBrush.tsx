@@ -186,11 +186,11 @@ function Brush({ range, values, color = 'var(--color-primary)', height, formatLa
   const dimmed = 'absolute inset-y-0 bg-card/60'
 
   return (
-    <fieldset aria-label={ariaLabel} className="m-0 mt-2 min-w-0 border-0 p-0 px-3">
+    <fieldset aria-label={ariaLabel} className="m-0 mt-2 mb-3 min-w-0 border-0 p-0 px-3">
       <div
         ref={track}
         style={style}
-        className={`relative h-(--brush-h) select-none rounded-md border border-(--chart-svg-stroke) [--brush-h:36px] pointer-coarse:[--brush-h:44px] ${values?.length ? '' : 'bg-(--chart-grid)'}`}
+        className={`relative h-(--brush-h) select-none rounded-xl border border-(--chart-svg-stroke) [--brush-h:36px] pointer-coarse:[--brush-h:44px] ${values?.length ? '' : 'bg-(--chart-grid)'}`}
       >
         {paths && (
           <svg width={size.width} height={size.height} className="absolute inset-0" aria-hidden="true" focusable="false">

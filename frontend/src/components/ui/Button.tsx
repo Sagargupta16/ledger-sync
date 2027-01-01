@@ -5,7 +5,7 @@ import { DURATION, EASING } from '@/constants/animations'
 import { cn } from '@/lib/cn'
 import { useMotionStore } from '@/store/motionStore'
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline'
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline' | 'selected'
 type ButtonSize = 'sm' | 'md' | 'lg'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -26,17 +26,19 @@ const variantClasses: Record<ButtonVariant, string> = {
     'border border-app-red bg-app-red text-destructive-foreground shadow-sm hover:bg-app-red-vibrant',
   outline:
     'border border-[var(--hairline-3)] bg-transparent text-foreground hover:border-[var(--hairline-4)] hover:bg-[var(--overlay-2)]',
+  selected: 'border border-transparent bg-foreground text-background',
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'min-h-11 min-w-11 px-2.5 py-1 text-xs rounded-md gap-1.5 lg:pointer-fine:min-h-8 lg:pointer-fine:min-w-8',
-  md: 'min-h-11 min-w-11 px-3.5 py-1.5 text-sm rounded-md gap-2 lg:pointer-fine:min-h-9 lg:pointer-fine:min-w-9',
-  lg: 'min-h-11 min-w-11 px-4 py-2 text-sm rounded-lg gap-2',
+  sm: 'min-h-11 min-w-11 px-3 py-1 text-xs rounded-full gap-1.5 lg:pointer-fine:min-h-8 lg:pointer-fine:min-w-8',
+  md: 'min-h-11 min-w-11 px-4 py-1.5 text-sm rounded-full gap-2 lg:pointer-fine:min-h-9 lg:pointer-fine:min-w-9',
+  lg: 'min-h-11 min-w-11 px-5 py-2 text-sm rounded-full gap-2',
 }
 
 /**
  * Button component with consistent styling across the app.
- * Supports primary, secondary, ghost, danger, and outline variants.
+ * Supports primary, secondary, ghost, danger, and outline variants, and
+ * `selected` for the chosen one of a set.
  */
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {

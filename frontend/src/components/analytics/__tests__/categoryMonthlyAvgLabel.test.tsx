@@ -104,8 +104,6 @@ function renderBreakdown() {
     <QueryClientProvider client={qc}>
       <CategoryBreakdown
         transactionType="expense"
-        headerIcon={TrendingDown}
-        headerIconColor="text-app-red"
         headerTitle="Spending by Category"
         emptyIcon={TrendingDown}
         emptyTitle="No spending"

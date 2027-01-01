@@ -140,7 +140,7 @@ export function RecurringAmount({ item }: Readonly<{ item: RecurringTransaction 
         }}
         aria-label={`Edit amount for ${item.name}, ${formatCurrency(amount)} per cycle`}
         title="Edit amount"
-        className="group -mx-1 inline-flex min-h-11 touch-manipulation items-center gap-1.5 rounded-md px-1 transition-colors hover:bg-[var(--ledger-control-bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-0"
+        className="group -mx-1 inline-flex min-h-11 touch-manipulation items-center gap-1.5 rounded-full px-1 transition-colors hover:bg-[var(--ledger-control-bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-0"
       >
         <Money value={amount} bold className={`text-base font-bold ${tone}`} />
         <PencilLine aria-hidden="true" className="h-3 w-3 shrink-0 text-text-tertiary transition-colors group-hover:text-foreground" />

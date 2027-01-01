@@ -91,7 +91,7 @@ export default function AiCanvasPage() {
       )}
 
       {canvas.availability === 'ready' && (
-        <div className="grid gap-4 xl:grid-cols-[24rem_minmax(0,1fr)] xl:items-start xl:gap-6">
+        <div className="grid gap-tile xl:grid-cols-[24rem_minmax(0,1fr)] xl:items-start">
           {/* 15rem is the app header, the page header and the page padding above and below. */}
           <div className="min-w-0 xl:sticky xl:top-4 xl:h-[calc(100dvh-15rem)] xl:min-h-[28rem]">
             <CanvasChatPane
@@ -110,7 +110,7 @@ export default function AiCanvasPage() {
               {status}
             </p>
             {hasCharts || generating ? (
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,26rem),1fr))] gap-4 [&>*:first-child]:col-span-full">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,26rem),1fr))] gap-tile [&>*:first-child]:col-span-full">
                 <AnimatePresence initial={false}>
                   {generating && canvas.startedAt !== null && (
                     <GeneratingCard

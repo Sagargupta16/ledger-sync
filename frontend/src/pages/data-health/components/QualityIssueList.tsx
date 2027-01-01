@@ -44,13 +44,6 @@ const SEVERITY_FILL: Record<IssueSeverity, string> = {
   critical: colors.app.red,
 }
 
-/**
- * Share of the ledger a single defect can reach before the bar stops being
- * readable. Real-world defect shares sit in single digits, so scaling the bar to
- * 100% would render every one of them as an invisible sliver.
- */
-const BAR_MAX_SHARE = 25
-
 function IssueRow({
   issue,
   transactionCount,
@@ -86,7 +79,7 @@ function IssueRow({
               {valueText}
             </span>
           </div>
-          <p className="mt-1 text-xs leading-5 text-text-tertiary">{issue.explanation}</p>
+          <p className="mt-1 text-xs leading-5 text-text-tertiary">{isClean ? issue.passing : issue.explanation}</p>
         </div>
       </div>
 
@@ -94,10 +87,8 @@ function IssueRow({
         <div className="space-y-1.5 pl-6.5">
           {!isFlag && (
             <ProgressBar
-              value={Math.min(issue.shareOfLedger, BAR_MAX_SHARE)}
-              max={BAR_MAX_SHARE}
+              value={issue.shareOfLedger}
               color={SEVERITY_FILL[issue.severity]}
-              height={6}
               ariaLabel={`${issue.label}: ${issue.count} of ${transactionCount} transactions`}
             />
           )}
@@ -152,9 +143,9 @@ export default function QualityIssueList({
   const problemCount = issues.filter((i) => i.severity !== 'clean').length
 
   return (
-    <section className="ledger-panel space-y-3 p-4">
+    <section className="ledger-panel space-y-3 p-panel">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-sm font-semibold text-foreground">Data quality</h2>
+        <h2 className="text-panel-title text-foreground">Data quality</h2>
         <span className="text-xs text-text-tertiary">
           {problemCount === 0
             ? 'No issues detected'

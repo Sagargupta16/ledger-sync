@@ -18,10 +18,10 @@ export default function AdminMetricGrid({ stats }: Readonly<{ stats: AdminStats 
       variants={staggerFast}
       initial="hidden"
       animate="visible"
-      className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4"
+      className="grid grid-cols-2 gap-tile lg:grid-cols-4"
     >
       <motion.div variants={fadeUpItem}>
-        <MetricCard title="Accounts" value={formatCount(users.total)} icon={Users} color="blue"
+        <MetricCard hero title="Accounts" value={formatCount(users.total)} icon={Users} color="blue"
           subtitle={`${formatCount(users.active_30d)} active within 30 days`}
           titleInfo="Active means a sign-in, an import or an AI call." />
       </motion.div>

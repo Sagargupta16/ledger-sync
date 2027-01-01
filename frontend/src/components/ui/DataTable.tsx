@@ -233,7 +233,7 @@ export default function DataTable<T>({
     'overflow-x-auto data-table-scroll',
     maxHeightClass ? `${maxHeightClass} overflow-y-auto` : '',
   ].join(' ').trim()
-  const theadClass = stickyHeader ? 'sticky top-0 z-10 bg-surface-3' : 'bg-surface-3'
+  const theadClass = stickyHeader ? 'table-head sticky top-0 z-10' : 'table-head'
   const justifyForAlign: Record<Align, string> = {
     left: 'justify-start',
     right: 'justify-end',
@@ -244,7 +244,7 @@ export default function DataTable<T>({
     <div className={scrollClass}>
       <table className="w-full" aria-label={ariaLabel}>
         <thead className={theadClass}>
-          <tr className="border-b border-[var(--hairline-2)]">
+          <tr>
             {columns.map((col) => {
               const alignClass = ALIGN_CLASS[col.align ?? 'left']
               const widthClass = col.widthClass ?? ''

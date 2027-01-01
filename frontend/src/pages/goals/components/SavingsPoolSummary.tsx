@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import { motion } from 'motion/react'
-import { PiggyBank } from 'lucide-react'
 import type { FinancialGoal } from '@/hooks/api/useAnalyticsV2'
 import { formatCurrencyCompact, formatPercent } from '@/lib/formatters'
 import { goalTypeColor } from '../constants'
@@ -48,14 +47,9 @@ export default function SavingsPoolSummary({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="ledger-panel p-4 sm:p-5"
+      className="ledger-panel ink-surface p-panel"
     >
-      <div className="flex items-center gap-3 mb-4">
-        <div className="flex h-9 w-9 items-center justify-center rounded-md bg-app-purple/12">
-          <PiggyBank className="w-5 h-5 text-app-purple" />
-        </div>
-        <h3 className="text-base font-semibold text-foreground">Savings Pool</h3>
-      </div>
+      <h3 className="mb-4 text-panel-title text-foreground">Savings Pool</h3>
 
       <div className="mb-4 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-4">
         <div className="min-w-0">

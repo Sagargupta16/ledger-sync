@@ -18,7 +18,7 @@ export default function LegacyGoalRecovery({
   if (!recovery.items.length && !recovery.message && !recovery.error) return null
 
   return (
-    <section aria-labelledby={titleId} className="ledger-panel space-y-3 p-4 sm:p-5">
+    <section aria-labelledby={titleId} className="ledger-panel space-y-3 p-panel">
       <h2 id={titleId} className="text-balance text-base font-semibold">Older goal changes in this browser</h2>
       {recovery.items.length > 0 && (
         <>
@@ -40,7 +40,7 @@ export default function LegacyGoalRecovery({
           </Button>
           {isEditing && <p className="text-sm text-text-secondary">Finish editing your goal before recovering older changes.</p>}
           {open && (
-            <div id={panelId} className="space-y-4">
+            <div id={panelId} className="space-y-tile">
               {recovery.items.map((item) => (
                 <LegacyGoalRecoveryItem
                   key={item.signature}

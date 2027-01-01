@@ -48,8 +48,8 @@ export function RecurringEditForm({
   }
 
   return (
-    <div className="ledger-panel space-y-3 border-app-blue/30 p-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <div className="ledger-panel space-y-3 border-app-blue/30 p-panel">
+      <div className="grid grid-cols-1 gap-tile sm:grid-cols-3">
         <div className="sm:col-span-2">
           <Input
             id={`e-n-${item.id}`}

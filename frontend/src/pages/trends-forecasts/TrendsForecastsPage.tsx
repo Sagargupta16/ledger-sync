@@ -36,10 +36,8 @@ export default function TrendsForecastsPage() {
         subtitle={PAGE_SUBTITLE}
       />
 
-      <StickyToolbar label="Time range">
-        <div className="w-full sm:w-auto [&_button]:min-h-11 [&_button]:min-w-11">
-          <AnalyticsTimeFilter {...trends.timeFilterProps} />
-        </div>
+      <StickyToolbar inline label="Time range">
+        <AnalyticsTimeFilter {...trends.timeFilterProps} />
       </StickyToolbar>
 
       {trends.refreshFailed && <RefreshFailedNotice onRetry={trends.retry} />}
@@ -73,6 +71,7 @@ export default function TrendsForecastsPage() {
       />
       <SavingsRateSection
         isLoading={trends.isLoading}
+        months={trends.chartData}
         data={trends.dailySavingsData}
         savingsGoalPercent={trends.savingsGoalPercent}
       />

@@ -31,13 +31,13 @@ describe('GSTAnalysisPage loading state', () => {
     const status = screen.getByRole('status')
     const summaryGrid = status.querySelector(':scope > .grid-cols-2')
 
-    expect(summaryGrid).toHaveClass('gap-3', 'sm:grid-cols-3', 'sm:gap-4')
+    expect(summaryGrid).toHaveClass('gap-tile', 'sm:grid-cols-3')
     expect(summaryGrid).not.toHaveClass('lg:grid-cols-4')
 
     const cards = Array.from(summaryGrid?.children ?? [])
     expect(cards).toHaveLength(3)
-    expect(cards[0]).toHaveClass('p-3', 'sm:p-5')
-    expect(cards[1]).toHaveClass('p-3', 'sm:p-5')
-    expect(cards[2]).toHaveClass('col-span-2', 'p-3', 'sm:col-span-1', 'sm:p-5')
+    expect(cards[0]).toHaveClass('p-panel')
+    expect(cards[1]).toHaveClass('p-panel')
+    expect(cards[2]).toHaveClass('col-span-2', 'p-panel', 'sm:col-span-1')
   })
 })

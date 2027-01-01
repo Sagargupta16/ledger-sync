@@ -36,7 +36,7 @@ export function PeriodSettlingBar({ active }: Readonly<{ active: boolean }>) {
             key="period-settling-bar"
             aria-hidden="true"
             data-period-settling=""
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden bg-app-blue/20"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden bg-app-blue/20 lg:inset-x-5 lg:rounded-full"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -72,7 +72,7 @@ export function PeriodSettlingContent({ settling, children, className }: PeriodS
       aria-busy={settling || undefined}
       data-settling={settling ? '' : undefined}
       className={cn(
-        'space-y-5 md:space-y-6 transition-opacity duration-200 ease-[var(--ease-cinematic)]',
+        'space-y-tile transition-opacity duration-200 ease-[var(--ease-cinematic)]',
         settling && 'opacity-60',
         className,
       )}

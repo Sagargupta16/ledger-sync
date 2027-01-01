@@ -14,7 +14,7 @@ const COLUMNS: DataTableColumn<ModelRow>[] = [
     sortType: 'text',
     mobilePrimary: true,
     mobileLabel: '',
-    cell: (row) => <span className="break-all font-mono text-xs text-foreground">{row.model}</span>,
+    cell: (row) => <span className="break-all tabular-nums text-xs text-foreground">{row.model}</span>,
   },
   { key: 'calls', header: 'Calls', align: 'right', sortable: true, cell: (row) => formatCount(row.calls) },
   { key: 'tokens', header: 'Tokens', align: 'right', sortable: true, cell: (row) => formatCount(row.tokens) },
@@ -24,8 +24,8 @@ const COLUMNS: DataTableColumn<ModelRow>[] = [
 /** AI calls, tokens and estimated spend per model over the last 30 days, every account together. */
 export default function AdminModelsTable({ rows }: Readonly<{ rows: AdminStats['ai']['by_model_30d'] }>) {
   return (
-    <section aria-labelledby="admin-ai-models" className="ledger-panel space-y-3 p-4">
-      <h2 id="admin-ai-models" className="text-sm font-semibold text-foreground">
+    <section aria-labelledby="admin-ai-models" className="ledger-panel space-y-3 p-panel">
+      <h2 id="admin-ai-models" className="text-panel-title text-foreground">
         AI by model, 30 days
       </h2>
       <DataTable

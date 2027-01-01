@@ -15,7 +15,7 @@ import { CHART_EASE, CHART_MOTION } from './chartMotion'
 /** Same spring as CartesianTooltip, so the cursor and the box travel together. */
 const GLIDE = { type: 'spring', visualDuration: CHART_MOTION.hover, bounce: 0.15 } as const
 /** Corner radius of the bar band, as the Recharts bar cursor had. */
-const BAND_RADIUS = 4
+const BAND_RADIUS = 10
 /** The old CHART_LINE_CURSOR_STYLE: a fine dashed rule that reads through filled areas. */
 const HAIRLINE = { stroke: 'var(--chart-reference-line-strong)', strokeWidth: 1, strokeDasharray: '3 4' }
 const BAND = { fill: 'var(--chart-cursor)' }

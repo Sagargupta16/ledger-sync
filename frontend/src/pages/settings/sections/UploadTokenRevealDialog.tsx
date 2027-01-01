@@ -110,7 +110,7 @@ function RevealContent({ revealed, returnFocusRef, onClose }: Readonly<ContentPr
         transition={{ duration: DURATION.quick, ease: EASING.cinematic }}
         className="relative max-h-full w-full max-w-md overflow-y-auto rounded-lg border border-[var(--hairline-2)] bg-surface-dropdown p-5 shadow-[var(--glass-shadow-strong)] sm:p-6"
       >
-        <h3 id={`${id}-title`} className="text-lg font-semibold text-foreground">
+        <h3 id={`${id}-title`} className="text-panel-title text-foreground">
           {purpose.revealTitle}
         </h3>
         <p id={`${id}-desc`} className="mt-2 break-words text-sm leading-6 text-muted-foreground">
@@ -138,7 +138,7 @@ function RevealContent({ revealed, returnFocusRef, onClose }: Readonly<ContentPr
           <AutomationUsage scope={revealed.scope} />
         )}
 
-        <div className="mt-6 flex justify-end">
+        <div className="mt-4 flex justify-end">
           <Button type="button" variant="secondary" size="lg" onClick={onClose}>
             Done
           </Button>

@@ -106,7 +106,7 @@ export default function MobileFlowView({
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ type: 'spring', stiffness: 260, damping: 26 }}
       style={{ transformOrigin: '50% 15%' }}
-      className="space-y-5"
+      className="space-y-tile"
     >
       {/* Income sources */}
       <Section step="01" title="Income sources" total={totalIncome} totalColor={colors.app.green}>
@@ -133,11 +133,11 @@ export default function MobileFlowView({
         className="border-y border-border bg-[var(--overlay-1)] px-4 py-5"
       >
         <p className="mb-3 flex items-center gap-3 text-xs font-medium text-muted-foreground">
-          <span className="font-mono text-[10px]">02</span>{' '}
+          <span className="tabular-nums text-[10px]">02</span>{' '}
           Total Income
         </p>
         <p
-          className="break-words font-mono text-2xl font-semibold tracking-tight tabular-nums text-foreground"
+          className="break-words text-2xl font-semibold tracking-tight tabular-nums text-foreground"
           title={formatCurrency(totalIncome)}
         >
           {formatCurrency(totalIncome)}
@@ -154,10 +154,10 @@ export default function MobileFlowView({
       )}
 
       <h4 className="flex items-center gap-3 text-xs font-medium text-muted-foreground">
-        <span className="font-mono text-[10px]">03</span>{' '}
+        <span className="tabular-nums text-[10px]">03</span>{' '}
         Allocation
       </h4>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-tile">
         <SplitCard
           label="Savings"
           amount={Math.max(netSavings, 0)}
@@ -198,7 +198,7 @@ export default function MobileFlowView({
       )}
       {netSavings < 0 && (
         <p className="text-sm text-expense">
-          Deficit: <span className="font-mono font-medium tabular-nums">{formatCurrency(netSavings)}</span>
+          Deficit: <span className="font-medium tabular-nums">{formatCurrency(netSavings)}</span>
         </p>
       )}
 
@@ -249,11 +249,11 @@ function Section({
     <div className="min-w-0">
       <div className="mb-2 flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-2 border-b border-border pb-3">
         <h4 className="flex items-center gap-3 text-xs font-medium text-muted-foreground">
-          {step && <span className="font-mono text-[10px]">{step}</span>}
+          {step && <span className="tabular-nums text-[10px]">{step}</span>}
           {title}
         </h4>
         <span
-          className="break-words font-mono text-sm font-semibold tabular-nums"
+          className="break-words text-sm font-semibold tabular-nums"
           style={{ color: totalColor }}
           title={formatCurrency(total)}
         >
@@ -284,12 +284,12 @@ function FlowRow({
 }>) {
   const row = (
     <>
-      <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+      <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-tile">
         <span className="inline-flex min-w-0 items-center gap-1 text-sm font-medium leading-snug text-foreground">
           {label}
           {onDrill && <ChevronRight className="w-3.5 h-3.5 text-text-quaternary shrink-0" aria-hidden />}
         </span>
-        <span className="font-mono text-xs font-medium tabular-nums text-foreground">
+        <span className="text-xs font-medium tabular-nums text-foreground">
           {formatCurrency(amount)}
         </span>
       </div>
@@ -304,7 +304,7 @@ function FlowRow({
           />
         </div>
         <span
-          className="w-12 shrink-0 text-right font-mono text-[10px] tabular-nums text-muted-foreground"
+          className="w-12 shrink-0 text-right text-[10px] tabular-nums text-muted-foreground"
         >
           {formatPercent(percent * 100)}
         </span>
@@ -425,15 +425,15 @@ function SplitCard({
         {onDrill && <ChevronRight className="ml-auto size-3.5" aria-hidden="true" />}
       </p>
       <p
-        className="mt-3 break-words font-mono text-sm font-semibold tabular-nums text-foreground min-[400px]:text-base"
+        className="mt-3 break-words text-sm font-semibold tabular-nums text-foreground min-[400px]:text-base"
         title={formatCurrency(amount)}
       >
         {formatCurrency(amount)}
       </p>
-      <p className="mt-1 font-mono text-[10px] tabular-nums text-muted-foreground">{formatPercent(percent * 100)}</p>
+      <p className="mt-1 text-[10px] tabular-nums text-muted-foreground">{formatPercent(percent * 100)}</p>
     </>
   )
-  const classes = `min-w-0 rounded-md border border-border bg-[var(--overlay-1)] p-3 text-left sm:p-4 ${className}`
+  const classes = `min-w-0 rounded-md border border-border bg-[var(--overlay-1)] p-panel text-left ${className}`
   return onDrill ? (
     <button type="button" onClick={onDrill} className={`${classes} transition-colors hover:bg-[var(--overlay-2)]`} aria-label={`${label}: see breakdown`}>
       {content}

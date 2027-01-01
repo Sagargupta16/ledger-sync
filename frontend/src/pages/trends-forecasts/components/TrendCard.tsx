@@ -63,24 +63,22 @@ export default function TrendCard({
   const secondStatValue = metrics.highest
 
   return (
-    <article className={`min-w-0 ${className}`}>
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className={`shrink-0 rounded-md p-2 ${iconBgClass}`}>
-            <Icon className={`size-5 ${iconColorClass}`} aria-hidden="true" />
+    <article className={`ledger-panel min-w-0 p-panel ${className}`}>
+      <div className="mb-4">
+        <div className="flex items-center gap-2.5">
+          <div className={`shrink-0 rounded-full p-2 ${iconBgClass}`}>
+            <Icon className={`size-4 ${iconColorClass}`} aria-hidden="true" />
           </div>
-          <div className="min-w-0">
-            <p className="text-sm text-muted-foreground">{label}</p>
-            {isLoading ? (
-              <LoadingSkeleton className="h-7 w-28 mt-1" />
-            ) : (
-              <p className={`mt-1 break-words font-mono text-2xl font-semibold tracking-tight tabular-nums ${valueClassName}`}>
-                <Money value={metrics.current} compactBelowSm bold className={`whitespace-normal text-left ${valueClassName}`} />
-              </p>
-            )}
-          </div>
+          <p className="min-w-0 flex-1 text-xs font-medium text-muted-foreground">{label}</p>
+          {!isLoading && getTrendIcon(metrics.direction, isPositiveGood)}
         </div>
-        {!isLoading && getTrendIcon(metrics.direction, isPositiveGood)}
+        {isLoading ? (
+          <LoadingSkeleton className="mt-3 h-7 w-28" />
+        ) : (
+          <p className={`mt-3 text-2xl font-semibold tracking-tight tabular-nums ${valueClassName}`}>
+            <Money value={metrics.current} compactBelowSm bold className={`text-left ${valueClassName}`} />
+          </p>
+        )}
       </div>
 
       {!isLoading && (
@@ -89,24 +87,24 @@ export default function TrendCard({
             className={`flex flex-wrap items-center gap-x-2 gap-y-1 ${getTrendColor(metrics.direction, isPositiveGood)}`}
           >
             {getDirectionIcon(metrics.direction)}
-            <span className="font-mono text-sm font-semibold tabular-nums">
+            <span className="text-sm font-semibold tabular-nums">
               {metrics.changePercent === null ? '--' : formatPercent(metrics.changePercent)}
             </span>
             <span className="text-text-tertiary text-sm">vs previous month</span>
           </div>
-          <dl className="grid grid-cols-2 gap-3 border-t border-[var(--hairline-1)] pt-3">
+          <dl className="grid grid-cols-2 gap-tile border-t border-[var(--hairline-1)] pt-3">
             <div className="min-w-0">
               <dt className="text-xs text-text-tertiary">Average</dt>
-              <dd className={`mt-1 break-words font-mono text-sm font-medium tabular-nums ${averageClassName}`}>
-                <Money value={metrics.average} compactBelowSm className={`whitespace-normal text-left ${averageClassName}`} />
+              <dd className={`mt-1 break-words text-sm font-medium tabular-nums ${averageClassName}`}>
+                <Money value={metrics.average} compactBelowSm className={`text-left ${averageClassName}`} />
               </dd>
             </div>
             <div className="min-w-0">
               <dt className="text-xs text-text-tertiary">{secondStatLabel}</dt>
               <dd
-                className={`mt-1 break-words font-mono text-sm font-medium tabular-nums ${secondStatClassName}`}
+                className={`mt-1 break-words text-sm font-medium tabular-nums ${secondStatClassName}`}
               >
-                <Money value={secondStatValue} compactBelowSm className={`whitespace-normal text-left ${secondStatClassName}`} />
+                <Money value={secondStatValue} compactBelowSm className={`text-left ${secondStatClassName}`} />
               </dd>
             </div>
           </dl>

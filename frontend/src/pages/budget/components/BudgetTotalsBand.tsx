@@ -1,3 +1,4 @@
+import { StatTile, StatTiles } from '@/components/shared/StatTiles'
 import { formatCurrency, formatPercent } from '@/lib/formatters'
 
 import type { BudgetTotals } from '../categoryBudgetUtils'
@@ -7,7 +8,7 @@ interface Props {
   readonly activeCount: number
 }
 
-/** This month across every active budget, in the page's ledger-band style. */
+/** This month across every active budget, as the page's headline cards. */
 export function BudgetTotalsBand({ totals, activeCount }: Props) {
   const overspent = totals.left < 0
   const cells: ReadonlyArray<{
@@ -41,18 +42,10 @@ export function BudgetTotalsBand({ totals, activeCount }: Props) {
   ]
 
   return (
-    <dl className="ledger-band grid-cols-2 lg:grid-cols-4">
-      {cells.map((cell) => (
-        <div key={cell.label} className="ledger-cell p-3">
-          <dt className="ledger-meta text-text-tertiary">{cell.label}</dt>
-          <dd
-            className={`ledger-figure mt-1 whitespace-nowrap text-sm font-semibold ${cell.valueClass ?? 'text-foreground'}`}
-          >
-            {cell.value}
-          </dd>
-          <dd className="mt-0.5 text-xs text-text-tertiary">{cell.note}</dd>
-        </div>
+    <StatTiles label="Budgets this month">
+      {cells.map((cell, index) => (
+        <StatTile key={cell.label} {...cell} index={index} tone={index === 0 ? 'ink' : undefined} />
       ))}
-    </dl>
+    </StatTiles>
   )
 }

@@ -35,7 +35,7 @@ export default function MoneyManagerNotice({
             {notice.analyticsStatus === 'failed' ? 'Already imported' : 'Already up to date'}
           </h3>
           <p className="break-words text-sm text-muted-foreground">
-            <span className="font-mono text-foreground">{notice.fileName}</span> was already
+            <span className="tabular-nums text-foreground">{notice.fileName}</span> was already
             imported, so no transactions changed.
             {!notice.forced && ' Re-importing shows the review again before anything is saved.'}
           </p>

@@ -40,9 +40,9 @@ export default function AdminCountChart<T extends object>({
     [rows, valueKey],
   )
   return (
-    <section aria-labelledby={id} className="ledger-panel space-y-3 p-4">
+    <section aria-labelledby={id} className="ledger-panel space-y-3 p-panel">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={id} className="text-sm font-semibold text-foreground">
+        <h2 id={id} className="text-panel-title text-foreground">
           {title}
         </h2>
         <p className="text-xs text-muted-foreground">

@@ -49,7 +49,7 @@ export default function ErrorState({
       <div
         role="alert"
         aria-live="polite"
-        className="flex items-center gap-3 rounded-lg border border-error/20 bg-error/10 px-4 py-3 shadow-[var(--ledger-control-shadow)]"
+        className="flex items-center gap-3 rounded-xl bg-error/10 px-4 py-3"
       >
         <AlertCircle className="w-5 h-5 text-error shrink-0" />
         <p className="text-sm text-error flex-1">{displayMessage}</p>
@@ -79,7 +79,7 @@ export default function ErrorState({
     >
       {/* Icon */}
       <div
-        className={`mb-4 flex items-center justify-center rounded-lg border border-error/20 bg-error/10 ${
+        className={`mb-4 flex items-center justify-center rounded-full bg-error/10 ${
           isCompact ? 'w-12 h-12' : 'w-16 h-16'
         }`}
       >
@@ -112,7 +112,7 @@ export default function ErrorState({
           variant="outline"
           size={isCompact ? 'sm' : 'md'}
           icon={<RefreshCw className={isCompact ? 'w-3 h-3' : 'w-4 h-4'} />}
-          className={`mt-4 inline-flex items-center gap-2 rounded-lg border border-error/20 bg-error/10 px-4 py-2 font-medium text-error transition-colors duration-150 hover:bg-error/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-error/40 ${
+          className={`mt-4 inline-flex items-center gap-2 rounded-full bg-error/10 px-5 py-2 font-medium text-error transition-colors duration-150 hover:bg-error/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-error/40 ${
             isCompact ? 'text-xs' : 'text-sm'
           }`}
           aria-label="Retry loading"

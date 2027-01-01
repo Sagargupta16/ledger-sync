@@ -2,6 +2,7 @@ import { getTodayKey } from '@/lib/dateUtils'
 
 import type { DayCell } from './DayOfWeekChart'
 import type { HeatmapMode } from '../types'
+import { weekCount } from '../heatmapUtils'
 import HeatmapCell from './HeatmapCell'
 import type { HeatmapLevelKey } from './heatmapLevels'
 import type { HeatmapCellHandlers } from './useHeatmapControls'
@@ -28,7 +29,7 @@ export default function HeatmapWeeks({
   timing,
   handlers,
 }: Readonly<Props>) {
-  const totalWeeks = grid.length > 0 ? (grid.at(-1)?.weekIndex ?? 52) + 1 : 53
+  const totalWeeks = weekCount(grid)
   const todayKey = getTodayKey()
   const keyboardAnchor =
     grid.find((cell) => cell.date === keyboardDate && cell.date <= todayKey) ??
@@ -39,10 +40,10 @@ export default function HeatmapWeeks({
   for (let w = 0; w < totalWeeks; w++) {
     const weekCells = grid.filter((c) => c.weekIndex === w)
     weeks.push(
-      <div key={w} className="flex flex-col gap-0.5">
+      <div key={w} className="flex min-w-[13px] flex-1 flex-col gap-0.5">
         {Array.from({ length: 7 }, (_, dow) => {
           const cell = weekCells.find((c) => c.dayOfWeek === dow)
-          if (!cell) return <div key={dow} className="w-[13px] h-[13px]" />
+          if (!cell) return <div key={dow} className="aspect-square w-full" />
           // Keyed by grid position, not date: a new period reuses the element,
           // so its colour sweeps to the new value instead of remounting.
           return (

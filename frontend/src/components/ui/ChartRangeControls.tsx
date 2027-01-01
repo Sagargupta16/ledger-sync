@@ -32,7 +32,7 @@ export default function ChartRangeControls({ range, label = 'Chart range' }: Pro
           {presets.map((preset) => (
             <Button
               key={preset.label}
-              variant={activePreset === preset ? 'secondary' : 'ghost'}
+              variant={activePreset === preset ? 'selected' : 'ghost'}
               size="sm"
               aria-pressed={activePreset === preset}
               onClick={() => setRange(preset)}

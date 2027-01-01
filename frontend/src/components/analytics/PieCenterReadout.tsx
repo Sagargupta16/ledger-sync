@@ -39,7 +39,7 @@ function CountedAmount({ value }: { readonly value: string }) {
     // Held invisible, at its final width, until the chart enters and the count starts.
     <motion.span
       style={{ fontSize }}
-      className={`whitespace-nowrap font-mono font-semibold leading-tight text-(--chart-text-primary) ${entered ? '' : 'invisible'}`}
+      className={`whitespace-nowrap tabular-nums font-semibold leading-tight text-(--chart-text-primary) ${entered ? '' : 'invisible'}`}
     >
       {entered ? counted : value}
     </motion.span>

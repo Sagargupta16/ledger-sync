@@ -64,30 +64,30 @@ export default function TaxSlabBreakdown({
           <caption className="sr-only">
             Tax slab calculation under the {isNewRegime ? 'new' : 'old'} tax regime
           </caption>
-          <thead>
-            <tr className="border-b border-border">
+          <thead className="table-head">
+            <tr>
               <th
                 scope="col"
-                className="hidden sm:table-cell text-right py-3 px-4 text-sm font-semibold text-foreground"
+                className="hidden sm:table-cell text-right py-3 px-4 text-xs font-medium text-muted-foreground"
               >
                 Lower Limit
               </th>
               <th
                 scope="col"
-                className="text-left sm:text-right py-3 px-2 sm:px-4 text-sm font-semibold text-foreground"
+                className="max-sm:rounded-l-full max-sm:pl-4 text-left sm:text-right py-3 px-2 sm:px-4 text-xs font-medium text-muted-foreground"
               >
                 <span className="sm:hidden">Slab</span>
                 <span className="hidden sm:inline">Upper Limit</span>
               </th>
               <th
                 scope="col"
-                className="text-right py-3 px-2 sm:px-4 text-sm font-semibold text-foreground whitespace-nowrap"
+                className="text-right py-3 px-2 sm:px-4 text-xs font-medium text-muted-foreground whitespace-nowrap"
               >
                 Tax %
               </th>
               <th
                 scope="col"
-                className="text-right py-3 px-2 sm:px-4 text-sm font-semibold text-foreground whitespace-nowrap"
+                className="text-right py-3 px-2 sm:px-4 text-xs font-medium text-muted-foreground whitespace-nowrap"
               >
                 Tax Amount
               </th>

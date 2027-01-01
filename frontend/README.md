@@ -98,14 +98,16 @@ Multi-file pages use kebab-case directories with a page component, hook, helpers
 ## Application Shell
 
 - `AppLayout` owns the responsive workspace frame.
-- `WorkspaceHeader` exposes the current page, search, notifications, and AI access.
-- `Sidebar` groups desktop navigation by financial workflow.
-- `MobileTabBar` exposes Dashboard, Transactions, Cash Flow, and More below `lg`.
+- `WorkspaceHeader` holds search, notifications, and AI access, beside `SectionPills` (the open group's pages, from `lg`); the page name shows once its heading scrolls away (on desktop, only outside a group).
+- `Sidebar` groups desktop navigation by financial workflow. From `lg` it is the `NavRail` icon rail with a flyout per group, or the full list with names (`useSidebarMode`, remembered in `localStorage`); below `lg` it is a drawer.
+- `MobileTabBar` is the floating dock for Home, Txns, Flow, and More below `lg`.
 - `MorePage` provides mobile access to every remaining route.
 - `CommandPalette` handles workspace search.
 - `ChatWidget` and `ChatPanel` provide the AI assistant.
 
-Page bodies use shared `PageContainer` and `PageHeader` primitives. The global header handles safe-area placement; individual page headers remain in document flow.
+Page bodies use shared `PageContainer` and `PageHeader` primitives. The global header handles safe-area placement; individual page headers remain in document flow. Period and filter controls sit in a `StickyToolbar` that stays pinned while scrolling.
+
+`index.html` carries the link preview tags, and `public/og-image.png` (1200x630) is the share image, left out of the service worker precache.
 
 ## State and Data
 

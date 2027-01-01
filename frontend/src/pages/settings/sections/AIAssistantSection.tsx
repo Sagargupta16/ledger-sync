@@ -350,7 +350,7 @@ export default function AIAssistantSection({ index }: Readonly<Props>) {
       title="AI Assistant"
       description="Chat with your financial data"
     >
-      <fieldset disabled={isBusy} aria-busy={isBusy} className="space-y-4 border-0 p-0 m-0 min-w-0">
+      <fieldset disabled={isBusy} aria-busy={isBusy} className="space-y-tile border-0 p-0 m-0 min-w-0">
         <legend className="sr-only">AI assistant settings</legend>
         <UsagePoller />
         <ModeToggle

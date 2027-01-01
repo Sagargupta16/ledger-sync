@@ -1,7 +1,6 @@
 import { motion } from 'motion/react'
 import { Store } from 'lucide-react'
 
-import { ParetoChart } from '@/components/analytics'
 import EmptyState from '@/components/shared/EmptyState'
 import { CardGridSkeleton, ChartSkeleton, TableSkeleton } from '@/components/shared/LoadingSkeleton'
 import PageErrorState from '@/components/shared/PageErrorState'
@@ -14,6 +13,7 @@ import MerchantConcentration from './components/MerchantConcentration'
 import MerchantFilters from './components/MerchantFilters'
 import MerchantKpiGrid from './components/MerchantKpiGrid'
 import MerchantTable from './components/MerchantTable'
+import PayeeCurve from './components/PayeeCurve'
 import { ROW_LIMIT, useMerchantIntel } from './useMerchantIntel'
 
 const PAGE_TITLE = 'Merchant Intelligence'
@@ -106,19 +106,14 @@ export default function MerchantIntelligencePage() {
 
       <MerchantKpiGrid stats={stats} isLoading={false} threshold={threshold} />
 
-      <motion.div {...SCROLL_FADE_UP}>
-        <ParetoChart
-          categoryBreakdown={spendByLabel}
-          threshold={threshold}
-          title="Which payees drive the spend"
-          itemNoun="payee"
-          emptyMessage="No payees match these filters. Clear the filters to see the full payee list."
-        />
-      </motion.div>
-
-      <motion.div {...SCROLL_FADE_UP}>
-        <MerchantConcentration rows={rows} stats={stats} threshold={threshold} />
-      </motion.div>
+      <div className="grid gap-tile xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <motion.div {...SCROLL_FADE_UP} className="min-w-0">
+          <PayeeCurve spendByLabel={spendByLabel} threshold={threshold} />
+        </motion.div>
+        <motion.div {...SCROLL_FADE_UP} className="min-w-0">
+          <MerchantConcentration rows={rows} stats={stats} />
+        </motion.div>
+      </div>
 
       <motion.div {...SCROLL_FADE_UP}>
         <MerchantTable

@@ -39,7 +39,7 @@ export default function UploadFeedback({
           <div className="min-w-0">
             <h3 className="font-semibold text-foreground">Import complete</h3>
             <p className="mt-0.5 break-words text-sm text-muted-foreground">
-              <span className="font-mono text-foreground">{success.fileName}</span>
+              <span className="tabular-nums text-foreground">{success.fileName}</span>
               {': '}
               {success.summary}
             </p>
@@ -82,13 +82,13 @@ export default function UploadFeedback({
           role="alert"
           className="flex flex-wrap items-center gap-4 rounded-lg border border-app-yellow/30 bg-app-yellow/10 p-5"
         >
-          <div className="rounded-md bg-app-yellow/20 p-3">
+          <div className="rounded-full bg-app-yellow/20 p-3">
             <AlertTriangle className="size-6 text-warning-text" aria-hidden="true" />
           </div>
           <div className="min-w-48 flex-1">
             <h3 className="font-semibold text-warning-text">File already imported</h3>
             <p className="text-pretty text-sm text-muted-foreground">
-              <span className="font-mono text-sm text-foreground">
+              <span className="tabular-nums text-sm text-foreground">
                 {conflict.parsed.fileName}
               </span>{' '}
               was imported before. Review the full-snapshot scope before syncing it again.

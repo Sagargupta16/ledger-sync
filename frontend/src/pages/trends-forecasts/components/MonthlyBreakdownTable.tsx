@@ -3,6 +3,7 @@ import { TrendingUp } from 'lucide-react'
 import EmptyState from '@/components/shared/EmptyState'
 import { TableSkeleton } from '@/components/shared/LoadingSkeleton'
 import { DataTable, type DataTableColumn } from '@/components/ui'
+import { formatMonthKey } from '@/lib/dateUtils'
 import { formatCurrency, formatPercent } from '@/lib/formatters'
 
 import type { MonthlyTrendRow } from '../types'
@@ -17,7 +18,7 @@ const COLUMNS: DataTableColumn<MonthlyTrendRow>[] = [
     key: 'month',
     header: 'Month',
     mobilePrimary: true,
-    cell: (row) => <span className="font-medium text-foreground">{row.month}</span>,
+    cell: (row) => <span className="font-medium text-foreground">{formatMonthKey(row.month)}</span>,
   },
   {
     key: 'income',
@@ -73,11 +74,10 @@ const COLUMNS: DataTableColumn<MonthlyTrendRow>[] = [
 export default function MonthlyBreakdownTable({ isLoading, chartData }: Readonly<Props>) {
   return (
     <section
-      className="ledger-panel min-w-0 p-4 sm:p-6 [&_thead_button]:min-h-11"
+      className="ledger-panel min-w-0 p-panel [&_thead_button]:min-h-11"
       aria-labelledby="monthly-breakdown-title"
     >
-      <p className="ledger-meta mb-2 text-app-blue">The figures behind the trend</p>
-      <h2 id="monthly-breakdown-title" className="mb-5 text-xl font-semibold tracking-tight text-foreground">
+      <h2 id="monthly-breakdown-title" className="mb-4 text-panel-title text-foreground">
         Month-on-Month Breakdown
       </h2>
       {isLoading && <TableSkeleton rows={5} />}

@@ -14,6 +14,8 @@ interface PageHeaderProps {
   /** A caveat the figures need, such as "Book value, not market prices". Always shown. */
   note?: string
   action?: ReactNode
+  /** Keeps the action next to the title, for a page whose toolbar shares the row. */
+  actionBeside?: boolean
 }
 
 /** The heading that last reported itself; two headers overlap while routes cross-fade. */
@@ -49,6 +51,7 @@ const PageHeader = memo(function PageHeader({
   subtitle,
   note,
   action,
+  actionBeside = false,
 }: Readonly<PageHeaderProps>) {
   const reduceMotion = useMotionStore((state) => state.mode === 'reduced')
   const headingRef = useTitleVisibility()
@@ -62,7 +65,7 @@ const PageHeader = memo(function PageHeader({
       transition={{ duration: reduceMotion ? 0 : DURATION.quick, ease: EASING.cinematic }}
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <div className="flex min-h-11 min-w-0 flex-[1_1_auto] items-center gap-0.5">
+        <div className={cn('flex min-h-11 min-w-0 flex-[1_1_auto] items-center gap-0.5', actionBeside && 'xl:flex-none')}>
           <h1 ref={headingRef} className="min-w-0 text-page-title text-balance text-foreground [overflow-wrap:anywhere]">{title}</h1>
           {subtitle && (
             <button
@@ -72,7 +75,7 @@ const PageHeader = memo(function PageHeader({
               aria-controls={subtitleId}
               onClick={() => setOpen((shown) => !shown)}
               className={cn(
-                'inline-flex size-11 shrink-0 items-center justify-center rounded-md transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]',
+                'inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]',
                 open ? 'text-foreground' : 'text-text-tertiary',
               )}
             >

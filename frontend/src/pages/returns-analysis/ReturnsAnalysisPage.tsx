@@ -45,16 +45,14 @@ export default function ReturnsAnalysisPage() {
   if (isLoading) return <PageSkeleton />
 
   return (
-    <PageContainer className="md:space-y-6">
+    <PageContainer className="space-y-tile">
       <PageHeader
         title="Returns Analysis"
         subtitle="Review realised investment cash income, losses, and account book values"
       />
 
-      <StickyToolbar label="Time range">
-        <div className="w-full sm:w-auto [&_button]:min-h-11 [&_button]:min-w-11">
-          <AnalyticsTimeFilter {...timeFilterProps} />
-        </div>
+      <StickyToolbar inline label="Time range">
+        <AnalyticsTimeFilter {...timeFilterProps} />
       </StickyToolbar>
 
       {refreshFailed && <RefreshFailedNotice onRetry={retry} />}

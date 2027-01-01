@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 
 import { motion } from 'motion/react'
-import { TrendingDown } from 'lucide-react'
 
 import AreaSeries from '@/components/charts/AreaSeries'
 import { CategoryAxis, ValueAxis } from '@/components/charts/Axis'
@@ -82,18 +81,14 @@ export default function ExpenseTrendSection({
 
   return (
     <motion.section
-      className="ledger-panel min-w-0 p-4 sm:p-6"
+      className="ledger-panel min-w-0 p-panel"
       {...SCROLL_FADE_UP}
       aria-labelledby="expense-trend-title"
     >
-      <div className="space-y-5">
+      <div className="space-y-tile">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div className="min-w-0 max-w-xl">
-            <div className="mb-2 flex items-center gap-2 text-app-red">
-              <TrendingDown className="size-4 shrink-0" aria-hidden="true" />
-              <p className="ledger-meta">Spending over time</p>
-            </div>
-            <h2 id="expense-trend-title" className="text-xl font-semibold tracking-tight text-foreground">
+            <h2 id="expense-trend-title" className="text-panel-title text-foreground">
               Expense Trend
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
@@ -104,7 +99,7 @@ export default function ExpenseTrendSection({
           {monthlyTrendData.length > 0 && (
             <dl className="shrink-0 border-t border-border pt-3 sm:border-0 sm:pt-0 sm:text-right">
               <dt className="text-xs text-muted-foreground">Peak monthly spending</dt>
-              <dd className="mt-1 font-mono text-xl font-semibold tabular-nums text-app-red">
+              <dd className="mt-1 text-xl font-semibold tabular-nums text-app-red">
                 {formatCurrency(peakExpense)}
               </dd>
             </dl>
@@ -125,7 +120,7 @@ export default function ExpenseTrendSection({
                 </li>
                 {hasSoFar && <SoFarLegendItem color={TOTAL_COLOR} label="This month so far" />}
               </ul>
-              <p className="font-mono text-xs tabular-nums text-muted-foreground">
+              <p className="text-xs tabular-nums text-muted-foreground">
                 {formatChartPeriod(monthlyTrendData[0].month)} to {formatChartPeriod(rows.at(-1)!.month)}{hasSoFar && ' (so far)'}
               </p>
             </div>

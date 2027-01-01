@@ -57,7 +57,7 @@ export default function EffectiveTaxRateFooter({
       </div>
       <fieldset className="min-w-0">
         <legend className="mb-1.5 text-xs text-muted-foreground">Income range</legend>
-        <div className="ledger-control flex flex-wrap rounded-md border p-1">
+        <div className="pill-group flex flex-wrap">
           {RANGE_OPTIONS.map(({ label, value }) => (
             <motion.button
               key={value}
@@ -67,11 +67,7 @@ export default function EffectiveTaxRateFooter({
               aria-label={`Income up to ${formatCurrencyShort(value)}`}
               whileTap={reduced ? undefined : { scale: 0.94 }}
               transition={{ duration: 0.15 }}
-              className={`min-h-11 min-w-11 rounded px-2.5 py-1 font-mono text-xs font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:pointer-fine:min-h-8 lg:pointer-fine:min-w-0 ${
-                maxIncome === value
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
+              className="pill-option min-h-11 min-w-11 px-3 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:pointer-fine:min-h-8 lg:pointer-fine:min-w-0"
             >
               {label}
             </motion.button>

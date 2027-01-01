@@ -16,15 +16,15 @@ export default function MonteCarloRunBar({ mc }: Readonly<{ mc: MonteCarloPlanSt
     ? 'Run again with these assumptions'
     : `Run ${plan.runs.toLocaleString(locale)} simulations`
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div className="space-y-tile">
+      <div className="grid grid-cols-1 gap-tile sm:grid-cols-2">
         <fieldset className="m-0 min-w-0 border-0 p-0">
           <legend className="mb-1 text-xs font-medium text-muted-foreground">Simulated lifetimes</legend>
           <div className="grid grid-cols-3 gap-2">
             {RUN_CHOICES.map((runs) => (
               <Button
                 key={runs}
-                variant={plan.runs === runs ? 'secondary' : 'outline'}
+                variant={plan.runs === runs ? 'selected' : 'outline'}
                 aria-pressed={plan.runs === runs}
                 onClick={() => setField('runs', runs)}
               >
@@ -36,7 +36,7 @@ export default function MonteCarloRunBar({ mc }: Readonly<{ mc: MonteCarloPlanSt
         <div className="min-w-0 space-y-3">
           <p className="mb-1 text-xs font-medium text-muted-foreground">Stress test</p>
           <Button
-            variant={plan.stress ? 'secondary' : 'outline'}
+            variant={plan.stress ? 'selected' : 'outline'}
             aria-pressed={plan.stress}
             onClick={() => setField('stress', !plan.stress)}
             icon={<TrendingDown className="size-4" />}

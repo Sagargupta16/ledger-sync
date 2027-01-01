@@ -67,14 +67,11 @@ export default function TaxYearChart({ planning }: Readonly<Props>) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.12, duration: 0.2 }}
-      className="ledger-panel relative min-w-0 p-4 md:p-6"
+      className="ledger-panel relative min-w-0 p-panel"
     >
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-            Annual liability
-          </p>
-          <h3 className="text-xl font-semibold tracking-tight">Tax per year</h3>
+          <h3 className="text-panel-title">Tax per year</h3>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             Tax on recorded income and remaining projections, with a cumulative total
           </p>
@@ -82,7 +79,7 @@ export default function TaxYearChart({ planning }: Readonly<Props>) {
         {hasTaxData && latestYear && (
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground">Cumulative through {latestYear.fy}</p>
-            <p className="mt-1.5 break-words font-mono text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+            <p className="mt-1.5 break-words text-2xl font-semibold tracking-tight tabular-nums text-foreground">
               {formatCurrency(latestYear.cumulative)}
             </p>
           </div>

@@ -18,7 +18,7 @@ export default function MonteCarloPlanInputs({ mc, measured }: MonteCarloPlanInp
   const { plan, setField } = mc
   const years = (value: number) => `${value} years`
   return (
-    <div className="space-y-6">
+    <div className="space-y-tile">
       <fieldset className="min-w-0">
         <legend className={LEGEND}>Ages</legend>
         <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-3">

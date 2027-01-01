@@ -1,53 +1,62 @@
-import { Money } from '@/components/ui'
-import { formatCurrencyShort, formatPercent } from '@/lib/formatters'
+import SplitFigure from '@/components/analytics/SplitFigure'
+import { colors } from '@/constants/colors'
+import { formatCurrency, formatCurrencyShort, formatPercent } from '@/lib/formatters'
 
 interface ProjectionResultsProps {
+  /** Starting balance plus every new SIP: what the returns are measured against. */
   invested: number
   value: number
   returns: number
+  /** Today's fund balance, which the projection starts from. */
+  startingBalance: number
   projectionYears: number
   activeMonthlySIP: number
 }
 
+const START = colors.app.blue
+const NEW_SIPS = `color-mix(in srgb, ${START} 50%, transparent)`
+const RETURNS = colors.app.green
+
 export function ProjectionResults(props: Readonly<ProjectionResultsProps>) {
-  const { invested, value, returns, projectionYears, activeMonthlySIP } = props
+  const { invested, value, returns, startingBalance, projectionYears, activeMonthlySIP } = props
 
   const overallGainPercent = invested > 0 ? (returns / invested) * 100 : 0
+  const newSips = invested - startingBalance
 
   return (
-    // Two-up on phones with short figures; full figures from `sm` up.
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-      <article className="ledger-panel min-w-0 p-4 sm:p-5">
-        <p className="mb-1 text-sm font-medium text-muted-foreground">Total Investment</p>
-        <p className="ledger-figure break-words text-xl font-semibold text-foreground">
-          <Money value={invested} compactBelowSm bold className="whitespace-normal text-left text-foreground" />
-        </p>
-        <p className="mt-1 text-sm text-text-tertiary">
-          <span className="ledger-figure">
-            {projectionYears * 12} months @ {formatCurrencyShort(activeMonthlySIP)}/mo
-          </span>
-        </p>
-      </article>
-
-      <article className="ledger-panel min-w-0 p-4 sm:p-5">
-        <p className="mb-1 text-sm font-medium text-muted-foreground">Projected Value</p>
-        <p className="ledger-figure break-words text-xl font-semibold text-app-green">
-          <Money value={value} compactBelowSm bold className="whitespace-normal text-left text-app-green" />
-        </p>
-        <p className="mt-1 text-sm text-text-tertiary">
-          After <span className="ledger-figure">{projectionYears}</span> years
-        </p>
-      </article>
-
-      <article className="ledger-panel col-span-2 min-w-0 p-4 sm:col-span-1 sm:p-5">
-        <p className="mb-1 text-sm font-medium text-muted-foreground">Projected Returns</p>
-        <p className="ledger-figure break-words text-xl font-semibold text-app-blue">
-          <Money value={returns} compactBelowSm bold className="whitespace-normal text-left text-app-blue" />
-        </p>
-        <p className="ledger-figure mt-1 text-sm text-text-tertiary">
-          {formatPercent(overallGainPercent)} overall gain
-        </p>
-      </article>
-    </div>
+    <section className="ledger-panel p-panel" aria-labelledby="projection-result-title">
+      <h2 id="projection-result-title" className="mb-4 text-panel-title text-foreground">What it could become</h2>
+      <SplitFigure
+        label="Projected value"
+        value={formatCurrency(value)}
+        note={`After ${projectionYears} years`}
+        aside={{
+          label: 'Starting balance + new SIPs',
+          value: formatCurrency(invested),
+          note: 'What the returns are measured against',
+        }}
+        parts={[
+          { label: 'Balance today', value: startingBalance, fill: START },
+          { label: 'New SIPs', value: newSips, fill: NEW_SIPS },
+          { label: 'Projected returns', value: returns, fill: RETURNS },
+        ]}
+        barLabel={`Projected value: ${formatCurrency(startingBalance)} balance today, ${formatCurrency(newSips)} new SIPs and ${formatCurrency(returns)} returns`}
+        legend={[
+          { label: 'Balance today', value: formatCurrency(startingBalance), note: 'Where the projection starts', fill: START },
+          {
+            label: 'New SIPs',
+            value: formatCurrency(newSips),
+            note: `${projectionYears * 12} months @ ${formatCurrencyShort(activeMonthlySIP)}/mo`,
+            fill: NEW_SIPS,
+          },
+          {
+            label: 'Projected returns',
+            value: formatCurrency(returns),
+            note: `${formatPercent(overallGainPercent)} overall gain`,
+            fill: RETURNS,
+          },
+        ]}
+      />
+    </section>
   )
 }

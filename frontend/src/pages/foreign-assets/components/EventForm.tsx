@@ -38,7 +38,7 @@ export default function EventForm({ ledger, onDone }: Readonly<{ ledger: LotLedg
         {KINDS.map((kind) => (
           <label
             key={kind.value}
-            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-border px-3 text-sm has-[:checked]:border-primary has-[:checked]:text-primary"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-3 text-sm has-[:checked]:border-primary has-[:checked]:text-primary"
           >
             <input
               type="radio"
@@ -53,7 +53,7 @@ export default function EventForm({ ledger, onDone }: Readonly<{ ledger: LotLedg
         ))}
       </fieldset>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-tile sm:grid-cols-2">
         {isSale ? (
           <Select
             id={`${id}-lot`}

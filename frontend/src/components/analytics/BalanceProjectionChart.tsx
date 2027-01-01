@@ -79,7 +79,7 @@ export default function BalanceProjectionChart({ days = 30, embedded = false }: 
       .map((on) => ({ on, item })))
     .reduce<{ on: string; item: (typeof series)[number] } | null>((best, hit) => (best === null || hit.on < best.on ? hit : best), null)
 
-  const panel = embedded ? 'space-y-4' : 'ledger-panel space-y-4 p-4 sm:p-5'
+  const panel = embedded ? 'space-y-tile' : 'ledger-panel space-y-tile p-panel'
   if (query.isLoading) return <ChartSkeleton height="h-72" />
   if (query.isError || !data) {
     return <ErrorState variant="compact" title="Projection unavailable" message="The balance projection could not be loaded." onRetry={() => void query.refetch()} />

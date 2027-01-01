@@ -46,10 +46,10 @@ export default function HealthMetricGrid({
       variants={staggerFast}
       initial="hidden"
       animate="visible"
-      className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4"
+      className="grid grid-cols-2 gap-tile lg:grid-cols-4"
     >
       <motion.div variants={fadeUpItem}>
-        <MetricCard
+        <MetricCard hero
           title="Unimported days"
           value={gapLabel(freshness.gapDays)}
           icon={CalendarClock}

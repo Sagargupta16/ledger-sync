@@ -155,10 +155,10 @@ function TooltipRows({ heading, entries }: Readonly<{ heading: string; entries: 
         {entries.map((entry) => (
           <div key={entry.key} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-5 gap-y-0.5">
             <span className="flex min-w-0 items-baseline gap-2 text-xs text-muted-foreground">
-              <span className="size-2 shrink-0 rounded-sm" style={{ backgroundColor: entry.color }} />
+              <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: entry.color }} />
               <span className="break-words">{entry.label}</span>
             </span>
-            <span className="whitespace-nowrap text-right font-mono text-xs font-semibold tabular-nums text-foreground">
+            <span className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-foreground">
               {entry.text}
             </span>
           </div>

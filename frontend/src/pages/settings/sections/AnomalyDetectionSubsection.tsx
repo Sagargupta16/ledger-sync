@@ -29,7 +29,7 @@ export default function AnomalyDetectionSubsection({
         <AlertTriangle className="w-4 h-4 text-primary" />
         Anomaly Detection
       </h3>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-tile">
         <div>
           <FieldLabel htmlFor="expense-threshold">Expense Threshold (Std Devs)</FieldLabel>
           <input

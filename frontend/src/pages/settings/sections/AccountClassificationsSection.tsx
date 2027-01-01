@@ -68,7 +68,7 @@ export default function AccountClassificationsSection({
                   <GripVertical className="w-3 h-3 text-foreground/40 shrink-0" />
                   <span className="text-sm text-foreground truncate">{name}</span>
                   {!balancesLoading && (
-                    <span className="text-xs text-muted-foreground font-mono ml-auto pl-1 shrink-0">
+                    <span className="text-xs text-muted-foreground tabular-nums ml-auto pl-1 shrink-0">
                       {formatCurrency(Math.abs(balanceData?.accounts[name]?.balance ?? 0))}
                     </span>
                   )}
@@ -98,7 +98,7 @@ export default function AccountClassificationsSection({
       )}
 
       {/* Account type drop zones grid */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-tile sm:grid-cols-2 lg:grid-cols-3">
         {ACCOUNT_TYPES.map((category) => (
           <fieldset
             key={category}
@@ -129,7 +129,7 @@ export default function AccountClassificationsSection({
                     onDragEnd={onDragEnd}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.97 }}
-                    className="flex min-w-0 cursor-move items-center gap-1 rounded-md border border-border bg-[var(--overlay-5)] px-2.5 py-1 transition-colors hover:bg-[var(--overlay-6)]"
+                    className="flex min-w-0 cursor-move items-center gap-1 rounded-full border border-border bg-[var(--overlay-5)] px-2.5 py-1 transition-colors hover:bg-[var(--overlay-6)]"
                   >
                     <GripVertical className="h-2.5 w-2.5 shrink-0 text-foreground/30" />
                     <span className="truncate text-xs text-foreground">{name}</span>

@@ -27,7 +27,7 @@ export default function AnomalyDetectionPanel() {
 
   if (preferencesQuery.isPending) {
     return (
-      <div className="ledger-panel space-y-3 p-4" aria-busy="true">
+      <div className="ledger-panel space-y-3 p-panel" aria-busy="true">
         <span className="sr-only">Loading anomaly detection settings</span>
         <LoadingSkeleton className="h-5 w-48" />
         <LoadingSkeleton className="h-10 w-full" />
@@ -39,7 +39,7 @@ export default function AnomalyDetectionPanel() {
 
   return (
     <CollapsibleSection title="Anomaly Detection" icon={SlidersHorizontal} defaultExpanded={false}>
-      <div className="space-y-5">
+      <div className="space-y-tile">
         <AnomalyDetectionSubsection
           localPrefs={localPrefs}
           updateLocalPref={settings.updateLocalPref}

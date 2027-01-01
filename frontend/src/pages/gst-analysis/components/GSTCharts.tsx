@@ -38,13 +38,12 @@ export default function GSTCharts({ data, taxableSlabs }: Readonly<Props>) {
   const latestMonth = monthly.at(-1)
 
   return (
-    <div className="grid min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+    <div className="grid min-w-0 grid-cols-1 gap-tile xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
       <GSTRateMix totalGST={data.totalGST} taxableSlabs={taxableSlabs} />
 
-      <motion.div variants={fadeUpItem} className="ledger-panel relative min-w-0 p-4 sm:p-6">
-        <div className="mb-6">
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">02 / Over time</p>
-          <h3 className="text-xl font-semibold tracking-tight text-foreground">Monthly estimated GST</h3>
+      <motion.div variants={fadeUpItem} className="ledger-panel relative min-w-0 p-panel">
+        <div className="mb-4">
+          <h3 className="text-panel-title text-foreground">Monthly estimated GST</h3>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             Month-by-month indirect tax estimate
           </p>

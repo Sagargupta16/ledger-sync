@@ -20,7 +20,7 @@ export function YTicks({
             dy="0.355em"
             textAnchor="end"
             fontSize={tickFont(isMobile)}
-            className="fill-(--chart-text-subtle) font-mono"
+            className="fill-(--chart-text-subtle) tabular-nums"
           >
             {label}
           </text>
@@ -44,7 +44,7 @@ export function XTicks({
             y={y1 + 14}
             textAnchor="middle"
             fontSize={tickFont(isMobile)}
-            className="fill-(--chart-text-subtle) font-mono"
+            className="fill-(--chart-text-subtle) tabular-nums"
           >
             {label}
           </text>
@@ -66,7 +66,7 @@ export function XLabels({
     <g aria-hidden="true">
       {labels.map((label, index) =>
         index % every === 0 || index === labels.length - 1 ? (
-          <text key={label} x={centers[index]} y={y} textAnchor="middle" fontSize={font} className="fill-(--chart-text-subtle) font-mono">
+          <text key={label} x={centers[index]} y={y} textAnchor="middle" fontSize={font} className="fill-(--chart-text-subtle) tabular-nums">
             {label.length > 14 ? `${label.slice(0, 13)}…` : label}
           </text>
         ) : null,

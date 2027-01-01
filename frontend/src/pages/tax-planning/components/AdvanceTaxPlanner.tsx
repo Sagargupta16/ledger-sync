@@ -66,11 +66,11 @@ export default function AdvanceTaxPlanner({ planning }: Readonly<Props>) {
   // A year's balance is paid as self-assessment tax during the year after it.
   const nextYearRows = planning.transactionsByFY[formatFYLabel(fy + 1)]?.transactions
   const selfAssessment = useMemo(() => selfAssessmentPayments(nextYearRows ?? []), [nextYearRows])
-  const heading = <h2 id={headingId} className="text-base font-semibold">Advance tax</h2>
+  const heading = <h2 id={headingId} className="text-panel-title">Advance tax</h2>
 
   if (planning.fiscalYearStartMonth !== FY_START_MONTH || fy < FIRST_ADVANCE_TAX_YEAR) {
     return (
-      <section aria-labelledby={headingId} className="ledger-panel p-4 sm:p-5">
+      <section aria-labelledby={headingId} className="ledger-panel p-panel">
         {heading}
         <p className="mt-1 text-xs leading-5 text-muted-foreground">
           {planning.fiscalYearStartMonth === FY_START_MONTH
@@ -95,7 +95,7 @@ export default function AdvanceTaxPlanner({ planning }: Readonly<Props>) {
   const rowsLabel = `${plan.rowCount} ledger ${plan.rowCount === 1 ? 'row' : 'rows'} named Advance Tax`
 
   return (
-    <section aria-labelledby={headingId} className="ledger-panel p-4 sm:p-5">
+    <section aria-labelledby={headingId} className="ledger-panel p-panel">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         {heading}
         <span className="text-xs text-muted-foreground">{law.act}</span>
@@ -105,7 +105,7 @@ export default function AdvanceTaxPlanner({ planning }: Readonly<Props>) {
         A computation aid built from the estimate above, not tax advice.
       </p>
 
-      <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <dl className="mt-4 grid grid-cols-2 gap-tile sm:grid-cols-4">
         <Figure
           label="Income tax for the year"
           value={estimate.projectedTax}

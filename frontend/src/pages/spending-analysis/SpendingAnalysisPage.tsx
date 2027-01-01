@@ -5,7 +5,6 @@ import {
   EnhancedSubcategoryAnalysis,
   ExpenseTreemap,
   MultiCategoryTimeAnalysis,
-  ParetoChart,
   TopMerchants,
 } from '@/components/analytics'
 import { FilterBanner } from '@/components/shared/FilterBanner'
@@ -28,7 +27,7 @@ export default function SpendingAnalysisPage() {
     categoryFilter, selectedCategoryFilter, clearCategoryFilter,
     timeFilterProps, dateRangeCompat, partialPeriod, noCompleteMonthBasis, isLoading, isSettling, isError, refreshFailed, retry,
     totalSpending, monthlyAvgSpending, monthlyAvgSubtitle, monthlyAvgLineLabel, savings,
-    categoryBreakdown, categoriesCount, subcategoriesCount,
+    categoriesCount, subcategoriesCount,
     topCategory, topCategoryAmount,
     spendingBreakdown, spendingChartData,
     budgetRuleMetrics,
@@ -57,7 +56,7 @@ export default function SpendingAnalysisPage() {
         subtitle="Track and analyze your spending patterns"
       />
 
-      <StickyToolbar label="Time range">
+      <StickyToolbar inline label="Time range">
         <AnalyticsTimeFilter {...timeFilterProps} />
         <PeriodSettlingBar active={isSettling} />
       </StickyToolbar>
@@ -113,9 +112,6 @@ export default function SpendingAnalysisPage() {
 
         <motion.div {...SCROLL_FADE_UP}>
           <ExpenseTreemap dateRange={dateRangeCompat} categoryFilter={categoryFilter} />
-        </motion.div>
-        <motion.div {...SCROLL_FADE_UP}>
-          <ParetoChart categoryBreakdown={categoryBreakdown} />
         </motion.div>
         <motion.div {...SCROLL_FADE_UP}>
           {/* No dateRange: the merchant rollup is whole-ledger, so the card

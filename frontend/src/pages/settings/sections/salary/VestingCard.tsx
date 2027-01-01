@@ -66,7 +66,7 @@ export default function VestingCard({
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+      <div className="grid grid-cols-1 gap-tile min-[420px]:grid-cols-2">
         <label htmlFor={dateId} className="space-y-1 text-xs font-medium text-text-secondary">
           <span>
             Date<span className="sr-only"> for {rowName}</span>

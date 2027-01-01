@@ -63,9 +63,9 @@ export default function LotLedgerTable({ lots }: Readonly<{ lots: ForeignAssetLo
   const estimated = lots.some((lot) => lot.quantity_estimated)
   const split = lots.some((lot) => lot.split_factor !== 1)
   return (
-    <section aria-labelledby={headingId} className="ledger-panel space-y-3 p-4 sm:p-5">
+    <section aria-labelledby={headingId} className="ledger-panel space-y-3 p-panel">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={headingId} className="text-base font-semibold">Lot ledger</h2>
+        <h2 id={headingId} className="text-panel-title">Lot ledger</h2>
         <Link
           to={ROUTES.SETTINGS}
           className="inline-flex min-h-11 items-center text-xs text-primary hover:underline lg:pointer-fine:min-h-0"

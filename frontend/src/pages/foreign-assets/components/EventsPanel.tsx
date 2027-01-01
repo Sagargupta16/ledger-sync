@@ -107,9 +107,9 @@ export default function EventsPanel({ ledger, readOnly }: Readonly<EventsPanelPr
   const columns = eventColumns(ledger, readOnly ? null : { onDelete: setPending, onLink: setLinking })
 
   return (
-    <section aria-labelledby={headingId} className="ledger-panel space-y-3 p-4 sm:p-5">
+    <section aria-labelledby={headingId} className="ledger-panel space-y-3 p-panel">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id={headingId} className="text-base font-semibold">Sales and dividends</h2>
+        <h2 id={headingId} className="text-panel-title">Sales and dividends</h2>
         {!readOnly && !adding && (
           <Button variant="secondary" size="sm" onClick={() => setAdding(true)} icon={<Plus className="size-4" aria-hidden="true" />}>
             Add a sale or dividend

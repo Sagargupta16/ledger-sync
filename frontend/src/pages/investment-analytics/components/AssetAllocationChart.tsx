@@ -24,12 +24,11 @@ export function AssetAllocationChart({
   return (
     <ChartSection
       titleId="asset-allocation-title"
-      eyebrow="Wealth / portfolio composition"
       title="Asset Allocation"
       description="Where your invested book value sits."
-      headerClassName="mb-5 flex flex-wrap items-start justify-between gap-3"
+      headerClassName="mb-4 flex flex-wrap items-start justify-between gap-3"
       action={!isLoading && assetAllocation.length > 0 && (
-        <p className="rounded-md border border-border/70 px-2.5 py-1.5 font-mono text-[10px] tabular-nums text-muted-foreground">
+        <p className="rounded-full border border-border/70 px-2.5 py-1.5 text-[10px] tabular-nums text-muted-foreground">
           {assetAllocation.length} asset {assetAllocation.length === 1 ? 'class' : 'classes'}
         </p>
       )}
@@ -59,7 +58,7 @@ export function AssetAllocationChart({
               <p className="text-xs leading-5 text-muted-foreground">
                 Largest allocation <span className="font-medium text-foreground">{largestAllocation.name}</span>
               </p>
-              <p className="flex flex-wrap items-baseline gap-2 font-mono text-xs tabular-nums">
+              <p className="flex flex-wrap items-baseline gap-2 text-xs tabular-nums">
                 <span className="font-semibold text-foreground">{formatCurrency(largestAllocation.value)}</span>
                 <span className="text-muted-foreground">{largestShare}% of shown allocation</span>
               </p>

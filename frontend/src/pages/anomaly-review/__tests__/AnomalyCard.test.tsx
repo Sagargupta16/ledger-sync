@@ -45,6 +45,7 @@ function makeAnomaly(overrides: Partial<Anomaly> = {}): Anomaly {
 }
 
 const noopProps = {
+  scaleMax: 2000,
   isExpanded: false,
   noteText: '',
   isReviewPending: false,

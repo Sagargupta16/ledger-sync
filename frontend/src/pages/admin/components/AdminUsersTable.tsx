@@ -61,9 +61,9 @@ const COLUMNS: DataTableColumn<AdminAccount>[] = [
 export default function AdminUsersTable({ users }: Readonly<{ users: AdminStats['users'] }>) {
   const shown = useMemo(() => users.list, [users.list])
   return (
-    <section aria-labelledby="admin-users" className="ledger-panel space-y-3 p-4">
+    <section aria-labelledby="admin-users" className="ledger-panel space-y-3 p-panel">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="admin-users" className="text-sm font-semibold text-foreground">
+        <h2 id="admin-users" className="text-panel-title text-foreground">
           Accounts
         </h2>
         <p className="text-xs text-muted-foreground">

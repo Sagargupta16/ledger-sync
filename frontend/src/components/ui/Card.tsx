@@ -34,7 +34,7 @@ export const Card = memo(function Card({
     )
   }
   const cardClassName = cn(
-    'min-w-0 rounded-lg border border-[var(--glass-border)] bg-surface-1 p-4 shadow-[var(--glass-shadow)] sm:p-5',
+    'min-w-0 rounded-lg border border-[var(--glass-border)] bg-surface-1 p-panel shadow-[var(--glass-shadow)]',
     variantClasses[variant],
     className,
   )
@@ -91,12 +91,12 @@ export const StatCard = memo(function StatCard({
 }: StatCardProps) {
   return (
     <Card delay={delay} className="metric-card h-full">
-      <div className="flex h-full min-w-0 flex-col justify-between gap-4">
-        <div className="flow-root min-h-10">
+      <div className="flex h-full min-w-0 flex-col gap-2">
+        <div className="flow-root min-h-8">
           {icon && (
             <div
-              className="float-right mt-0.5 ml-2 [&>svg]:size-4"
-              style={{ color: iconColor }}
+              className="float-right ml-2 grid size-8 place-items-center rounded-full [&>svg]:size-4"
+              style={{ color: iconColor, backgroundColor: `color-mix(in srgb, ${iconColor} 14%, transparent)` }}
             >
               {icon}
             </div>

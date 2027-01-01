@@ -51,7 +51,7 @@ export function SalaryFieldsGrid(props: Readonly<SalaryFieldsGridProps>) {
   const fyStartMonth = usePreferencesStore(selectFiscalYearStartMonth)
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-tile">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="text-sm font-semibold text-foreground">Salary Structure</h3>
         <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
@@ -94,7 +94,7 @@ export function SalaryFieldsGrid(props: Readonly<SalaryFieldsGridProps>) {
 
       {fyKeys.length > 0 && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-tile">
             {SALARY_FIELDS.map((f) => (
               <div key={f.key}>
                 <FieldLabel htmlFor={`salary-${f.key}`}>

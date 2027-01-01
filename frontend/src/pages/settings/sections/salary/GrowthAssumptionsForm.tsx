@@ -15,12 +15,12 @@ export function GrowthAssumptionsForm({
   onUpdate,
 }: Readonly<GrowthAssumptionsFormProps>) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-tile">
       <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
         <TrendingUp className="w-4 h-4 text-primary" />
         Growth Assumptions
       </h3>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-tile">
         <div>
           <FieldLabel htmlFor="growth-base">Base Salary Growth (%/yr)</FieldLabel>
           <input

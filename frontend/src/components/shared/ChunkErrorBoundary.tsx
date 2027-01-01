@@ -38,8 +38,8 @@ export class ChunkErrorBoundary extends Component<Props, State> {
     if (this.state.hasChunkError) {
       return (
         <div className="min-h-[50vh] flex items-center justify-center p-4">
-          <div className="text-center space-y-4">
-            <h2 className="text-xl font-semibold text-foreground">Failed to load page</h2>
+          <div className="text-center space-y-tile">
+            <h2 className="text-panel-title text-foreground">Failed to load page</h2>
             <p className="text-sm text-muted-foreground">
               A network error prevented the page from loading.
             </p>

@@ -79,12 +79,12 @@ export function NodeMark({ node, label, phase, frame, dim, ...handlers }: NodeMa
             <text textAnchor={label.anchor} fontSize={font} className={`${HALO} fill-foreground`}>
               <tspan x={0} y={row(0)} className="font-medium">{label.name}</tspan>
               {label.value && (
-                <tspan x={0} y={row(1)} className="font-mono font-semibold">
+                <tspan x={0} y={row(1)} className="tabular-nums font-semibold">
                   {label.value}
                   {label.detail && label.inline && <tspan dx={6} className="fill-muted-foreground font-normal">{label.detail}</tspan>}
                 </tspan>
               )}
-              {label.detail && !label.inline && <tspan x={0} y={row(2)} className="fill-muted-foreground font-mono">{label.detail}</tspan>}
+              {label.detail && !label.inline && <tspan x={0} y={row(2)} className="fill-muted-foreground tabular-nums">{label.detail}</tspan>}
             </text>
           </motion.g>
         )}

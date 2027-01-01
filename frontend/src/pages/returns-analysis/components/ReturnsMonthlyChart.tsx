@@ -100,7 +100,6 @@ export default function ReturnsMonthlyChart({
   return (
     <ChartSection
       titleId="monthly-returns-title"
-      eyebrow="Wealth / realised cash"
       title="Monthly Investment P&L"
       description="Monthly profit and loss, with the running total for your selected period."
       descriptionClassName="text-pretty"
@@ -112,12 +111,12 @@ export default function ReturnsMonthlyChart({
         />
       ) : (
         <>
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-y border-border/70 py-4">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-4 border-y border-border/70 py-4">
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">Cumulative realised P&amp;L</p>
               <NetValue
                 value={periodNet}
-                className="mt-1 break-words font-mono text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl"
+                className="mt-1 break-words text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl"
               />
             </div>
             {latest && (
@@ -125,7 +124,7 @@ export default function ReturnsMonthlyChart({
                 <p className="text-xs text-muted-foreground">Latest month · {formatChartPeriod(latest.month)}</p>
                 <NetValue
                   value={latest.net}
-                  className="mt-1 break-words font-mono text-lg font-semibold tabular-nums"
+                  className="mt-1 break-words text-lg font-semibold tabular-nums"
                 />
               </div>
             )}
@@ -172,7 +171,7 @@ export default function ReturnsMonthlyChart({
             <CategoryAxis interval="preserveStartEnd" />
             {/* Green for a profitable month, red for a loss, picked per row of the
             full data so a zoomed window never borrows another month's colour. */}
-            <Bars dataKey="net" color={app.green} colorFor={(_, index) => getNetColor(data[index].net)} radius={3} />
+            <Bars dataKey="net" color={app.green} colorFor={(_, index) => getNetColor(data[index].net)} />
             <LineSeries dataKey="cumulative" color={app.blue} strokeWidth={2.5} dash="6 3" seriesIndex={1} />
           </CartesianChart>
           {data.length > 6 && (

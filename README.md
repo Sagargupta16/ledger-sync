@@ -57,10 +57,10 @@ Ledger Sync is built for people who want useful personal finance analysis withou
 
 ### Responsive UI
 
-- Compact desktop workspace with grouped navigation, search, notifications, theme control, and AI access.
-- Phone bottom navigation plus a complete More page.
+- Desktop workspace with a floating icon rail (or a sidebar with names), a strip of the open group's pages, search, notifications, theme control, and AI access.
+- Floating bottom dock on phones plus a complete More page.
 - Light and dark themes. New users start on the operating system preference.
-- Persisted Full and Reduced motion modes available from the sidebar and Settings.
+- Persisted Full and Reduced motion modes available from the sidebar and rail, and from Settings.
 - Mobile card layouts for wide data tables and 44px touch targets for primary controls.
 - Distinct loading, empty, and retryable error states across protected financial pages.
 - Installable PWA that never caches API responses.

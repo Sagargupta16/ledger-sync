@@ -30,7 +30,7 @@ export function SkeletonStatus({
 /** Title bar over a chart-like bar row; the body of `ChartSkeleton`. */
 function ChartSkeletonBody() {
   return (
-    <div className="skeleton-group space-y-4 h-full">
+    <div className="skeleton-group space-y-tile h-full">
       <div className="flex items-center gap-3">
         <LoadingSkeleton className="w-5 h-5 rounded" />
         <LoadingSkeleton className="h-5 w-48" />
@@ -52,7 +52,7 @@ function ChartSkeletonBody() {
 /** Metric tiles; the cells of `CardGridSkeleton`. */
 function CardGridSkeletonCells({ count }: Readonly<{ count: number }>) {
   return Array.from({ length: count }, (_, i) => `card-${i + 1}`).map((cardKey) => (
-    <div key={cardKey} className="ledger-panel p-4">
+    <div key={cardKey} className="ledger-panel p-panel">
       <div className="skeleton-group space-y-3">
         <div className="flex items-center gap-2">
           <LoadingSkeleton className="w-8 h-8 rounded-lg" />
@@ -67,7 +67,7 @@ function CardGridSkeletonCells({ count }: Readonly<{ count: number }>) {
 
 export function ChartSkeleton({ height = 'h-80' }: Readonly<{ height?: string }>) {
   return (
-    <SkeletonStatus className={`ledger-panel p-4 sm:p-5 ${height}`}>
+    <SkeletonStatus className={`ledger-panel p-panel ${height}`}>
       <ChartSkeletonBody />
     </SkeletonStatus>
   )
@@ -79,7 +79,7 @@ export function ChartSkeleton({ height = 'h-80' }: Readonly<{ height?: string }>
  */
 export function PanelSkeleton({ blockClassName = 'h-32', blocks = 1 }: Readonly<{ blockClassName?: string; blocks?: number }>) {
   return (
-    <SkeletonStatus className="ledger-panel p-4 sm:p-5">
+    <SkeletonStatus className="ledger-panel p-panel">
       <div className="skeleton-group">
         <LoadingSkeleton className="mb-4 h-8 w-1/3" />
         <div className="space-y-3">
@@ -103,7 +103,7 @@ export function CardGridSkeleton({ count = 4, cols = 'grid-cols-2 lg:grid-cols-4
 /** Whole-page placeholder. One status for the page, so AT hears "Loading" once. */
 export function PageSkeleton() {
   return (
-    <SkeletonStatus className="p-4 md:p-6 lg:p-8 space-y-6">
+    <SkeletonStatus className="p-4 md:p-6 lg:p-8 space-y-tile">
       <div className="skeleton-group flex items-center justify-between">
         <div className="space-y-2">
           <LoadingSkeleton className="h-7 w-48" />
@@ -111,13 +111,13 @@ export function PageSkeleton() {
         </div>
         <LoadingSkeleton className="h-10 w-32 rounded-lg" />
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-tile">
         <CardGridSkeletonCells count={4} />
       </div>
-      <div className="ledger-panel p-4 sm:p-5 h-80">
+      <div className="ledger-panel p-panel h-80">
         <ChartSkeletonBody />
       </div>
-      <div className="ledger-panel p-4 sm:p-5 h-64">
+      <div className="ledger-panel p-panel h-64">
         <ChartSkeletonBody />
       </div>
     </SkeletonStatus>

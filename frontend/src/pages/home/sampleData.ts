@@ -29,14 +29,6 @@ interface SampleMonth {
   spending: number
 }
 
-interface SampleKpi {
-  label: string
-  value: number
-  format: (value: number) => string
-  note: string
-  noteClass: string
-}
-
 /** April to September of the sample fiscal year (the Indian FY starts in April). */
 export const SAMPLE_FY = 'FY 2026-27'
 export const SAMPLE_MONTHS: readonly SampleMonth[] = [
@@ -77,36 +69,34 @@ export const SAMPLE_FLOW: readonly FlowBranch[] = [
 export const SAMPLE_SAVINGS_RATE =
   ((LATEST.income - LATEST.spending - MONTHLY_TAX) / LATEST.income) * 100
 
+/** Net worth at the start of April, then at each month's end: what was kept is added. */
+const NET_WORTH_NOW = 2_485_000
+const keptByMonth = SAMPLE_MONTHS.map((month) => month.income - month.spending - MONTHLY_TAX)
+export const SAMPLE_NET_WORTH: readonly number[] = keptByMonth.reduceRight<number[]>(
+  (series, kept) => [series[0] - kept, ...series],
+  [NET_WORTH_NOW],
+)
+export const SAMPLE_NET_WORTH_GROWTH = (NET_WORTH_NOW / SAMPLE_NET_WORTH[0] - 1) * 100
+
 const totalSpending = SAMPLE_MONTHS.reduce((sum, month) => sum + month.spending, 0)
 export const SAMPLE_AVG_SPENDING = totalSpending / SAMPLE_MONTHS.length
 
-export const SAMPLE_KPIS: readonly SampleKpi[] = [
-  {
-    label: 'Net worth',
-    value: 2_485_000,
-    format: formatInr,
-    note: '+12.4% this FY',
-    noteClass: 'text-income',
-  },
-  {
-    label: 'Savings rate',
-    value: SAMPLE_SAVINGS_RATE,
-    format: formatPercent,
-    note: SAMPLE_MONTH_LABEL,
-    noteClass: 'text-muted-foreground',
-  },
-  {
-    label: 'Invested this FY',
-    value: MONTHLY_INVESTMENT * SAMPLE_MONTHS.length,
-    format: formatInr,
-    note: 'April to September',
-    noteClass: 'text-muted-foreground',
-  },
-  {
-    label: 'Avg monthly spend',
-    value: SAMPLE_AVG_SPENDING,
-    format: formatInr,
-    note: 'April to September',
-    noteClass: 'text-muted-foreground',
-  },
-]
+/**
+ * Tax for FY 2026-27 on a 24 lakh salary, from the app's own calculator: the new
+ * regime with its 75,000 standard deduction, the old one with 50,000 and the full
+ * 1.5 lakh of section 80C. Cess included, professional tax left out.
+ */
+export const SAMPLE_TAX = { salary: 2_400_000, newRegime: 292_500, oldRegime: 491_400 } as const
+
+const SIP_MONTHLY = 10_000
+const SIP_YEARS = 15
+const SIP_MONTHLY_RATE = 0.12 / 12
+
+/** A monthly SIP at an assumed 12% a year: what went in and what it is worth, by year. */
+export const SAMPLE_SIP = Array.from({ length: SIP_YEARS + 1 }, (_, year) => {
+  const months = year * 12
+  const growth = ((1 + SIP_MONTHLY_RATE) ** months - 1) / SIP_MONTHLY_RATE
+  return { year, invested: SIP_MONTHLY * months, value: SIP_MONTHLY * growth * (1 + SIP_MONTHLY_RATE) }
+})
+
+export const formatLakh = (value: number): string => `₹${(value / 100_000).toFixed(1)} lakh`

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
-import { Command, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 
 import { ROUTES } from '@/constants'
 import { useDebounce } from '@/hooks/useDebounce'
@@ -263,12 +263,12 @@ export default function CommandPalette() {
                   setSelectedIndex(0)
                 }}
                 placeholder="Search pages, transactions..."
-                className="min-h-11 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-text-quaternary"
+                className="min-h-11 flex-1 rounded-full bg-transparent px-3 text-base text-foreground outline-none placeholder:text-text-quaternary"
                 aria-label="Search pages and transactions"
                 autoComplete="off"
                 spellCheck={false}
               />
-              <kbd className="hidden sm:flex items-center gap-1 px-2 py-1 rounded bg-[var(--overlay-3)] border border-[var(--hairline-2)] text-xs font-medium text-text-tertiary">
+              <kbd className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--overlay-3)] border border-[var(--hairline-2)] text-xs font-medium text-text-tertiary">
                 ESC
               </kbd>
             </div>
@@ -293,24 +293,23 @@ export default function CommandPalette() {
             <div className="flex items-center justify-between px-5 py-3 border-t border-[var(--hairline-2)] bg-[var(--overlay-2)]">
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1 text-xs text-text-tertiary">
-                  <kbd className="inline-flex items-center justify-center w-5 h-5 rounded bg-[var(--overlay-3)] border border-[var(--hairline-2)] text-[10px] text-text-tertiary">
+                  <kbd className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[var(--overlay-3)] border border-[var(--hairline-2)] text-[10px] text-text-tertiary">
                     ↑
                   </kbd>
-                  <kbd className="inline-flex items-center justify-center w-5 h-5 rounded bg-[var(--overlay-3)] border border-[var(--hairline-2)] text-[10px] text-text-tertiary">
+                  <kbd className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[var(--overlay-3)] border border-[var(--hairline-2)] text-[10px] text-text-tertiary">
                     ↓
                   </kbd>
                   <span className="ml-1">Navigate</span>
                 </span>
                 <span className="flex items-center gap-1 text-xs text-text-tertiary">
-                  <kbd className="inline-flex items-center justify-center px-1.5 h-5 rounded bg-[var(--overlay-3)] border border-[var(--hairline-2)] text-[10px] text-text-tertiary">
+                  <kbd className="inline-flex items-center justify-center px-1.5 h-5 rounded-full bg-[var(--overlay-3)] border border-[var(--hairline-2)] text-[10px] text-text-tertiary">
                     ↵
                   </kbd>
                   <span className="ml-1">Open</span>
                 </span>
               </div>
               <span className="flex items-center gap-1 text-xs text-text-quaternary">
-                <Command size={12} />
-                <span>K to toggle</span>
+                <span>Ctrl K to toggle</span>
               </span>
             </div>
           </motion.div>

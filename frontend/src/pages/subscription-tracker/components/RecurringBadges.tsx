@@ -5,7 +5,7 @@ import type { RecurringTransaction } from '@/hooks/api/useAnalyticsV2'
 
 import { capitalize } from '../helpers'
 
-const CHIP = 'px-1.5 py-0.5 rounded text-[11px] font-medium'
+const CHIP = 'px-1.5 py-0.5 rounded-full text-[11px] font-medium'
 const MUTED_CHIP = `${CHIP} bg-[var(--overlay-5)] text-text-tertiary`
 
 /** Status chips beside a recurring item's name. */
@@ -51,7 +51,7 @@ export function RecurringBadges({
         </span>
       )}
       {needsReview && (
-        <span className="inline-flex items-center gap-1 rounded bg-app-yellow/10 px-1.5 py-0.5 text-[11px] font-medium text-warning-text">
+        <span className="inline-flex items-center gap-1 rounded-full bg-app-yellow/10 px-1.5 py-0.5 text-[11px] font-medium text-warning-text">
           <CircleHelp aria-hidden="true" className="h-3 w-3" />
           <span>Needs review</span>
         </span>

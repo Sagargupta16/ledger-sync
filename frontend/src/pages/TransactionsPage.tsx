@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 
-import { Download, Receipt } from 'lucide-react'
+import { ArrowLeftRight, Download, Receipt, TrendingDown, TrendingUp } from 'lucide-react'
 import type { SortingState } from '@tanstack/react-table'
 import { toast } from 'sonner'
 
@@ -13,8 +13,11 @@ import SmartSearchPausedNotice from '@/components/transactions/SmartSearchPaused
 import SmartSearchResults from '@/components/transactions/SmartSearchResults'
 import Pagination from '@/components/transactions/Pagination'
 import PageErrorState from '@/components/shared/PageErrorState'
+import ProgressBar from '@/components/shared/ProgressBar'
+import { StatTile, StatTiles } from '@/components/shared/StatTiles'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
+import { colors } from '@/constants/colors'
 import { useSmartSearchMode } from '@/hooks/api/useSemanticSearch'
 import { useTransactionFacets } from '@/hooks/api/useTransactions'
 import { useTransactionPage } from '@/hooks/api/useTransactionPage'
@@ -25,6 +28,12 @@ import { transactionsService, type TransactionFilters as ServiceFilters } from '
 import { isMotionReduced } from '@/store/motionStore'
 
 const URL_FILTER_KEYS = ['query', 'category', 'account', 'type', 'tag', 'start_date', 'end_date'] as const
+
+const TYPE_TILES = [
+  { key: 'income', label: 'Income', color: colors.app.green, icon: TrendingUp },
+  { key: 'expense', label: 'Expense', color: colors.app.red, icon: TrendingDown },
+  { key: 'transfer', label: 'Transfer', color: colors.app.teal, icon: ArrowLeftRight },
+] as const
 
 /** Seed the filters from the query string, e.g. /transactions?type=Income&category=Salary. */
 function filtersFromUrl(): FilterValues {
@@ -243,56 +252,31 @@ export default function TransactionsPage() {
           }
         />
 
-        <section className="ledger-panel overflow-hidden">
-          <div className="grid grid-cols-3 lg:grid-cols-4">
-            <div className="col-span-3 flex min-h-24 items-center gap-3 border-b border-[var(--hairline-1)] p-4 lg:col-span-1 lg:border-r lg:border-b-0">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-[var(--overlay-3)]">
-                <Receipt className="size-4 text-foreground" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs leading-4 text-muted-foreground">
-                  {isFiltered ? 'Matching transactions' : 'Total transactions'}
-                </p>
-                <p className="ledger-figure mt-1 break-words text-xl font-semibold">
-                  {total.toLocaleString(getActiveLocale())}
-                  {isFiltered && (
-                    <span className="mt-0.5 block text-xs font-medium text-muted-foreground sm:ml-1 sm:inline sm:text-sm">
-                      of {unfilteredTotal.toLocaleString(getActiveLocale())}
-                    </span>
-                  )}
-                </p>
-              </div>
-            </div>
-            {[
-              { label: 'Income', value: typeCounts.income, color: 'text-app-green' },
-              { label: 'Expense', value: typeCounts.expense, color: 'text-app-red' },
-              { label: 'Transfer', value: typeCounts.transfer, color: 'text-app-teal' },
-            ].map((item, index) => (
-              <div
-                key={item.label}
-                className={`min-h-20 p-4 lg:min-h-24 ${index < 2 ? 'border-r border-[var(--hairline-1)]' : ''}`}
-              >
-                <p className="text-xs text-muted-foreground">{item.label}</p>
-                <p className={`ledger-figure mt-2 text-lg font-semibold sm:text-xl ${item.color}`}>
-                  {item.value.toLocaleString(getActiveLocale())}
-                </p>
-              </div>
-            ))}
-          </div>
-          {typeMixTotal > 0 && (
-            <div className="border-t border-[var(--hairline-1)] px-4 py-3">
-              <div
-                className="flex h-1.5 w-full overflow-hidden rounded-full bg-[var(--overlay-2)]"
-                role="img"
-                aria-label={`Transaction type mix: ${typeCounts.income} income, ${typeCounts.expense} expense, ${typeCounts.transfer} transfer`}
-              >
-                <div className="bg-app-green" style={{ width: `${(typeCounts.income / typeMixTotal) * 100}%` }} />
-                <div className="bg-app-red" style={{ width: `${(typeCounts.expense / typeMixTotal) * 100}%` }} />
-                <div className="bg-app-teal" style={{ width: `${(typeCounts.transfer / typeMixTotal) * 100}%` }} />
-              </div>
-            </div>
-          )}
-        </section>
+        <StatTiles label="Transactions by type">
+          <StatTile
+            tone="ink"
+            label={isFiltered ? 'Matching transactions' : 'Total transactions'}
+            value={total.toLocaleString(getActiveLocale())}
+            note={isFiltered ? `of ${unfilteredTotal.toLocaleString(getActiveLocale())}` : undefined}
+            icon={<Receipt />}
+          />
+          {TYPE_TILES.map(({ key, label, color, icon: Icon }, index) => (
+            <StatTile
+              key={key}
+              index={index + 1}
+              label={label}
+              value={typeCounts[key].toLocaleString(getActiveLocale())}
+              icon={<Icon />}
+              color={color}
+            >
+              <ProgressBar
+                value={typeMixTotal > 0 ? (typeCounts[key] / typeMixTotal) * 100 : 0}
+                color={color}
+                ariaLabel={`${label} share of these transactions`}
+              />
+            </StatTile>
+          ))}
+        </StatTiles>
 
         {/* Filters */}
         {filterBar}

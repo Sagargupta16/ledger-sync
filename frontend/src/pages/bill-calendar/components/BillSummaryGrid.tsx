@@ -34,13 +34,14 @@ export default function BillSummaryGrid({
     : 'Next Upcoming Bill'
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
+    <div className="grid grid-cols-2 gap-tile sm:grid-cols-3">
       <SummaryCard
         icon={DollarSign}
         label="Total Due This Month"
         value={formatCurrency(summary.totalDue)}
         colorClass="text-app-red"
         bgClass="bg-app-red/20"
+        tone="ink"
         delay={0}
       />
       <SummaryCard

@@ -8,12 +8,11 @@ import Crosshair from '@/components/charts/Crosshair'
 import Grid from '@/components/charts/Grid'
 import LineSeries from '@/components/charts/LineSeries'
 import { ReferenceLine } from '@/components/charts/References'
-import ChartSeriesLegend from '@/components/ui/ChartSeriesLegend'
 import { chartDataTable } from '@/components/ui/chartDataTable'
 import { usePaletteSnapshot } from '@/hooks/usePaletteSnapshot'
 import type { FanRow } from '@/lib/finance/monteCarlo'
 import { formatCurrencyShort } from '@/lib/formatters'
-import { colors, rawColors } from '@/constants/colors'
+import { colors, hexToRgba, rawColors } from '@/constants/colors'
 
 import { formatRunShare } from '../monteCarloFormat'
 
@@ -25,6 +24,10 @@ interface MonteCarloFanChartProps {
 /** Every plotted key, so the value axis spans the whole fan. */
 const SERIES: readonly SeriesSpec[] = [{ key: 'p10' }, { key: 'p25' }, { key: 'p50' }, { key: 'p75' }, { key: 'p90' }]
 
+/** Key tints: the wide band alone, and the middle band over it, near their strongest. */
+const WIDE_KEY = 0.2
+const MIDDLE_KEY = 0.5
+
 const ageTick = (key: string) => key
 
 /** Percentile fan of the portfolio by age: the 10th to 90th and 25th to 75th bands with the median run. */
@@ -32,24 +35,35 @@ export default function MonteCarloFanChart({ fan, retireAge }: MonteCarloFanChar
   const app = usePaletteSnapshot(rawColors.app)
   // String ages: the category scale keys on text.
   const rows = useMemo(() => fan.map((row) => ({ ...row, age: String(row.age) })), [fan])
+  const middle = hexToRgba(app.blue, MIDDLE_KEY)
+  const wide = hexToRgba(app.blue, WIDE_KEY)
   const tooltip = useMemo((): readonly TooltipSeries[] => [
-    { key: 'p90', label: '90th percentile', color: app.blue },
-    { key: 'p75', label: '75th percentile', color: app.blue },
+    { key: 'p90', label: '90th percentile', color: wide },
+    { key: 'p75', label: '75th percentile', color: middle },
     { key: 'p50', label: 'Median run', color: app.blue },
-    { key: 'p25', label: '25th percentile', color: app.blue },
-    { key: 'p10', label: '10th percentile', color: app.blue },
-  ], [app])
+    { key: 'p25', label: '25th percentile', color: middle },
+    { key: 'p10', label: '10th percentile', color: wide },
+  ], [app, middle, wide])
 
   return (
     <>
-      <ChartSeriesLegend
-        items={[
-          { key: 'p50', label: 'Median run', color: app.blue },
-          { key: 'middle', label: 'Shaded dark · middle half of runs', color: app.blue },
-          { key: 'wide', label: 'Shaded light · 80% of runs', color: app.blue },
-        ]}
-        caption="Today's money"
-      />
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-x-6 gap-y-2 text-xs text-muted-foreground">
+        <ul aria-label="Chart series" className="flex flex-wrap gap-x-6 gap-y-2">
+          <li className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-0.5 w-5 rounded-full" style={{ backgroundColor: app.blue }} />
+            Median run
+          </li>
+          <li className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-3 w-5 rounded-full" style={{ backgroundColor: middle }} />
+            Inner band: middle half of runs
+          </li>
+          <li className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-3 w-5 rounded-full" style={{ backgroundColor: wide }} />
+            Outer band: 80% of runs
+          </li>
+        </ul>
+        <p>Today&apos;s money</p>
+      </div>
       <CartesianChart
         data={rows}
         categoryKey="age"

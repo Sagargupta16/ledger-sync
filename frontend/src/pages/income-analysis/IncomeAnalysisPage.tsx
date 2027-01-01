@@ -9,7 +9,6 @@ import { PeriodSettlingBar, PeriodSettlingContent } from '@/components/shared/Pe
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
 import { PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
 
-import IncomeCategorySection from './components/IncomeCategorySection'
 import IncomeMetricGrid from './components/IncomeMetricGrid'
 import IncomeSourcesSection from './components/IncomeSourcesSection'
 import IncomeTrendSection from './components/IncomeTrendSection'
@@ -36,7 +35,6 @@ export default function IncomeAnalysisPage() {
     primaryIncomeType,
     primaryShare,
     cashbackShare,
-    incomeTypeChartData,
     monthlyTrendData,
     monthSoFar,
     rollingAvgPointCount,
@@ -61,13 +59,13 @@ export default function IncomeAnalysisPage() {
   if (isLoading) return <PageSkeleton />
 
   return (
-    <PageContainer className="space-y-6">
+    <PageContainer className="space-y-tile">
       <PageHeader
         title="Income Analysis"
         subtitle="Track your income sources and trends"
       />
 
-      <StickyToolbar label="Time range">
+      <StickyToolbar inline label="Time range">
         <AnalyticsTimeFilter {...timeFilterProps} />
         <PeriodSettlingBar active={isSettling} />
       </StickyToolbar>
@@ -75,7 +73,7 @@ export default function IncomeAnalysisPage() {
       {refreshFailed && <RefreshFailedNotice onRetry={retry} />}
 
       <FilterBanner value={categoryFilter} label="Source" onClear={clearCategoryFilter} />
-      <PeriodSettlingContent settling={isSettling} className="space-y-6">
+      <PeriodSettlingContent settling={isSettling} className="space-y-tile">
         {partialPeriod && (
           <PartialPeriodNotice
             label={partialPeriod.label}
@@ -110,16 +108,15 @@ export default function IncomeAnalysisPage() {
           rollingAvgPointCount={rollingAvgPointCount}
           rollingAvgMonths={rollingAvgMonths}
         />
-        <IncomeCategorySection
-          data={incomeTypeChartData}
-          totalIncome={totalIncome}
+        <IncomeSourcesSection
+          dateRange={dateRange}
+          categoryFilter={categoryFilter}
           onSelectCategory={(name) => {
             // navigate is typed `void | Promise<void>`; under BrowserRouter it
             // returns undefined and the prop expects void.
             void navigate(`/transactions?type=Income&category=${encodeURIComponent(name)}`)
           }}
         />
-        <IncomeSourcesSection dateRange={dateRange} />
       </PeriodSettlingContent>
     </PageContainer>
   )

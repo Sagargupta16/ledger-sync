@@ -25,10 +25,9 @@ export default function YearInsightsPanel({ stats }: YearInsightsPanelProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.15 }}
-      className="ledger-panel space-y-4 p-4 sm:p-6"
+      className="ledger-panel space-y-tile p-panel"
     >
-      <h2 className="text-lg font-semibold flex items-center gap-2">
-        <Flame className="w-5 h-5 text-app-orange" />
+      <h2 className="text-panel-title flex items-center gap-2">
         Quick Insights
       </h2>
 
@@ -105,7 +104,6 @@ export default function YearInsightsPanel({ stats }: YearInsightsPanelProps) {
           <ProgressBar
             value={stats.maxStreak}
             max={30}
-            height={6}
             color={getStreakColor(stats.maxStreak)}
             className="mt-2"
           />

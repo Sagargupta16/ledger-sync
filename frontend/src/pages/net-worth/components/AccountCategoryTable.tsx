@@ -37,7 +37,6 @@ function AllocationCell({
         <ProgressBar
           value={ratio}
           color={barColor}
-          height={6}
           className="w-16 hidden sm:block"
           ariaLabel={`${formatPercent(ratio)} of total`}
         />
@@ -135,18 +134,18 @@ export function AccountCategoryTable({
           Accounts grouped by category with balances, allocation percentages, and transaction
           counts
         </caption>
-        <thead>
-          <tr className="border-b border-border">
+        <thead className="table-head">
+          <tr>
             <th
               scope="col"
-              className="w-[58%] px-2 py-3 text-left text-sm font-semibold text-muted-foreground sm:w-auto sm:px-4"
+              className="w-[58%] px-2 py-3 text-left text-xs font-medium text-muted-foreground sm:w-auto sm:px-4"
             >
               Account
             </th>
             <th
               scope="col"
               aria-sort={ariaSort(sortKey, 'balance', sortDir)}
-              className="w-[42%] px-1 py-1 text-right text-sm font-semibold text-muted-foreground sm:w-auto sm:px-2"
+              className="w-[42%] px-1 py-1 text-right text-xs font-medium text-muted-foreground sm:w-auto sm:px-2"
             >
               <button
                 type="button"
@@ -164,13 +163,13 @@ export function AccountCategoryTable({
             </th>
             <th
               scope="col"
-              className="hidden sm:table-cell text-right py-3 px-4 text-sm font-semibold text-muted-foreground"
+              className="hidden sm:table-cell text-right py-3 px-4 text-xs font-medium text-muted-foreground"
             >
               % Allocated
             </th>
             <th
               scope="col"
-              className="hidden sm:table-cell text-right py-3 px-4 text-sm font-semibold text-muted-foreground"
+              className="hidden sm:table-cell text-right py-3 px-4 text-xs font-medium text-muted-foreground"
             >
               Transactions
             </th>

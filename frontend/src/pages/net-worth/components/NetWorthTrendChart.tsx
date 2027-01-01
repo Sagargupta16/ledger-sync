@@ -75,7 +75,6 @@ export function NetWorthTrendChart(props: Readonly<NetWorthTrendChartProps>) {
   return (
     <ChartSection
       titleId="net-worth-trend-title"
-      eyebrow="Wealth / transaction trend"
       title="Net Worth Trend"
       description="Cumulative income less expenses through each date."
       headerClassName="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
@@ -156,7 +155,7 @@ export function NetWorthTrendChart(props: Readonly<NetWorthTrendChartProps>) {
                 className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-muted-foreground"
               >
                 Estimated {formatDate(String(lastProjection.date), { month: 'short', year: 'numeric' })}
-                <span className="font-mono text-sm font-semibold tabular-nums text-app-blue">
+                <span className="text-sm font-semibold tabular-nums text-app-blue">
                   {formatCurrency(lastProjection.projected)}
                 </span>
                 {showLinearLine && typeof lastProjection.linear === 'number' && (

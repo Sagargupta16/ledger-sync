@@ -220,38 +220,5 @@ export function refreshRawColors(): void {
 
 // ─── MetricCard color configs (derived from rawColors) ───────────────────────
 
-interface MetricColorEntry {
-  bg: string
-  text: string
-  glow: string
-  className: string
-}
-
-function buildMetricColorConfig() {
-  const mc = (color: string, twClass: string): MetricColorEntry => ({
-    bg: hexToRgba(color, 0.12),
-    text: color,
-    glow: hexToRgba(color, 0.15),
-    className: twClass,
-  })
-  return {
-    green:  mc(rawColors.app.green,  'text-app-green'),
-    red:    mc(rawColors.app.red,    'text-app-red'),
-    blue:   mc(rawColors.app.blue,   'text-app-blue'),
-    purple: mc(rawColors.app.purple, 'text-app-purple'),
-    yellow: mc(rawColors.app.yellow, 'text-app-yellow'),
-    teal:   mc(rawColors.app.teal,   'text-app-teal'),
-    orange: mc(rawColors.app.orange, 'text-app-orange'),
-    indigo: mc(rawColors.app.indigo, 'text-app-indigo'),
-  }
-}
-
-// Mutated in place on theme toggle so MetricCard's inline-style tint/glow/icon
-// colors (baked rgba strings, not var()-backed) track the active theme. Kept as
-// a stable object identity for importers; refreshed via onRawColorsRefresh below.
-export const metricColorConfig = buildMetricColorConfig()
-
-export type MetricColor = keyof typeof metricColorConfig
-
-// Rebuild the derived metric tints after rawColors is re-resolved on a toggle.
-onRawColorsRefresh(() => Object.assign(metricColorConfig, buildMetricColorConfig()))
+/** The accents a metric's icon can take. */
+export type MetricColor = 'green' | 'red' | 'blue' | 'purple' | 'yellow' | 'teal' | 'orange' | 'indigo'

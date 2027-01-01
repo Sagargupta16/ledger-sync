@@ -15,7 +15,7 @@ export default function UploadSuggestionRow({ row, suggestions }: SuggestedRow) 
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-foreground">{row.note}</p>
           <p className="mt-0.5 truncate text-xs text-muted-foreground">
-            <span className="font-mono">{row.date}</span>, {row.account}, now {rowLabel(row)}
+            <span className="tabular-nums">{row.date}</span>, {row.account}, now {rowLabel(row)}
           </p>
         </div>
         <Money value={row.amount} width="md" />

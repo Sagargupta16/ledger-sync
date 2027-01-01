@@ -110,12 +110,12 @@ export default function MonthlyTrendPanel({
   )
 
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-4 py-6 first:border-t first:border-border last:pb-0 lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-6">
+    <div className="grid min-w-0 grid-cols-1 gap-tile py-6 first:border-t first:border-border last:pb-0 lg:grid-cols-[10rem_minmax(0,1fr)]">
       <div className="flex flex-wrap justify-between gap-3 lg:block">
         <div>
           <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
             <span
-              className="h-2 w-2 rounded-sm"
+              className="h-2 w-2 rounded-full"
               style={{ backgroundColor: color }}
               aria-hidden="true"
             />
@@ -123,7 +123,7 @@ export default function MonthlyTrendPanel({
           </h3>
           <dl className="mt-3">
             <dt className="text-xs text-muted-foreground">Peak month</dt>
-            <dd className="mt-1 break-words font-mono text-lg font-semibold tabular-nums" style={{ color }}>
+            <dd className="mt-1 break-words text-lg font-semibold tabular-nums" style={{ color }}>
               {formatCurrency(peak)}
             </dd>
           </dl>

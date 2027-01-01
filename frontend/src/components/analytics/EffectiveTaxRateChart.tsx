@@ -98,12 +98,12 @@ export default function EffectiveTaxRateChart({
   return (
     <motion.div
       variants={fadeUpItem}
-      className="ledger-panel p-4 sm:p-5"
+      className="ledger-panel p-panel"
     >
-      <div className="mb-5 flex min-w-0 flex-wrap items-start justify-between gap-4">
+      <div className="mb-4 flex min-w-0 flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 max-w-lg">
           <div className="mb-1 flex items-center gap-2">
-            <h3 className="text-base font-semibold">Effective tax rate</h3>
+            <h3 className="text-panel-title">Effective tax rate</h3>
             <TrendingUp aria-hidden="true" className="size-4 shrink-0 text-app-orange" />
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
@@ -113,7 +113,7 @@ export default function EffectiveTaxRateChart({
             {' '}Your marker uses the estimate shown above.
           </p>
           {fyYear !== 0 && (
-            <p className="mt-2 font-mono text-[11px] tabular-nums text-muted-foreground">
+            <p className="mt-2 text-[11px] tabular-nums text-muted-foreground">
               {formatFYLabel(fyYear, fiscalYearStartMonth)}
             </p>
           )}
@@ -121,7 +121,7 @@ export default function EffectiveTaxRateChart({
         {fyYear !== 0 && currentPoint && (
           <div className="min-w-0">
             <p className="ledger-meta text-muted-foreground">Your effective rate</p>
-            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-foreground">
+            <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">
               {currentPoint.effectiveRate.toFixed(2)}<span className="ml-1 text-sm text-muted-foreground">%</span>
             </p>
             <p className="mt-1 text-xs text-muted-foreground">

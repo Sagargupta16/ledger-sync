@@ -2,7 +2,9 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui'
 import type { Anomaly } from '@/hooks/api/useAnalyticsV2'
+import { formatSkewFactor } from '@/lib/distribution'
 
+import { expectedMultiple, multipleScale } from '../expectedMultiple'
 import AnomalyCard from './AnomalyCard'
 
 /**
@@ -34,6 +36,7 @@ export default function AnomalyList({
 }: Readonly<Props>) {
   const [visible, setVisible] = useState(STEP)
   const shown = anomalies.slice(0, visible)
+  const scaleMax = multipleScale(anomalies)
   const remaining = anomalies.length - shown.length
 
   // Every keystroke of a note draft re-renders this list. The handlers go through
@@ -52,6 +55,11 @@ export default function AnomalyList({
 
   return (
     <div className="space-y-3">
+      {anomalies.some((anomaly) => expectedMultiple(anomaly) !== null) && (
+        <p className="text-xs leading-5 text-muted-foreground">
+          The chip is the amount against what was expected. Bars share one log scale, from 1x to {formatSkewFactor(scaleMax)}.
+        </p>
+      )}
       <ul aria-label="Findings" className="ledger-panel divide-y divide-[var(--hairline-2)]">
         {shown.map((anomaly) => {
           const isExpanded = expandedNoteId === anomaly.id
@@ -59,6 +67,7 @@ export default function AnomalyList({
             <MemoAnomalyCard
               key={anomaly.id}
               anomaly={anomaly}
+              scaleMax={scaleMax}
               isExpanded={isExpanded}
               noteText={isExpanded ? noteText : ''}
               isReviewPending={isReviewPending}

@@ -65,7 +65,7 @@ export default function PickerSheet({ item, options, onPick, onClose }: PickerSh
       >
         <header className="flex items-start justify-between gap-3 border-b border-[var(--hairline-2)] px-4 pb-3 pt-4">
           <div className="min-w-0">
-            <h2 id="review-picker-title" className="text-base font-semibold text-foreground">
+            <h2 id="review-picker-title" className="text-panel-title text-foreground">
               Change category
             </h2>
             <p className="mt-0.5 truncate text-xs text-text-tertiary">

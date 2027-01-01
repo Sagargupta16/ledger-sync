@@ -56,29 +56,29 @@ export default function TaxableIncomeTable({
           <caption className="sr-only">
             Salaried taxable income transactions grouped by source for {selectedFY}
           </caption>
-          <thead>
-            <tr className="border-b border-border">
+          <thead className="table-head">
+            <tr>
               <th
                 scope="col"
-                className="text-left py-3 px-4 text-sm font-semibold text-foreground"
+                className="text-left py-3 px-4 text-xs font-medium text-muted-foreground"
               >
                 Date
               </th>
               <th
                 scope="col"
-                className="text-right py-3 px-4 text-sm font-semibold text-foreground"
+                className="text-right py-3 px-4 text-xs font-medium text-muted-foreground"
               >
                 Amount
               </th>
               <th
                 scope="col"
-                className="hidden sm:table-cell text-left py-3 px-4 text-sm font-semibold text-foreground"
+                className="hidden sm:table-cell text-left py-3 px-4 text-xs font-medium text-muted-foreground"
               >
                 Type
               </th>
               <th
                 scope="col"
-                className="hidden sm:table-cell text-left py-3 px-4 text-sm font-semibold text-foreground"
+                className="hidden sm:table-cell text-left py-3 px-4 text-xs font-medium text-muted-foreground"
               >
                 Note
               </th>

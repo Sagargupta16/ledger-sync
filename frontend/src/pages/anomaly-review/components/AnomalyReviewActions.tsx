@@ -75,7 +75,7 @@ export default function AnomalyReviewActions({
         {link && (
           <Link
             to={link.to}
-            className="inline-flex min-h-11 items-center gap-1 rounded-md px-2.5 text-xs font-medium text-primary transition-colors hover:bg-[var(--overlay-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-8"
+            className="inline-flex min-h-11 items-center gap-1 rounded-full px-2.5 text-xs font-medium text-primary transition-colors hover:bg-[var(--overlay-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-8"
           >
             {link.label}
             <ArrowUpRight className="h-3 w-3" aria-hidden />

@@ -48,7 +48,7 @@ export default function ReviewEndState({
       >
         <CheckCircle2 className="size-7 text-app-green" aria-hidden="true" />
       </motion.span>
-      <h2 id="review-done-title" className="text-lg font-semibold text-foreground">
+      <h2 id="review-done-title" className="text-panel-title text-foreground">
         All caught up
       </h2>
       <p className="max-w-xs text-sm text-text-tertiary">

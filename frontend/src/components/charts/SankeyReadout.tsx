@@ -93,7 +93,7 @@ export default function SankeyReadout({ focus, total, totalLabel = 'total', ...o
             <motion.div key="readout" className={BOX} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 4 }} transition={fade}>
               <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 font-medium text-foreground">
-                <span className="size-2 shrink-0 rounded-sm" style={{ backgroundColor: readout.color }} />
+                <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: readout.color }} />
                 <span className="break-words">{readout.from}</span>
                 {readout.to !== undefined && (
                   <>
@@ -103,7 +103,7 @@ export default function SankeyReadout({ focus, total, totalLabel = 'total', ...o
                 )}
               </div>
               <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3">
-                <span className="font-mono text-sm font-semibold text-foreground">{readout.value}</span>
+                <span className="tabular-nums text-sm font-semibold text-foreground">{readout.value}</span>
                 {readout.share && <span className="text-muted-foreground">{readout.share}</span>}
               </div>
               {readout.opens && <p className="mt-1.5 text-muted-foreground">Click or press Enter for the breakdown</p>}

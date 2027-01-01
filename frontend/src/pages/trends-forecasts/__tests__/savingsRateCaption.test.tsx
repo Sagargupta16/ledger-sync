@@ -1,17 +1,11 @@
 /**
- * Guards the caption on the Savings Rate Trend chart.
+ * Guards the wording of the Savings Rate Trend card.
  *
- * It read "(% of income saved each month)". The series is cumulative to date --
- * each point is every rupee earned and spent from the start of the window up to
- * that day -- which is what the tooltip says ("Cumulative Savings Rate"), what
- * the accessible name says, what `dailySavingsData` computes, and what three
- * tests in `savingsRateCap.test.tsx` pin. Read as monthly, a converging line
- * looks like a month that stopped changing, and the axis is dates rather than
- * months so nothing else on the card corrects it.
- *
- * This is a LABEL fix: the maths is deliberate and stays. So the caption is
- * asserted together with the two strings that already described the series
- * correctly, because agreeing with them is the property that matters.
+ * It draws two readings: a bar per completed month (that month's own rate) and
+ * a line that is cumulative to date (every rupee earned and spent from the start
+ * of the window). The card once captioned the cumulative series "each month",
+ * so a converging line looked like months that had stopped changing. The caption,
+ * the accessible name and the table must each say which reading is which.
  */
 
 import { render, screen } from '@testing-library/react'
@@ -45,52 +39,54 @@ beforeAll(() => {
   }
 })
 
-/**
- * A cumulative to-date series: the rate converges as the denominator grows, it
- * does not restart each month. Two points inside one month plus one in the next,
- * which is the shape a per-month reading cannot account for.
- */
+const MONTHS = [
+  { month: '2026-05', income: 0, expenses: 20000, surplus: -20000, rawSavingsRate: null },
+  { month: '2026-06', income: 100000, expenses: 55000, surplus: 45000, rawSavingsRate: 45 },
+]
+
+/** The running rate converges as the denominator grows; it does not restart each month. */
 const DATA = [
   { date: '2026-06-10', savingsRate: 60 },
-  { date: '2026-06-30', savingsRate: 45 },
+  { date: '2026-06-30', savingsRate: 40 },
   { date: '2026-07-10', savingsRate: 30 },
 ]
 
 function renderSection() {
   return render(
-    <SavingsRateSection isLoading={false} data={DATA} savingsGoalPercent={20} />,
+    <SavingsRateSection isLoading={false} months={MONTHS} data={DATA} savingsGoalPercent={20} />,
   )
 }
 
-describe('SavingsRateSection caption', () => {
-  it('describes the series as running to date, not as a per-month rate', () => {
+describe('SavingsRateSection wording', () => {
+  it('says the bars are per month and the line runs from the start of the range', () => {
     renderSection()
 
     expect(
-      screen.getByText('Running % of income saved from the start of the range to date'),
+      screen.getByText('% of income saved in each completed month; the line is the running % from the start of the range'),
     ).toBeInTheDocument()
-    expect(screen.queryByText('(% of income saved each month)')).not.toBeInTheDocument()
   })
 
-  it('never calls the series monthly anywhere in the card', () => {
-    // Broader than the exact string: any "each month" / "per month" phrasing
-    // beside a cumulative line is the same defect wearing different words.
-    const { container } = renderSection()
+  it('labels the headline cumulative and reads it to date', () => {
+    renderSection()
 
-    expect(container.textContent).not.toMatch(/each month|per month|monthly/i)
+    expect(screen.getByText('Latest cumulative rate')).toBeInTheDocument()
+    expect(screen.getByText('30.0%')).toBeInTheDocument()
   })
 
-  it('agrees with the accessible name and the tooltip series name', () => {
-    // These two already said "cumulative" while the caption said "each month",
-    // so the card shipped two contradictory descriptions of one series. Pinning
-    // them together is what stops the caption drifting back.
+  it('agrees with the accessible name', () => {
     renderSection()
 
     expect(
       screen.getByRole('img', {
-        name: 'Cumulative savings rate over time as a percentage of income, with savings-goal target line',
+        name: 'Monthly savings rate as bars against the savings goal, with the running rate to date as a line',
       }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/running % of income saved/i)).toBeInTheDocument()
+  })
+
+  it('keeps the two readings in separate table columns, with no rate for a month without income', () => {
+    renderSection()
+
+    expect(screen.getByRole('row', { name: 'June 2026 45.0% 40.0%' })).toBeInTheDocument()
+    expect(screen.getByRole('row', { name: 'May 2026 No income Not available' })).toBeInTheDocument()
   })
 })

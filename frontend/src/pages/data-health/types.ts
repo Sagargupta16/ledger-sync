@@ -36,6 +36,8 @@ export interface QualityIssue {
   readonly severity: IssueSeverity
   /** Why the rows are a problem. */
   readonly explanation: string
+  /** What a passing check means; shown in place of the explanation. */
+  readonly passing: string
   /** What the user can do about it. */
   readonly guidance: string
   /**

@@ -58,7 +58,7 @@ export default function SettingsPage() {
   // Loading skeleton
   if (s.isLoading) {
     return (
-      <PageContainer maxWidth="5xl" className="space-y-4">
+      <PageContainer className="space-y-tile">
         <PageHeader title="Settings" subtitle="Configure your financial preferences" />
         <div role="status" aria-live="polite" aria-label="Loading settings" className="space-y-3">
           {['skeleton-1', 'skeleton-2', 'skeleton-3', 'skeleton-4'].map((id) => (
@@ -100,7 +100,7 @@ export default function SettingsPage() {
   const saveBlockedBy = splitBlocked ? 'settings-status' : undefined
 
   return (
-    <PageContainer maxWidth="5xl" className="space-y-5">
+    <PageContainer className="space-y-tile">
         {/* Page Header */}
         <PageHeader
           title="Settings"
@@ -159,7 +159,7 @@ export default function SettingsPage() {
           </div>
         )}
 
-        <fieldset disabled={isPending} aria-busy={isPending} className="min-w-0 space-y-5 border-0 p-0">
+        <fieldset disabled={isPending} aria-busy={isPending} className="min-w-0 space-y-tile border-0 p-0">
         <legend className="sr-only">Settings preferences</legend>
         {/* Group: Money Setup -- keep the primary financial controls open and secondary details compact */}
         <GroupHeader>Money Setup</GroupHeader>
@@ -312,7 +312,7 @@ export default function SettingsPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 16 }}
               transition={{ duration: 0.18 }}
-              className="fixed inset-x-0 z-40 flex justify-start bottom-[calc(68px+env(safe-area-inset-bottom,0px)+0.75rem)] pl-4 pr-24 sm:justify-center sm:px-4 lg:bottom-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]"
+              className="fixed inset-x-0 z-40 flex justify-start bottom-[calc(var(--dock-space)+0.75rem)] pl-4 pr-24 sm:justify-center sm:px-4 lg:bottom-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]"
             >
               <div className="flex items-center gap-3 rounded-lg border border-[var(--hairline-2)] bg-surface-dropdown/95 px-4 py-2.5 shadow-sm">
                 <span className="hidden items-center gap-1.5 text-sm text-warning-text sm:flex">

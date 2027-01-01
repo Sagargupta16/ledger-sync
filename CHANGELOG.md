@@ -6,6 +6,32 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## 2.41.0 - 2027-01-01
+
+A new look for the whole app: floating navigation, rounded panels, one set of gaps and titles, and charts picked card by card. No migration, no API change, and no formula changed.
+
+### Added
+
+- **A floating icon rail on desktop.** The sidebar is a slim dark rail. Each group opens a panel with its pages, and **Show names** brings back the full sidebar with labels. The choice is remembered on the device. Phones get a floating bottom bar with the same four entries.
+- **A page strip above every page on desktop.** It lists the other pages of the group you are in, with their alert counts, so moving between them is one click. Search, Ask AI and notifications float beside it.
+
+### Changed
+
+- **One period filter.** All time, FY, Year and Month are one control. The chosen one holds the arrows for the previous and next period and a list to jump to any of them. Income Tax, GST, Foreign Assets, Bill Calendar and both sides of Comparison use the same arrows, and GST, Foreign Assets and Comparison the same list. On wide screens the filter shares the title's row, and it stays in reach while the page scrolls.
+- **Filters are buttons, not dropdowns, on Anomaly Review.** Severity is a switch and every type with findings is a chip with its count. On Transactions the search, Smart search, Views and Filters share one row.
+- **Cards show their numbers in a form that fits them.** Budgets, asset mix, the budget rule and where income went are split bars. Expense Analysis opens its categories as a heatmap with a switch to lines. Comparison sets both periods side by side in every tile and joins them in every category row. Net Worth climbs its milestones as steps, Returns is a waterfall, Trends & Forecasts shows the savings rate as bars, and Income Tax compares the regimes as bars and lists the filing dates on a timeline. Anomalies say how many times the usual amount they are.
+- **The landing page is rebuilt** around the app itself, with a new image for shared links.
+- **Every page, dialog, menu, the chat and the 404 page share one look**: the same gaps, panel corners, title sizes and one filled card per page, in both themes and on phones.
+- **A negative amount puts the minus first**: -₹2,000 instead of ₹-2,000.
+
+### Removed
+
+- **Cards that repeated another card**: the overview and mirrored bars on Comparison, the totals strip on Projections and the 80/20 bar chart on Merchant Intelligence, whose point is now marked on the payee curve.
+
+### Fixed
+
+- **Budget rows are visible again.** Since 2.31.0 the rows of the Budgets page could stay invisible after the page opened.
+
 ## 2.40.1 - 2027-01-01
 
 ### Fixed

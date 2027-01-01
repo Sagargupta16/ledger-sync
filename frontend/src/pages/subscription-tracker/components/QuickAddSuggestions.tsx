@@ -39,7 +39,7 @@ export default function QuickAddSuggestions({
   }
 
   return (
-    <section className="ledger-panel space-y-3 p-4 sm:p-5">
+    <section className="ledger-panel space-y-3 p-panel">
       <h2 className="text-sm font-medium text-foreground">
         Quick Add -- common recurring transactions
       </h2>

@@ -56,7 +56,7 @@ export default function RecurringSummarySection({ isLoading, summary }: Recurrin
       {(summary.count > 0 || summary.pausedExpenseCount > 0) && <RecurringMix summary={summary} />}
 
       {(summary.needsReview.count > 0 || summary.unassessed.count > 0) && (
-        <section className="ledger-panel space-y-3 p-4">
+        <section className="ledger-panel space-y-3 p-panel">
           <div className="space-y-1">
             <h2 className="text-sm font-medium text-foreground">Commitment freshness</h2>
             <p className="text-xs text-muted-foreground">

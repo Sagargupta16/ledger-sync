@@ -43,7 +43,7 @@ export default function CanvasChatPane({ messages, isStreaming, error, onSend, o
   }
 
   return (
-    <section aria-label="Ask the assistant" className="ledger-panel flex flex-col gap-3 p-4 xl:h-full">
+    <section aria-label="Ask the assistant" className="ledger-panel flex flex-col gap-3 p-panel xl:h-full">
       <form
         className="flex items-end gap-2 xl:order-last"
         onSubmit={(event) => {

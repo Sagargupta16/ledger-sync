@@ -66,7 +66,7 @@ export default function AppLayout({ pendingTitle }: Readonly<{ pendingTitle?: st
 
   return (
     <div className="ledger-canvas h-dvh overflow-hidden p-0 lg:p-3">
-      <div className="ledger-workspace relative flex h-full overflow-hidden bg-background lg:rounded-lg lg:border lg:border-[var(--hairline-2)]">
+      <div className="ledger-workspace relative flex h-full overflow-hidden bg-background lg:rounded-4xl lg:border lg:border-[var(--hairline-2)]">
         {isDemoMode && <DemoBanner />}
         <div className="workspace-motion-field" aria-hidden="true" />
         <div className="workspace-motion-beams" aria-hidden="true">
@@ -95,7 +95,7 @@ export default function AppLayout({ pendingTitle }: Readonly<{ pendingTitle?: st
           <main
             id="main-content"
             aria-busy={Boolean(pendingTitle)}
-            className="relative z-10 min-h-0 flex-1 overflow-auto overscroll-contain pb-[calc(68px+env(safe-area-inset-bottom,0px))] max-lg:short-landscape:pb-[calc(52px+env(safe-area-inset-bottom,0px))] lg:pb-safe"
+            className="relative z-10 min-h-0 flex-1 overflow-auto overscroll-contain lg:[scrollbar-gutter:stable] pb-[calc(var(--dock-space)+0.5rem)] lg:pb-safe"
           >
             <div className="grid min-h-full">
               <AnimatePresence initial={false} mode="sync">
@@ -111,7 +111,7 @@ export default function AppLayout({ pendingTitle }: Readonly<{ pendingTitle?: st
           </main>
         </div>
 
-        {/* Bottom tab bar -- phone-only. Sidebar handles lg+. */}
+        {/* Floating dock -- phone-only. The rail handles lg+. */}
         <MobileTabBar />
 
         {/* Global command palette -- Cmd+K / Ctrl+K */}

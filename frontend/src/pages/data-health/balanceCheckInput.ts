@@ -58,14 +58,14 @@ export function isCheckDay(day: string, today: string): boolean {
 }
 
 /**
- * A panel amount in rupees, shaped the way `formatCurrency` renders INR
- * ("₹52,340.50", "₹-2,000.00"). Takes the form's decimal string too.
+ * A panel amount in rupees, sign before the symbol like `formatInrShort`
+ * ("₹52,340.50", "-₹2,000.00"). Takes the form's decimal string too.
  */
 export function formatInr(value: number | string): string {
   const amount = Number(value)
   // Paise that round away read as a plain zero, never as a signed one.
   const shown = Math.round(Math.abs(amount) * 100) === 0 ? 0 : amount
-  return `${INR.symbol}${numberFormat(INR.locale, TWO_DECIMALS).format(shown)}`
+  return `${shown < 0 ? '-' : ''}${INR.symbol}${numberFormat(INR.locale, TWO_DECIMALS).format(Math.abs(shown))}`
 }
 
 /** The short rupee figure for a phone row ("₹73.5K", "₹12.3L"): `formatCurrencyShort` in INR. */

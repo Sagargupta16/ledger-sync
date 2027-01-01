@@ -152,15 +152,15 @@ export default function FinancialSettingsSection({
         {/* Tax Regime */}
         <div>
           <FieldLegend>Tax Regime</FieldLegend>
-          <div className="flex gap-2">
+          <div className="pill-group flex">
             {(['new', 'old'] as const).map((regime) => (
               <label
                 key={regime}
                 htmlFor={`tax-regime-${regime}`}
-                className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--focus-ring)] has-[:focus-visible]:ring-offset-2 lg:pointer-fine:min-h-10 ${
+                className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full px-3 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--focus-ring)] has-[:focus-visible]:ring-offset-2 lg:pointer-fine:min-h-10 ${
                   (localPrefs.preferred_tax_regime ?? 'new') === regime
-                    ? 'bg-primary/15 border-primary text-foreground font-medium'
-                    : 'bg-[var(--overlay-2)] border-border text-muted-foreground hover:text-foreground'
+                    ? 'bg-foreground font-medium text-background'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 <input

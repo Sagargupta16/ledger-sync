@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef } from 'react'
 
 import { motion } from 'motion/react'
-import { Flame } from 'lucide-react'
 
-import { DAYS, MONTHS_SHORT, modeAccent } from '../types'
+import { weekCount } from '../heatmapUtils'
+import { DAYS, MONTHS_SHORT } from '../types'
 import type { useYearInReview } from '../useYearInReview'
 
 import HeatmapDayDetail from './HeatmapDayDetail'
@@ -18,6 +18,9 @@ type YearReviewState = ReturnType<typeof useYearInReview>
 interface YearHeatmapSectionProps {
   readonly review: YearReviewState
 }
+
+/** Widest a week column grows. */
+const MAX_WEEK_PX = 32
 
 const MODE_LABELS = {
   expense: 'Spending',
@@ -46,6 +49,7 @@ export default function YearHeatmapSection({
   const timing = useHeatmapMotion(scrollerRef)
   const controls = useHeatmapControls(review)
   const { selectedMonth } = controls
+  const weeks = weekCount(review.grid)
   // Every period opens on its newest week, the way a phone shows the grid.
   const periodStart = review.grid[0]?.date
   useLayoutEffect(() => scrollToNewestWeek(scrollerRef.current), [periodStart])
@@ -63,12 +67,10 @@ export default function YearHeatmapSection({
     <motion.section
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="ledger-panel min-w-0 p-4 sm:p-6"
+      className="ledger-panel min-w-0 p-panel"
     >
-      <p className="ledger-meta mb-2 text-app-blue">Activity across the year</p>
       <div className="mb-3 flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-        <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-          <Flame className="h-5 w-5 shrink-0" style={{ color: modeAccent[review.mode] }} />
+        <h2 className="flex items-center gap-2 text-panel-title">
           <span>
             {modeLabel} Heatmap -- {review.periodLabel}
           </span>
@@ -85,63 +87,57 @@ export default function YearHeatmapSection({
           />
         </div>
       </div>
-      <p className="mb-6 hidden text-sm text-muted-foreground lg:block">
+      <p className="mb-4 hidden text-sm text-muted-foreground lg:block">
         Each square is one day. Focus a day and use the arrow keys to explore its figures, or press
         a legend swatch to highlight one level.
       </p>
-      <p className="mb-5 text-sm text-muted-foreground lg:hidden">
+      <p className="mb-4 text-sm text-muted-foreground lg:hidden">
         Select a month to see its spending, income, and net cash flow.
       </p>
 
       <div className="hidden lg:block">
         <div ref={scrollerRef} className="overflow-x-auto pr-1 pb-1">
-          <div className="min-w-[820px]">
-            <div className="mb-1 ml-10 flex">
+          {/* The week columns share the width; the cap keeps a short period from drawing huge squares. */}
+          <div
+            className="grid min-w-[820px] grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1"
+            style={{ maxWidth: `max(820px, ${weeks * MAX_WEEK_PX}px)` }}
+          >
+            <div className="relative col-start-2 h-4">
               {review.monthLabels.map((label) => (
-                <div
+                <span
                   key={`${label.month}-${label.weekIndex}`}
-                  className="text-xs text-text-tertiary"
-                  style={{
-                    position: 'relative',
-                    left: `${label.weekIndex * 15}px`,
-                    width: 0,
-                    whiteSpace: 'nowrap',
-                  }}
+                  className="absolute whitespace-nowrap text-xs text-text-tertiary"
+                  style={{ left: `${(label.weekIndex / weeks) * 100}%` }}
                 >
                   {label.month}
+                </span>
+              ))}
+            </div>
+
+            <div className="flex flex-col gap-0.5">
+              {DAYS.map((day, index) => (
+                <div key={day} className="flex flex-1 items-center text-caption leading-none text-text-tertiary">
+                  {index % 2 === 1 ? day : ''}
                 </div>
               ))}
             </div>
 
-            <div className="flex gap-0.5">
-              <div className="mr-1.5 flex flex-col gap-0.5">
-                {DAYS.map((day, index) => (
-                  <div
-                    key={day}
-                    className="flex h-[13px] items-center text-caption leading-none text-text-tertiary"
-                  >
-                    {index % 2 === 1 ? day : ''}
-                  </div>
-                ))}
-              </div>
-
-              <section
-                className="flex gap-0.5"
-                data-heatmap-grid
-                aria-label={`${modeLabel} heatmap grid. Use arrow keys to move between days, Enter to select one and Escape to clear.`}
-              >
-                <HeatmapWeeks
-                  grid={review.grid}
-                  mode={review.mode}
-                  modeMax={review.modeMax}
-                  keyboardDate={controls.keyboardDate}
-                  selectedDate={controls.selectedDay?.date}
-                  highlightKey={controls.highlightKey}
-                  timing={timing}
-                  handlers={controls.handlers}
-                />
-              </section>
-            </div>
+            <section
+              className="flex gap-0.5"
+              data-heatmap-grid
+              aria-label={`${modeLabel} heatmap grid. Use arrow keys to move between days, Enter to select one and Escape to clear.`}
+            >
+              <HeatmapWeeks
+                grid={review.grid}
+                mode={review.mode}
+                modeMax={review.modeMax}
+                keyboardDate={controls.keyboardDate}
+                selectedDate={controls.selectedDay?.date}
+                highlightKey={controls.highlightKey}
+                timing={timing}
+                handlers={controls.handlers}
+              />
+            </section>
           </div>
         </div>
       </div>
@@ -158,7 +154,7 @@ export default function YearHeatmapSection({
         onSelectMonth={controls.selectMonth}
       />
 
-      <div className="mt-5 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-4 text-sm tabular-nums sm:gap-x-6">
+      <div className="mt-4 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-4 text-sm tabular-nums sm:gap-x-6">
         <HeatmapDayDetail
           hoveredDay={review.hoveredDay}
           selectedDay={controls.selectedDay}

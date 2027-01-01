@@ -47,14 +47,14 @@ export default function DeleteGoalDialog({
       }}
       className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-lg border border-[var(--hairline-2)] bg-surface-dropdown p-5 text-foreground shadow-[var(--glass-shadow-strong)] backdrop:bg-[var(--modal-backdrop)] sm:p-6"
     >
-      <h3 id={titleId} className="text-lg font-semibold">Delete this goal?</h3>
+      <h3 id={titleId} className="text-panel-title">Delete this goal?</h3>
       <p id={descriptionId} className="mt-2 break-words text-sm text-text-secondary">
         {isDemoMode
           ? `"${goalName}" will be removed from this demo visit. Reload the page to restore it.`
           : `"${goalName}" and its saved allocation will be permanently removed. Your transactions will stay unchanged.`}
       </p>
       {error && <p role="alert" className="mt-3 text-sm text-app-red">{error}</p>}
-      <div className="mt-5 flex flex-wrap justify-end gap-3">
+      <div className="mt-4 flex flex-wrap justify-end gap-3">
         <Button variant="secondary" size="lg" disabled={isPending} onClick={onClose} autoFocus>
           Keep goal
         </Button>

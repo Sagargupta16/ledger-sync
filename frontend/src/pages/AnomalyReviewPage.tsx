@@ -1,11 +1,10 @@
 import { AlertTriangle, Settings2 } from 'lucide-react'
-import { Link } from 'react-router'
 
 import EmptyState from '@/components/shared/EmptyState'
 import ErrorState from '@/components/shared/ErrorState'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
-import { PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
+import { HeaderLink, PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
 import { ROUTES } from '@/constants'
 
 import AnomalyDetectionPanel from './anomaly-review/components/AnomalyDetectionPanel'
@@ -17,14 +16,12 @@ import { useAnomalyReview } from './anomaly-review/useAnomalyReview'
 export default function AnomalyReviewPage() {
   const review = useAnomalyReview()
   const tuneDetectionLink = (
-    <Link
+    <HeaderLink
       to={ROUTES.SETTINGS}
-      className="ledger-control inline-flex min-h-11 items-center gap-2 rounded-md border px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground lg:pointer-fine:min-h-9"
+      icon={Settings2}
+      label="Tune detection"
       title="The expense threshold is also in Settings; turn checks on or off in the detection panel on this page"
-    >
-      <Settings2 className="w-3.5 h-3.5" />
-      <span>Tune detection</span>
-    </Link>
+    />
   )
 
   // The tuning link and detection panel do not depend on the failed queries,
@@ -62,6 +59,7 @@ export default function AnomalyReviewPage() {
           {/* Stays above the list it filters and pins once scrolled to. */}
           <StickyToolbar label="Anomaly filters">
             <AnomalyFilters
+              byType={review.summary.byType}
               typeFilter={review.typeFilter}
               severityFilter={review.severityFilter}
               includeReviewed={review.includeReviewed}

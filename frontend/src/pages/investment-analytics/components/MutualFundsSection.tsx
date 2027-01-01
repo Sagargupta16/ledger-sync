@@ -35,13 +35,13 @@ export function MutualFundsSection() {
 
   return (
     <section
-      className="ledger-panel space-y-4 p-4 sm:p-5"
+      className="ledger-panel space-y-tile p-panel"
       aria-labelledby="mutual-funds-title"
       aria-busy={query.isPending}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="mutual-funds-title" className="text-base font-semibold text-foreground">
+          <h2 id="mutual-funds-title" className="text-panel-title text-foreground">
             Mutual funds from your CAS
           </h2>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">

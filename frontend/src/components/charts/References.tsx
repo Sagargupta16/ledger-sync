@@ -37,7 +37,7 @@ const PULSE = { duration: 0.9, ease: CHART_EASE, delay: DOT_DELAY + 0.1 }
 const GAP = 5
 const INSET = 8
 const SUBTLE = 'var(--chart-text-subtle)'
-const TEXT = { fontSize: 10, fontFamily: 'var(--font-mono)' } as const
+const TEXT = { fontSize: 10, fontFamily: 'var(--font-sans)' } as const
 
 interface MarkProps {
   readonly axis?: ValueAxis

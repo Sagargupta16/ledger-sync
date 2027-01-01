@@ -114,7 +114,7 @@ export function PeriodPicker({
     <>
       <div className="w-full overflow-x-auto pb-1 sm:w-auto sm:pb-0">
         <fieldset
-          className="flex w-max items-center gap-1 rounded-lg border border-[var(--hairline-1)] bg-[var(--overlay-2)] p-1"
+          className="pill-group flex w-max items-center"
         >
           <legend className="sr-only">Budget period</legend>
           {OPTIONS.map(([v, label]) => (
@@ -123,17 +123,13 @@ export function PeriodPicker({
               type="button"
               aria-pressed={value === v}
               onClick={() => onChange(v)}
-              className={`relative min-h-11 min-w-11 shrink-0 rounded-md px-3 py-2.5 text-sm font-medium transition-colors lg:pointer-fine:min-h-8 lg:pointer-fine:py-1.5 ${
-                value === v
-                  ? 'text-foreground'
-                  : 'text-muted-foreground hover:bg-[var(--overlay-5)] hover:text-foreground'
-              }`}
+              className="pill-option relative min-h-11 min-w-11 shrink-0 px-3.5 py-2.5 text-sm font-medium lg:pointer-fine:min-h-8 lg:pointer-fine:py-1.5"
               whileTap={{ scale: 0.97 }}
             >
               {value === v && (
                 <motion.div
                   layoutId="budgetPeriodTab"
-                  className="absolute inset-0 rounded-md bg-[var(--overlay-5)]"
+                  className="pill-thumb"
                   initial={false}
                   transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                 />
@@ -149,17 +145,13 @@ export function PeriodPicker({
             aria-haspopup="dialog"
             aria-expanded={showCustom}
             onClick={openCustom}
-            className={`relative flex min-h-11 shrink-0 items-center gap-1.5 rounded-md px-3 py-2.5 text-sm font-medium transition-colors lg:pointer-fine:min-h-8 lg:pointer-fine:py-1.5 ${
-              value === 'custom'
-                ? 'text-foreground'
-                : 'text-muted-foreground hover:bg-[var(--overlay-5)] hover:text-foreground'
-            }`}
+            className="pill-option relative flex min-h-11 shrink-0 items-center gap-1.5 px-3.5 py-2.5 text-sm font-medium lg:pointer-fine:min-h-8 lg:pointer-fine:py-1.5"
             whileTap={{ scale: 0.97 }}
           >
             {value === 'custom' && (
               <motion.div
                 layoutId="budgetPeriodTab"
-                className="absolute inset-0 rounded-md bg-[var(--overlay-5)]"
+                className="pill-thumb"
                 initial={false}
                 transition={{ type: 'spring', stiffness: 500, damping: 35 }}
               />
@@ -190,21 +182,21 @@ export function PeriodPicker({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 10 }}
                 transition={{ duration: 0.15, ease: 'easeOut' }}
-                className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-lg border border-[var(--hairline-2)] bg-surface-dropdown p-4 shadow-[var(--glass-shadow-strong)] sm:p-6"
+                className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-lg border border-[var(--hairline-2)] bg-surface-dropdown p-panel shadow-[var(--glass-shadow-strong)]"
                 onClick={(e) => e.stopPropagation()}
               >
                 <h3
                   id="custom-range-title"
-                  className="text-lg font-semibold text-foreground mb-1"
+                  className="text-panel-title text-foreground mb-1"
                 >
                   Custom date range
                 </h3>
-                <p id="custom-range-description" className="mb-5 text-sm text-muted-foreground">
+                <p id="custom-range-description" className="mb-4 text-sm text-muted-foreground">
                   Pick any start and end date. Bounds are set from your earliest
                   and latest transactions.
                 </p>
 
-                <div className="space-y-4">
+                <div className="space-y-tile">
                   <Input
                     ref={startInputRef}
                     id="budget-custom-start"
@@ -226,7 +218,7 @@ export function PeriodPicker({
                   />
                 </div>
 
-                <div className="mt-6 flex justify-end gap-2">
+                <div className="mt-4 flex justify-end gap-2">
                   <Button
                     type="button"
                     onClick={handleClose}

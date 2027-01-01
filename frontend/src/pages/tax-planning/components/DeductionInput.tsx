@@ -66,7 +66,6 @@ export default function DeductionInput({
           <ProgressBar
             value={value}
             max={max}
-            height={4}
             color={left === 0 ? colors.app.green : colors.app.blue}
           />
           <span id={`${id}-left`} className="mt-1 block text-caption tabular-nums text-muted-foreground">

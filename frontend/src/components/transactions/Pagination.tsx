@@ -22,7 +22,7 @@ export default function Pagination({
   const endItem = Math.min(currentPage * itemsPerPage, totalItems)
 
   return (
-    <div className="ledger-panel p-3 sm:p-4">
+    <div className="ledger-panel p-panel">
       <div className="flex items-center justify-between flex-wrap gap-4">
         {/* Items per page */}
         <div className="flex w-full items-center justify-center gap-2 sm:w-auto">

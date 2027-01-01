@@ -1,5 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-
+import PeriodStepper from '@/components/shared/PeriodStepper'
 import { Button } from '@/components/ui'
 import { parseFYLabelStartYear } from '@/lib/dateUtils'
 import { formatTaxYearLabel } from '@/lib/tax-config'
@@ -39,55 +38,35 @@ export default function TaxPageActions({
   // at two rows at most.
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
-      <fieldset className="m-0 flex min-w-0 grow items-center justify-between gap-2 border-0 p-0 sm:grow-0 sm:justify-start">
-        <legend className="sr-only">Fiscal year</legend>
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          icon={<ChevronLeft className="w-4 h-4" />}
-          onClick={goToPreviousFY}
-          disabled={!canGoBack}
-          aria-label="Previous FY"
-          className="px-2"
+      <div className="pill-group min-w-0 grow text-foreground sm:grow-0">
+        <PeriodStepper
+          noun="FY"
+          label={fyStartYear === null ? selectedFY || 'Select FY' : formatTaxYearLabel(fyStartYear)}
+          onPrevious={canGoBack ? goToPreviousFY : undefined}
+          onNext={canGoForward ? goToNextFY : undefined}
         />
-
-        <span className="min-w-0 flex-1 text-center font-medium text-foreground sm:min-w-28 sm:flex-none">
-          {fyStartYear === null ? selectedFY || 'Select FY' : formatTaxYearLabel(fyStartYear)}
-        </span>
-
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          icon={<ChevronRight className="w-4 h-4" />}
-          onClick={goToNextFY}
-          disabled={!canGoForward}
-          aria-label="Next FY"
-          className="px-2"
-        />
-      </fieldset>
+      </div>
 
       {newRegimeAvailable && (
-        <fieldset className="m-0 grid min-w-0 grid-cols-2 overflow-hidden rounded-lg border border-border p-0">
+        <fieldset className="pill-group m-0 grid min-w-0 grid-cols-2">
           <legend className="sr-only">Tax regime</legend>
           <Button
             type="button"
             onClick={() => setRegimeOverride('new')}
-            variant={isNewRegime ? 'primary' : 'ghost'}
+            variant={isNewRegime ? 'selected' : 'ghost'}
             size="sm"
             aria-pressed={isNewRegime}
-            className="rounded-none border-0 px-3"
+            className="px-3"
           >
             New<span className="sr-only sm:not-sr-only"> Regime</span>
           </Button>
           <Button
             type="button"
             onClick={() => setRegimeOverride('old')}
-            variant={isNewRegime ? 'ghost' : 'primary'}
+            variant={isNewRegime ? 'ghost' : 'selected'}
             size="sm"
             aria-pressed={!isNewRegime}
-            className="rounded-none border-0 px-3"
+            className="px-3"
           >
             Old<span className="sr-only sm:not-sr-only"> Regime</span>
           </Button>
@@ -95,16 +74,16 @@ export default function TaxPageActions({
       )}
 
       {isCurrentFY && hasSalaryData && (
-        <fieldset className="m-0 grid min-w-0 grid-cols-2 overflow-hidden rounded-lg border border-border p-0">
+        <fieldset className="pill-group m-0 grid min-w-0 grid-cols-2">
           <legend className="sr-only">Calculation period</legend>
-          <Button type="button" size="sm" variant={showProjection ? 'primary' : 'ghost'}
+          <Button type="button" size="sm" variant={showProjection ? 'selected' : 'ghost'}
             aria-pressed={showProjection} onClick={() => setShowProjection(true)}
-            className="rounded-none border-0 px-3">
+            className="px-3">
             Full-year estimate
           </Button>
-          <Button type="button" size="sm" variant={showProjection ? 'ghost' : 'primary'}
+          <Button type="button" size="sm" variant={showProjection ? 'ghost' : 'selected'}
             aria-pressed={!showProjection} onClick={() => setShowProjection(false)}
-            className="rounded-none border-0 px-3">
+            className="px-3">
             Income received
           </Button>
         </fieldset>

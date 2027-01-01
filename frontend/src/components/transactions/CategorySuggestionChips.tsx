@@ -40,7 +40,7 @@ export default function CategorySuggestionChips({ suggestions }: CategorySuggest
           >
             {index === 0 && <Sparkles className="size-3.5 shrink-0 text-primary" aria-hidden="true" />}
             <span className="min-w-0 truncate">{label}</span>
-            <span className="shrink-0 font-mono tabular-nums opacity-80">
+            <span className="shrink-0 tabular-nums opacity-80">
               {likely}%<span className="sr-only"> likely</span>
             </span>
           </li>

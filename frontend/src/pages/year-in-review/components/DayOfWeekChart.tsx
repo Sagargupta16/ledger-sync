@@ -41,7 +41,7 @@ export default function DayOfWeekChart({ grid }: Readonly<DayOfWeekChartProps>) 
   if (!hasData) return <ChartEmptyState height={260} />
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-tile">
       <StandardBarChart
         data={data}
         dataKey="day"
@@ -60,7 +60,7 @@ export default function DayOfWeekChart({ grid }: Readonly<DayOfWeekChartProps>) 
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="grid grid-cols-1 gap-4 border-t border-border pt-4 min-[440px]:grid-cols-2"
+          className="grid grid-cols-1 gap-tile border-t border-border pt-4 min-[440px]:grid-cols-2"
         >
           <div className="min-w-0">
             <p className="text-xs font-medium text-muted-foreground">
@@ -68,14 +68,14 @@ export default function DayOfWeekChart({ grid }: Readonly<DayOfWeekChartProps>) 
             </p>
             <p className="mt-2 text-sm font-semibold text-foreground">
               <span className="text-app-red">{insights.topDay}</span>
-              <span className="font-mono text-xs font-normal tabular-nums text-muted-foreground"> · {formatCurrencyShort(insights.topAmount)}/day</span>
+              <span className="text-xs font-normal tabular-nums text-muted-foreground"> · {formatCurrencyShort(insights.topAmount)}/day</span>
             </p>
           </div>
           <div className="min-w-0">
             <p className="text-xs font-medium text-muted-foreground">
               Weekend vs Weekday
             </p>
-            <p className="mt-2 font-mono text-sm font-semibold tabular-nums text-foreground">
+            <p className="mt-2 text-sm font-semibold tabular-nums text-foreground">
               {formatPercent(insights.weekendDelta * 100, true, 0)}
               <span className="font-sans text-xs font-normal text-muted-foreground"> on weekends</span>
             </p>

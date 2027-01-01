@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 
 import { motion } from 'motion/react'
-import { Store } from 'lucide-react'
 
 import ChartEmptyState from '@/components/shared/ChartEmptyState'
 import ErrorState from '@/components/shared/ErrorState'
@@ -105,28 +104,21 @@ export default function TopMerchants({ categoryFilter }: TopMerchantsProps) {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="ledger-panel p-4 sm:p-5"
+      className="ledger-panel p-panel"
     >
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-app-orange/15">
-            <Store className="size-4 text-app-orange" />
-          </div>
           <div>
-            <h3 className="text-base font-semibold">Top merchants</h3>
+            <h3 className="text-panel-title">Top merchants</h3>
             <p className="mt-0.5 max-w-2xl text-xs text-muted-foreground">{subtitle}</p>
           </div>
         </div>
-        <div className="ledger-control flex rounded-md border p-1">
+        <div className="pill-group flex">
           <button
             type="button"
             onClick={() => setViewMode('amount')}
             aria-pressed={viewMode === 'amount'}
-            className={`min-h-11 rounded px-3 py-2 text-sm transition-colors ${
-              viewMode === 'amount'
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
+            className="pill-option min-h-11 px-3 py-2 text-xs font-medium lg:pointer-fine:min-h-8 lg:pointer-fine:py-1"
           >
             Amount
           </button>
@@ -134,11 +126,7 @@ export default function TopMerchants({ categoryFilter }: TopMerchantsProps) {
             type="button"
             onClick={() => setViewMode('frequency')}
             aria-pressed={viewMode === 'frequency'}
-            className={`min-h-11 rounded px-3 py-2 text-sm transition-colors ${
-              viewMode === 'frequency'
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
+            className="pill-option min-h-11 px-3 py-2 text-xs font-medium lg:pointer-fine:min-h-8 lg:pointer-fine:py-1"
           >
             Frequency
           </button>
@@ -168,7 +156,7 @@ export default function TopMerchants({ categoryFilter }: TopMerchantsProps) {
                   style={{ width: `${barWidth}%`, backgroundColor: COLORS[index % COLORS.length] }}
                 />
                 <div
-                  className="relative flex size-8 shrink-0 items-center justify-center rounded-md text-sm font-bold text-foreground"
+                  className="relative flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-foreground"
                   style={{ backgroundColor: COLORS[index % COLORS.length] }}
                 >
                   {index + 1}

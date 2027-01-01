@@ -76,7 +76,7 @@ export default function MoneyManagerShortcutButton({ disabled }: MoneyManagerSho
           <div className="flex min-w-0 items-start gap-3">
             <Smartphone className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
             <div className="min-w-0">
-              <h2 id={titleId} className="text-sm font-semibold text-foreground">
+              <h2 id={titleId} className="text-panel-title text-foreground">
                 One-tap sync from Money Manager
               </h2>
               <p className="mt-1 text-pretty text-sm leading-6 text-muted-foreground">

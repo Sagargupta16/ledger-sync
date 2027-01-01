@@ -7,13 +7,12 @@ import {
 } from 'lucide-react'
 
 import { ProgressBar } from '@/components/shared'
+import { StatTile, StatTiles } from '@/components/shared/StatTiles'
 import { colors } from '@/constants/colors'
 import { usePreferences } from '@/hooks/api/usePreferences'
 import { formatCurrencyCompact, formatPercent } from '@/lib/formatters'
 
 import type { useYearInReview } from '../useYearInReview'
-
-import StatCard from './StatCard'
 
 type YearStats = ReturnType<typeof useYearInReview>['stats']
 
@@ -27,41 +26,25 @@ export default function YearStatsGrid({ stats }: YearStatsGridProps) {
   const savingsGoal = usePreferences().data?.savings_goal_percent ?? DEFAULT_SAVINGS_GOAL
   const savingsColor = stats.savingsRate >= savingsGoal ? colors.app.green : colors.app.orange
   return (
-    <div className="grid grid-cols-1 gap-x-6 gap-y-5 border-b border-border pb-6 min-[360px]:grid-cols-2 xl:grid-cols-4">
-      <StatCard
-        label="Total Spending"
-        value={formatCurrencyCompact(stats.totalExpense)}
-        icon={TrendingDown}
-        color={colors.app.red}
-      />
-      <StatCard
-        label="Total Earning"
-        value={formatCurrencyCompact(stats.totalIncome)}
-        icon={TrendingUp}
-        color={colors.app.green}
-      />
-      <StatCard
+    <StatTiles label="Year summary">
+      <StatTile tone="ink" label="Total Spending" value={formatCurrencyCompact(stats.totalExpense)} icon={<TrendingDown />} color={colors.app.red} />
+      <StatTile index={1} label="Total Earning" value={formatCurrencyCompact(stats.totalIncome)} icon={<TrendingUp />} color={colors.app.green} />
+      <StatTile
+        index={2}
         label="Savings Rate"
         value={formatPercent(stats.savingsRate)}
-        icon={stats.savingsRate >= 0 ? ArrowUpRight : ArrowDownRight}
+        icon={stats.savingsRate >= 0 ? <ArrowUpRight /> : <ArrowDownRight />}
         color={savingsColor}
-        footer={
-          <ProgressBar
-            value={stats.savingsRate}
-            max={Math.max(50, savingsGoal * 2.5)}
-            target={savingsGoal}
-            color={savingsColor}
-            height={6}
-            ariaLabel={`Savings rate ${stats.savingsRate.toFixed(1)} percent against a ${savingsGoal} percent target`}
-          />
-        }
-      />
-      <StatCard
-        label="Daily Average"
-        value={formatCurrencyCompact(stats.dailyAvg)}
-        icon={BarChart3}
-        color={colors.app.blue}
-      />
-    </div>
+      >
+        <ProgressBar
+          value={stats.savingsRate}
+          target={savingsGoal}
+          color={savingsColor}
+          height={8}
+          ariaLabel={`Savings rate ${stats.savingsRate.toFixed(1)} percent against a ${savingsGoal} percent target`}
+        />
+      </StatTile>
+      <StatTile index={3} label="Daily Average" value={formatCurrencyCompact(stats.dailyAvg)} icon={<BarChart3 />} color={colors.app.blue} />
+    </StatTiles>
   )
 }

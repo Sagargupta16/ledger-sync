@@ -42,11 +42,8 @@ function payingLine(paying: CardCyclesResponse['paying_accounts']): string {
 function Header({ subtitle }: Readonly<{ subtitle: string }>) {
   return (
     <div className="flex items-center gap-3">
-      <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-app-purple/15">
-        <CreditCard aria-hidden="true" className="size-4 text-app-purple" />
-      </div>
       <div className="min-w-0">
-        <h3 className="text-base font-semibold text-foreground">{TITLE}</h3>
+        <h3 className="text-panel-title text-foreground">{TITLE}</h3>
         <p className="text-xs text-muted-foreground">{subtitle}</p>
       </div>
     </div>
@@ -73,7 +70,7 @@ function Notes({ notes }: Readonly<{ notes: readonly string[] }>) {
 function MissingCardDays({ count }: Readonly<{ count: number }>) {
   const verb = count === 1 ? 'has' : 'have'
   return (
-    <section className="ledger-panel space-y-4 p-4 sm:p-5">
+    <section className="ledger-panel space-y-tile p-panel">
       <Header subtitle="Statement cycles from your Money Manager card days" />
       <EmptyState
         icon={CreditCard}
@@ -95,7 +92,7 @@ function KpiGrid({ data }: Readonly<{ data: CardCyclesResponse }>) {
       ? `${summary.overdueCount} overdue, ${summary.unpaidCount} unpaid in all`
       : `${summary.unpaidCount} of ${countLabel(data.cards.length)} unpaid`
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-tile lg:grid-cols-4">
       <MetricCard
         title="Due on statements"
         value={formatCurrency(summary.dueTotal)}
@@ -158,7 +155,7 @@ export default function CardCyclesPanel() {
   }
 
   return (
-    <motion.section {...SCROLL_FADE_UP} className="ledger-panel space-y-5 p-4 sm:p-5">
+    <motion.section {...SCROLL_FADE_UP} className="ledger-panel space-y-tile p-panel">
       <Header
         subtitle={`${countLabel(data.cards.length)} with statement cycles, as of ${shortDate(data.as_of)}`}
       />

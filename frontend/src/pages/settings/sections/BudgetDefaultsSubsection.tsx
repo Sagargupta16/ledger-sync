@@ -24,7 +24,7 @@ export default function BudgetDefaultsSubsection({
   const [createdCategory, setCreatedCategory] = useState('')
 
   return (
-    <div className="space-y-4 border-t border-border pt-3">
+    <div className="space-y-tile border-t border-border pt-3">
       <div>
         <h3 className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground">
           <PiggyBank className="size-4 text-primary" aria-hidden="true" />
@@ -35,7 +35,7 @@ export default function BudgetDefaultsSubsection({
           Budgets are created only when you submit the setup form.
         </p>
       </div>
-      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-tile sm:grid-cols-2">
         <div>
           <FieldLabel htmlFor="alert-threshold">Default alert threshold (%)</FieldLabel>
           <input

@@ -36,17 +36,17 @@ export default function AisTotalsPanel({ summary, taxYear, savedForYear, recogni
     tds_salary: summary.tdsSalary, tds_other: summary.tdsOther, interest: summary.interest, dividends: summary.dividends,
   })
   return (
-    <section aria-labelledby="ais-totals-title" className="space-y-4">
+    <section aria-labelledby="ais-totals-title" className="space-y-tile">
       <div>
-        <h2 id="ais-totals-title" className="text-base font-semibold">Totals for {taxYearLabel(taxYear)}</h2>
+        <h2 id="ais-totals-title" className="text-panel-title">Totals for {taxYearLabel(taxYear)}</h2>
         <p className="mt-1 text-xs leading-5 text-muted-foreground">
           Interest and dividends count each payer once: the larger of its SFT report and its TDS
           lines, which undercounts when the two cover different accounts (both figures show under
           each total). A computation aid, not tax advice.
         </p>
       </div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <MetricCard title="TDS on salary" value={formatCurrency(summary.tdsSalary)} icon={Receipt} color="blue" subtitle="Section 192" />
+      <div className="grid grid-cols-2 gap-tile lg:grid-cols-4">
+        <MetricCard hero title="TDS on salary" value={formatCurrency(summary.tdsSalary)} icon={Receipt} color="blue" subtitle="Section 192" />
         <MetricCard title="Other TDS" value={formatCurrency(summary.tdsOther)} icon={Landmark} color="purple" subtitle="All other sections, TCS excluded" />
         <MetricCard
           title="Interest"
@@ -68,7 +68,7 @@ export default function AisTotalsPanel({ summary, taxYear, savedForYear, recogni
           TCS collected: <Money value={summary.tcs} />. It is a separate credit and is not saved.
         </p>
       )}
-      <div className="ledger-panel flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="ledger-panel flex flex-col gap-3 p-panel sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs leading-5 text-muted-foreground">
           Saving sends only these four totals for {taxYearLabel(taxYear)}, so /tax can show the TDS on
           salary as actual payroll TDS.

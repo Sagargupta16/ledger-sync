@@ -64,7 +64,7 @@ export default function StandardRadarChart<T>({
         ariaLabel={ariaLabel}
       />
       {!showRadiusTicks && data.length > 0 && (
-        <p className="mb-2 text-center font-mono text-[10px] tabular-nums text-muted-foreground">
+        <p className="mb-2 text-center text-[10px] tabular-nums text-muted-foreground">
           Scale 0 to 100
         </p>
       )}

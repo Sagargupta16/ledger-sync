@@ -1,7 +1,6 @@
 import { AlertTriangle, ArrowLeft, X } from 'lucide-react'
-import { Link } from 'react-router'
 
-import { Button, PageContainer, PageHeader, Select, StickyToolbar } from '@/components/ui'
+import { Button, HeaderLink, PageContainer, PageHeader, Select, StickyToolbar } from '@/components/ui'
 import { ROUTES } from '@/constants'
 
 import { COMPUTATION_NOTE, taxYearLabel } from './aisImportLabels'
@@ -13,13 +12,7 @@ import SavedAisYears from './components/SavedAisYears'
 import { useAisImport } from './useAisImport'
 
 const taxLink = (
-  <Link
-    to={ROUTES.TAX_PLANNING}
-    className="inline-flex min-h-11 items-center justify-center gap-2 self-start whitespace-nowrap rounded-lg border border-border bg-[var(--overlay-2)] px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-[var(--overlay-5)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-8 lg:pointer-fine:py-1.5"
-  >
-    <ArrowLeft className="size-4" aria-hidden="true" />
-    <span>Income Tax</span>
-  </Link>
+  <HeaderLink to={ROUTES.TAX_PLANNING} icon={ArrowLeft} label="Income Tax" phoneOnly />
 )
 
 export default function AisImportPage() {
@@ -45,7 +38,7 @@ export default function AisImportPage() {
               options={model.yearOptions.map((year) => ({ value: year, label: taxYearLabel(year) }))}
             />
           </div>
-          <p className="min-w-0 flex-1 truncate pb-2.5 font-mono text-xs text-muted-foreground" title={model.fileLabel ?? undefined}>
+          <p className="min-w-0 flex-1 truncate pb-2.5 tabular-nums text-xs text-muted-foreground" title={model.fileLabel ?? undefined}>
             {model.fileLabel}
           </p>
           <Button variant="secondary" icon={<X className="size-4" aria-hidden="true" />} onClick={model.close}>

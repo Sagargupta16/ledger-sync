@@ -5,7 +5,7 @@
  */
 
 import { useMemo } from 'react'
-import { CreditCard, LayoutGrid } from 'lucide-react'
+import { CreditCard, } from 'lucide-react'
 
 import Treemap, { type TreemapNode } from '@/components/charts/Treemap'
 import EmptyState from '@/components/shared/EmptyState'
@@ -80,7 +80,7 @@ export default function CategoryTreemap({ dateRange, categoryFilter }: CategoryT
 
   if (nodes.length === 0) {
     return (
-      <div className="ledger-panel p-4 sm:p-5">
+      <div className="ledger-panel p-panel">
         <EmptyState
           icon={CreditCard}
           title="No expenses to map"
@@ -92,11 +92,10 @@ export default function CategoryTreemap({ dateRange, categoryFilter }: CategoryT
   }
 
   return (
-    <div className="ledger-panel min-w-0 p-4 sm:p-5">
+    <div className="ledger-panel min-w-0 p-panel">
       <div className="mb-3 flex items-center gap-3">
-        <LayoutGrid className="size-5 shrink-0 text-app-purple" aria-hidden="true" />
         <div className="min-w-0">
-          <h3 className="text-lg font-semibold text-foreground">{TITLE}</h3>
+          <h3 className="text-panel-title text-foreground">{TITLE}</h3>
           <p className="text-xs text-text-tertiary">Tile area is each category&apos;s share of spending. Select a category to open its subcategories.</p>
         </div>
       </div>

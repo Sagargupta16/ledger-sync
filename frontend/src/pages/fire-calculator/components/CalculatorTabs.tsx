@@ -40,7 +40,7 @@ export default function CalculatorTabs({ active, onChange }: CalculatorTabsProps
   // up: without them the three labels fit one line on a 320px screen, and the
   // row wraps rather than squeezing a label if they ever do not.
   return (
-    <div className="flex w-full flex-wrap gap-1 rounded-lg bg-muted/20 p-1 sm:w-auto" role="tablist" aria-label="Calculator mode">
+    <div className="pill-group flex w-full flex-wrap sm:w-auto" role="tablist" aria-label="Calculator mode">
       {TABS.map(({ id, label, icon: Icon }) => (
         <Button
           key={id}
@@ -52,9 +52,9 @@ export default function CalculatorTabs({ active, onChange }: CalculatorTabsProps
           tabIndex={active === id ? 0 : -1}
           onClick={() => onChange(id)}
           onKeyDown={onKeyDown}
-          variant={active === id ? 'secondary' : 'ghost'}
+          variant={active === id ? 'selected' : 'ghost'}
           size="sm"
-          className="flex-auto whitespace-nowrap px-3 sm:flex-none sm:px-4"
+          className="flex-auto whitespace-nowrap px-panel sm:flex-none"
         >
           <Icon className="hidden size-4 shrink-0 sm:block" aria-hidden="true" />
           {label}

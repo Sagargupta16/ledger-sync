@@ -56,7 +56,7 @@ export function RsuGrants(props: Readonly<RsuGrantsProps>) {
   const priceBusy = fetchingPriceFor !== null || fetchingVestPricesFor !== null
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-tile">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-foreground">RSU Grants</h3>
         <Button
@@ -80,7 +80,7 @@ export function RsuGrants(props: Readonly<RsuGrantsProps>) {
       </p>
 
       {hasAnyShares && (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-tile sm:grid-cols-2">
           <ReceivedTotal label="Vested after tax" totals={totals.vested} />
           <ReceivedTotal label="Upcoming after tax" totals={totals.upcoming} />
         </div>
@@ -98,7 +98,7 @@ export function RsuGrants(props: Readonly<RsuGrantsProps>) {
           className="space-y-3 border-t border-border pt-4"
         >
           <div className="flex items-start gap-3">
-            <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-tile">
               <div>
                 <FieldLabel htmlFor={`grant-stock-${grant.id}`}>Stock Name</FieldLabel>
                 <input
@@ -165,7 +165,7 @@ export function RsuGrants(props: Readonly<RsuGrantsProps>) {
               variant="ghost"
               size="sm"
               onClick={() => onRemoveGrant(grant.id)}
-              className="mt-6 text-app-red hover:bg-app-red/10 hover:text-app-red"
+              className="mt-4 text-app-red hover:bg-app-red/10 hover:text-app-red"
               title="Delete grant"
               aria-label={`Delete ${grant.stock_name || 'RSU'} grant`}
               icon={<Trash2 className="w-4 h-4" />}

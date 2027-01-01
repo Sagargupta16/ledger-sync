@@ -11,10 +11,10 @@ interface ProfileIdentityProps {
 
 export function ProfileHeader({ onClose }: Readonly<{ onClose: () => void }>) {
   return (
-    <header className="shrink-0 border-b border-[var(--hairline-1)] px-4 py-4 sm:px-6 sm:py-5">
+    <header className="shrink-0 border-b border-[var(--hairline-1)] px-panel py-4 sm:py-5">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h2 id="profile-dialog-title" className="text-lg font-semibold tracking-tight">Profile &amp; account</h2>
+          <h2 id="profile-dialog-title" className="text-panel-title">Profile &amp; account</h2>
           <p id="profile-dialog-description" className="mt-1 text-xs leading-5 text-muted-foreground">
             Your identity, sign-in details, and account controls.
           </p>
@@ -36,7 +36,7 @@ export function ProfileHeader({ onClose }: Readonly<{ onClose: () => void }>) {
 
 export function ProfileIdentity({ initials, displayName, email, providerLabel, memberSince }: Readonly<ProfileIdentityProps>) {
   return (
-    <div className="mb-5 border-b border-[var(--hairline-1)] pb-5">
+    <div className="mb-4 border-b border-[var(--hairline-1)] pb-4">
       <div className="flex items-center gap-3">
         <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-foreground text-background" aria-hidden="true">
           <span className="text-sm font-semibold">{initials}</span>

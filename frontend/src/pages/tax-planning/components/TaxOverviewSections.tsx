@@ -44,13 +44,13 @@ export default function TaxOverviewSections({ planning }: Readonly<Props>) {
       )}
 
       {planning.salaryProjection && (
-        <section aria-label="Cash and RSU compensation" className="ledger-panel p-4 sm:p-5">
-          <h2 className="text-base font-semibold">Cash and retained shares</h2>
+        <section aria-label="Cash and RSU compensation" className="ledger-panel p-panel">
+          <h2 className="text-panel-title">Cash and retained shares</h2>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
             Employment compensation only. RSUs are taxed on the gross vest; retained shares remain invested.
             The annual tax estimate also includes other taxable income recorded for this year.
           </p>
-          <dl className="mt-4 grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 sm:grid-cols-3">
+          <dl className="mt-4 grid grid-cols-1 gap-tile min-[360px]:grid-cols-2 sm:grid-cols-3">
             <div className="min-w-0">
               <dt className="text-xs text-muted-foreground">Net share value</dt>
               <dd className="mt-1 text-lg"><Money value={planning.salaryProjection.netShareValue} bold /></dd>

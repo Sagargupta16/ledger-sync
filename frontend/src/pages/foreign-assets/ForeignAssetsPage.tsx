@@ -1,10 +1,9 @@
 import { Download, Globe, RefreshCw, Settings2 } from 'lucide-react'
-import { Link } from 'react-router'
 
 import EmptyState from '@/components/shared/EmptyState'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import PageErrorState from '@/components/shared/PageErrorState'
-import { Button, PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
+import { Button, HeaderLink, PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
 import { ROUTES } from '@/constants'
 
 import EventsPanel from './components/EventsPanel'
@@ -21,13 +20,7 @@ const SUBTITLE =
   'Schedule FA worksheet for RSU shares of a foreign employer: lots, peak and closing values per calendar year, and the FAST-DS 2026 check.'
 
 const settingsLink = (
-  <Link
-    to={ROUTES.SETTINGS}
-    className="inline-flex min-h-11 items-center justify-center gap-2 self-start whitespace-nowrap rounded-lg border border-border bg-[var(--overlay-2)] px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-[var(--overlay-5)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-8 lg:pointer-fine:py-1.5"
-  >
-    <Settings2 className="size-4" aria-hidden="true" />
-    <span>RSU grants</span>
-  </Link>
+  <HeaderLink to={ROUTES.SETTINGS} icon={Settings2} label="RSU grants" />
 )
 
 export default function ForeignAssetsPage() {
@@ -98,7 +91,7 @@ export default function ForeignAssetsPage() {
       )}
 
       {model.hasLots && lots.data && (
-        <div className="space-y-6 md:space-y-8">
+        <div className="space-y-tile">
           <div className="space-y-2 border-b border-[var(--hairline-1)] pb-4">
             <p className="text-xs leading-5 text-muted-foreground">
               Schedule FA covers the calendar year (1 Jan to 31 Dec), not the financial year. For AY

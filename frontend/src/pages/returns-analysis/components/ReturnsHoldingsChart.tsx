@@ -66,7 +66,6 @@ export default function ReturnsHoldingsChart({
     <ChartSection
       className="@container"
       titleId="holdings-value-title"
-      eyebrow="Wealth / account ledger"
       title="Investment Accounts by Book Value"
       description={(
         <>
@@ -82,7 +81,7 @@ export default function ReturnsHoldingsChart({
         <figure>
           <figcaption className="mb-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-border/70 pb-3">
             <span className="text-xs font-medium text-muted-foreground">Account / recorded activity</span>
-            <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+            <span className="text-[10px] tabular-nums text-muted-foreground">
               Scale {formatCurrencyShort(hasNegativeBalance ? -maxMagnitude : 0)} to {formatCurrencyShort(maxMagnitude)}
             </span>
           </figcaption>
@@ -99,13 +98,13 @@ export default function ReturnsHoldingsChart({
                   viewport={{ once: true, amount: 0.4 }}
                   transition={{ duration: motionEnabled ? 0.3 : 0, delay: motionEnabled ? index * 0.035 : 0 }}
                 >
-                  <span className="pt-0.5 font-mono text-[11px] tabular-nums text-muted-foreground" aria-hidden="true">
+                  <span className="pt-0.5 text-[11px] tabular-nums text-muted-foreground" aria-hidden="true">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   <div className="min-w-0">
                     <div className="flex min-w-0 flex-col gap-1.5 @[28rem]:flex-row @[28rem]:items-baseline @[28rem]:justify-between @[28rem]:gap-x-6">
                       <span className="min-w-0 break-words text-sm font-medium leading-5 text-foreground">{account.name}</span>
-                      <span className={`break-words font-mono text-sm font-semibold tabular-nums ${negative ? 'text-app-red' : nonNegativeColor}`}>
+                      <span className={`break-words text-sm font-semibold tabular-nums ${negative ? 'text-app-red' : nonNegativeColor}`}>
                         {formatCurrency(account.balance)}
                       </span>
                     </div>
@@ -121,7 +120,7 @@ export default function ReturnsHoldingsChart({
                         motionEnabled={motionEnabled}
                       />
                     </div>
-                    <p className="font-mono text-[10px] tabular-nums text-muted-foreground">
+                    <p className="text-[10px] tabular-nums text-muted-foreground">
                       {account.transactions} transaction{account.transactions === 1 ? '' : 's'}
                     </p>
                   </div>

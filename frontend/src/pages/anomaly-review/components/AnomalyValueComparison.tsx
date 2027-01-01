@@ -46,7 +46,6 @@ export default function AnomalyValueComparison({ anomaly }: Readonly<Props>) {
         <ProgressBar
           value={Math.abs(anomaly.expected_value)}
           max={scaleMax}
-          height={6}
           color={colors.text.tertiary}
           ariaLabel={`Expected ${formatCurrency(anomaly.expected_value)}`}
         />
@@ -59,7 +58,6 @@ export default function AnomalyValueComparison({ anomaly }: Readonly<Props>) {
         <ProgressBar
           value={Math.abs(anomaly.actual_value)}
           max={scaleMax}
-          height={6}
           color={actualColor}
           target={Math.abs(anomaly.expected_value)}
           ariaLabel={`${actualLabel} ${formatCurrency(anomaly.actual_value)}`}

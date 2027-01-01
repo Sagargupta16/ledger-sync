@@ -1,4 +1,3 @@
-import { TrendingUp } from 'lucide-react'
 
 import { Sparkline } from '@/components/shared'
 import { Money } from '@/components/ui'
@@ -50,13 +49,10 @@ export default function MultiYearProjectionTable({ projections }: Readonly<Props
   const rateGrowth = totalGrowthPct(rates)
 
   return (
-    <div className="ledger-panel p-4 md:p-6">
+    <div className="ledger-panel p-panel">
       <div className="mb-4 flex items-start gap-3">
-        <div className="rounded-md bg-app-purple/15 p-2.5">
-          <TrendingUp className="size-5 text-app-purple" aria-hidden />
-        </div>
         <div className="min-w-0">
-          <h3 className="text-base font-semibold">Multi-year projection</h3>
+          <h3 className="text-panel-title">Multi-year projection</h3>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {projections.length} year outlook based on salary structure and growth assumptions
           </p>
@@ -74,11 +70,11 @@ export default function MultiYearProjectionTable({ projections }: Readonly<Props
           <caption className="sr-only">
             Multi-year salary and tax projection by fiscal year
           </caption>
-          <thead>
-            <tr className="border-b border-border">
+          <thead className="table-head">
+            <tr>
               <th
                 scope="col"
-                className="text-left py-2 px-3 text-muted-foreground font-medium max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:bg-surface-dropdown max-sm:max-w-28 max-sm:text-xs max-sm:whitespace-normal"
+                className="text-left py-2 px-3 text-muted-foreground font-medium max-sm:sticky max-sm:left-0 max-sm:z-10 max-sm:max-w-28 max-sm:text-xs max-sm:whitespace-normal"
               >
                 Component
               </th>

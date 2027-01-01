@@ -50,8 +50,8 @@ export default function MerchantKpiGrid({
     merchantCount > 0 ? `${vitalFewCount} of ${merchantCount}` : 'No data'
 
   return (
-    <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-5 lg:gap-6">
-      <MetricCard
+    <div className="grid grid-cols-1 gap-tile min-[360px]:grid-cols-2 lg:grid-cols-5 min-[360px]:max-lg:[&>:last-child]:col-span-2">
+      <MetricCard hero
         title="Payees Tracked"
         value={merchantCount}
         icon={Store}

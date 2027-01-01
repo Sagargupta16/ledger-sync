@@ -36,19 +36,19 @@ export function NetWorthChartSummary({
 
   return (
     <>
-      <dl className="mb-5 grid grid-cols-1 gap-4 border-y border-border/70 py-4 min-[420px]:grid-cols-2 sm:grid-cols-3">
+      <dl className="mb-4 grid grid-cols-1 gap-tile border-y border-border/70 py-4 min-[420px]:grid-cols-2 sm:grid-cols-3">
         <div className="min-w-0">
           <dt className="text-xs text-muted-foreground">Cumulative net cash flow</dt>
-          <dd className="mt-1 break-words font-mono text-2xl font-semibold tracking-tight text-app-blue tabular-nums sm:text-3xl">
+          <dd className="mt-1 break-words text-2xl font-semibold tracking-tight text-app-blue tabular-nums sm:text-3xl">
             {formatCurrency(latestValue)}
           </dd>
-          <dd className="mt-1 font-mono text-[10px] text-muted-foreground">
+          <dd className="mt-1 tabular-nums text-[10px] text-muted-foreground">
             Selected range endpoint · {formatDate(String(lastPoint?.date ?? ''), { day: 'numeric', month: 'short', year: 'numeric' })}
           </dd>
         </div>
         <div className="min-w-0">
           <dt className="text-xs text-muted-foreground">Trend change in selected period</dt>
-          <dd className={`mt-1 break-words font-mono text-lg font-semibold tabular-nums ${changeColor}`}>
+          <dd className={`mt-1 break-words text-lg font-semibold tabular-nums ${changeColor}`}>
             {periodChange > 0 ? '+' : ''}{formatCurrency(periodChange)}
           </dd>
           <dd className="mt-1 text-[11px] text-muted-foreground">From {formatCurrency(openingValue)}</dd>
@@ -56,7 +56,7 @@ export function NetWorthChartSummary({
         {nextMilestone && (
           <div className="min-w-0 min-[420px]:col-span-2 sm:col-span-1">
             <dt className="text-xs text-muted-foreground">Next trend milestone</dt>
-            <dd className="mt-1 break-words font-mono text-lg font-semibold tabular-nums text-foreground">
+            <dd className="mt-1 break-words text-lg font-semibold tabular-nums text-foreground">
               {formatCurrency(nextMilestone.value)}
             </dd>
             <dd className="mt-1 text-[11px] text-muted-foreground">

@@ -33,6 +33,10 @@
   --color-input: var(--color-surface-3);
   --color-ring: var(--color-app-blue);
   --radius: 0.5rem;
+  /* Curves: chips and swatches, controls, then every panel and dialog. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.5rem;
 
   /* ===== SURFACE TOKENS =====
      Same alpha ladder as before, remapped from neutral grey to the blue-cast
@@ -51,9 +55,9 @@
   --color-border-subtle: rgba(255, 255, 255, 0.08);
   --color-border-medium: rgba(255, 255, 255, 0.12);
   --color-border-strong: rgba(255, 255, 255, 0.2);
-  --radius-xl: 0.5rem;
-  --radius-2xl: 0.5rem;
-  --radius-3xl: 0.5rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 1.5rem;
   --shadow-2xl: var(--glass-shadow-strong);
 
   /* ===== APP COLOR PALETTE ===== */
@@ -102,6 +106,7 @@
 
   /* ===== LEDGER INTERFACE TOKENS ===== */
   --ledger-control-bg: rgba(10, 14, 20, 0.42);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3adba' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --ledger-control-bg-hover: rgba(28, 36, 48, 0.58);
   --ledger-control-border: rgba(255, 255, 255, 0.10);
   --ledger-control-border-hover: rgba(255, 255, 255, 0.16);
@@ -136,6 +141,17 @@
   --skeleton-base: rgba(255, 255, 255, 0.03);
   --header-bg: rgba(11, 16, 18, 0.94);
   --sidebar-bg: #0b1012;
+  /* The rail, the phone dock and the lead tile: dark in both themes. */
+  --ink-bg: #172026;
+  /* A tile that asks for attention, with `--color-on-warning` ink on it. */
+  --color-fill-amber: #f5c95a;
+
+  /* The app's spacing. `tile` is the one gap between cards and page sections,
+     `panel` the one inset inside a card (rows that run edge to edge take
+     `px-panel`, so their text lines up with the card's title). Both grow once
+     at 40rem, below. Inside a card, steps are 0.75rem and 1rem. */
+  --spacing-tile: 0.75rem;
+  --spacing-panel: 1rem;
   /* Focus ring (theme-aware). Used by :focus-visible and form :focus so the
      ring tracks the accent color in BOTH themes instead of a hardcoded dark
      blue. Carried as a full rgba so box-shadow can use it directly. */
@@ -307,6 +323,7 @@
   --color-text-quaternary: #626d7c;
 
   --ledger-control-bg: #f4f7fb;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6472' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --ledger-control-bg-hover: #ffffff;
   --ledger-control-border: rgba(20, 30, 45, 0.11);
   --ledger-control-border-hover: rgba(20, 30, 45, 0.2);
@@ -340,6 +357,7 @@
   /* Light sidebar: a hair softer/cooler than pure white so it reads as a
      distinct rail against the white content cards. */
   --sidebar-bg: #fafcfe;
+  --ink-bg: #161c24;
   /* Focus ring uses the darkened light-theme blue (#2563eb) for AA contrast. */
   --focus-ring: rgba(37, 99, 235, 0.55);
   --focus-ring-soft: rgba(37, 99, 235, 0.15);
@@ -522,18 +540,26 @@ body {
 }
 @media (max-width: 1023px) {
   #main-content {
-    scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(var(--dock-space) + 0.5rem);
   }
 }
 
 /* Toast offsets (Sonner `offset` / `mobileOffset` in App.tsx). Sonner adds no
    safe-area handling, so its defaults put phone toasts over the MobileTabBar and,
    on a landscape iPhone, under the notch or home indicator. Below lg the toasts
-   clear the 68px tab bar; at lg+ only the insets. */
+   clear the dock; at lg+ only the insets. */
 :root {
-  --toast-offset-bottom: calc(68px + env(safe-area-inset-bottom, 0px) + 0.75rem);
+  /* The phone dock floats: its gap to the edge, and the room it takes in all. */
+  --dock-gap: max(0.75rem, calc(env(safe-area-inset-bottom, 0px) - 0.5rem));
+  --dock-space: calc(4rem + var(--dock-gap));
+  --toast-offset-bottom: calc(var(--dock-space) + 0.75rem);
   --toast-offset-left: calc(env(safe-area-inset-left, 0px) + 1rem);
   --toast-offset-right: calc(env(safe-area-inset-right, 0px) + 1rem);
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --dock-space: calc(3.25rem + var(--dock-gap));
+  }
 }
 @media (min-width: 1024px) {
   :root {
@@ -670,9 +696,104 @@ body {
   animation: none;
 }
 
+/* ===== CURVED SHELL =====
+   The rail, the phone dock and filled Dashboard tiles. Each fill re-points the
+   shared text, accent, overlay and hairline tokens, so a component placed on it
+   keeps its own classes and stays readable in both themes. */
+
+/* Dark is the default palette, so only the light theme re-points it. */
+[data-theme='light'] .ink-surface {
+  --color-foreground: #f4f6f7;
+  --color-muted-foreground: #b9c2c7;
+  --color-text-secondary: #b9c2c7;
+  --color-text-tertiary: #a3afb6;
+  --color-app-blue: #5aaeff;
+  --color-app-green: #30d158;
+  --color-app-red: #ff7a7a;
+  --color-app-orange: #ffb340;
+  --color-app-purple: #a78bfa;
+  --color-app-teal: #5ac8f5;
+  --color-app-yellow: #ffd93d;
+  --color-app-indigo: #818cf8;
+  --color-income: var(--color-app-green);
+  --color-expense: var(--color-app-red);
+  --color-savings: var(--color-app-purple);
+  --color-investment: var(--color-app-blue);
+  --color-app-blue-vibrant: #0090ff;
+  --color-surface-dropdown: #1d2730;
+  --color-surface-hover: #232d37;
+  --color-warning: #ffb340;
+  --color-border: rgba(255, 255, 255, 0.12);
+  --overlay-2: rgba(255, 255, 255, 0.06);
+  --overlay-3: rgba(255, 255, 255, 0.08);
+  --overlay-4: rgba(255, 255, 255, 0.1);
+  --overlay-5: rgba(255, 255, 255, 0.14);
+  --hairline-1: rgba(255, 255, 255, 0.06);
+  --hairline-2: rgba(255, 255, 255, 0.1);
+  --hairline-3: rgba(255, 255, 255, 0.12);
+  --hairline-4: rgba(255, 255, 255, 0.2);
+  --ledger-control-bg: rgba(255, 255, 255, 0.06);
+  --ledger-control-bg-hover: rgba(255, 255, 255, 0.12);
+  --ledger-control-border: rgba(255, 255, 255, 0.14);
+  --ledger-control-border-hover: rgba(255, 255, 255, 0.24);
+  --ledger-control-shadow: none;
+  --focus-ring: #5aaeff;
+}
+
+.fill-blue {
+  --fill-bg: var(--color-primary);
+  --fill-ink: var(--color-primary-foreground);
+}
+
+.fill-amber {
+  --fill-bg: var(--color-fill-amber);
+  --fill-ink: var(--color-on-warning);
+}
+
+/* On a solid colour every accent becomes the ink: the words carry the state. */
+.fill-blue,
+.fill-amber {
+  --color-foreground: var(--fill-ink);
+  --color-muted-foreground: var(--fill-ink);
+  --color-text-tertiary: var(--fill-ink);
+  --color-app-blue: var(--fill-ink);
+  --color-app-green: var(--fill-ink);
+  --color-app-red: var(--fill-ink);
+  --color-app-orange: var(--fill-ink);
+  --overlay-2: color-mix(in srgb, var(--fill-ink) 10%, transparent);
+  --overlay-3: color-mix(in srgb, var(--fill-ink) 22%, transparent);
+  --overlay-8: color-mix(in srgb, var(--fill-ink) 50%, var(--fill-bg));
+  --hairline-3: color-mix(in srgb, var(--fill-ink) 30%, transparent);
+  --ledger-control-bg: color-mix(in srgb, var(--fill-ink) 12%, transparent);
+  --ledger-control-bg-hover: color-mix(in srgb, var(--fill-ink) 20%, transparent);
+  --ledger-control-border: color-mix(in srgb, var(--fill-ink) 35%, transparent);
+  --ledger-control-shadow: none;
+  --focus-ring: var(--fill-ink);
+}
+
+/* Diagonal stripes in the element's text colour: a period still in progress. */
+.hatched {
+  background-image: repeating-linear-gradient(-45deg, currentColor 0 2px, transparent 2px 6px);
+}
+
 /* ===== COMPONENT PATTERNS ===== */
 
 /* ===== RESPONSIVE TYPOGRAPHY ===== */
+
+/* Every card's title. */
+@utility text-panel-title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  letter-spacing: -0.01em;
+}
+
+@media (width >= 40rem) {
+  :root {
+    --spacing-tile: 1rem;
+    --spacing-panel: 1.25rem;
+  }
+}
 
 .text-page-title {
   font-size: 1.75rem;
@@ -703,11 +824,9 @@ output {
 }
 
 .ledger-meta {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25rem;
 }
 
 .sidebar-nav-scroll {
@@ -734,6 +853,51 @@ output {
     border-color: var(--focus-ring);
     box-shadow: var(--ledger-focus-shadow);
   }
+
+  /* Every "one of these" switch: a pill track whose chosen option is solid.
+     An option reads its state from aria-pressed or aria-selected, so the look
+     and what a screen reader hears cannot drift. The corner is a fixed half
+     row, not 9999px, so a track that wraps to two rows stays a soft card. */
+  .pill-group {
+    gap: 0.125rem;
+    padding: 0.25rem;
+    border: 1px solid var(--ledger-control-border);
+    border-radius: 1.625rem;
+    background: var(--ledger-control-bg);
+  }
+
+  .pill-option {
+    border-radius: 9999px;
+    color: var(--color-muted-foreground);
+    transition: color var(--duration-fast), background-color var(--duration-fast);
+  }
+
+  .pill-option:hover {
+    color: var(--color-foreground);
+  }
+
+  .pill-option:is([aria-pressed='true'], [aria-selected='true']) {
+    background: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  /* An option with a sliding thumb leaves the fill to it. */
+  .pill-option:has(> .pill-thumb) {
+    background: transparent;
+  }
+
+  .pill-thumb {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: var(--color-foreground);
+  }
+
+  /* A single on/off button. */
+  .pill-toggle {
+    border: 1px solid var(--ledger-control-border);
+    background: var(--ledger-control-bg);
+  }
 }
 
 /* Layered like .ledger-control so a card's own `border-*`, `bg-*` and `ring-*`
@@ -742,9 +906,25 @@ output {
 @layer components {
   .ledger-panel {
     border: 1px solid var(--glass-border);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-lg);
     background: var(--color-surface-1);
     box-shadow: var(--glass-shadow);
+  }
+}
+
+/* After .ledger-panel, so a filled card takes its fill. */
+@layer components {
+  .ink-surface {
+    border-color: var(--hairline-3);
+    background: var(--ink-bg);
+    color: var(--color-foreground);
+  }
+
+  .fill-blue,
+  .fill-amber {
+    border-color: transparent;
+    background: var(--fill-bg);
+    color: var(--fill-ink);
   }
 }
 
@@ -792,12 +972,58 @@ output {
   }
 }
 
+/* A table's header row as one pill. The head keeps the card's colour behind the
+   round ends, so rows scrolling under a sticky head do not show there. */
+@layer components {
+  .table-head {
+    background: var(--color-surface-1);
+  }
+
+  .table-head th {
+    background: var(--color-surface-3);
+  }
+
+  .table-head th:first-child {
+    border-radius: 9999px 0 0 9999px;
+    padding-left: 1rem;
+  }
+
+  .table-head th:last-child {
+    border-radius: 0 9999px 9999px 0;
+    padding-right: 1rem;
+  }
+}
+
+/* A row of headline cards. Two across on a phone, where a lone last card takes
+   the full row, so the block always ends flush; a page sets its wide columns. */
+@layer components {
+  .tile-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-tile);
+  }
+
+  .tile-row > :last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+
+  @media (width >= 64rem) {
+    .tile-row {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .tile-row > :last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+  }
+}
+
 @layer components {
   .ledger-band {
     display: grid;
     overflow: hidden;
     border: 1px solid var(--glass-border);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-lg);
     background: var(--ledger-grid-line);
     gap: 1px;
   }
@@ -883,6 +1109,17 @@ output {
   }
 }
 
+/* One chevron for every list: the native arrow sits on the rounded edge.
+   Unlayered, so a control's own `background` and `px-*` keep it. */
+select:not([multiple]) {
+  padding-inline-end: 2.25rem;
+  background-image: var(--select-chevron);
+  background-position: right 0.875rem center;
+  background-repeat: no-repeat;
+  background-size: 1rem;
+  appearance: none;
+}
+
 select option,
 option {
   background-color: var(--color-surface-dropdown);
@@ -939,7 +1176,15 @@ button:focus-visible,
   box-shadow:
     0 0 0 2px var(--color-background),
     0 0 0 3px var(--focus-ring);
-  border-radius: 8px;
+}
+
+/* Layered so a round control keeps its own shape while it has focus. */
+@layer base {
+  a:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible {
+    border-radius: 8px;
+  }
 }
 
 /* ===== FORM CONTROLS ===== */

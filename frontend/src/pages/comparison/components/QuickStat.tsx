@@ -6,8 +6,6 @@ interface QuickStatProps {
   label: string
   valueA: number
   valueB: number
-  labelA: string
-  labelB: string
   isCurrency?: boolean
 }
 
@@ -18,7 +16,7 @@ function getDeltaPrefix(delta: number): string {
 }
 
 export function QuickStat({
-  label, valueA, valueB, labelA, labelB, isCurrency,
+  label, valueA, valueB, isCurrency,
 }: Readonly<QuickStatProps>) {
   const fmt = (v: number) => (isCurrency ? formatCurrencyShort(v) : String(Math.round(v)))
 
@@ -37,19 +35,13 @@ export function QuickStat({
     : `${countDeltaPrefix}${Math.round(absDelta)}`
 
   return (
-    <div className="min-w-0 p-3 sm:p-4">
-      <p className="text-xs text-muted-foreground mb-2">{label}</p>
-      <div className="flex items-baseline justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">{labelA}</p>
-          <p className="text-base font-semibold">{fmt(valueA)}</p>
-        </div>
-        <div className="text-right">
-          <p className="text-sm text-muted-foreground">{labelB}</p>
-          <p className="text-base font-semibold">{fmt(valueB)}</p>
-        </div>
-      </div>
-      <div className={`mt-2 flex items-center gap-1 text-xs font-medium ${isFlat ? 'text-muted-foreground' : 'text-text-secondary'}`}>
+    <div className="min-w-0">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+        <span className="text-xl font-semibold tracking-tight">{fmt(valueB)}</span>
+        <span className="text-xs text-muted-foreground">was {fmt(valueA)}</span>
+      </p>
+      <div className={`mt-1 flex items-center gap-1 text-xs font-medium ${isFlat ? 'text-muted-foreground' : 'text-text-secondary'}`}>
         <ChangeIcon change={change} size="w-3 h-3" />
         <span className="tabular-nums">{deltaText}</span>
         {!isFlat && (

@@ -9,7 +9,7 @@ function GroupDividerRow({ label, count }: Readonly<{ label: string; count: numb
   return (
     <tr>
       <td colSpan={6} className="pb-1 pt-3">
-        <span className="text-[11px] font-semibold uppercase text-muted-foreground">
+        <span className="text-[11px] font-semibold text-muted-foreground">
           {label} ({count})
         </span>
       </td>
@@ -40,7 +40,7 @@ export function VestingTable(props: Readonly<VestingTableProps>) {
   return (
     <>
       <div
-        className="space-y-4 sm:hidden"
+        className="space-y-tile sm:hidden"
         aria-label={`Vesting schedule for ${grant.stock_name || 'RSU grant'}`}
       >
         {vestedRows.length > 0 && (
@@ -88,8 +88,8 @@ export function VestingTable(props: Readonly<VestingTableProps>) {
           aria-label={`Vesting schedule for ${grant.stock_name || 'RSU grant'}`}
           className="w-full min-w-[32rem] text-sm"
         >
-          <thead>
-            <tr className="border-b border-border text-xs text-muted-foreground">
+          <thead className="table-head">
+            <tr className="text-xs text-muted-foreground">
               <th scope="col" className="py-2 pr-3 text-left font-medium">
                 Date
               </th>

@@ -640,7 +640,7 @@ utilities. Repeated visual patterns belong in shared components.
 
 | Directory | Responsibility |
 | --- | --- |
-| `components/layout/` | Sidebar, mobile navigation, and workspace header |
+| `components/layout/` | Icon rail and sidebar, phone dock, section strip, and workspace header |
 | `components/ui/` | Buttons, cards, inputs, tables, chart helpers, and page primitives |
 | `components/charts/` | The in-house animated SVG chart kit |
 | `components/shared/` | Cross-feature states, authentication UI, command palette, and preferences |
@@ -699,7 +699,7 @@ Presentation helpers in `components/ui/` sit around the plots:
 | [ChartSeriesLegend](../frontend/src/components/ui/ChartSeriesLegend.tsx) | HTML series names outside the plot, with optional latest values and a caption. |
 | [PieChartLedger](../frontend/src/components/ui/PieChartLedger.tsx) | Ranked amount/share rows, coordinated slice hover/focus, and native buttons for category drilldown. |
 | [useChartPresentation](../frontend/src/components/ui/useChartPresentation.ts) | Live viewport, theme, and motion subscriptions for the HTML beside a pie; returns `isMobile`, `theme`, and `animate`. |
-| [ChartSection](../frontend/src/components/ui/ChartSection.tsx) | Panel shell for a full-width custom chart section: scroll-in reveal, eyebrow/title/description header labeled by `titleId`, and an optional header control. |
+| [ChartSection](../frontend/src/components/ui/ChartSection.tsx) | Panel shell for a full-width custom chart section: scroll-in reveal, title/description header labeled by `titleId`, and an optional header control. |
 | [TooltipValueList](../frontend/src/components/ui/TooltipValueList.tsx) | Color-keyed label and currency rows for a custom chart tooltip. |
 
 Financial definitions remain in the named finance domains, shared helpers,
@@ -891,13 +891,16 @@ can still contact the backend to leave demo mode and sign in.
 
 ### Responsive shell
 
-Desktop uses a grouped sidebar and global workspace header. Phone layouts use
-a fixed bottom bar plus the complete More page. Shared page and table
+Desktop uses a floating icon rail with one flyout per group, which the user can
+swap for a sidebar with labels (`ledger-sync-sidebar` in `localStorage`). Above
+the page, a strip lists the open group's pages beside a pill with search, AI and
+notifications. Phone layouts use a floating bottom dock plus the complete More
+page. Shared page and table
 primitives switch wide tabular data into readable card or stacked layouts
 where appropriate.
 
 The layout reserves fixed space for navigation and safe areas so the chat
-widget, demo banner, mobile bar, and page content do not overlap.
+widget, demo banner, phone dock, and page content do not overlap.
 
 ### Workers
 

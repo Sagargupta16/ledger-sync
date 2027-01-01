@@ -73,15 +73,15 @@ export default function BillCalendarGrid({
 
   return (
     <motion.section
-      className="-mx-4 border-y border-[var(--glass-border)] bg-surface-1 py-4 sm:mx-0 sm:rounded-lg sm:border sm:p-5 sm:shadow-[var(--glass-shadow)]"
+      className="ledger-panel px-1 py-3 sm:p-panel"
       {...SCROLL_FADE_UP}
     >
       {/* Month navigation lives in the page's sticky toolbar
           (BillMonthNavigator); the visible month heading moved with it. */}
       {isLoading && (
         <SkeletonStatus className="overflow-x-auto pb-1" label="Loading bill calendar">
-          <div className="min-w-[20rem] space-y-2">
-            <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
+          <div className="min-w-[19.625rem] space-y-2">
+            <div className="grid grid-cols-7 gap-px sm:gap-1.5">
               {DAY_NAMES.map((name) => (
                 <div
                   key={name}
@@ -93,12 +93,12 @@ export default function BillCalendarGrid({
             </div>
             {Array.from({ length: 5 }, (_, index) => `skeleton-row-${index}`).map(
               (rowId) => (
-                <div key={rowId} className="grid grid-cols-7 gap-0.5 sm:gap-1">
+                <div key={rowId} className="grid grid-cols-7 gap-px sm:gap-1.5">
                   {Array.from({ length: 7 }, (_, index) => `${rowId}-col-${index}`).map(
                     (cellId) => (
                       <LoadingSkeleton
                         key={cellId}
-                        className="min-h-[60px] min-w-11 rounded-md sm:min-h-[72px]"
+                        className="min-h-[60px] min-w-11 rounded-2xl sm:min-h-24"
                       />
                     ),
                   )}
@@ -110,7 +110,7 @@ export default function BillCalendarGrid({
       )}
 
       {!isLoading && !hasAnyData && (
-        <div className="px-4 sm:px-0">
+        <div className="px-3 sm:px-0">
           <EmptyState
             icon={CalendarDays}
             title="No recurring transactions found"
@@ -126,8 +126,8 @@ export default function BillCalendarGrid({
             Use the arrow keys to move between days. Press Enter or Space to select a day.
           </p>
           <div className="overflow-x-auto pb-1">
-            <div className="min-w-[20rem]">
-              <div className="mb-1 grid grid-cols-7 gap-0.5 sm:gap-1">
+            <div className="min-w-[19.625rem]">
+              <div className="mb-1 grid grid-cols-7 gap-px sm:gap-1.5">
                 {DAY_NAMES.map((name) => (
                   <div
                     key={name}
@@ -140,7 +140,7 @@ export default function BillCalendarGrid({
 
               <fieldset
                 ref={gridRef}
-                className="grid grid-cols-7 gap-0.5 sm:gap-1"
+                className="grid grid-cols-7 gap-px sm:gap-1.5"
                 aria-describedby="bill-calendar-keyboard-help"
               >
                 <legend className="sr-only">
@@ -184,7 +184,7 @@ export default function BillCalendarGrid({
             </div>
           </div>
 
-          <div className="px-4 sm:px-0">
+          <div className="px-3 sm:px-0">
             <BillCalendarLegend />
           </div>
         </>

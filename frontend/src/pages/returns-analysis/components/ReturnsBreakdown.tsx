@@ -1,9 +1,12 @@
-import { Banknote, Receipt } from 'lucide-react'
-
-import ProgressBar from '@/components/shared/ProgressBar'
 import { Money } from '@/components/ui'
-import { colors } from '@/constants/colors'
+import { CHART_COLORS, SEMANTIC_COLORS } from '@/constants'
+import { useIsMobile } from '@/hooks/useIsMobile'
+import { usePaletteSnapshot } from '@/hooks/usePaletteSnapshot'
 import { formatCurrency } from '@/lib/formatters'
+import { tickFormatter } from '@/pages/ai-canvas/chartFormat'
+import WaterfallChart from '@/pages/ai-canvas/components/WaterfallChart'
+
+import { returnsWaterfall } from '../returnsWaterfall'
 
 interface ReturnsBreakdownProps {
   readonly investmentProfit: number
@@ -16,125 +19,73 @@ interface ReturnsBreakdownProps {
   readonly netProfitLoss: number
 }
 
-interface BreakdownItem {
-  readonly label: string
-  readonly value: number
-  readonly color: string
-}
+const ticks = tickFormatter('currency')
 
-function BreakdownColumn({
-  title,
-  icon,
-  items,
-  total,
-  tone,
-}: Readonly<{
-  title: string
-  icon: React.ReactNode
-  items: readonly BreakdownItem[]
-  total: number
-  tone: 'green' | 'red'
-}>) {
-  const barColor = tone === 'green' ? colors.app.green : colors.app.red
+/** How profit, dividends and interest build up and losses and fees take away, down to the net. */
+export default function ReturnsBreakdown(props: ReturnsBreakdownProps) {
+  const isMobile = useIsMobile()
+  const palette = usePaletteSnapshot(CHART_COLORS)
+  const semantic = usePaletteSnapshot(SEMANTIC_COLORS)
+  const { totalIncome, totalExpenses, netProfitLoss } = props
+  const groups = [
+    {
+      total: 'Total income',
+      amount: totalIncome,
+      tone: 'text-app-green',
+      rows: [
+        ['Investment Profit', props.investmentProfit],
+        ['Dividend Income', props.dividendIncome],
+        ['Interest Income', props.interestIncome],
+      ],
+    },
+    {
+      total: 'Total costs and losses',
+      amount: totalExpenses,
+      tone: 'text-app-red',
+      rows: [
+        ['Investment Loss', props.investmentLoss],
+        ['Broker Fees', props.brokerFees],
+      ],
+    },
+  ] as const
 
   return (
-    <div className="min-w-0 py-4 first:pt-0 last:pb-0 md:px-5 md:py-0 md:first:pl-0 md:last:pr-0">
-      <div className="mb-3 flex items-center gap-2">
-        {icon}
-        <h3 className="text-sm font-medium text-foreground">{title}</h3>
-      </div>
-      <div className="space-y-3">
-        {items.map((item) => (
-          <div key={item.label}>
-            <div className="mb-1 flex items-start justify-between gap-3">
-              <span className="min-w-0 text-xs text-muted-foreground">{item.label}</span>
-              <Money value={item.value} bold className={`ledger-figure text-sm ${item.color}`} />
+    <section className="ledger-panel p-panel" aria-labelledby="returns-breakdown-title">
+      <h2 id="returns-breakdown-title" className="text-panel-title text-foreground">Detailed Breakdown</h2>
+      <p className="mb-4 mt-1 text-xs text-muted-foreground">What added to your result, what took away, and what was left.</p>
+      <div className="grid gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+        <WaterfallChart
+          spec={returnsWaterfall(props, isMobile)}
+          colors={palette}
+          palette={palette}
+          semantic={semantic}
+          format={formatCurrency}
+          ticks={ticks}
+          ariaLabel="Waterfall of realised income, costs and losses down to the net result"
+        />
+        <dl className="flex flex-col justify-between gap-3 text-sm">
+          {groups.map((group) => (
+            <div key={group.total} className="space-y-2 border-b border-border pb-3">
+              {group.rows.map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-3">
+                  <dt className="min-w-0 text-muted-foreground">{label}</dt>
+                  <dd><Money value={value} /></dd>
+                </div>
+              ))}
+              <div className="flex justify-between gap-3">
+                <dt className="min-w-0 font-semibold text-foreground">{group.total}</dt>
+                <dd><Money value={group.amount} bold className={group.tone} /></dd>
+              </div>
             </div>
-            {total > 0 && (
-              <ProgressBar
-                value={item.value}
-                max={total}
-                height={6}
-                color={barColor}
-                ariaLabel={`${item.label} share of ${title.toLowerCase()}`}
-              />
-            )}
+          ))}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <dt className="font-semibold text-foreground">Net Profit/Loss</dt>
+            <dd className={`ledger-figure text-xl font-semibold ${netProfitLoss >= 0 ? 'text-app-green' : 'text-app-red'}`}>
+              {netProfitLoss >= 0 ? '+' : ''}
+              {formatCurrency(netProfitLoss)}
+            </dd>
           </div>
-        ))}
-        <div
-          className={`flex items-start justify-between gap-3 border-t pt-3 ${
-            tone === 'green' ? 'border-app-green/10' : 'border-app-red/10'
-          }`}
-        >
-          <span className="text-sm font-semibold text-foreground">Total</span>
-          <span
-            className={`ledger-figure min-w-0 break-words text-right text-lg font-bold ${
-              tone === 'green' ? 'text-app-green' : 'text-app-red'
-            }`}
-          >
-            {formatCurrency(total)}
-          </span>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-export default function ReturnsBreakdown({
-  investmentProfit,
-  dividendIncome,
-  interestIncome,
-  investmentLoss,
-  brokerFees,
-  totalIncome,
-  totalExpenses,
-  netProfitLoss,
-}: ReturnsBreakdownProps) {
-  const incomeItems: readonly BreakdownItem[] = [
-    { label: 'Investment Profit', value: investmentProfit, color: 'text-app-green' },
-    { label: 'Dividend Income', value: dividendIncome, color: 'text-app-green' },
-    { label: 'Interest Income', value: interestIncome, color: 'text-app-teal' },
-  ]
-  const expenseItems: readonly BreakdownItem[] = [
-    { label: 'Investment Loss', value: investmentLoss, color: 'text-app-red' },
-    { label: 'Broker Fees', value: brokerFees, color: 'text-app-orange' },
-  ]
-
-  return (
-    <section
-      className="ledger-panel p-4 sm:p-5"
-      aria-labelledby="returns-breakdown-title"
-    >
-      <h2 id="returns-breakdown-title" className="mb-4 text-lg font-semibold text-foreground">
-        Detailed Breakdown
-      </h2>
-      <div className="grid grid-cols-1 divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
-        <BreakdownColumn
-          title="Income Sources"
-          icon={<Banknote className="size-4 text-app-green" aria-hidden="true" />}
-          items={incomeItems}
-          total={totalIncome}
-          tone="green"
-        />
-        <BreakdownColumn
-          title="Costs & Losses"
-          icon={<Receipt className="size-4 text-app-red" aria-hidden="true" />}
-          items={expenseItems}
-          total={totalExpenses}
-          tone="red"
-        />
-      </div>
-
-      <div className="mt-5 flex flex-col gap-1 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-        <span className="text-base font-semibold text-foreground">Net Profit/Loss</span>
-        <span
-          className={`ledger-figure break-words text-2xl font-bold ${
-            netProfitLoss >= 0 ? 'text-app-green' : 'text-app-red'
-          }`}
-        >
-          {netProfitLoss >= 0 ? '+' : ''}
-          {formatCurrency(netProfitLoss)}
-        </span>
+        </dl>
       </div>
     </section>
   )

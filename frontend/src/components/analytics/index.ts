@@ -1,6 +1,5 @@
 // Analytics components index
 export { default as ExpenseTreemap } from './ExpenseTreemap'
-export { default as ParetoChart } from './ParetoChart'
 export { default as EnhancedSubcategoryAnalysis } from './EnhancedSubcategoryAnalysis'
 export { default as MultiCategoryTimeAnalysis } from './MultiCategoryTimeAnalysis'
 

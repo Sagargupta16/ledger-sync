@@ -44,10 +44,10 @@ export function AddRecurringForm({
       >
         <form
           onSubmit={handleSubmit}
-          className="ledger-panel space-y-4 border-app-blue/30 p-4 sm:p-5"
+          className="ledger-panel space-y-tile border-app-blue/30 p-panel"
         >
           <h2 className="text-sm font-medium text-foreground">Add Recurring Transaction</h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-tile sm:grid-cols-2 lg:grid-cols-3">
             <div className="sm:col-span-2 lg:col-span-1">
               <Input
                 id="add-name"

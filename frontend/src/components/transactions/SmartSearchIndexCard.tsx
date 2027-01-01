@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react'
 
 import type { UseQueryResult } from '@tanstack/react-query'
-import { Sparkles } from 'lucide-react'
 
 import ErrorState from '@/components/shared/ErrorState'
 import { ProgressBar } from '@/components/shared'
@@ -17,10 +16,9 @@ const count = (value: number) => value.toLocaleString(getActiveLocale())
 
 function Shell({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <section className="ledger-panel space-y-3 p-4" aria-labelledby={HEADING_ID}>
+    <section className="ledger-panel space-y-3 p-panel" aria-labelledby={HEADING_ID}>
       <div className="flex items-center gap-2">
-        <Sparkles className="size-4 shrink-0 text-app-blue" aria-hidden />
-        <h2 id={HEADING_ID} className="text-sm font-semibold text-foreground">Smart search</h2>
+        <h2 id={HEADING_ID} className="text-panel-title text-foreground">Smart search</h2>
       </div>
       {children}
     </section>

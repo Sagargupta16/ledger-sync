@@ -100,7 +100,7 @@ function Tile({ tile, label, active, dim, openable, gap, mobile, still, entered,
   const h = useMotionValue(from.height)
   const opacity = useMotionValue(still || !entered ? visible : 0)
   const labelOpacity = useMotionValue(0)
-  const radius = mobile ? 4 : 6
+  const radius = mobile ? 8 : 12
   const { pad } = tileText(mobile)
   const d = useTransform(() => tilePath({ x: x.get(), y: y.get(), width: w.get(), height: h.get() }, gap, radius))
   const labelX = useTransform(() => x.get() + gap / 2 + pad)
@@ -196,7 +196,7 @@ function TileText({ label, mobile }: Readonly<{ label: TileLabel; mobile: boolea
   return (
     <text fontSize={font} className="fill-foreground">
       <tspan x={0} y={row(0)} className="font-medium">{label.name}</tspan>
-      {label.value !== undefined && <tspan x={0} y={row(1)} className="font-mono">{label.value}</tspan>}
+      {label.value !== undefined && <tspan x={0} y={row(1)} className="tabular-nums">{label.value}</tspan>}
     </text>
   )
 }

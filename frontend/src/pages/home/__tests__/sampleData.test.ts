@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest'
 
+import { calculateTax, getStandardDeduction, getTaxSlabs } from '@/lib/taxCalculator'
+
 import { NODE_WIDTH, layoutFlow } from '../components/flowLayout'
 import {
   SAMPLE_AVG_SPENDING,
   SAMPLE_FLOW,
   SAMPLE_INCOME,
-  SAMPLE_KPIS,
   SAMPLE_MONTHS,
+  SAMPLE_NET_WORTH,
+  SAMPLE_NET_WORTH_GROWTH,
   SAMPLE_SAVINGS_RATE,
+  SAMPLE_SIP,
+  SAMPLE_TAX,
   formatInr,
 } from '../sampleData'
 
@@ -25,12 +30,22 @@ describe('landing sample data', () => {
   it('derives the KPI figures from the same numbers', () => {
     expect(SAMPLE_AVG_SPENDING).toBe(78_000)
     expect(SAMPLE_SAVINGS_RATE).toBeCloseTo(48.8125)
-    expect(SAMPLE_KPIS.map((kpi) => kpi.format(kpi.value))).toEqual([
-      '₹24,85,000',
-      '48.8%',
-      '₹3,60,000',
-      '₹78,000',
-    ])
+    expect(SAMPLE_NET_WORTH).toHaveLength(SAMPLE_MONTHS.length + 1)
+    expect(SAMPLE_NET_WORTH.at(-1)).toBe(2_485_000)
+    expect(SAMPLE_NET_WORTH_GROWTH).toBeCloseTo(33.3, 1)
+  })
+
+  it('shows the tax the app itself works out for that salary', () => {
+    const tax = (regime: 'new' | 'old', income: number) =>
+      calculateTax(income, getTaxSlabs(2026, regime), getStandardDeduction(2026, regime), false, 12, regime === 'new', 2026).totalTax
+
+    expect(tax('new', SAMPLE_TAX.salary)).toBe(SAMPLE_TAX.newRegime)
+    expect(tax('old', SAMPLE_TAX.salary - 150_000)).toBe(SAMPLE_TAX.oldRegime)
+  })
+
+  it('compounds the SIP monthly', () => {
+    expect(SAMPLE_SIP.at(-1)?.invested).toBe(1_800_000)
+    expect(Math.round(SAMPLE_SIP.at(-1)?.value ?? 0)).toBe(5_045_760)
   })
 
   it('formats rupees with Indian digit grouping and no paise', () => {

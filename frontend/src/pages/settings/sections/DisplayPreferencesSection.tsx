@@ -107,7 +107,7 @@ export default function DisplayPreferencesSection({
       title="Display & Preferences"
       description="Display currency, time ranges, and appearance"
     >
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-tile">
         {/* Display Currency */}
         <div>
           <FieldLabel htmlFor="display-currency">Display Currency</FieldLabel>

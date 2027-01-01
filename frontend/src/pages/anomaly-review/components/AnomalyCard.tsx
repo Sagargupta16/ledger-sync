@@ -8,6 +8,7 @@ import { Money } from '@/components/ui'
 import { DISCLOSURE_TRANSITION } from '@/constants/animations'
 import { cn } from '@/lib/cn'
 import type { Anomaly } from '@/hooks/api/useAnalyticsV2'
+import { formatSkewFactor } from '@/lib/distribution'
 import { formatCurrencyCompact, formatDate } from '@/lib/formatters'
 
 import {
@@ -17,6 +18,7 @@ import {
   severityIcon,
   severityStyle,
 } from '../constants'
+import { expectedMultiple } from '../expectedMultiple'
 import { reviewCopy } from '../typeCopy'
 import AnomalyFacts from './AnomalyFacts'
 import AnomalyReviewActions from './AnomalyReviewActions'
@@ -48,6 +50,8 @@ function detectedOn(value: string): string | Date {
 
 interface Props {
   anomaly: Anomaly
+  /** Right end of every row's bar, in times the expected amount. */
+  scaleMax: number
   isExpanded: boolean
   noteText: string
   isReviewPending: boolean
@@ -57,11 +61,12 @@ interface Props {
 }
 
 const ICON_BUTTON =
-  'inline-flex size-11 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50 lg:pointer-fine:size-9'
+  'inline-flex size-11 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50 lg:pointer-fine:size-9'
 
 /** One line per finding: how serious, what, how far off, and the two decisions. The rest unfolds. */
 export default function AnomalyCard({
   anomaly,
+  scaleMax,
   isExpanded,
   noteText,
   isReviewPending,
@@ -76,6 +81,7 @@ export default function AnomalyCard({
   const severity = severityStyle(anomaly.severity)
   const copy = reviewCopy(anomaly.anomaly_type)
   const { actual_value: actual, expected_value: expected } = anomaly
+  const multiple = expectedMultiple(anomaly)
   const detailsId = `anomaly-${anomaly.id}-details`
 
   return (
@@ -83,32 +89,40 @@ export default function AnomalyCard({
       layout="position"
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: anomaly.is_reviewed ? 0.6 : 1, y: 0 }}
-      className="px-3 py-2 sm:px-4"
+      className="px-panel py-2"
     >
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 sm:grid-cols-[auto_minmax(0,1fr)_5rem_6rem_auto_auto]">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 lg:grid-cols-[auto_minmax(0,1fr)_3.5rem_6rem_6rem_auto_auto]">
         <span title={`${anomaly.severity} severity`} className={`inline-flex rounded-lg p-2 ${severity.bg}`}>
           <AnomalyIcon icon={severityIcon(anomaly.severity)} className={`size-4 ${severity.text}`} />
           <span className="sr-only">{anomaly.severity}</span>
         </span>
-        <p className={cn('min-w-0 text-sm text-foreground', open ? 'break-words' : 'line-clamp-2 sm:line-clamp-1')}>
+        <p className={cn('min-w-0 text-sm text-foreground', open ? 'break-words' : 'line-clamp-2 lg:line-clamp-1')}>
           {anomaly.description}
         </p>
-        <span className="hidden sm:block">
-          {actual != null && expected != null && (
-            <ProgressBar
-              value={Math.abs(actual)}
-              max={Math.max(Math.abs(actual), Math.abs(expected))}
-              target={Math.abs(expected)}
-              height={6}
-              color={severity.iconColor}
-              ariaLabel={`${formatCurrencyCompact(actual)} against ${formatCurrencyCompact(expected)} expected`}
-            />
-          )}
+        {/* One line under the title on phones, three columns of the row from `lg` up. */}
+        <span className="col-start-2 row-start-2 flex items-center gap-2.5 lg:contents">
+          <span className="order-2 lg:order-none lg:justify-self-end">
+            {multiple !== null && (
+              <span className={`block rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${severity.bg} ${severity.text}`}>
+                {formatSkewFactor(multiple)}
+              </span>
+            )}
+          </span>
+          <span className="order-3 w-16 lg:order-none lg:w-auto">
+            {multiple !== null && actual != null && expected != null && (
+              <ProgressBar
+                value={Math.log(Math.max(1, multiple))}
+                max={Math.log(scaleMax)}
+                color={severity.iconColor}
+                ariaLabel={`${formatCurrencyCompact(actual)} against ${formatCurrencyCompact(expected)} expected`}
+              />
+            )}
+          </span>
+          <span className="order-1 lg:order-none lg:text-right">
+            {actual != null && <Money value={actual} formatter={formatCurrencyCompact} className="text-sm" />}
+          </span>
         </span>
-        <span className="col-start-2 row-start-2 text-left sm:col-auto sm:row-auto sm:text-right">
-          {actual != null && <Money value={actual} formatter={formatCurrencyCompact} className="text-sm" />}
-        </span>
-        <span className="col-start-3 row-start-2 flex justify-end sm:col-auto sm:row-auto">
+        <span className="col-start-3 row-start-2 flex justify-end lg:col-auto lg:row-auto">
           {anomaly.is_reviewed && (
             <span className="px-2 text-xs text-app-green">{anomaly.is_dismissed ? 'Dismissed' : 'Reviewed'}</span>
           )}
@@ -144,7 +158,7 @@ export default function AnomalyCard({
           aria-expanded={open}
           aria-controls={detailsId}
           onClick={() => setOpen((shown) => !shown)}
-          className={`${ICON_BUTTON} col-start-3 row-start-1 justify-self-end text-text-tertiary hover:text-foreground sm:col-auto sm:row-auto`}
+          className={`${ICON_BUTTON} col-start-3 row-start-1 justify-self-end text-text-tertiary hover:text-foreground lg:col-auto lg:row-auto`}
         >
           <ChevronDown className={cn('size-4 transition-transform duration-200', open && 'rotate-180')} aria-hidden="true" />
         </button>

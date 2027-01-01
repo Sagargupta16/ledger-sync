@@ -1,71 +1,64 @@
-import { formatCurrency, formatPercent } from '@/lib/formatters'
-import { colors } from '@/constants/colors'
-import { ProgressBar } from '@/components/shared'
+import type { LucideIcon } from 'lucide-react'
 
-/** A single budget-rule card (Needs/Wants/Savings) with a target progress bar. */
-export function BudgetRuleCard({ title, subtitle, icon: Icon, value, percent, target, targetPercent, isOverBudget, accentColor, bgClass, iconBgClass, textClass }: Readonly<{
-  title: string
-  subtitle: string
-  icon: React.ComponentType<{ className?: string }>
-  value: number
-  percent: number
-  target: string
+import { ProgressBar } from '@/components/shared'
+import { colors } from '@/constants/colors'
+import { formatCurrency, formatPercent } from '@/lib/formatters'
+
+interface BudgetRuleCardProps {
+  readonly title: string
+  readonly subtitle: string
+  readonly icon: LucideIcon
+  readonly value: number
+  readonly percent: number
+  readonly target: string
   /** Numeric goal (% of income) -- drives the target tick on the bar. */
-  targetPercent: number
-  isOverBudget: boolean
-  /** Bar fill. Pass a `colors.*` var() token, not a resolved hex, so it follows a theme toggle. */
-  accentColor: string
-  bgClass: string
-  iconBgClass: string
-  textClass: string
-}>) {
-  const barColor = isOverBudget ? colors.financial.expense : accentColor
+  readonly targetPercent: number
+  readonly isOverBudget: boolean
+  /** The part's colour in the bar above. Pass a `colors.*` var() token, so it follows a theme toggle. */
+  readonly accentColor: string
+}
+
+/** One leg of the rule (Needs, Wants or Savings): its amount, and its share of income against the target. */
+export function BudgetRuleCard({ title, subtitle, icon: Icon, value, percent, target, targetPercent, isOverBudget, accentColor }: BudgetRuleCardProps) {
   const statusColorClass = isOverBudget ? 'text-app-red' : 'text-app-green'
   const deltaPts = percent - targetPercent
 
   return (
-    <div className={`min-w-0 py-5 first:pt-0 last:pb-0 ${bgClass}`}>
-      <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-        <div className="flex min-w-0 items-start gap-3">
-          <div className={`shrink-0 p-2 ${iconBgClass} rounded-md`}>
-            <Icon className={`size-4 ${textClass}`} />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-foreground">{title}</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{subtitle}</p>
-          </div>
+    <div className="flex min-w-0 flex-col">
+      <div className="flex items-start gap-3">
+        <span
+          className="shrink-0 rounded-full p-2"
+          style={{ backgroundColor: `color-mix(in srgb, ${accentColor} 16%, transparent)`, color: accentColor }}
+        >
+          <Icon className="size-4" aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-foreground">{title}</p>
+          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{subtitle}</p>
         </div>
-        <p className={`shrink-0 font-mono text-xl font-semibold tabular-nums ${value < 0 ? 'text-app-red' : textClass}`}>
-          {formatCurrency(value)}
-        </p>
       </div>
-      <div className="space-y-2">
-        <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">Current</span>
-          <span className={`font-mono font-medium tabular-nums ${statusColorClass}`}>
-            {formatPercent(percent)}
+      <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 pb-2 pt-3 tabular-nums">
+        <p className={`text-xl font-semibold ${value < 0 ? 'text-app-red' : 'text-foreground'}`}>{formatCurrency(value)}</p>
+        <p className={`text-sm font-medium ${statusColorClass}`}>{formatPercent(percent)}</p>
+      </div>
+      {/* The actual share against a tick at the target, so each part answers
+          "are you above or below goal?" on its own. */}
+      <ProgressBar
+        value={percent}
+        max={100}
+        target={targetPercent}
+        color={isOverBudget ? colors.financial.expense : accentColor}
+        height={10}
+        ariaLabel={`${title} is ${percent.toFixed(0)} percent of income against a ${targetPercent} percent target`}
+      />
+      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+        Target: {target} of income
+        {Number.isFinite(deltaPts) && Math.abs(deltaPts) >= 0.5 && (
+          <span className={statusColorClass}>
+            {' '}&middot; {deltaPts > 0 ? '+' : ''}{deltaPts.toFixed(0)} pts vs target
           </span>
-        </div>
-        {/* Bar shows the actual share against a tick at the target -- so each
-            card answers "are you above or below goal?" on its own (the donut no
-            longer carries the target ring). */}
-        <ProgressBar
-          value={percent}
-          max={100}
-          target={targetPercent}
-          color={barColor}
-          height={10}
-          ariaLabel={`${title} is ${percent.toFixed(0)} percent of income against a ${targetPercent} percent target`}
-        />
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          Target: {target} of income
-          {Number.isFinite(deltaPts) && Math.abs(deltaPts) >= 0.5 && (
-            <span className={statusColorClass}>
-              {' '}&middot; {deltaPts > 0 ? '+' : ''}{deltaPts.toFixed(0)} pts vs target
-            </span>
-          )}
-        </p>
-      </div>
+        )}
+      </p>
     </div>
   )
 }

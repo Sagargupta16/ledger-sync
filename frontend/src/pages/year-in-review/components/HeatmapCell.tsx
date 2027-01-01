@@ -92,7 +92,7 @@ function HeatmapCell({
       animate={timing.entered ? shown : HEATMAP_HIDDEN}
       transition={heatmapCellTransition(timing, cell.weekIndex, totalWeeks)}
       onAnimationStart={timing.intro ? timing.onIntroStart : undefined}
-      className={`w-[13px] h-[13px] rounded-sm p-0 border-0 cursor-default enabled:cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[highlight=match]:inset-ring-1 data-[highlight=match]:inset-ring-foreground/70 ${ring}`}
+      className={`block aspect-square w-full rounded-sm p-0 border-0 cursor-default enabled:cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[highlight=match]:inset-ring-1 data-[highlight=match]:inset-ring-foreground/70 ${ring}`}
       style={{
         backgroundColor: isFuture ? 'var(--overlay-2)' : swatch.color,
         outline: cell.isToday ? `2px solid ${modeAccent[mode]}` : undefined,

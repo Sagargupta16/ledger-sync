@@ -19,8 +19,8 @@ interface Props {
 export default function AdminBreakdown({ id, title, rows, note }: Props) {
   const total = rows.reduce((sum, row) => sum + row.value, 0)
   return (
-    <section aria-labelledby={id} className="ledger-panel space-y-3 p-4">
-      <h2 id={id} className="text-sm font-semibold text-foreground">
+    <section aria-labelledby={id} className="ledger-panel space-y-3 p-panel">
+      <h2 id={id} className="text-panel-title text-foreground">
         {title}
       </h2>
       <ul className="space-y-3">

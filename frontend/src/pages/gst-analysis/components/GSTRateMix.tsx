@@ -50,10 +50,9 @@ export default function GSTRateMix({ totalGST, taxableSlabs }: Props) {
   const active = taxableSlabs.find((slab) => String(slab.slab) === activeKey)
 
   return (
-    <motion.div variants={fadeUpItem} className="ledger-panel relative min-w-0 p-4 sm:p-6">
+    <motion.div variants={fadeUpItem} className="ledger-panel relative min-w-0 p-panel">
       <div className="mb-2">
-        <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">01 / Rate mix</p>
-        <h3 className="text-xl font-semibold tracking-tight text-foreground">Estimated GST by slab</h3>
+        <h3 className="text-panel-title text-foreground">Estimated GST by slab</h3>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
           Share of estimated GST across applied tax rates
         </p>
@@ -82,22 +81,21 @@ export default function GSTRateMix({ totalGST, taxableSlabs }: Props) {
           return (
             <li
               key={slab.slab}
-              className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 py-3"
+              className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-tile py-3"
               onMouseEnter={() => setActiveKey(String(slab.slab))}
               onMouseLeave={() => setActiveKey(null)}
             >
-              <span className="font-mono text-xs font-semibold tabular-nums text-foreground">{slab.slab}%</span>
+              <span className="text-xs font-semibold tabular-nums text-foreground">{slab.slab}%</span>
               <div className="min-w-0">
                 <ProgressBar
                   value={slabShare}
                   color={gstSlabCssColor(slab.slab)}
-                  height={6}
                   ariaLabel={`${slab.slab}% slab, share of estimated GST`}
                 />
               </div>
               <span className="text-right">
-                <span className="block font-mono text-xs font-semibold tabular-nums text-foreground">{formatCurrency(slab.gstAmount)}</span>
-                <span className="mt-0.5 block font-mono text-[10px] tabular-nums text-muted-foreground">{formatPercent(slabShare, false, 0)} of GST</span>
+                <span className="block text-xs font-semibold tabular-nums text-foreground">{formatCurrency(slab.gstAmount)}</span>
+                <span className="mt-0.5 block text-[10px] tabular-nums text-muted-foreground">{formatPercent(slabShare, false, 0)} of GST</span>
               </span>
             </li>
           )

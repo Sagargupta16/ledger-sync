@@ -23,7 +23,7 @@ interface BalanceCheckFormProps {
 }
 
 const TOGGLE_CLASS =
-  'inline-flex min-h-11 shrink-0 items-center rounded-lg border px-3 text-xs font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-8'
+  'inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-xs font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-8'
 
 /**
  * Day plus the amount the bank shows. The sign lives in the Owed switch, not
@@ -83,7 +83,7 @@ export default function BalanceCheckForm({
 
   return (
     <form onSubmit={(event) => void handleSubmit(event)} className="space-y-3" noValidate>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[11rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-tile sm:grid-cols-[11rem_minmax(0,1fr)]">
         <Input
           id={`${id}-day`}
           label="Day"

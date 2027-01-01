@@ -37,10 +37,10 @@ export default function CreateGoalForm({
         layoutDependency
         className="overflow-hidden"
       >
-        <form onSubmit={onSubmit} aria-busy={isPending} className="ledger-panel space-y-4 p-4 sm:p-5">
-          <h3 className="text-lg font-semibold text-foreground">Create New Goal</h3>
-          <fieldset disabled={isPending} className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <form onSubmit={onSubmit} aria-busy={isPending} className="ledger-panel space-y-tile p-panel">
+          <h3 className="text-panel-title text-foreground">Create New Goal</h3>
+          <fieldset disabled={isPending} className="space-y-tile">
+            <div className="grid grid-cols-1 gap-tile md:grid-cols-2">
               <Input
                 autoFocus
                 id="create-goal-name"

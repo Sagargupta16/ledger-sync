@@ -85,19 +85,19 @@ export default function ReviewCard({ item, deckMotion, onKeep, onChange, classNa
       <motion.span
         aria-hidden="true"
         style={{ opacity: keepStamp }}
-        className="pointer-events-none absolute left-4 top-4 inline-flex -rotate-6 items-center gap-1 rounded-md border-2 border-app-green px-2 py-0.5 text-sm font-bold uppercase tracking-wide text-app-green"
+        className="pointer-events-none absolute left-4 top-4 inline-flex -rotate-6 items-center gap-1 rounded-full border-2 border-app-green px-2 py-0.5 text-sm font-bold uppercase tracking-wide text-app-green"
       >
         <Check className="size-4" /> Keep
       </motion.span>
       <motion.span
         aria-hidden="true"
         style={{ opacity: changeStamp }}
-        className="pointer-events-none absolute right-4 top-4 inline-flex rotate-6 items-center gap-1 rounded-md border-2 border-app-blue px-2 py-0.5 text-sm font-bold uppercase tracking-wide text-app-blue"
+        className="pointer-events-none absolute right-4 top-4 inline-flex rotate-6 items-center gap-1 rounded-full border-2 border-app-blue px-2 py-0.5 text-sm font-bold uppercase tracking-wide text-app-blue"
       >
         <Pencil className="size-4" /> Change
       </motion.span>
 
-      <header className="flex items-start justify-between gap-3 pt-6">
+      <header className="flex items-start justify-between gap-3 pt-4">
         <div className="min-w-0">
           <p className="ledger-meta text-text-tertiary">{formatDate(item.date)}</p>
           <p className="mt-1 truncate text-sm text-muted-foreground">{item.account}</p>

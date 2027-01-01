@@ -29,9 +29,9 @@ export default function BillCalendarPage() {
   }
 
   return (
-    <PageContainer className="md:space-y-6">
+    <PageContainer className="space-y-tile">
       <PageHeader title={PAGE_TITLE} subtitle={PAGE_SUBTITLE} />
-      <StickyToolbar label="Calendar month">
+      <StickyToolbar inline label="Calendar month">
         <BillMonthNavigator
           viewYear={calendar.viewYear}
           viewMonth={calendar.viewMonth}

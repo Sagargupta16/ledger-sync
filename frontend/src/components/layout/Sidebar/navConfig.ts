@@ -1,4 +1,6 @@
 import {
+  CalendarClock,
+  ChartPie,
   LayoutDashboard,
   Upload,
   Receipt,
@@ -31,7 +33,7 @@ import type { LucideIcon } from 'lucide-react'
 
 import { ROUTES } from '@/constants'
 
-interface NavItem {
+export interface NavItem {
   path: string
   label: string
   icon: LucideIcon
@@ -39,8 +41,10 @@ interface NavItem {
   adminOnly?: boolean
 }
 
-interface NavSection {
+export interface NavSection {
   title: string
+  /** The section's one icon on the desktop rail. */
+  icon: LucideIcon
   items: NavItem[]
 }
 
@@ -72,6 +76,7 @@ export const transactionsItem: NavItem = {
 export const navigationSections: NavSection[] = [
   {
     title: 'Analytics',
+    icon: ChartPie,
     items: [
       { path: ROUTES.SPENDING_ANALYSIS, label: 'Expense Analysis', icon: BarChart3 },
       // Sits under Expense Analysis because it answers the next question that
@@ -89,6 +94,7 @@ export const navigationSections: NavSection[] = [
   },
   {
     title: 'Wealth',
+    icon: TrendingUp,
     items: [
       { path: ROUTES.NET_WORTH, label: 'Net Worth', icon: Wallet },
       { path: ROUTES.TRENDS_FORECASTS, label: 'Trends & Forecasts', icon: LineChart },
@@ -99,6 +105,7 @@ export const navigationSections: NavSection[] = [
   },
   {
     title: 'Commitments',
+    icon: CalendarClock,
     items: [
       { path: ROUTES.SUBSCRIPTIONS, label: 'Recurring', icon: CreditCard },
       { path: ROUTES.BILL_CALENDAR, label: 'Bill Calendar', icon: CalendarDays },
@@ -106,6 +113,7 @@ export const navigationSections: NavSection[] = [
   },
   {
     title: 'Planning',
+    icon: Target,
     items: [
       { path: ROUTES.BUDGETS, label: 'Budgets', icon: Wallet2 },
       { path: ROUTES.GOALS, label: 'Financial Goals', icon: Goal },
@@ -120,6 +128,7 @@ export const navigationSections: NavSection[] = [
   },
   {
     title: 'Tax',
+    icon: Landmark,
     items: [
       { path: ROUTES.TAX_PLANNING, label: 'Income Tax', icon: Landmark },
       { path: ROUTES.GST_ANALYSIS, label: 'Indirect Tax (GST)', icon: Receipt },
@@ -130,6 +139,7 @@ export const navigationSections: NavSection[] = [
   {
     // Last, and only for LEDGER_SYNC_ADMIN_EMAILS accounts: app-wide totals.
     title: 'Owner',
+    icon: ShieldCheck,
     items: [{ path: ROUTES.ADMIN, label: 'Admin', icon: ShieldCheck, adminOnly: true }],
   },
 ]

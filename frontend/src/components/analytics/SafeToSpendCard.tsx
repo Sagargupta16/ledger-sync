@@ -87,10 +87,10 @@ export default function SafeToSpendCard() {
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduceMotion ? 0 : DURATION.quick, ease: EASING.cinematic }}
-      className="ledger-panel space-y-4 p-4 sm:p-5"
+      className="ledger-panel space-y-tile p-panel"
     >
       <div className="min-w-0">
-        <h2 id="safe-to-spend-title" className="flex items-center gap-2 text-sm font-semibold text-foreground">
+        <h2 id="safe-to-spend-title" className="flex items-center gap-2 text-panel-title text-foreground">
           <Wallet aria-hidden="true" className="size-4 text-app-green" />
           Safe to spend
         </h2>

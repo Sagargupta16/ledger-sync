@@ -96,10 +96,10 @@ export default function OAuthCallbackPage() {
   if (errorMessage) {
     return (
       <div className="min-h-dvh flex items-center justify-center bg-background p-6">
-        <div className="w-full max-w-md rounded-lg border border-border bg-card p-6 text-center">
-          <h1 className="text-xl font-semibold text-foreground">Sign-in could not be completed</h1>
+        <div className="w-full max-w-md rounded-lg border border-border bg-card p-6 text-center sm:p-8">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Sign-in could not be completed</h1>
           <p role="alert" className="mt-3 text-sm text-muted-foreground">{errorMessage}</p>
-          <div className="mt-6 flex flex-col gap-3">
+          <div className="mt-4 flex flex-col gap-3">
             <Button onClick={() => setShowSignIn(true)}>Sign in again</Button>
             <Button
               variant="ghost"

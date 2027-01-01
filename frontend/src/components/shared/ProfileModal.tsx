@@ -212,7 +212,7 @@ function ProfileModalContent({ onClose }: Readonly<{ onClose: () => void }>) {
       >
         <ProfileHeader onClose={dismiss} />
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-panel py-5">
           <ProfileIdentity
             initials={initials}
             displayName={displayName}
@@ -237,7 +237,7 @@ function ProfileModalContent({ onClose }: Readonly<{ onClose: () => void }>) {
             />
           </section>
 
-          <section aria-labelledby="profile-data-title" className="mt-6 border-t border-[var(--hairline-1)] pt-5">
+          <section aria-labelledby="profile-data-title" className="mt-4 border-t border-[var(--hairline-1)] pt-4">
             <h3 id="profile-data-title" className="text-sm font-semibold">Data &amp; account</h3>
             <p className="mt-1 mb-2 text-xs leading-5 text-muted-foreground">
               Choose what to clear. Each action requires confirmation.

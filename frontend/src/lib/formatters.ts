@@ -73,13 +73,14 @@ const formatWithLocale = (
 ): string => numberFormat(getActiveCurrencyMeta().locale, options).format(value)
 
 /**
- * Add currency symbol based on current display currency metadata
+ * Add currency symbol based on current display currency metadata. The minus stays
+ * in front of a leading symbol ("-₹45.75"), the same as `formatCurrencyShort`.
  */
 const addCurrencySymbol = (formatted: string): string => {
   const meta = getActiveCurrencyMeta()
-  return meta.symbolPosition === 'before'
-    ? `${meta.symbol}${formatted}`
-    : `${formatted}${meta.symbol}`
+  if (meta.symbolPosition !== 'before') return `${formatted}${meta.symbol}`
+  const sign = formatted.startsWith('-') ? '-' : ''
+  return `${sign}${meta.symbol}${formatted.slice(sign.length)}`
 }
 
 /**

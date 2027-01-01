@@ -1,8 +1,8 @@
-import { motion } from 'motion/react'
+import { CalendarDays, Crown, Shapes, TrendingDown } from 'lucide-react'
 
 import Sparkline from '@/components/shared/Sparkline'
-import { FADE_UP } from '@/constants/animations'
-import { rawColors } from '@/constants/colors'
+import { StatTile, StatTiles } from '@/components/shared/StatTiles'
+import { colors, rawColors } from '@/constants/colors'
 import { formatCurrency } from '@/lib/formatters'
 
 interface SpendingMetricGridProps {
@@ -28,50 +28,35 @@ export default function SpendingMetricGrid({
   subcategoriesCount,
 }: SpendingMetricGridProps) {
   return (
-    <motion.dl
-      {...FADE_UP}
-      className="grid grid-cols-1 gap-x-6 gap-y-5 border-b border-border pb-6 min-[360px]:grid-cols-2 xl:grid-cols-[1.2fr_1.1fr_1fr_0.8fr]"
-      aria-label="Spending summary"
-    >
-      <div className="min-w-0 min-[360px]:col-span-2 sm:col-span-1">
-        <dt className="ledger-meta text-app-red">Total Spending</dt>
-        <dd className="mt-2 break-words font-mono text-2xl font-semibold tracking-tight tabular-nums text-foreground sm:text-3xl">
-          {formatCurrency(totalSpending)}
-        </dd>
-        <dd className="mt-2 text-xs text-muted-foreground">Selected period</dd>
-      </div>
-      <div className="min-w-0">
-        <dt className="text-xs font-medium text-muted-foreground">Monthly Avg</dt>
-        <dd className="mt-2 break-words font-mono text-xl font-semibold tabular-nums text-foreground">
-          {formatCurrency(monthlyAvgSpending)}
-        </dd>
-        <dd className="mt-2 text-xs leading-relaxed text-muted-foreground">{monthlyAvgSubtitle}</dd>
+    <StatTiles label="Spending summary">
+      <StatTile tone="ink" label="Total Spending" value={formatCurrency(totalSpending)} note="Selected period" icon={<TrendingDown />} color={colors.app.red} />
+      <StatTile index={1} label="Monthly Avg" value={formatCurrency(monthlyAvgSpending)} note={monthlyAvgSubtitle} icon={<CalendarDays />} color={colors.app.blue}>
         {monthlyTrendData.length >= 2 && (
-          <dd className="mt-2 max-w-40">
-            <Sparkline
-              data={monthlyTrendData.map((item) => item.expense)}
-              color={rawColors.app.red}
-              height={32}
-              showTooltip={false}
-              ariaLabel="Monthly spending trend"
-            />
-          </dd>
+          <Sparkline
+            data={monthlyTrendData.map((item) => item.expense)}
+            color={rawColors.app.red}
+            height={32}
+            showTooltip={false}
+            ariaLabel="Monthly spending trend"
+          />
         )}
-      </div>
-      <div className="min-w-0">
-        <dt className="text-xs font-medium text-muted-foreground">Top Category</dt>
-        <dd className="mt-2 break-words text-lg font-semibold text-foreground">{topCategory}</dd>
-        {topCategoryAmount > 0 && (
-          <dd className="mt-2 font-mono text-sm tabular-nums text-app-red">{formatCurrency(topCategoryAmount)}</dd>
-        )}
-      </div>
-      <div className="min-w-0">
-        <dt className="text-xs font-medium text-muted-foreground">Categories</dt>
-        <dd className="mt-2 font-mono text-xl font-semibold tabular-nums text-foreground">
-          {categoriesCount}<span className="px-1 text-muted-foreground">/</span>{subcategoriesCount}
-        </dd>
-        <dd className="mt-2 text-xs text-muted-foreground">Categories / Subcategories</dd>
-      </div>
-    </motion.dl>
+      </StatTile>
+      <StatTile
+        index={2}
+        label="Top Category"
+        value={topCategory}
+        note={topCategoryAmount > 0 ? formatCurrency(topCategoryAmount) : undefined}
+        icon={<Crown />}
+        color={colors.app.orange}
+      />
+      <StatTile
+        index={3}
+        label="Categories"
+        value={<>{categoriesCount}<span className="px-1 text-muted-foreground">/</span>{subcategoriesCount}</>}
+        note="Categories / Subcategories"
+        icon={<Shapes />}
+        color={colors.app.purple}
+      />
+    </StatTiles>
   )
 }

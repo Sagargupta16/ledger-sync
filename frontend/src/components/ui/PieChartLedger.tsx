@@ -33,7 +33,7 @@ export default function PieChartLedger({
 
   return (
     <div className="min-w-0">
-      <div className="mb-1 flex justify-between gap-4 border-b border-border/60 pb-2 font-mono text-[10px] text-muted-foreground">
+      <div className="mb-1 flex justify-between gap-4 border-b border-border/60 pb-2 tabular-nums text-[10px] text-muted-foreground">
         <span>Allocation</span>
         <span>Amount / share</span>
       </div>
@@ -46,7 +46,7 @@ export default function PieChartLedger({
           const dimmed = activeName !== null && !active
           const content = (
             <>
-              <span className="pt-0.5 font-mono text-[10px] tabular-nums text-muted-foreground" aria-hidden="true">
+              <span className="pt-0.5 text-[10px] tabular-nums text-muted-foreground" aria-hidden="true">
                 {slice.isOther ? '+' : String(index + 1).padStart(2, '0')}
               </span>
               <span className="flex min-w-0 items-baseline gap-2">
@@ -60,10 +60,10 @@ export default function PieChartLedger({
                 </span>
               </span>
               <span className="min-w-0 text-right">
-                <span className="block break-words font-mono text-xs font-medium tabular-nums text-foreground">
+                <span className="block break-words text-xs font-medium tabular-nums text-foreground">
                   {formatValue(slice.value)}
                 </span>
-                <span className="mt-0.5 block font-mono text-[10px] tabular-nums text-muted-foreground">
+                <span className="mt-0.5 block text-[10px] tabular-nums text-muted-foreground">
                   {formatPercent(share * 100)}
                 </span>
               </span>

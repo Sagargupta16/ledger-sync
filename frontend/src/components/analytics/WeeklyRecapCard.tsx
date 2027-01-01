@@ -26,7 +26,7 @@ function RecapTiles({ recap }: Readonly<{ recap: WeeklyRecap }>) {
   const { spending, net_worth: netWorth, bills, payday, week } = recap
   const next = bills.items[0]
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-tile lg:grid-cols-4">
       <MetricCard
         title="Spent last week"
         value={formatCurrency(spending.this_week)}
@@ -115,7 +115,7 @@ function RecapBody({ recap }: Readonly<{ recap: WeeklyRecap }>) {
     <section aria-labelledby="weekly-recap-heading" className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 id="weekly-recap-heading" className="text-sm font-semibold text-foreground">Weekly recap</h2>
+          <h2 id="weekly-recap-heading" className="text-panel-title text-foreground">Weekly recap</h2>
           <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
             {recapDay(week.start)} to {recapDay(week.end)}, against {averageLabel(week.baseline_weeks)}.
           </p>
@@ -131,7 +131,7 @@ function RecapBody({ recap }: Readonly<{ recap: WeeklyRecap }>) {
       {explain.narrative && <ExplanationPanel narrative={explain.narrative} />}
       {!week.is_complete && week.data_through && <IncompleteWeekNotice dataThrough={week.data_through} href={ROUTES.UPLOAD} />}
       <RecapTiles recap={recap} />
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-tile md:grid-cols-2">
         <MoversPanel
           movers={recap.movers}
           averageLabel={averageLabel(week.baseline_weeks)}

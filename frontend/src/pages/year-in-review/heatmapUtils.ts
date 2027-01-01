@@ -229,3 +229,8 @@ export function deriveMonthLabels(cells: DayCell[]) {
 
 // Moved to heatmapStats.ts; re-exported so existing imports keep working.
 export { accumulateStats, bestWorstMonths, periodMonthOrder } from './heatmapStats'
+
+/** Week columns in the grid; a full year when it is empty. */
+export function weekCount(grid: readonly DayCell[]): number {
+  return (grid.at(-1)?.weekIndex ?? 52) + 1
+}

@@ -1,4 +1,3 @@
-import { TrendingDown } from 'lucide-react'
 
 import { Money } from '@/components/ui'
 import { getActiveLocale } from '@/lib/formatters'
@@ -92,11 +91,10 @@ export default function CapitalLossPanel({
   const actionsDisabled = isBusy || !canEdit
 
   return (
-    <section className="ledger-panel space-y-4 p-4" aria-labelledby="capital-loss-heading">
+    <section className="ledger-panel space-y-tile p-panel" aria-labelledby="capital-loss-heading">
       <div className="space-y-1">
         <div className="flex items-center gap-2">
-          <TrendingDown className="size-4 shrink-0 text-app-orange" aria-hidden />
-          <h2 id="capital-loss-heading" className="text-sm font-semibold text-foreground">
+          <h2 id="capital-loss-heading" className="text-panel-title text-foreground">
             Realised investment losses
           </h2>
         </div>

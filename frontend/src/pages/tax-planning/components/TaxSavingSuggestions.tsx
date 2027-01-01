@@ -32,7 +32,7 @@ export default function TaxSavingSuggestions({ planning }: Readonly<Props>) {
             : 'Old Regime -- Maximize deductions to reduce taxable income'}
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-tile">
           {planning.isNewRegime ? (
             <>
               <TaxTip

@@ -28,7 +28,7 @@ export default function HealthIndicator({
     >
       <div className="flex items-start justify-between gap-3">
         <h4 className="min-w-0 text-xs font-medium leading-5 text-foreground">{name}</h4>
-        <p className="shrink-0 font-mono text-sm font-semibold leading-5 tabular-nums" style={{ color }}>
+        <p className="shrink-0 text-sm font-semibold leading-5 tabular-nums" style={{ color }}>
           {value ?? roundedScore}
           {!value && <span className="ml-0.5 text-[10px] font-normal text-text-tertiary">/100</span>}
         </p>
@@ -38,14 +38,13 @@ export default function HealthIndicator({
         <ProgressBar
           value={score}
           color={color}
-          height={4}
           ariaLabel={`${name} score: ${roundedScore} out of 100`}
         />
         <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-[11px] leading-4 tabular-nums">
           <p className="text-text-tertiary">
             Target <span className="font-medium text-text-secondary">{target}</span>
           </p>
-          {value && <p className="font-mono text-text-tertiary">Score {roundedScore}/100</p>}
+          {value && <p className="tabular-nums text-text-tertiary">Score {roundedScore}/100</p>}
         </div>
       </div>
     </motion.div>

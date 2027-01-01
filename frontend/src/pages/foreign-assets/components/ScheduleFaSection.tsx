@@ -65,9 +65,9 @@ export default function ScheduleFaSection({ query, year }: Readonly<ScheduleFaSe
   const stale = query.isPlaceholderData
 
   return (
-    <section aria-labelledby={headingId} aria-busy={query.isFetching || undefined} className="ledger-panel space-y-4 p-4 sm:p-5">
+    <section aria-labelledby={headingId} aria-busy={query.isFetching || undefined} className="ledger-panel space-y-tile p-panel">
       <div className="space-y-1">
-        <h2 id={headingId} className="text-base font-semibold">
+        <h2 id={headingId} className="text-panel-title">
           Schedule FA, calendar year {year ?? ''}
         </h2>
         {report && <p className="text-xs leading-5 text-muted-foreground">{report.return_label}.</p>}
@@ -101,7 +101,7 @@ export default function ScheduleFaSection({ query, year }: Readonly<ScheduleFaSe
               mobileCards
             />
           )}
-          <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-border pt-4 sm:grid-cols-4">
+          <dl className="mt-4 grid grid-cols-2 gap-tile border-t border-border pt-4 sm:grid-cols-4">
             <div>
               <dt className="text-xs text-muted-foreground">Initial value</dt>
               <dd className="mt-1">{rupees(report.totals.initial_value_inr)}</dd>
