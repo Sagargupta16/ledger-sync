@@ -6,6 +6,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## 2.40.1 - 2027-01-01
+
+### Fixed
+
+- **A Money Manager backup is checked against the import limits while it is read.** The limit of 100,000 transactions was applied only after the whole file had been loaded. Reading now stops as soon as a backup passes it. Backups within the limits import as before.
+- **A small crafted backup can no longer use much memory or time.** Only plain tables are read, so a column that computes its value is refused before SQLite builds it. Accounts, categories, currencies, repeat rules and budgets are limited to 5,000 each, and joined rows are counted before they are sorted. A file that reuses its pages, hides a view behind a table's name or computes its own statistics is refused before it can stall the import.
+
 ## 2.40.0 - 2026-12-31
 
 ### Added
@@ -1235,7 +1242,7 @@ Further mobile polish after device testing, plus an AI chat fix.
 
 ### Fixed
 
-- **Chart heights auto-cap at 280px on mobile** via a new `MOBILE_HEIGHT_CAP` in [ChartContainer](frontend/src/components/ui/ChartContainer.tsx). Previously a chart with `height={400}` would eat ~60% of a 667px iPhone viewport. Now any numeric height greater than 280 is auto-shrunk on `max-width: 639px`; percent heights (`'100%'`) and the new optional `mobileHeight` prop still win. Affects ~20 chart call-sites with one change.
+- **Chart heights auto-cap at 280px on mobile** via a new `MOBILE_HEIGHT_CAP` in `ChartContainer`. Previously a chart with `height={400}` would eat ~60% of a 667px iPhone viewport. Now any numeric height greater than 280 is auto-shrunk on `max-width: 639px`; percent heights (`'100%'`) and the new optional `mobileHeight` prop still win. Affects ~20 chart call-sites with one change.
 - **Numeric columns in DataTable now use `tabular-nums`.** Right-aligned cells align digit-by-digit vertically, which matters most on mobile where rows are tight.
 - **CommandPalette (Cmd+K) on mobile** -- panel no longer pushed off-screen by the on-screen keyboard. Top offset drops from `15vh` to `8vh` below `sm`, panel is `flex flex-col max-h-[80vh]` so the input stays visible while results scroll inside.
 - **AI chat "processing... forever" with no error surfaced.** Silent `{"error": "..."}` SSE events from the Bedrock proxy were dropped by the token extractor (it only looked for `{"token": "..."}`), so invalid model IDs, auth failures, region mismatches, and timeouts all looked identical to the user: a spinner that never resolved. With the new JSON path, Bedrock errors surface as HTTP 502 with a readable `detail`; the existing `onError` path displays them in the chat UI.
@@ -1323,7 +1330,7 @@ Codebase-wide consolidation of hand-rolled UI primitives. A component-reuse audi
 
 - **Tables migrated to `DataTable`:** [MilestonesTable](frontend/src/pages/net-worth/components/MilestonesTable.tsx) (Net Worth), [MonthlyBreakdownTable](frontend/src/pages/trends-forecasts/components/MonthlyBreakdownTable.tsx) (Trends & Forecasts). Sort state moved off `useTrendsForecasts` into the table; hook now exposes `recentChartData` directly. `ariaSort` helper removed from `trendsUtils.tsx` (was only used by this table).
 - **Charts migrated to `StandardBarChart`:** `YearOverYearComparison`, [DayOfWeekChart](frontend/src/pages/year-in-review/components/DayOfWeekChart.tsx), [CohortSpendingAnalysis](frontend/src/components/analytics/CohortSpendingAnalysis.tsx), `PeerComparisonBenchmarks`, `IncomeStabilityIndex` (horizontal), `LifestyleCreepDetection` (horizontal), `ExpenseElasticityChart` (horizontal).
-- **Charts migrated to `StandardAreaChart`:** `SavingsMilestonesTimeline`, [InstrumentProjections](frontend/src/components/analytics/InstrumentProjections.tsx), [FIRECalculatorPage](frontend/src/pages/FIRECalculatorPage.tsx) projection chart.
+- **Charts migrated to `StandardAreaChart`:** `SavingsMilestonesTimeline`, [InstrumentProjections](frontend/src/components/analytics/InstrumentProjections.tsx), [FIRECalculatorPage](frontend/src/pages/fire-calculator/FIRECalculatorPage.tsx) projection chart.
 - **Charts migrated to `StandardPieChart`:** [TopMerchants](frontend/src/components/analytics/TopMerchants.tsx), [DashboardPage](frontend/src/pages/DashboardPage.tsx) (income + expense donuts with center labels), [IncomeAnalysisPage](frontend/src/pages/income-analysis/IncomeAnalysisPage.tsx) income-by-category donut.
 - **Charts migrated to `StandardRadarChart`:** [FinancialHealthScore](frontend/src/components/analytics/FinancialHealthScore.tsx), [CFPScoreView](frontend/src/components/analytics/health/CFPScoreView.tsx).
 

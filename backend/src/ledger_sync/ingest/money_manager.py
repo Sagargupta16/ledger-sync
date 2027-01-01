@@ -27,13 +27,31 @@ from decimal import Decimal
 from typing import Any
 
 from ledger_sync.core.ledger_clock import IST_OFFSET
+from ledger_sync.ingest.money_manager_guards import (
+    MAX_LOOKUP_ROWS,
+    bounded_query,
+    check_table,
+    stored_columns,
+)
+from ledger_sync.ingest.money_manager_guards import (
+    MoneyManagerBackupError as MoneyManagerBackupError,
+)
 from ledger_sync.ingest.money_manager_labels import category_labels, clean_text
 from ledger_sync.ingest.money_manager_planning import BackupPlanning, read_planning
+from ledger_sync.schemas.upload import MAX_UPLOAD_ROWS
 
 SOURCE_SYSTEM = "money_manager"
 # The largest SQLite store accepted after decompression.
 MAX_DATABASE_BYTES = 64 * 1024 * 1024
 _QUERY_DEADLINE_SECONDS = 10.0
+# Reading the table definitions takes milliseconds unless there are far too many.
+_SCHEMA_DEADLINE_SECONDS = 1.0
+# The longest text or blob SQLite may build, in bytes.
+_MAX_VALUE_BYTES = 1_000_000
+# SQLite reads the file's statistics along with the table definitions, and a crafted
+# file computes them. One row cannot be interrupted, so its values and steps are few.
+_MAX_SCHEMA_BYTES = 30_000
+_MAX_SCHEMA_STEPS = 100
 
 _SQLITE_MAGIC = b"SQLite format 3\x00"
 _GZIP_MAGIC = b"\x1f\x8b"
@@ -85,10 +103,6 @@ LEFT JOIN ZASSETGROUP g ON g.ZUID = a.ZGROUPUID
 WHERE COALESCE(a.ZISDEL, 0) = 0 AND TRIM(COALESCE(a.ZNICNAME, '')) <> ''
 ORDER BY a.ZORDER, a.ZUID
 """
-
-
-class MoneyManagerBackupError(ValueError):
-    """The upload is not a readable Money Manager backup."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -213,25 +227,43 @@ def _unzip(body: bytes) -> bytes:
 
 def _connect(database: bytes) -> sqlite3.Connection:
     """An in-memory, query-only copy that refuses untrusted schema features."""
-    connection = sqlite3.connect(":memory:")
+    connection = sqlite3.connect(":memory:", isolation_level=None)
     try:
+        connection.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, _MAX_SCHEMA_BYTES)
+        most_steps = connection.setlimit(sqlite3.SQLITE_LIMIT_VDBE_OP, _MAX_SCHEMA_STEPS)
+        _limit_time(connection, _SCHEMA_DEADLINE_SECONDS, steps=1)
         connection.deserialize(database)
         connection.setconfig(sqlite3.SQLITE_DBCONFIG_DEFENSIVE, True)
+        connection.setconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_VIEW, False)
         connection.execute("PRAGMA trusted_schema = OFF")
+        connection.execute("PRAGMA ignore_check_constraints = ON")
+        _forget_statistics(connection)
         connection.execute("PRAGMA query_only = ON")
-        deadline = time.monotonic() + _QUERY_DEADLINE_SECONDS
-        connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 10_000)
-        status = connection.execute("PRAGMA quick_check").fetchone()
-    except sqlite3.Error as error:
+        connection.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, _MAX_VALUE_BYTES)
+        connection.setlimit(sqlite3.SQLITE_LIMIT_VDBE_OP, most_steps)
+        _limit_time(connection, _QUERY_DEADLINE_SECONDS, steps=100)
+    except (sqlite3.Error, MemoryError) as error:  # MemoryError: a statement has too many steps
         connection.close()
         raise MoneyManagerBackupError(_unreadable(error)) from error
-    if status is None or status[0] != "ok":
-        connection.close()
-        raise MoneyManagerBackupError("The backup file is damaged. Export a new backup.")
     return connection
 
 
-def _unreadable(error: sqlite3.Error) -> str:
+def _limit_time(connection: sqlite3.Connection, seconds: float, *, steps: int) -> None:
+    deadline = time.monotonic() + seconds
+    connection.set_progress_handler(lambda: int(time.monotonic() > deadline), steps)
+
+
+def _forget_statistics(connection: sqlite3.Connection) -> None:
+    """Drop the file's own table statistics: false ones make SQLite pick slow joins."""
+    if connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE name = 'sqlite_stat1' COLLATE NOCASE"
+    ).fetchone():
+        connection.execute("DELETE FROM sqlite_stat1")
+        # Load the table definitions again, now without statistics.
+        connection.execute("PRAGMA writable_schema = RESET")
+
+
+def _unreadable(error: Exception) -> str:
     if "interrupt" in str(error).lower():
         return "The backup took too long to read."
     return "The backup could not be read as a Money Manager database."
@@ -239,20 +271,18 @@ def _unreadable(error: sqlite3.Error) -> str:
 
 def _check_schema(connection: sqlite3.Connection) -> None:
     for table, required in _REQUIRED_COLUMNS.items():
-        kind = connection.execute(
-            "SELECT type FROM sqlite_master WHERE name = ?", (table,)
-        ).fetchone()
-        if kind is None or kind[0] != "table":
+        columns = stored_columns(connection, table)
+        if not columns:
             raise MoneyManagerBackupError(
                 "This SQLite file is not a Money Manager backup (missing its transaction tables)."
             )
-        columns = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
         missing = sorted(required - columns)
         if missing:
             raise MoneyManagerBackupError(
                 f"This Money Manager backup has an unsupported layout ({table} lacks "
                 f"{', '.join(missing)})."
             )
+        check_table(connection, table, lookup=table != "ZINOUTCOME")
 
 
 def _read_rows(connection: sqlite3.Connection) -> tuple[list[dict[str, Any]], int]:
@@ -261,7 +291,9 @@ def _read_rows(connection: sqlite3.Connection) -> tuple[list[dict[str, Any]], in
     outs: set[str] = set()
     pending_ins: list[dict[str, Any]] = []
     problems: Counter[str] = Counter()
-    for record in connection.execute(_TRANSACTIONS_SQL):
+    # A transfer has two records, and kinds that are not imported count too.
+    records = bounded_query(connection, _TRANSACTIONS_SQL, most=3 * MAX_UPLOAD_ROWS)
+    for record in records:
         row, problem = _row_from_record(record)
         if problem:
             problems[problem] += 1
@@ -271,6 +303,10 @@ def _read_rows(connection: sqlite3.Connection) -> tuple[list[dict[str, Any]], in
             if row["type"] == "Transfer-Out":
                 outs.add(row["_source_uid"])
             rows.append(row)
+        if max(len(rows), len(pending_ins)) > MAX_UPLOAD_ROWS:
+            raise MoneyManagerBackupError(
+                f"A backup can hold at most {MAX_UPLOAD_ROWS:,} transactions."
+            )
     if problems:
         described = "; ".join(f"{count} {what}" for what, count in problems.items())
         raise MoneyManagerBackupError(
@@ -348,6 +384,7 @@ def _amount(value: object) -> Decimal | None:
 
 
 def _read_accounts(connection: sqlite3.Connection) -> list[BackupAccount]:
+    records = bounded_query(connection, _ACCOUNTS_SQL, most=MAX_LOOKUP_ROWS)
     return [
         BackupAccount(
             uid=str(uid),
@@ -357,7 +394,7 @@ def _read_accounts(connection: sqlite3.Connection) -> list[BackupAccount]:
             payment_day=_day_of_month(payment),
             paid_from_uid=clean_text(paid_from) or None,
         )
-        for uid, name, group, statement, payment, paid_from in connection.execute(_ACCOUNTS_SQL)
+        for uid, name, group, statement, payment, paid_from in records
     ]
 
 
