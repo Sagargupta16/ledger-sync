@@ -99,7 +99,7 @@ const READERS: readonly Reader[] = [
   // `useTransactions()` with no filters -- the pages that still analyse the
   // whole ledger in the browser (the Dashboard reads /api/dashboard-metrics).
   { form: 'useTransactions()', use: () => useTransactions().data },
-  // FIRECalculatorPage / useGoalsState call these with no args.
+  // useGoalsState calls both with no args, FIRECalculatorPage the second.
   { form: 'useTotals()', use: () => useTotals().data },
   { form: 'useMonthlyAggregation()', use: () => useMonthlyAggregation().data },
   { form: 'useAccountBalances()', use: () => useAccountBalances().data },

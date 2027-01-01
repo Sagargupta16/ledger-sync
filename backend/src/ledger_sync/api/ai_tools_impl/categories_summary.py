@@ -14,7 +14,9 @@ from ledger_sync.core.analytics.recurring_amounts import (
     load_user_amount,
 )
 from ledger_sync.core.expense_class import without_capital_losses
+from ledger_sync.core.ledger_clock import ledger_today
 from ledger_sync.core.query_helpers import capital_loss_keys_for
+from ledger_sync.core.safe_to_spend_flows import is_accepted_commitment
 from ledger_sync.db.models import (
     FinancialGoal,
     MonthlySummary,
@@ -280,11 +282,12 @@ def _exec_list_recurring(user: User, db: Session, args: dict[str, Any]) -> Any:
         kind = effective_pattern_kind(record)
         if include_habits or kind == "commitment":
             rows.append((record, kind))
-    # Same population as the dashboard's fixed-cost total: active commitments.
+    # Same population as the dashboard's fixed-cost total: confirmed or recent.
+    today = ledger_today()
     monthly_expense_total = sum(
         _monthly_equivalent(r)
-        for r, kind in rows
-        if kind == "commitment" and r.is_active and r.transaction_type == TransactionType.EXPENSE
+        for r, _kind in rows
+        if r.transaction_type == TransactionType.EXPENSE and is_accepted_commitment(r, today)
     )
     listed = rows[:LIST_ENTITIES_MAX_LIMIT]
     return {
@@ -319,7 +322,8 @@ register(
             "and recurring income such as salary (`type` says which). Set "
             "`include_habits` to also list repeated discretionary purchases "
             "(`pattern_kind` = habit). `monthly_expense_total` is the monthly equivalent "
-            "of active expense commitments, as the dashboard counts fixed costs."
+            "of expense commitments that are confirmed or were seen recently, as the "
+            "dashboard counts fixed costs; older unconfirmed ones are listed but not counted."
         ),
         arguments_model=RecurringArguments,
         execute=_exec_list_recurring,

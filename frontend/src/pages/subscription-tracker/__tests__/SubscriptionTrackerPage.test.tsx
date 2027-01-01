@@ -94,7 +94,7 @@ describe('recurring freshness presentation', () => {
     expect(within(table).getByRole('row', { name: /Confirmed or recent/ })).toHaveTextContent(formatCurrency(360))
     expect(within(table).getByRole('row', { name: /Needs review/ })).toHaveTextContent(formatCurrency(900))
     expect(within(table).getByRole('row', { name: /Date or frequency unavailable/ })).toHaveTextContent(formatCurrency(500))
-    expect(screen.getByText(/These still count in your totals/)).toBeInTheDocument()
+    expect(screen.getByText(/They stay out of your totals/)).toBeInTheDocument()
     expect(mocks.update).not.toHaveBeenCalled()
     expect(mocks.remove).not.toHaveBeenCalled()
     expect(mocks.create).not.toHaveBeenCalled()
@@ -111,12 +111,13 @@ describe('recurring freshness presentation', () => {
     expect(mocks.refetch).toHaveBeenCalledOnce()
   })
 
-  it('keeps the monthly summary visible when every active item needs review', () => {
+  it('keeps the review amounts visible when every active item needs review', () => {
     mocks.items = [item(1, { last_occurrence: '2031-01-01' })]
     renderPage()
 
     expect(screen.getByRole('heading', { name: 'Needs review (1)' })).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Recurring each month' })).toBeInTheDocument()
+    const table = screen.getByRole('table', { name: 'Monthly commitment estimates by freshness' })
+    expect(within(table).getByRole('row', { name: /Needs review/ })).toHaveTextContent(formatCurrency(120))
     expect(screen.queryByRole('heading', { name: 'No recurring transactions yet' })).not.toBeInTheDocument()
     expect(screen.getByText('No recent matching entry. Review whether this still recurs.')).toBeInTheDocument()
     expect(mocks.update).not.toHaveBeenCalled()

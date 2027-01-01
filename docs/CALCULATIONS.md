@@ -61,13 +61,13 @@ them with preferences; pages and chart adapters supply labels and presentation.
 | Cash and share settlement primitive | [salaryCompensation.ts](../frontend/src/lib/salaryCompensation.ts): `salaryCashEarnings`, `settleSalaryCompensation` | Monthly settlement separates cash earnings, employee deductions, share withholding, cash take-home, retained shares, and excess credit. `buildSalaryPayroll` derives annual cash from those dated rows, not a second aggregate settlement. |
 | Salary growth and bonus recurrence | [projectionCalculator.ts](../frontend/src/lib/projectionCalculator.ts): `projectFiscalYear`, `projectMultipleYears`, `projectAnnualBonus` | Saved salary/growth inputs determine scenarios, then `buildSalaryPayroll` supplies settlement. Derived `ProjectedFYBreakdown.fyStartMonth` carries the calendar basis. The selected regime is reapplied through the same payroll owner; pre-2020 FYs use old rules. |
 | Monthly TDS and inferred withholding | [tdsScheduleCalculator.ts](../frontend/src/lib/tdsScheduleCalculator.ts): `buildTdsSchedule`, `computeTaxPaidTillDate` | `payrollPlanning.ts` passes annual valued RSU events and cash-only bonus extras once. Inference requires net employment receipts; gross receipts do not establish tax paid. |
-| Recurring commitments, income baseline, and freshness | [recurringCalculations.ts](../frontend/src/lib/recurringCalculations.ts): `getRecurringFreshness`, `summarizeRecurringCommitments`, `typicalMonthlyIncome`, `recurringCoveragePercent` | Subscription Tracker and Dashboard supply the time basis. [recurrenceFrequency.ts](../frontend/src/lib/recurrenceFrequency.ts) owns annualization, aliases, and cadence. Review status never silently removes active commitments. |
+| Recurring commitments, income baseline, and freshness | [recurringCalculations.ts](../frontend/src/lib/recurringCalculations.ts): `getRecurringFreshness`, `summarizeRecurringCommitments`, `typicalMonthlyIncome`, `recurringCoveragePercent` | Subscription Tracker and Dashboard supply the time basis. [recurrenceFrequency.ts](../frontend/src/lib/recurrenceFrequency.ts) owns annualization, aliases, and cadence. Only confirmed and recently seen commitments are totalled; the rest are shown apart as amounts to review. |
 | Consumption versus capital losses | [expenseClassification.ts](../frontend/src/lib/expenseClassification.ts) classifies type/category/subcategory with configured overrides | [useComparisonData](../frontend/src/pages/comparison/useComparisonData.ts) and [healthScoreAnalysis](../frontend/src/components/analytics/health/healthScoreAnalysis.ts) reuse `isSpending`. A realised loss remains a ledger outflow and negative return while being excluded from consumption. |
 | Savings and allocation ratios | [savingsRate.ts](../frontend/src/lib/savingsRate.ts): `netSavings`, `savingsRatePercent`, pooled rates, investment allocation | [useDashboardMetrics](../frontend/src/hooks/useDashboardMetrics.ts), [useTrendsForecasts](../frontend/src/pages/trends-forecasts/useTrendsForecasts.ts). Pool flows before division; allocation into investments is a different numerator from savings. |
 | SIP scenarios and modeled history | [finance/sipProjection.ts](../frontend/src/lib/finance/sipProjection.ts): `projectMonthlySIP`, `allocateHistoricalSIPValue`, `calculateSIPBenchmarkValue` | [projectionUtils.ts](../frontend/src/pages/mutual-fund-projection/projectionUtils.ts) retains compatibility exports, date labels, chart rounding, account selection, and XIRR delegation. [useMutualFundProjection](../frontend/src/pages/mutual-fund-projection/useMutualFundProjection.ts) supplies the scenario. |
 | PPF, EPF, NPS | [instrumentCalculators.ts](../frontend/src/lib/instrumentCalculators.ts): projections, `epfMonthlyContributions`, `minimumEpfContribution`, `computeNpsWeightedReturn` | [instrumentProjectionUtils.ts](../frontend/src/components/analytics/instrumentProjectionUtils.ts) adapts display fields and re-exports weighted return. Display and NPS projection use one kernel; statutory splitting and minimum policy stay shared. |
 | Dated rate of return | [xirr.ts](../frontend/src/lib/xirr.ts): `calculateXIRR` | Supply dated contributions/withdrawals and a valid ending valuation. The Returns Analysis page reports recorded P&L and book balances, not a market return derived from salary or balance movement. |
-| FIRE and retirement | [fireCalculator.ts](../frontend/src/lib/fireCalculator.ts): `deriveFIREInputs` and FIRE/retirement solvers | [FIRECalculatorPage](../frontend/src/pages/fire-calculator/FIRECalculatorPage.tsx) supplies period totals and observed-month count. Annualization, the one-month fallback, and the existing 60% essentials assumption belong in the library. |
+| FIRE and retirement | [fireCalculator.ts](../frontend/src/lib/fireCalculator.ts): `measureFIREInputs`, `deriveFIREInputs` and FIRE/retirement solvers | [FIRECalculatorPage](../frontend/src/pages/fire-calculator/FIRECalculatorPage.tsx) supplies the monthly rollup and the earning start. The months averaged, annualization, the month-in-progress fallback, and the existing 60% essentials assumption belong in the library. |
 | Monte Carlo retirement simulation | [finance/monteCarlo.ts](../frontend/src/lib/finance/monteCarlo.ts): `runMonteCarlo`, with the seeded generator in [finance/seededRandom.ts](../frontend/src/lib/finance/seededRandom.ts) | [workers/monteCarlo.worker.ts](../frontend/src/workers/monteCarlo.worker.ts) runs it off the main thread, and `useMonteCarloRunner` falls back to the same function on the main thread. [monteCarloSeed.ts](../frontend/src/pages/fire-calculator/monteCarloSeed.ts) splits net worth into equity, debt and cash pots; [monteCarloPlan.ts](../frontend/src/pages/fire-calculator/monteCarloPlan.ts) holds the default assumptions. See [Monte Carlo simulation](#monte-carlo-simulation). |
 | GST estimate | [gstCalculator.ts](../frontend/src/lib/gstCalculator.ts) | [useGSTAnalysis](../frontend/src/pages/gst-analysis/useGSTAnalysis.ts) supplies expense rows and rate overrides. Category-based GST is an estimate, not invoice tax. A tax payment (TDS, income tax, professional tax) is 0%: it is not a purchase. Paying someone to file it stays 18%. |
 | Credit-card debt, utilization, and coverage | [finance/creditCardUtilization.ts](../frontend/src/lib/finance/creditCardUtilization.ts): `buildCreditCardAccount`, `getCreditCardUtilizationStatus`, `summarizeCreditCards` | [CreditCardHealth](../frontend/src/components/analytics/CreditCardHealth.tsx) retains classification, sorting, and UI. Signed positive balances are prepaid assets and contribute zero outstanding; missing/zero limits remain unmeasured. |
@@ -163,7 +163,7 @@ and unrelated calculators in their existing owners.
   alert describe ledger/analytics coverage. Recurring freshness describes the
   age and confirmation of an individual detection; it does not prove payment,
   cancellation, or that an import is complete. Active review/unassessed items
-  remain included in commitment totals.
+  stay out of commitment totals and are reported beside them.
 - **Legacy names retain explicit meanings:** projected `takeHome` aliases
   `cashTakeHome`; `YearlyTaxDatum.paidTax` is liability on recorded income, not
   a paid-tax receipt; `computeNetWorthTimeSeries().netWorth` is cumulative cash
@@ -649,7 +649,7 @@ explicit domain contracts; a single denominator must not replace all of them.
 | Typical spending day | `medianSpendingDay`: median of positive spending days only. No spending observations, or a requested start before the available daily coverage, yields `null`. |
 | Typical completed month | `medianSpendingMonth`: exclude the current month, fill interior zero months, and require at least two calendar months. The current month is excluded even on its last day. |
 | Weekday spending/earning | `computeWeekdaySpending`: divide each weekday's total by elapsed occurrences, including zero-spend days; exclude future grid cells. Weekend comparison uses the mean of Saturday/Sunday daily averages versus the mean of the five weekday averages. |
-| Current recurring coverage | `recurringCalculations.ts`: divide current monthly commitments by the median of the last twelve usable positive-income months strictly before the current month. Missing/nonpositive typical income yields `null`. |
+| Current recurring coverage | `recurringCalculations.ts`: divide current monthly commitments (confirmed or recently seen) by the median of the last twelve usable positive-income months strictly before the current month. Missing/nonpositive typical income yields `null`. |
 
 Active-month category averages remain distinct from calendar-month averages.
 Balance carry-forward does not apply to spending/income flows. Compatibility
@@ -1264,15 +1264,29 @@ uses fixed day strides, 31 days per month stride, and 366 days for a year.
 Missing, invalid, or future observation dates and unknown cadences remain
 unassessed. Inactive items are paused.
 
-The headline monthly income, expense, net, and count include all active
-commitments, including needs-review and unassessed detections. Their subtotals
-explain how much of the headline needs attention; they do not subtract possible
-obligations. Repeat-spending habits stay outside commitment totals. Paused
-expenses are separate and are not labeled savings or cancellations.
+The headline monthly income, expense, net, and count include only what
+`isAcceptedRecurringCommitment` accepts: active confirmed commitments, plus
+unconfirmed ones still inside the review window above (owner decision,
+2027-01-01). Needs-review and unassessed detections keep their own subtotals
+outside the headline, so a bill that ended no longer counts as a fixed cost, and
+confirming one brings it back. Repeat-spending habits stay outside commitment
+totals. Paused expenses are separate and are not labeled savings or
+cancellations.
 
-Those full summary totals are distinct from scheduling. Recurring and Bill
-Calendar use `isAcceptedRecurringCommitment`: active confirmed commitments, or
-recent unconfirmed rows already classified as commitments by the API. They exclude habits
+```text
+Fixed costs per month = sum of monthly cost over
+  active expense commitments that are confirmed OR seen within the review window
+
+Example on 1 January 2027, all monthly:
+  Rent          20,000  confirmed                       counted
+  Gym            1,500  unconfirmed, last seen 8 Dec    counted (24 days <= 69)
+  Previous rent 15,000  unconfirmed, last seen Mar 2024 needs review
+  Fixed costs = 21,500; 15,000 from 1 bill is shown as left out
+```
+
+Recurring, Bill Calendar, Safe to spend, bill reminders and the AI tool
+`list_recurring` (`monthly_expense_total`) share that rule; the backend copy is
+`is_accepted_commitment` in `core/safe_to_spend_flows.py`. It excludes habits
 and stale automatic detections. A confirmed bill without a usable schedule is
 shown as unscheduled rather than assigned an invented date.
 
@@ -1830,11 +1844,28 @@ Defaults are India-oriented:
 - Retirement inflation: 6.5 percent
 - Nominal retirement return: 12 percent
 
-`fireCalculator.deriveFIREInputs` annualizes period income and absolute expenses
-over observed monthly rollup keys, retaining a one-month fallback when none
-exist. Savings is annual income minus annual expenses, including deficits.
+`fireCalculator.measureFIREInputs` averages the complete calendar months since the
+[earning start](#earning-start-date) (saved, else inferred), gaps counted as
+zero, and multiplies by 12 (owner decision, 2027-01-01). Income and expenses use
+the same months. Years before you earned are left out because they pulled the
+target far below what a working life costs. When no complete month has passed
+since the start, every complete month counts; with none at all, the month in
+progress stands in. The page names the first month it averages. FIRE, Retirement
+and Monte Carlo start from these figures. Savings is annual income minus annual
+expenses, including deficits.
+
+```text
+Annual expenses = expenses in complete months since the earning start
+                  / number of those months * 12
+
+Example, earning start February 2024, today 1 January 2027:
+  spent 14,00,000 over the 35 months February 2024 to December 2026
+  annual expenses = 14,00,000 / 35 * 12 = 4,80,000
+  FIRE number at 3% = 4,80,000 / 0.03 = 1,60,00,000
+```
+
 The existing essentials assumption is 60% of annual expenses; its arithmetic
-belongs in the library, while the page supplies totals/count and slider inputs.
+belongs in the library, while the page supplies the rollup, the start and slider inputs.
 
 Core formulas:
 

@@ -9,7 +9,7 @@ import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
 import { Button, ConfirmDialog, PageContainer, PageHeader } from '@/components/ui'
 import { useDemoGuard } from '@/hooks/useDemoGuard'
 import { getTodayKey } from '@/lib/dateUtils'
-import { getRecurringFreshness, summarizeRecurringCommitments } from '@/lib/recurringCalculations'
+import { getRecurringFreshness, isAcceptedRecurringCommitment, summarizeRecurringCommitments } from '@/lib/recurringCalculations'
 import {
   useRecurringTransactions,
   useCreateRecurringTransaction,
@@ -91,12 +91,12 @@ export default function SubscriptionTrackerPage() {
   )
 
   // Transfers (savings, EPF) are neither income nor a bill, so the headline
-  // leaves them out; the card says how much that is.
+  // leaves them out; the card says how much that is, by the headline's own rule.
   const monthlyTransfers = useMemo(
     () => commitments
-      .filter((i) => i.is_active && i.type === 'Transfer')
+      .filter((i) => i.type === 'Transfer' && isAcceptedRecurringCommitment(i, asOfDateKey))
       .reduce((sum, i) => sum + toMonthlyAmount(i.expected_amount, i.frequency), 0),
-    [commitments],
+    [commitments, asOfDateKey],
   )
 
   const { guardDemoAction } = useDemoGuard()
@@ -208,7 +208,7 @@ export default function SubscriptionTrackerPage() {
           />
           <RecurringItemsSection
             title="Needs review"
-            description="No matching entry for more than two expected intervals plus one week. These still count in your totals; a gap does not mean a commitment ended."
+            description="No matching entry for more than two expected intervals plus one week. They stay out of your totals until you confirm the ones you still pay."
             items={needsReview}
             asOfDateKey={asOfDateKey}
             onUpdate={handleUpdate}

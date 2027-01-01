@@ -96,7 +96,7 @@ describe('summarizeRecurringCommitments', () => {
     expect(isAcceptedRecurringCommitment(item({ pattern_kind: 'unknown' }), AS_OF)).toBe(false)
   })
 
-  it('preserves every active amount while separating review status and paused expenses', () => {
+  it('totals confirmed and recent amounts while separating review status and paused expenses', () => {
     const records = [
       item({ is_confirmed: true, last_occurrence: '2028-01-01' }),
       item({ frequency: 'yearly', expected_amount: 1200 }),
@@ -115,11 +115,10 @@ describe('summarizeRecurringCommitments', () => {
     const summary = summarizeRecurringCommitments(records, AS_OF)
 
     expect(summary).toEqual({
-      monthlyExpense: 302,
-      monthlyIncome: 1300,
-      netMonthly: 998,
-      count: 6,
-      current: { monthlyExpense: 220, monthlyIncome: 1200, count: 3 },
+      monthlyExpense: 220,
+      monthlyIncome: 1200,
+      netMonthly: 980,
+      count: 3,
       needsReview: { monthlyExpense: 52, monthlyIncome: 100, count: 2 },
       unassessed: { monthlyExpense: 30, monthlyIncome: 0, count: 1 },
       pausedMonthlyExpense: 20,
@@ -132,18 +131,18 @@ describe('summarizeRecurringCommitments', () => {
     const summary = summarizeRecurringCommitments([
       item({ frequency: 'daily', expected_amount: 12, last_occurrence: '2031-01-01' }),
     ], AS_OF)
-    expect(summary.monthlyExpense).toBe(365)
     expect(summary.needsReview.monthlyExpense).toBe(365)
-    expect(summary.current.monthlyExpense).toBe(0)
+    expect(summary.monthlyExpense).toBe(0)
   })
 
-  it('keeps headline totals stable when only freshness changes', () => {
+  it('drops a detection from the headline once it is no longer recent', () => {
     const records = [item({ last_occurrence: '2032-01-23' })]
     const recent = summarizeRecurringCommitments(records, '2032-02-01')
     const old = summarizeRecurringCommitments(records, '2032-06-01')
-    expect(recent.monthlyExpense).toBe(old.monthlyExpense)
-    expect(recent.netMonthly).toBe(old.netMonthly)
-    expect(recent.current.count).toBe(1)
-    expect(old.needsReview.count).toBe(1)
+    expect(recent.monthlyExpense).toBe(120)
+    expect(recent.count).toBe(1)
+    expect(old.monthlyExpense).toBe(0)
+    expect(old.count).toBe(0)
+    expect(old.needsReview).toEqual({ monthlyExpense: 120, monthlyIncome: 0, count: 1 })
   })
 })
