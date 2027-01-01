@@ -3,6 +3,7 @@ import { RefreshCw } from 'lucide-react'
 import { Button, DataTable, Money, Spinner, type DataTableColumn } from '@/components/ui'
 import type { AisReconciliation } from '@/lib/tax/aisReconcile'
 import type { ReconLedgerRow } from '@/lib/tax/aisTypes'
+import { getActiveLocale } from '@/lib/formatters'
 
 import { formatAisDate, HEAD_LABEL } from '../aisImportLabels'
 import AisHeadComparison from './AisHeadComparison'
@@ -86,7 +87,7 @@ export default function AisReconciliationPanel({ reconciliation, isLoading, isEr
             <h3 className="text-sm font-semibold">
               In the AIS, not in your ledger
               <span className="ml-2 font-normal text-muted-foreground">
-                {reconciliation.aisUnmatched.length} of {reconciliation.aisCount} lines,{' '}
+                {reconciliation.aisUnmatched.length.toLocaleString(getActiveLocale())} of {reconciliation.aisCount.toLocaleString(getActiveLocale())} lines,{' '}
                 <Money value={total(reconciliation.aisUnmatched.map((line) => line.amount))} />
               </span>
             </h3>
@@ -107,7 +108,7 @@ export default function AisReconciliationPanel({ reconciliation, isLoading, isEr
             <h3 className="text-sm font-semibold">
               In your ledger, not in the AIS
               <span className="ml-2 font-normal text-muted-foreground">
-                {reconciliation.ledgerUnmatched.length} of {reconciliation.ledgerCount} rows,{' '}
+                {reconciliation.ledgerUnmatched.length.toLocaleString(getActiveLocale())} of {reconciliation.ledgerCount.toLocaleString(getActiveLocale())} rows,{' '}
                 <Money value={total(reconciliation.ledgerUnmatched.map((row) => row.amount))} />
               </span>
             </h3>

@@ -176,7 +176,6 @@ export function useNetWorth() {
     [showProjection, anchor, monthlyGrowth, growthStats.sigma, savingsGrowth.rate, chartSeries, monthEndSeries, filteredNetWorthData],
   )
 
-  const currentNetWorth = anchor?.netWorth ?? 0
 
   // The badge and sparkline share the completed calendar-month balance series.
   const monthOverMonth = useMemo(() => summarizeMonthOverMonth(completeMonthSeries), [completeMonthSeries])
@@ -228,7 +227,6 @@ export function useNetWorth() {
     savingsGrowth,
     anchor,
     milestoneRows,
-    currentNetWorth,
     netWorthSparkline: monthOverMonth.sparkline,
     netWorthMoMChange: monthOverMonth.change,
     netWorthMoMLabel: monthOverMonth.label,

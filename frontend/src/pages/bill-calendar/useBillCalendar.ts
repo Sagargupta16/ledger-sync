@@ -4,7 +4,7 @@ import { useRecurringTransactions } from '@/hooks/api/useAnalyticsV2'
 import { useCardCycles } from '@/hooks/api/useCardCycles'
 import { getTodayKey, MS_PER_DAY, parseLocalDate } from '@/lib/dateUtils'
 import { pageStatus, retryFailed } from '@/lib/queryStatus'
-import { isAcceptedRecurringCommitment } from '@/lib/recurringCalculations'
+import { hasAmountDue, isAcceptedRecurringCommitment } from '@/lib/recurringCalculations'
 import { buildBillMap, findNextUpcomingBill, getBillDaysForMonth, getDaysInMonth, getFirstDayOfWeek } from './billUtils'
 import { appendBills, buildCardBillMap } from './cardBills'
 import { buildAdvanceTaxMap } from './taxBills'
@@ -29,7 +29,7 @@ export function useBillCalendar() {
   const asOfDateKey = getTodayKey()
   const acceptedBills = useMemo(
     () => (recurringTransactions ?? []).filter(
-      (item) => item.type === 'Expense' && isAcceptedRecurringCommitment(item, asOfDateKey),
+      (item) => item.type === 'Expense' && hasAmountDue(item) && isAcceptedRecurringCommitment(item, asOfDateKey),
     ),
     [recurringTransactions, asOfDateKey],
   )

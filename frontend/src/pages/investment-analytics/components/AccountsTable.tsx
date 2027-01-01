@@ -66,13 +66,7 @@ export function AccountsTable({
   const cappedCount = portfolioData.length
 
   return (
-    <section
-      className="ledger-panel p-panel [&_thead_button]:min-h-11"
-      aria-labelledby="investment-accounts-title"
-    >
-      <h2 id="investment-accounts-title" className="mb-4 text-panel-title text-foreground">
-        Investment Accounts
-      </h2>
+    <div className="[&_thead_button]:min-h-11">
       <DataTable<PortfolioRow>
         columns={COLUMNS}
         rows={portfolioData}
@@ -87,6 +81,6 @@ export function AccountsTable({
           not shown.
         </p>
       )}
-    </section>
+    </div>
   )
 }

@@ -24,7 +24,7 @@ from statistics import median
 from typing import Any
 
 from ledger_sync.core.analytics.anomaly_fee_patterns import PENALTY_KINDS, SCAN_CHARS, fee_kind
-from ledger_sync.core.analytics.anomaly_rules import FEE_CHARGE, SpendScale
+from ledger_sync.core.analytics.anomaly_rules import FEE_CHARGE, SpendScale, indian_amount
 from ledger_sync.core.analytics.base import AnalyticsEngineBase
 from ledger_sync.core.analytics.merchant_extract import clean_note, is_placeholder
 from ledger_sync.core.query_helpers import as_naive
@@ -122,7 +122,7 @@ class AnomalyLedgerChecksMixin(AnalyticsEngineBase):
             "type": AnomalyType.DUPLICATE_SUSPECTED,
             "severity": "high" if gap == 0 else "medium",
             "description": (
-                f"Possible duplicate on {second.account}: {sym}{float(second.amount):,.0f} "
+                f"Possible duplicate on {second.account}: {sym}{indian_amount(second.amount)} "
                 f"for {note} {when}"
             ),
             "transaction_id": second.transaction_id,
@@ -147,7 +147,7 @@ class AnomalyLedgerChecksMixin(AnalyticsEngineBase):
                     "type": FEE_CHARGE,
                     "severity": "high" if kind[0] in PENALTY_KINDS else "medium",
                     "description": (
-                        f"{kind[1]} on {txn.account}: {sym}{float(txn.amount):,.0f} "
+                        f"{kind[1]} on {txn.account}: {sym}{indian_amount(txn.amount)} "
                         f"({txn.category}) on {when:%d %b %Y}"
                     ),
                     "transaction_id": txn.transaction_id,
@@ -195,7 +195,7 @@ class AnomalyLedgerChecksMixin(AnalyticsEngineBase):
                     "severity": "medium",
                     "description": (
                         f"Activity on closed account {txn.account}: "
-                        f"{sym}{float(txn.amount):,.0f} ({txn.category}) "
+                        f"{sym}{indian_amount(txn.amount)} ({txn.category}) "
                         f"on {txn.date.strftime('%d %b %Y')}"
                     ),
                     "transaction_id": txn.transaction_id,

@@ -1,11 +1,11 @@
 import { useState, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
-import { motion } from 'motion/react'
 import { Download } from 'lucide-react'
 import { expenseDailySeriesOptions } from '@/components/analytics/categoryDailySeriesQueries'
 import { CHART_COLORS } from '@/constants/chartColors'
 import { usePaletteSnapshot } from '@/hooks/usePaletteSnapshot'
-import { granularityAdverb, type Granularity } from '@/lib/chartPeriodUtils'
+import type { Granularity } from '@/lib/chartPeriodUtils'
 import { buildMonthGrid, buildTrendLines, monthGridRows } from '@/components/analytics/categoryTrendModel'
 import MonthGridHeatmap from '@/components/analytics/MonthGridHeatmap'
 import TrendViewSwitch, { type TrendView } from '@/components/analytics/TrendViewSwitch'
@@ -15,18 +15,20 @@ import {
   TOTAL_MODE_OPTIONS,
 } from '@/components/analytics/timeSeriesControls'
 import ErrorState from '@/components/shared/ErrorState'
-import { ChartSkeleton } from '@/components/shared/LoadingSkeleton'
+import LoadingSkeleton, { SkeletonStatus } from '@/components/shared/LoadingSkeleton'
 import { Button, Select } from '@/components/ui'
 import { exportChartAsCsv } from '@/lib/exportCsv'
-import { formatCurrency } from '@/lib/formatters'
+import { formatCurrency, getActiveLocale } from '@/lib/formatters'
 
 const SERIES_COLOR_COUNT = 6
 
 interface MultiCategoryTimeAnalysisProps {
   readonly dateRange?: { readonly start_date?: string; readonly end_date?: string }
+  /** Where in the card header the view switch and export go. */
+  readonly controlsSlot: HTMLElement | null
 }
 
-export default function MultiCategoryTimeAnalysis({ dateRange }: MultiCategoryTimeAnalysisProps) {
+export default function MultiCategoryTimeAnalysis({ dateRange, controlsSlot }: MultiCategoryTimeAnalysisProps) {
   const [view, setView] = useState<TrendView>('heatmap')
   // Default to per-period (non-cumulative) so the chart shows WHEN spending
   // happened; cumulative fans upward and hides the timing. Toggle still available.
@@ -62,12 +64,18 @@ export default function MultiCategoryTimeAnalysis({ dateRange }: MultiCategoryTi
     else exportChartAsCsv('multi-category-analysis.csv', grid.rows.map((row) => row.name), monthGridRows(grid))
   }
 
-  if (isLoading) return <ChartSkeleton height="h-80" />
+  if (isLoading) {
+    return (
+      <SkeletonStatus>
+        <LoadingSkeleton className="h-80 w-full" />
+      </SkeletonStatus>
+    )
+  }
 
   if (isError) {
     return (
       <ErrorState
-        variant="card"
+        variant="compact"
         title="Unable to load category trends"
         message="Your spending history couldn't be loaded. Try again to see the category comparison."
         onRetry={() => { void refetch() }}
@@ -76,82 +84,73 @@ export default function MultiCategoryTimeAnalysis({ dateRange }: MultiCategoryTi
   }
 
   return (
-    <motion.div
-      className="ledger-panel p-panel"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.18, ease: 'easeOut' }}
-    >
-      <div className="space-y-tile">
-        {/* Header */}
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h3 className="text-panel-title text-foreground">Category trends</h3>
-            <p className="text-xs text-muted-foreground mt-1">
-              {series?.transaction_count ?? 0} expense transactions
-              <span className="text-text-quaternary"> · </span>
-              <span className="tabular-nums">{formatCurrency(periodTotal)} total</span>
-              <span className="text-text-quaternary"> · </span>
-              <span className="text-text-tertiary">
-                {showLines ? `bucketed ${granularityAdverb(granularity)}` : 'by month'}
-              </span>
-            </p>
-          </div>
+    <div className="space-y-tile">
+      {controlsSlot && createPortal(
+        <>
+          {!oneMonth && <TrendViewSwitch view={view} onChange={setView} />}
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={handleExport}
+            disabled={chartData.length === 0}
+            type="button"
+            title="Export chart"
+            aria-label="Export chart as CSV"
+            className="shrink-0 p-0"
+          >
+            <Download className="size-4" aria-hidden="true" />
+          </Button>
+        </>,
+        controlsSlot,
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-muted-foreground">
+          {(series?.transaction_count ?? 0).toLocaleString(getActiveLocale())} expense transactions
+          <span className="text-text-quaternary"> · </span>
+          <span className="tabular-nums">{formatCurrency(periodTotal)} total</span>
+          <span className="text-text-quaternary"> · </span>
+          <span className="text-text-tertiary">
+            {showLines ? `by ${granularity}` : 'by month'}
+          </span>
+        </p>
+        {showLines && (
           <div className="flex flex-wrap items-center gap-2">
-            {!oneMonth && <TrendViewSwitch view={view} onChange={setView} />}
-            {showLines && (
-              <>
-                {/* Granularity */}
-                <Select
-                  value={granularityOverride}
-                  onChange={(e) => setGranularityOverride(e.target.value as Granularity | 'auto')}
-                  options={GRANULARITY_OPTIONS}
-                  aria-label="Time granularity"
-                />
+            {/* Granularity */}
+            <Select
+              value={granularityOverride}
+              onChange={(e) => setGranularityOverride(e.target.value as Granularity | 'auto')}
+              options={GRANULARITY_OPTIONS}
+              aria-label="Time granularity"
+            />
 
-                {/* Cumulative Toggle */}
-                <Select
-                  value={cumulative ? 'cumulative' : 'regular'}
-                  onChange={(e) => setCumulative(e.target.value === 'cumulative')}
-                  options={TOTAL_MODE_OPTIONS}
-                  aria-label="Cumulative or regular totals"
-                />
-              </>
-            )}
-
-            {/* Export */}
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleExport}
-              disabled={chartData.length === 0}
-              type="button"
-              title="Export chart"
-              aria-label="Export chart as CSV"
-              className="p-0"
-            >
-              <Download className="size-4" aria-hidden="true" />
-            </Button>
+            {/* Cumulative Toggle */}
+            <Select
+              value={cumulative ? 'cumulative' : 'regular'}
+              onChange={(e) => setCumulative(e.target.value === 'cumulative')}
+              options={TOTAL_MODE_OPTIONS}
+              aria-label="Cumulative or regular totals"
+            />
           </div>
-        </div>
-
-        {/* Chart */}
-        {showLines ? (
-          <TimeSeriesLineChart
-            chartData={chartData}
-            seriesKeys={names}
-            colors={seriesColors}
-            legendTotals={!cumulative}
-            ariaLabel="Line chart of spending over time for the top expense categories"
-          />
-        ) : (
-          <MonthGridHeatmap
-            grid={grid}
-            rowNoun="Category"
-            ariaLabel="Spending by month for every expense category"
-          />
         )}
       </div>
-    </motion.div>
+
+      {/* Chart */}
+      {showLines ? (
+        <TimeSeriesLineChart
+          chartData={chartData}
+          seriesKeys={names}
+          colors={seriesColors}
+          legendTotals={!cumulative}
+          ariaLabel="Line chart of spending over time for the top expense categories"
+        />
+      ) : (
+        <MonthGridHeatmap
+          grid={grid}
+          rowNoun="Category"
+          ariaLabel="Spending by month for every expense category"
+        />
+      )}
+    </div>
   )
 }

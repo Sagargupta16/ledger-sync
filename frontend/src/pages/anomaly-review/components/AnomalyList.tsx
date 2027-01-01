@@ -3,6 +3,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui'
 import type { Anomaly } from '@/hooks/api/useAnalyticsV2'
 import { formatSkewFactor } from '@/lib/distribution'
+import { getActiveLocale } from '@/lib/formatters'
 
 import { expectedMultiple, multipleScale } from '../expectedMultiple'
 import AnomalyCard from './AnomalyCard'
@@ -84,7 +85,7 @@ export default function AnomalyList({
             Show {Math.min(STEP, remaining)} more
           </Button>
           <p className="text-xs text-text-tertiary tabular-nums">
-            Showing {shown.length} of {anomalies.length}
+            Showing {shown.length.toLocaleString(getActiveLocale())} of {anomalies.length.toLocaleString(getActiveLocale())}
           </p>
         </div>
       )}

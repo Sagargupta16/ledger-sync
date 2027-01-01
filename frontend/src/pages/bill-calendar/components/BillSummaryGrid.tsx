@@ -23,15 +23,14 @@ export default function BillSummaryGrid({
 
   const nextBill = summary.nextBill
   const daysUntil = summary.nextBillDaysUntil
-  let nextBillPrimary = 'None upcoming'
+  let nextBillLabel = 'Next bill'
   if (nextBill && daysUntil !== null) {
-    if (daysUntil <= 0) nextBillPrimary = 'Due today'
-    else if (daysUntil === 1) nextBillPrimary = 'Due tomorrow'
-    else nextBillPrimary = `In ${daysUntil} days`
+    let when = `in ${daysUntil} days`
+    if (daysUntil <= 0) when = 'today'
+    else if (daysUntil === 1) when = 'tomorrow'
+    const others = summary.nextBillOthers > 0 ? ` + ${summary.nextBillOthers} more` : ''
+    nextBillLabel = `Next bill ${when}: ${nextBill.name}${others}`
   }
-  const nextBillContext = nextBill
-    ? `${nextBill.name} - ${formatCurrency(nextBill.amount)}${summary.nextBillOthers > 0 ? ` + ${summary.nextBillOthers} more` : ''}`
-    : 'Next Upcoming Bill'
 
   return (
     <div className="grid grid-cols-2 gap-tile sm:grid-cols-3">
@@ -55,8 +54,8 @@ export default function BillSummaryGrid({
       <div className="col-span-2 sm:col-span-1">
         <SummaryCard
           icon={Clock}
-          label={nextBillContext}
-          value={nextBillPrimary}
+          label={nextBillLabel}
+          value={nextBill ? formatCurrency(nextBill.amount) : 'None upcoming'}
           colorClass="text-app-orange"
           bgClass="bg-app-orange/20"
           delay={0.08}

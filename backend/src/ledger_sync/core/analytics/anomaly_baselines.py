@@ -32,6 +32,7 @@ from ledger_sync.core.analytics.anomaly_rules import (
     UNUSUAL_CATEGORY_PREFIX,
     SpendScale,
     described,
+    indian_amount,
     month_index,
 )
 from ledger_sync.core.expense_class import is_capital_loss
@@ -112,7 +113,8 @@ class AnomalyBaselinesMixin(AnomalyDetectorsMixin):
             "severity": "high" if ratio >= _TRANSFER_HIGH_RATIO else "medium",
             "description": (
                 f"Large transfer from {source} to {txn.to_account or 'another account'}: "
-                f"{sym}{float(txn.amount):,.0f} vs a usual {sym}{baseline:,.0f} from this account"
+                f"{sym}{indian_amount(txn.amount)} vs a usual "
+                f"{sym}{indian_amount(baseline)} from this account"
             ),
             "transaction_id": txn.transaction_id,
             "period_key": when.strftime("%Y-%m"),
@@ -191,7 +193,8 @@ class AnomalyBaselinesMixin(AnomalyDetectorsMixin):
             "description": described(
                 UNUSUAL_CATEGORY_PREFIX,
                 category,
-                f"{sym}{total:,.0f} in {start:%b %Y} vs a typical {sym}{med:,.0f} a month",
+                f"{sym}{indian_amount(total)} in {start:%b %Y} "
+                f"vs a typical {sym}{indian_amount(med)} a month",
             ),
             "period_key": start.strftime("%Y-%m"),
             "expected_value": Decimal(str(round(med, 2))),

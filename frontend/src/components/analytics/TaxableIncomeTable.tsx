@@ -4,7 +4,7 @@ import { motion } from 'motion/react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 
 import { Money } from '@/components/ui'
-import { formatDate, formatPercent } from '@/lib/formatters'
+import { formatDate, formatPercent, getActiveLocale } from '@/lib/formatters'
 import type { Transaction } from '@/types'
 
 interface IncomeGroup {
@@ -109,7 +109,7 @@ export default function TaxableIncomeTable({
                             )}
                             {group}
                             <span className="text-xs font-normal text-muted-foreground">
-                              ({data.transactions.length})
+                              ({data.transactions.length.toLocaleString(getActiveLocale())})
                             </span>
                           </button>
                         </th>

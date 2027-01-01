@@ -11,7 +11,7 @@ import { getApiErrorMessage } from '@/lib/errorUtils'
 import { assertCurrentSession, getSessionSignal, isCurrentSession } from '@/lib/session'
 import { uploadService } from '@/services/api/upload'
 
-import { isMoneyManagerBackup } from './moneyManagerUtils'
+import { formatCount, isMoneyManagerBackup } from './moneyManagerUtils'
 import { useMoneyManagerImport } from './useMoneyManagerImport'
 
 export type UploadPhase = 'parsing' | 'previewing' | 'review' | 'processing' | 'analytics' | null
@@ -102,14 +102,14 @@ export function useUploadSync() {
       })
 
       const { inserted, updated, deleted, unchanged } = result.stats
-      const parts = [`${inserted} inserted`]
-      if (updated > 0) parts.push(`${updated} updated`)
-      if (deleted > 0) parts.push(`${deleted} removed`)
-      if (unchanged > 0) parts.push(`${unchanged} unchanged or paired transfer rows`)
+      const parts = [`${formatCount(inserted)} inserted`]
+      if (updated > 0) parts.push(`${formatCount(updated)} updated`)
+      if (deleted > 0) parts.push(`${formatCount(deleted)} removed`)
+      if (unchanged > 0) parts.push(`${formatCount(unchanged)} unchanged or paired transfer rows`)
 
       const summary = force
         ? parts.join(', ')
-        : `${parsed.rows.length} rows parsed. ${parts.join(', ')}.`
+        : `${formatCount(parsed.rows.length)} rows parsed. ${parts.join(', ')}.`
 
       setPhase(null)
       setSelectedFileName(null)

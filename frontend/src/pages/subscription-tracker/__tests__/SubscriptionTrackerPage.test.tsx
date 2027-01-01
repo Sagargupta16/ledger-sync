@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -90,10 +90,10 @@ describe('recurring freshness presentation', () => {
     expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
       'Confirmed commitment', 'Recent detection', 'Undated detection', 'Old detection',
     ])
-    const table = screen.getByRole('table', { name: 'Monthly commitment estimates by freshness' })
-    expect(within(table).getByRole('row', { name: /Confirmed or recent/ })).toHaveTextContent(formatCurrency(360))
-    expect(within(table).getByRole('row', { name: /Needs review/ })).toHaveTextContent(formatCurrency(900))
-    expect(within(table).getByRole('row', { name: /Date or frequency unavailable/ })).toHaveTextContent(formatCurrency(500))
+    expect(screen.getByText(`${formatCurrency(120)} expense/mo, in your totals`)).toBeInTheDocument()
+    expect(screen.getByText(`${formatCurrency(240)} expense/mo, in your totals`)).toBeInTheDocument()
+    expect(screen.getByText(`${formatCurrency(900)} expense/mo, not in your totals`)).toBeInTheDocument()
+    expect(screen.getByText(`Date or frequency unavailable: 1, ${formatCurrency(500)} expense/mo, not in your totals`)).toBeInTheDocument()
     expect(screen.getByText(/They stay out of your totals/)).toBeInTheDocument()
     expect(mocks.update).not.toHaveBeenCalled()
     expect(mocks.remove).not.toHaveBeenCalled()
@@ -116,10 +116,9 @@ describe('recurring freshness presentation', () => {
     renderPage()
 
     expect(screen.getByRole('heading', { name: 'Needs review (1)' })).toBeInTheDocument()
-    const table = screen.getByRole('table', { name: 'Monthly commitment estimates by freshness' })
-    expect(within(table).getByRole('row', { name: /Needs review/ })).toHaveTextContent(formatCurrency(120))
+    expect(screen.getByText(`${formatCurrency(120)} expense/mo, not in your totals`)).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'No recurring transactions yet' })).not.toBeInTheDocument()
-    expect(screen.getByText('No recent matching entry. Review whether this still recurs.')).toBeInTheDocument()
+    expect(screen.getByText(/No matching entry for more than two expected intervals/)).toBeInTheDocument()
     expect(mocks.update).not.toHaveBeenCalled()
   })
 

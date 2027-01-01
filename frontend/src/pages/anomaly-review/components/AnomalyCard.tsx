@@ -9,7 +9,7 @@ import { DISCLOSURE_TRANSITION } from '@/constants/animations'
 import { cn } from '@/lib/cn'
 import type { Anomaly } from '@/hooks/api/useAnalyticsV2'
 import { formatSkewFactor } from '@/lib/distribution'
-import { formatCurrencyCompact, formatDate } from '@/lib/formatters'
+import { formatCurrencyCompact, formatDate, indianAmounts } from '@/lib/formatters'
 
 import {
   anomalyTypeIcon,
@@ -97,7 +97,7 @@ export default function AnomalyCard({
           <span className="sr-only">{anomaly.severity}</span>
         </span>
         <p className={cn('min-w-0 text-sm text-foreground', 'break-words', !open && 'sm:line-clamp-2')}>
-          {anomaly.description}
+          {indianAmounts(anomaly.description)}
         </p>
         {/* One line under the title on narrow screens, three columns of the row from `xl` up. */}
         <span className="col-start-2 row-start-2 flex items-center gap-2.5 xl:contents">

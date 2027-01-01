@@ -1,14 +1,16 @@
 import { motion } from 'motion/react'
 
 import { DataTable, Money, type DataTableColumn } from '@/components/ui'
-import { formatDate, formatPercent } from '@/lib/formatters'
+import { formatDate, formatPercent, getActiveLocale } from '@/lib/formatters'
 
-import { cadenceLabel, toLabelKind } from '../merchantUtils'
+import { cadenceLabel, isStillRecurring, toLabelKind } from '../merchantUtils'
 import type { MerchantRow } from '../types'
+import { ROW_LIMIT } from '../useMerchantIntel'
 
 interface MerchantTableProps {
   readonly rows: readonly MerchantRow[]
   readonly trackedSpend: number
+  readonly capped: boolean
 }
 
 /**
@@ -101,7 +103,7 @@ function buildColumns(trackedSpend: number): DataTableColumn<MerchantRow>[] {
       align: 'right',
       sortable: true,
       mobileLabel: 'Payments',
-      cell: (row) => <span className="tabular-nums text-foreground">{row.transaction_count}</span>,
+      cell: (row) => <span className="tabular-nums text-foreground">{row.transaction_count.toLocaleString(getActiveLocale())}</span>,
     },
     {
       key: 'avg_transaction',
@@ -121,7 +123,7 @@ function buildColumns(trackedSpend: number): DataTableColumn<MerchantRow>[] {
       cell: (row) => (
         <span className="whitespace-nowrap text-[11px] text-text-secondary">
           {cadenceLabel(row)}
-          {row.is_recurring && <span className="ml-1 text-app-teal">recurring</span>}
+          {isStillRecurring(row) && <span className="ml-1 text-app-teal">recurring</span>}
         </span>
       ),
     },
@@ -145,7 +147,7 @@ function buildColumns(trackedSpend: number): DataTableColumn<MerchantRow>[] {
  * The full payee ledger: sortable, mobile-card-friendly, and explicit about
  * which rows are real brands versus raw notes.
  */
-export default function MerchantTable({ rows, trackedSpend }: MerchantTableProps) {
+export default function MerchantTable({ rows, trackedSpend, capped }: MerchantTableProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -153,7 +155,7 @@ export default function MerchantTable({ rows, trackedSpend }: MerchantTableProps
       className="ledger-panel p-panel"
     >
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-panel-title text-foreground">Every payee</h2>
+        <h2 className="text-panel-title text-foreground">{capped ? `Top ${ROW_LIMIT} payees` : 'Every payee'}</h2>
         <p className="text-xs text-text-tertiary">
           Sort any column. Rows tagged &quot;note&quot; describe what was bought, not who was paid.
         </p>

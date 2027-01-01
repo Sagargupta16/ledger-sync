@@ -109,16 +109,15 @@ export default function TaxOverviewSections({ planning }: Readonly<Props>) {
         </CollapsibleSection>
       </motion.div>
 
-      <motion.div variants={fadeUpItem}>
-        <TaxSummaryGrid
-          yearLabel={yearLabel}
-          grossTaxableIncome={planning.display.gross}
-          totalTax={planning.display.totalTax}
-          totalIncome={planning.display.income}
-          metrics={planning.overviewMetrics}
-          isProjecting={planning.useSalaryProjection}
-        />
-      </motion.div>
+      {!planning.useSalaryProjection && (
+        <motion.div variants={fadeUpItem}>
+          <TaxSummaryGrid
+            yearLabel={yearLabel}
+            totalIncome={planning.display.income}
+            metrics={planning.overviewMetrics}
+          />
+        </motion.div>
+      )}
 
       {planning.showTdsSchedule && planning.tdsSchedule.length > 0 && (
         <motion.div variants={fadeUpItem}>

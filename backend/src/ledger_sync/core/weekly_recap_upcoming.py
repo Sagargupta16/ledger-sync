@@ -138,13 +138,15 @@ def _bill(record: RecurringTransaction, today: date, window_end: date) -> BillDu
     """The commitment as it falls due in the window, or ``None`` when it does not."""
     if effective_pattern_kind(record) != "commitment" or not _is_accepted(record, today):
         return None
+    amount = abs(effective_expected_amount(record))
+    if not amount:
+        return None  # Nothing is owed on a commitment set to zero.
     due = next_due(record, today)
     due = None if due is None else _roll_forward(record, due, today)
     if due is None or due > window_end:
         return None
     stride = _DAY_STRIDES.get(record.frequency)
     occurrences = 1 + (window_end - due).days // stride if stride else 1
-    amount = abs(effective_expected_amount(record))
     return BillDue(
         id=record.id,
         name=record.pattern_name,

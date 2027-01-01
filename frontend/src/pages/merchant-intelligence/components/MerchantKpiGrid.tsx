@@ -1,10 +1,11 @@
 import { Crown, Receipt, Repeat, Store, Target } from 'lucide-react'
 
 import MetricCard from '@/components/shared/MetricCard'
-import { formatCurrency, formatPercent } from '@/lib/formatters'
+import { formatCurrency, formatPercent, getActiveLocale } from '@/lib/formatters'
 
 import { toLabelKind } from '../merchantUtils'
 import type { MerchantRow, MerchantStats } from '../types'
+import { ROW_LIMIT } from '../useMerchantIntel'
 
 interface MerchantKpiGridProps {
   readonly stats: MerchantStats
@@ -12,6 +13,8 @@ interface MerchantKpiGridProps {
   readonly threshold: number
   /** The filters left nothing, which is not the same as having no payees. */
   readonly noMatch: boolean
+  /** The rollup returned as many payees as one request can carry. */
+  readonly capped: boolean
 }
 
 /** "Uber" vs "Home (note)" -- never present a note as a confirmed payee. */
@@ -34,6 +37,7 @@ export default function MerchantKpiGrid({
   isLoading,
   threshold,
   noMatch,
+  capped,
 }: MerchantKpiGridProps) {
   const {
     merchantCount,
@@ -56,14 +60,14 @@ export default function MerchantKpiGrid({
   return (
     <div className="grid grid-cols-1 gap-tile min-[360px]:grid-cols-2 lg:grid-cols-5 min-[360px]:max-lg:[&>:last-child]:col-span-2">
       <MetricCard hero
-        title="Payees Tracked"
+        title={capped ? `Top ${ROW_LIMIT} payees` : 'Payees Tracked'}
         value={merchantCount}
         icon={Store}
         color="blue"
         isLoading={isLoading}
         subtitle={
           merchantCount > 0
-            ? `${trackedPayments} payments, ${formatCurrency(trackedSpend)}`
+            ? `${trackedPayments.toLocaleString(getActiveLocale())} payments, ${formatCurrency(trackedSpend)}`
             : emptyHint
         }
       />
@@ -88,7 +92,7 @@ export default function MerchantKpiGrid({
       <MetricCard
         title="Most Frequent"
         value={
-          topByFrequency ? `${topByFrequency.transaction_count} payments` : none
+          topByFrequency ? `${topByFrequency.transaction_count.toLocaleString(getActiveLocale())} payments` : none
         }
         icon={Repeat}
         color="teal"

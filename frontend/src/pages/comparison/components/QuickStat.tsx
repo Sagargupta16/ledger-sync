@@ -1,4 +1,4 @@
-import { formatCurrencyShort, formatPercent } from '@/lib/formatters'
+import { formatCurrencyShort, formatPercent, getActiveLocale } from '@/lib/formatters'
 import { pctChange } from '../utils'
 import { ChangeIcon } from './ChangeIcon'
 
@@ -21,7 +21,7 @@ function getDeltaPrefix(delta: number): string {
 export function QuickStat({
   label, valueA, valueB, isCurrency, nameA, nameB,
 }: Readonly<QuickStatProps>) {
-  const fmt = (v: number) => (isCurrency ? formatCurrencyShort(v) : String(Math.round(v)))
+  const fmt = (v: number) => (isCurrency ? formatCurrencyShort(v) : Math.round(v).toLocaleString(getActiveLocale()))
 
   // Signed delta vs Period A. These stats (counts, daily spend) have no
   // universal "good" direction, so the badge stays neutral: it only names
@@ -35,7 +35,7 @@ export function QuickStat({
   const countDeltaPrefix = absDelta > 0 ? '+' : ''
   const deltaText = isCurrency
     ? `${getDeltaPrefix(absDelta)}${formatCurrencyShort(Math.abs(absDelta))}`
-    : `${countDeltaPrefix}${Math.round(absDelta)}`
+    : `${countDeltaPrefix}${fmt(absDelta)}`
 
   return (
     <div className="min-w-0">

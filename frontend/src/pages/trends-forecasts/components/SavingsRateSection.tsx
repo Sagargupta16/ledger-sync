@@ -20,6 +20,8 @@ interface SavingsRateSectionProps {
   /** The running rate by day, up to today. */
   readonly data: ReturnType<typeof useTrendsForecasts>['dailySavingsData']
   readonly savingsGoalPercent: number
+  /** Why the period is empty when the ledger is not. */
+  readonly periodNote?: string
 }
 
 export default function SavingsRateSection({
@@ -27,6 +29,7 @@ export default function SavingsRateSection({
   months,
   data,
   savingsGoalPercent,
+  periodNote,
 }: SavingsRateSectionProps) {
   const rows = useMemo(() => buildSavingsRateRows(months, data), [months, data])
   const latest = data.at(-1)
@@ -77,7 +80,7 @@ export default function SavingsRateSection({
       {isLoading && <ChartSkeleton height="h-64" />}
       {!isLoading && rows.length > 0 && <SavingsRateChart rows={rows} savingsGoalPercent={savingsGoalPercent} />}
       {!isLoading && rows.length === 0 && (
-        <ChartEmptyState height={250} message={latest ? 'Monthly bars start once a month is complete' : undefined} />
+        <ChartEmptyState height={250} message={latest ? 'Monthly bars start once a month is complete' : periodNote} />
       )}
     </motion.section>
   )

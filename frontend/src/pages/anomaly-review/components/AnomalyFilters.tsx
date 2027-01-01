@@ -1,4 +1,5 @@
 import { EMITTED_ANOMALY_SEVERITIES, type AnomalyTypeValue } from '@/services/api/analyticsV2'
+import { getActiveLocale } from '@/lib/formatters'
 
 import { anomalyTypeLabel, SEVERITY_LABELS } from '../constants'
 import type { AnomalySummaryCounts } from '../types'
@@ -79,7 +80,7 @@ export default function AnomalyFilters({
             className="pill-toggle pill-option inline-flex min-h-11 shrink-0 items-center gap-2 px-3.5 text-sm font-medium lg:pointer-fine:min-h-9"
           >
             {anomalyTypeLabel(type)}
-            <span className="tabular-nums opacity-70">{count}</span>
+            <span className="tabular-nums opacity-70">{count.toLocaleString(getActiveLocale())}</span>
           </button>
         ))}
       </div>

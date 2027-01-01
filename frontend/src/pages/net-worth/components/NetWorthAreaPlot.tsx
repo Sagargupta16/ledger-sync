@@ -24,7 +24,7 @@ interface NetWorthAreaPlotProps {
   allCategories: readonly string[]
   effectiveStacked: boolean
   showProjectionLine: boolean
-  /** Also draw the previous straight-line projection beside the compound one. */
+  /** Also draw the same-saving straight line beside the compound projection. */
   showLinearLine: boolean
   anchor: NetWorthPoint | null
   anchorDateIso: string
@@ -72,11 +72,11 @@ export function NetWorthAreaPlot({
   // Daily rows name the day too: the month alone would repeat along the axis.
   const monthly = useMemo(() => new Set(rows.map((row) => String(row.date).slice(0, 7))).size === rows.length, [rows])
   const totalSeries = showProjectionLine ? PROJECTION_SERIES : TOTAL_SERIES
-  // The next three targets above today; the whole ladder crowded the top with
-  // lines a saver will not reach for decades. Rows arrive sorted by value.
+  // The next target above today; more lines overlapped their labels, and the
+  // Milestones view has the whole ladder. Rows arrive sorted by value.
   const milestones = effectiveStacked
     ? []
-    : (milestoneRows ?? []).filter((row) => row.status === 'upcoming').slice(0, 3)
+    : (milestoneRows ?? []).filter((row) => row.status === 'upcoming').slice(0, 1)
 
   return (
     <>
@@ -88,7 +88,7 @@ export function NetWorthAreaPlot({
         visibleRange={range}
         height={360}
         mobileHeight={300}
-        ariaLabel="Cumulative income less expenses over time, with optional allocated category breakdown and a forward compound projection band beside the previous straight line"
+        ariaLabel="Cumulative income less expenses over time, with optional allocated category breakdown and a forward compound projection band beside a straight line at the same saving every month"
         tooltip={(
           <NetWorthTooltip
             layers={layers}
@@ -133,7 +133,7 @@ export function NetWorthAreaPlot({
               seriesIndex={1}
             />
             <LineSeries dataKey="projected" color={app.blue} strokeWidth={2.5} dash="6 4" seriesIndex={2} />
-            {/* The previous model, kept thin and grey so the compound bend reads against it. */}
+            {/* Thin and grey, so the compound bend reads against it. */}
             {showLinearLine && (
               <LineSeries dataKey="linear" color={ink.tertiary} strokeWidth={1.5} dash="3 4" seriesIndex={3} />
             )}

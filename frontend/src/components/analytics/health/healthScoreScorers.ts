@@ -94,7 +94,7 @@ export function scoreEmergencyFund(data: AnalysisResult): HealthMetric {
     weight: 12.5,
     status: tierFromScore(displayScore(score)),
     pillar: 'save',
-    description: `${months.toFixed(1)} months of expenses (liquid)`,
+    description: `${Number(months.toFixed(1))} months of expenses (liquid)`,
     target: `>= ${target} months`,
     details: [
       `Liquid balance: ${formatCurrencyCompact(liquid)}`,

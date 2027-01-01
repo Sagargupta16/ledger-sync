@@ -81,8 +81,27 @@ export interface TransactionResult {
 
 export type PaletteResult = PageResult | TransactionResult
 
-export function fuzzyMatch(text: string, query: string): boolean {
-  return text.toLowerCase().includes(query.toLowerCase())
+/** 0 = the query starts a word, 1 = it sits inside one, 2 = no match. */
+function matchRank(text: string, query: string): number {
+  const haystack = text.toLowerCase()
+  const needle = query.toLowerCase()
+  if (!haystack.includes(needle)) return 2
+  return haystack.split(/[^a-z0-9]+/).some((_, i, words) => words.slice(i).join(' ').startsWith(needle)) ? 0 : 1
+}
+
+/** A label matches anywhere, a keyword only from a word start: "rent" is not "ledger current". */
+function pageRank({ label, keywords }: PageEntry, query: string): number {
+  if (keywords.some((keyword) => matchRank(keyword, query) === 0)) return 0
+  return matchRank(label, query)
+}
+
+/** Matching pages, word-start matches first; the list order holds within a rank. */
+export function searchPages(query: string): PageEntry[] {
+  return PAGE_ENTRIES
+    .map((entry) => ({ entry, rank: pageRank(entry, query) }))
+    .filter(({ rank }) => rank < 2)
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ entry }) => entry)
 }
 
 export const overlayVariants = {

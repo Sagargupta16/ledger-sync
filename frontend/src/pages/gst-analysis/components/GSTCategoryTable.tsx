@@ -6,7 +6,7 @@ import { Button, DataTable, Money, type DataTableColumn } from '@/components/ui'
 import { fadeUpItem } from '@/constants/animations'
 import { colors } from '@/constants/colors'
 import { useIsMobile } from '@/hooks/useIsMobile'
-import { formatCurrencyCompact, formatPercent } from '@/lib/formatters'
+import { formatCurrencyCompact, formatPercent, getActiveLocale } from '@/lib/formatters'
 import type { GSTCategoryBreakdown, GSTSummary } from '@/lib/gstCalculator'
 
 // Class twin of the GST slab palette (`gstSlabCssColor`) for the DOM badge: an
@@ -76,7 +76,7 @@ export default function GSTCategoryTable({ data }: Readonly<Props>) {
         <Money value={data.totalSpending} formatter={formatCurrencyCompact} bold />
         <span className="font-semibold tabular-nums text-muted-foreground">{formatPercent(data.effectiveRate)}</span>
         <Money value={data.totalGST} formatter={formatCurrencyCompact} bold className="text-app-indigo" />
-        <span className="hidden tabular-nums text-muted-foreground md:inline">{transactions}</span>
+        <span className="hidden tabular-nums text-muted-foreground md:inline">{transactions.toLocaleString(getActiveLocale())}</span>
       </div>
     </motion.div>
   )
@@ -101,10 +101,13 @@ const PHONE_COLUMNS: readonly DataTableColumn<GSTCategoryBreakdown>[] = [
         <span className="block truncate font-medium text-foreground">{category.category}</span>
         <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
           <RateBadge rate={category.gstRate} />
-          <span className="truncate">
-            {category.transactionCount} txns
-            {category.parentCategory !== category.category && `, ${category.parentCategory}`}
+          <span className="shrink-0 whitespace-nowrap">
+            {category.transactionCount.toLocaleString(getActiveLocale())} txns
+            {category.parentCategory !== category.category && ','}
           </span>
+          {category.parentCategory !== category.category && (
+            <span className="truncate">{category.parentCategory}</span>
+          )}
         </span>
       </>
     ),
@@ -188,7 +191,7 @@ function buildColumns(maxSpending: number): DataTableColumn<GSTCategoryBreakdown
       widthClass: WIDTH.count,
       sortable: true,
       cell: (category) => (
-        <span className="text-muted-foreground">{category.transactionCount}</span>
+        <span className="text-muted-foreground">{category.transactionCount.toLocaleString(getActiveLocale())}</span>
       ),
     },
   ]

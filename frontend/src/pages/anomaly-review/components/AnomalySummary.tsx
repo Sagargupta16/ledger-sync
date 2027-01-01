@@ -4,6 +4,7 @@ import { chartTransition } from '@/components/charts/chartMotion'
 import { Money } from '@/components/ui'
 import { cssVar } from '@/constants/colors'
 import { useMotionStore } from '@/store/motionStore'
+import { getActiveLocale } from '@/lib/formatters'
 
 import { SEVERITY_LABELS, SEVERITY_STYLES } from '../constants'
 import type { AnomalySummaryCounts } from '../types'
@@ -35,7 +36,7 @@ export default function AnomalySummary({ summary }: Readonly<Props>) {
             {parts.map(({ label, count, fill }) => (
               <span key={label} className="inline-flex items-center gap-1.5">
                 <span className="size-2 rounded-full" style={{ backgroundColor: fill }} aria-hidden="true" />
-                <span className="font-medium text-foreground tabular-nums">{count}</span> {label.toLowerCase()}
+                <span className="font-medium text-foreground tabular-nums">{count.toLocaleString(getActiveLocale())}</span> {label.toLowerCase()}
               </span>
             ))}
           </p>
@@ -57,7 +58,7 @@ export default function AnomalySummary({ summary }: Readonly<Props>) {
         <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
           <Money value={fees.total} className="text-app-red" />
           <span>
-            in fees and card interest across {fees.count} {fees.count === 1 ? 'charge' : 'charges'}
+            in fees and card interest across {fees.count.toLocaleString(getActiveLocale())} {fees.count === 1 ? 'charge' : 'charges'}
           </span>
         </p>
       )}

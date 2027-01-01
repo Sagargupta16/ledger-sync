@@ -1,10 +1,14 @@
+import { useState } from 'react'
+
 import { motion } from 'motion/react'
 
 import DataTable, { type DataTableColumn } from '@/components/ui/DataTable'
+import ViewSwitch from '@/components/ui/ViewSwitch'
 import { formatCurrency, formatPercent, percentChange } from '@/lib/formatters'
 
 import type { PeriodSummary, CategoryDelta } from '../types'
 import { changeBadgeClass, changeTone } from '../utils'
+import { CategorySlopeChart } from './CategorySlopeChart'
 import { ChangeIcon } from './ChangeIcon'
 import { ComparisonDumbbell } from './ComparisonDumbbell'
 
@@ -14,8 +18,15 @@ interface CategorySectionProps {
   periodA: PeriodSummary
   periodB: PeriodSummary
   invertChange?: boolean
+  /** Offers the same categories as a rank chart beside the table. */
+  withRanks?: boolean
   delay: number
 }
+
+const VIEWS = [
+  { value: 'table', label: 'Table' },
+  { value: 'ranks', label: 'Ranks' },
+] as const
 
 interface CategoryColumnsOptions {
   axisMax: number
@@ -108,8 +119,10 @@ function buildCategoryColumns({
  * change magnitude so the user can surface the biggest movers either way.
  */
 export function CategorySection({
-  title, deltas, periodA, periodB, invertChange, delay,
+  title, deltas, periodA, periodB, invertChange, withRanks, delay,
 }: Readonly<CategorySectionProps>) {
+  const [view, setView] = useState<'table' | 'ranks'>('table')
+  const showRanks = view === 'ranks' && deltas.length > 0
   const axisMax = deltas.length > 0 ? Math.max(deltas[0].periodA, deltas[0].periodB, 1) : 1
   const columns = buildCategoryColumns({ axisMax, periodA, periodB, invertChange })
 
@@ -121,35 +134,44 @@ export function CategorySection({
       className="ledger-panel min-w-0 p-panel"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-panel-title">{title}</h2>
-        <span className="text-xs tabular-nums text-muted-foreground">{deltas.length} categories</span>
+        <div className="flex items-baseline gap-3">
+          <h2 className="text-panel-title">{title}</h2>
+          <span className="text-xs tabular-nums text-muted-foreground">{deltas.length} categories</span>
+        </div>
+        {withRanks && <ViewSwitch options={VIEWS} value={view} onChange={setView} />}
       </div>
-      <p className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1.5">
-          <span aria-hidden="true" className="size-2.5 rounded-full border-2 border-foreground" />
-          {periodA.label}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span aria-hidden="true" className="size-2.5 rounded-full bg-foreground" />
-          {periodB.label}
-        </span>
-        <span>{invertChange ? 'Red spent more, green spent less.' : 'Green earned more, red earned less.'} All rows share one scale.</span>
-      </p>
-      {deltas.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No {title.toLowerCase().replace(' categories', '')} data for selected periods.
-        </p>
+      {showRanks ? (
+        <CategorySlopeChart deltas={deltas} periodA={periodA} periodB={periodB} />
       ) : (
-        <DataTable
-          columns={columns}
-          rows={deltas}
-          rowKey={(d) => d.category}
-          initialSort={{ key: 'periodB', dir: 'desc' }}
-          ariaLabel={title}
-          stickyHeader
-          mobileCards
-          maxHeightClass="max-h-[56rem]"
-        />
+        <>
+          <p className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" className="size-2.5 rounded-full border-2 border-foreground" />
+              {periodA.label}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" className="size-2.5 rounded-full bg-foreground" />
+              {periodB.label}
+            </span>
+            <span>{invertChange ? 'Red spent more, green spent less.' : 'Green earned more, red earned less.'} All rows share one scale.</span>
+          </p>
+          {deltas.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No {title.toLowerCase().replace(' categories', '')} data for selected periods.
+            </p>
+          ) : (
+            <DataTable
+              columns={columns}
+              rows={deltas}
+              rowKey={(d) => d.category}
+              initialSort={{ key: 'periodB', dir: 'desc' }}
+              ariaLabel={title}
+              stickyHeader
+              mobileCards
+              maxHeightClass="max-h-[56rem]"
+            />
+          )}
+        </>
       )}
     </motion.div>
   )

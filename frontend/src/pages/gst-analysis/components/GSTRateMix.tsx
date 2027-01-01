@@ -15,6 +15,8 @@ interface Props {
   readonly taxableSlabs: readonly GSTSlabBreakdown[]
 }
 
+const shareLabel = (share: number) => (share > 0 && share < 1 ? '<1%' : formatPercent(share, false, 0))
+
 export default function GSTRateMix({ totalGST, taxableSlabs }: Props) {
   return (
     <motion.div variants={fadeUpItem} className="ledger-panel flex min-w-0 flex-col p-panel">
@@ -23,7 +25,7 @@ export default function GSTRateMix({ totalGST, taxableSlabs }: Props) {
         Share of estimated GST across applied tax rates
       </p>
       <SplitBar
-        className="mt-5"
+        className="mt-5 [&>span]:rounded-md"
         height={96}
         parts={taxableSlabs.map((slab) => ({
           label: `${slab.slab}%`,
@@ -37,7 +39,7 @@ export default function GSTRateMix({ totalGST, taxableSlabs }: Props) {
             <span aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ backgroundColor: gstSlabCssColor(slab.slab) }} />
             <span className="text-sm font-medium tabular-nums text-foreground">{slab.slab}% slab</span>
             <span className="ml-auto text-xs tabular-nums text-muted-foreground">
-              {formatPercent(totalGST > 0 ? (slab.gstAmount / totalGST) * 100 : 0, false, 0)}
+              {shareLabel(totalGST > 0 ? (slab.gstAmount / totalGST) * 100 : 0)}
             </span>
             <Money value={slab.gstAmount} width="sm" />
           </li>

@@ -17,6 +17,7 @@ from typing import Any
 
 from sqlalchemy import func
 
+from ledger_sync.core.analytics.anomaly_rules import indian_amount
 from ledger_sync.core.analytics.base import AnalyticsEngineBase
 from ledger_sync.core.expense_class import is_capital_loss
 from ledger_sync.core.query_helpers import (
@@ -159,7 +160,7 @@ class AnomalyDetectorsMixin(AnalyticsEngineBase):
                     "severity": severity,
                     "description": (
                         f"Unusually high expenses in {month.period}: "
-                        f"{sym}{total:,.0f} vs trailing median {sym}{med:,.0f}"
+                        f"{sym}{indian_amount(total)} vs trailing median {sym}{indian_amount(med)}"
                     ),
                     "period_key": month.period,
                     "expected_value": Decimal(str(med)),
@@ -297,7 +298,8 @@ class AnomalyDetectorsMixin(AnalyticsEngineBase):
                     "severity": severity,
                     "description": (
                         f"Large {txn.category} expense: "
-                        f"{sym}{float(txn.amount):,.0f} vs rolling median {sym}{baseline:,.0f}"
+                        f"{sym}{indian_amount(txn.amount)} "
+                        f"vs rolling median {sym}{indian_amount(baseline)}"
                     ),
                     "transaction_id": txn.transaction_id,
                     "expected_value": Decimal(str(baseline)),

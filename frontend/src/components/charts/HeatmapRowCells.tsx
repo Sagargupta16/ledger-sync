@@ -44,7 +44,7 @@ export default function HeatmapRowCells({
             : <Money value={row.total} className="text-xs" />}
         </div>
       ) : (
-        <span className="sticky left-0 z-10 flex h-full items-center bg-[var(--color-surface-1)] pr-2 text-xs font-medium leading-4 text-foreground">
+        <span className="sticky left-0 z-10 flex h-full items-center bg-[var(--color-surface-1)] pr-2 shadow-[-4px_0_0_var(--color-surface-1)] text-xs font-medium leading-4 text-foreground">
           {row.name}
         </span>
       )}

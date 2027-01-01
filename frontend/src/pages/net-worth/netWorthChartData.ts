@@ -24,8 +24,8 @@ export function toNetWorthPoints(rows: ReadonlyArray<Record<string, number | str
 
 /**
  * The trend chart's rows: the recorded history, then (with the projection on)
- * the compound median and its band, plus the previous straight line under
- * `linear` so the two models can be compared on one axis.
+ * the compound median and its band, plus the same-saving straight line under
+ * `linear` so the two can be compared on one axis.
  */
 export function buildNetWorthChartData({
   showProjection,

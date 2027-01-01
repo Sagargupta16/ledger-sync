@@ -8,12 +8,12 @@ import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
 import { PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import { SCROLL_FADE_UP } from '@/constants/animations'
+import { getActiveLocale } from '@/lib/formatters'
 
-import MerchantConcentration from './components/MerchantConcentration'
 import MerchantFilters from './components/MerchantFilters'
 import MerchantKpiGrid from './components/MerchantKpiGrid'
 import MerchantTable from './components/MerchantTable'
-import PayeeCurve from './components/PayeeCurve'
+import PayeeConcentrationCard from './components/PayeeConcentrationCard'
 import { ROW_LIMIT, useMerchantIntel } from './useMerchantIntel'
 
 const PAGE_TITLE = 'Merchant Intelligence'
@@ -41,6 +41,8 @@ export default function MerchantIntelligencePage() {
     unclassifiedCount,
     atRowLimit,
   } = useMerchantIntel()
+  // A filtered list is no longer the top of anything.
+  const capped = atRowLimit && kindFilter === 'all' && !recurringOnly && search.trim() === ''
 
   const clearFilters = () => {
     setKindFilter('all')
@@ -104,7 +106,7 @@ export default function MerchantIntelligencePage() {
 
       {refreshFailed && <RefreshFailedNotice onRetry={retry} />}
 
-      <MerchantKpiGrid stats={stats} isLoading={false} threshold={threshold} noMatch={isFilteredEmpty} />
+      <MerchantKpiGrid stats={stats} isLoading={false} threshold={threshold} noMatch={isFilteredEmpty} capped={capped} />
 
       {isFilteredEmpty ? (
         <EmptyState
@@ -117,17 +119,12 @@ export default function MerchantIntelligencePage() {
         />
       ) : (
         <>
-          <div className="grid gap-tile xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-            <motion.div {...SCROLL_FADE_UP} className="min-w-0">
-              <PayeeCurve spendByLabel={spendByLabel} threshold={threshold} />
-            </motion.div>
-            <motion.div {...SCROLL_FADE_UP} className="min-w-0">
-              <MerchantConcentration rows={rows} stats={stats} />
-            </motion.div>
-          </div>
+          <motion.div {...SCROLL_FADE_UP} className="min-w-0">
+            <PayeeConcentrationCard rows={rows} stats={stats} spendByLabel={spendByLabel} threshold={threshold} />
+          </motion.div>
 
           <motion.div {...SCROLL_FADE_UP}>
-            <MerchantTable rows={rows} trackedSpend={stats.trackedSpend} />
+            <MerchantTable rows={rows} trackedSpend={stats.trackedSpend} capped={capped} />
           </motion.div>
         </>
       )}
@@ -147,15 +144,14 @@ export default function MerchantIntelligencePage() {
         </p>
         {unclassifiedCount > 0 && (
           <p>
-            {unclassifiedCount} {unclassifiedCount === 1 ? 'payee is' : 'payees are'} unclassified
+            {unclassifiedCount.toLocaleString(getActiveLocale())} {unclassifiedCount === 1 ? 'payee is' : 'payees are'} unclassified
             because this rollup predates payee classification.
             Re-running an upload refreshes it.
           </p>
         )}
         {atRowLimit && (
           <p>
-            Showing the top {ROW_LIMIT} payees by spend, which is the endpoint&apos;s maximum. A longer tail
-            exists beyond that.
+            Showing the top {ROW_LIMIT} payees by spend. Smaller ones are left out.
           </p>
         )}
       </div>

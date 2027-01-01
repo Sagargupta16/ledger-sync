@@ -8,9 +8,8 @@ import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import { PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
 
-import { AccountsTable } from './components/AccountsTable'
-import { AssetAllocationChart } from './components/AssetAllocationChart'
 import { GrowthOverTimeChart } from './components/GrowthOverTimeChart'
+import { HoldingsCard } from './components/HoldingsCard'
 import { MutualFundsSection } from './components/MutualFundsSection'
 import { PortfolioMetrics } from './components/PortfolioMetrics'
 import { useInvestmentAnalytics } from './useInvestmentAnalytics'
@@ -69,7 +68,8 @@ export default function InvestmentAnalyticsPage() {
       {/* portfolioData is already sorted by amount invested, descending. */}
       <PortfolioMetrics
         totalInvestmentValue={m.totalInvestmentValue}
-        investmentAccountsCount={m.investmentAccounts.length}
+        investmentAccountsCount={m.totalInvestmentAccountCount}
+        closedAccountsCount={m.closedInvestmentAccountCount}
         netInvestmentPL={m.netInvestmentPL}
         plPercent={m.plPercent}
         topHolding={m.portfolioData[0] ?? null}
@@ -86,16 +86,14 @@ export default function InvestmentAnalyticsPage() {
 
       <MutualFundsSection />
 
-      <AssetAllocationChart isLoading={m.isLoading} assetAllocation={m.investmentTypeBreakdown} />
+      <HoldingsCard
+        isLoading={m.isLoading}
+        assetAllocation={m.investmentTypeBreakdown}
+        portfolioData={m.portfolioData}
+        totalAccountCount={m.totalInvestmentAccountCount}
+      />
 
       <GrowthOverTimeChart isLoading={m.isLoading} filteredGrowthData={m.filteredGrowthData} />
-
-      {m.portfolioData.length > 0 && (
-        <AccountsTable
-          portfolioData={m.portfolioData}
-          totalAccountCount={m.totalInvestmentAccountCount}
-        />
-      )}
     </PageContainer>
   )
 }

@@ -17,6 +17,8 @@ interface Props {
   readonly isLoading: boolean
   /** Every complete month of the selected range, oldest first. */
   readonly chartData: readonly MonthlyTrendRow[]
+  /** Why the period is empty when the ledger is not. */
+  readonly periodNote?: string
 }
 
 const COLUMNS: DataTableColumn<MonthlyTrendRow>[] = [
@@ -78,26 +80,18 @@ const COLUMNS: DataTableColumn<MonthlyTrendRow>[] = [
   },
 ]
 
-export default function MonthlyBreakdownTable({ isLoading, chartData }: Readonly<Props>) {
+export default function MonthlyBreakdownTable({ isLoading, chartData, periodNote }: Readonly<Props>) {
   const [showAll, setShowAll] = useState(false)
   const rows = showAll ? chartData : chartData.slice(-RECENT)
   const count = `${rows.length} complete ${rows.length === 1 ? 'month' : 'months'}`
   return (
-    <section
-      className="ledger-panel min-w-0 p-panel [&_thead_button]:min-h-11"
-      aria-labelledby="monthly-breakdown-title"
-    >
+    <div className="min-w-0 [&_thead_button]:min-h-11">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h2 id="monthly-breakdown-title" className="text-panel-title text-foreground">
-            Month-on-Month Breakdown
-          </h2>
-          {rows.length > 0 && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              {rows.length < chartData.length ? `The last ${count}` : `All ${count} in this range`}
-            </p>
-          )}
-        </div>
+        {rows.length > 0 && (
+          <p className="text-xs text-muted-foreground">
+            {rows.length < chartData.length ? `The last ${count}` : `All ${count} in this range`}
+          </p>
+        )}
         {chartData.length > RECENT && (
           <Button variant="secondary" size="sm" aria-expanded={showAll} onClick={() => setShowAll((open) => !open)}>
             {showAll ? `Show last ${RECENT}` : `Show all ${chartData.length}`}
@@ -118,11 +112,11 @@ export default function MonthlyBreakdownTable({ isLoading, chartData }: Readonly
       {!isLoading && chartData.length === 0 && (
         <EmptyState
           icon={TrendingUp}
-          title="No data available"
-          description="Monthly breakdown will appear here once you have transactions."
+          title={periodNote ?? 'No data available'}
+          description={periodNote ? 'Pick another time range to see other months.' : 'Monthly breakdown will appear here once you have transactions.'}
           variant="compact"
         />
       )}
-    </section>
+    </div>
   )
 }

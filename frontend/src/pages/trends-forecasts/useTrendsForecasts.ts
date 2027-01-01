@@ -353,6 +353,7 @@ export function useTrendsForecasts() {
     averageMonthCount,
     earningsPeriodLabel: analysisPeriodLabel(averagePeriod),
     earningStart,
+    hasHistory: Boolean(minDate),
     rollingAvgMonths: ROLLING_AVG_MONTHS,
     partialMonth,
     monthSoFar,

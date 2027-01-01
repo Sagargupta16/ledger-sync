@@ -34,6 +34,9 @@ export function BudgetRuleSection() {
     end_date: range.end,
   })
 
+  const targets = spendingRuleQuery.data?.targets
+  const ruleName = targets ? `${targets.needs}/${targets.wants}/${targets.savings} rule` : 'Spending rule'
+
   const retryBudgetRule = () => {
     void dateRangeQuery.refetch()
     void spendingRuleQuery.refetch()
@@ -42,7 +45,7 @@ export function BudgetRuleSection() {
   return (
     <>
       <div className="border-t border-[var(--hairline-2)] pt-4">
-        <h2 className="text-panel-title text-foreground">50/30/20 rule</h2>
+        <h2 className="text-panel-title text-foreground">{ruleName}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Actual split of your income across Needs, Wants, and Savings
         </p>
@@ -65,7 +68,7 @@ export function BudgetRuleSection() {
 
       {dateRangeQuery.isError || spendingRuleQuery.isError ? (
         <ErrorState
-          title="Unable to load the 50/30/20 rule"
+          title="Unable to load the spending rule"
           message="We could not load this financial data. Your saved records are unchanged. Try again."
           onRetry={retryBudgetRule}
           errorType="network"

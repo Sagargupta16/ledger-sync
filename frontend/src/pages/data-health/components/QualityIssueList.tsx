@@ -89,7 +89,7 @@ function IssueRow({
             <ProgressBar
               value={issue.shareOfLedger}
               color={SEVERITY_FILL[issue.severity]}
-              ariaLabel={`${issue.label}: ${issue.count} of ${transactionCount} transactions`}
+              ariaLabel={`${issue.label}: ${issue.count.toLocaleString(locale)} of ${transactionCount.toLocaleString(locale)} transactions`}
             />
           )}
           <p className="text-xs text-text-tertiary">

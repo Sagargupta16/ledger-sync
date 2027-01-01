@@ -63,6 +63,8 @@ export default function IncomeTrendSection({
   const rows = useMemo(() => withMonthSoFar(data, 'income', monthSoFar), [data, monthSoFar])
   const hasSoFar = rows.length > data.length
   const range = useChartRange(rows.map((row) => row.month))
+  const latestAvg = data.findLast((row) => row.incomeAvg !== undefined)?.incomeAvg
+  const averageName = `${rollingAvgMonths}-month average`
   // One month is a single dot with no trend, average line or second point to read.
   if (rows.length === 1) return null
   const tooltipSeries: TooltipSeries[] = [
@@ -109,7 +111,7 @@ export default function IncomeTrendSection({
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="w-5 border-t-2 border-dashed border-text-secondary" aria-hidden="true" />
-                  {rollingAvgMonths}-month average
+                  {latestAvg === undefined ? averageName : `${averageName}, latest ${formatCurrency(latestAvg)}`}
                 </li>
                 {hasSoFar && <SoFarLegendItem color={TOTAL_COLOR} label="This month so far" />}
               </ul>

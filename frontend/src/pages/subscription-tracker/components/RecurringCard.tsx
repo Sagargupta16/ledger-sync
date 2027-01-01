@@ -14,6 +14,7 @@ import {
 
 import { Button } from '@/components/ui'
 import { useDemoGuard } from '@/hooks/useDemoGuard'
+import { getDateKey } from '@/lib/dateUtils'
 import { getRecurringFreshness } from '@/lib/recurringCalculations'
 import { useUpdateRecurringTransaction, type RecurringTransaction } from '@/hooks/api/useAnalyticsV2'
 
@@ -88,11 +89,6 @@ export function RecurringCard({
               </h3>
               <RecurringBadges item={item} needsReview={freshness === 'needs-review'} />
             </div>
-            {freshness === 'needs-review' && (
-              <p className="mt-2 text-xs text-muted-foreground">
-                No recent matching entry. Review whether this still recurs.
-              </p>
-            )}
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-tertiary">
               {item.category && <span>{item.category}</span>}
               {item.last_occurrence && (
@@ -102,7 +98,7 @@ export function RecurringCard({
               )}
               {item.next_expected && (
                 <span className="flex items-center gap-1">
-                  <RefreshCw className="w-3 h-3" /> Next: {formatDate(item.next_expected)}
+                  <RefreshCw className="w-3 h-3" /> {getDateKey(item.next_expected) < asOfDateKey ? 'Was due' : 'Next:'} {formatDate(item.next_expected)}
                 </span>
               )}
             </div>

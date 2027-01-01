@@ -28,12 +28,12 @@ const FIELDS: { key: keyof Pick<TaxAisSummary, 'tds_salary' | 'tds_other' | 'int
   { key: 'dividends', label: 'Dividends' },
 ]
 
-/** The totals already saved, one card per tax year, each removable. */
+/** The totals already saved, one block per tax year, each removable. */
 export default function SavedAisYears({ summaries, isLoading, isError, isDemoMode, isRemoving, onRemove, onRetry }: Props) {
   const [pending, setPending] = useState<string | null>(null)
   if (isLoading) return null
   return (
-    <section aria-labelledby="ais-saved-title" className="space-y-3">
+    <section aria-labelledby="ais-saved-title" className="ledger-panel space-y-3 p-panel">
       <h2 id="ais-saved-title" className="text-panel-title">Saved AIS totals</h2>
       {isError && <ErrorState variant="inline" message="The saved totals could not be loaded." onRetry={onRetry} />}
       {!isError && (summaries?.length ?? 0) === 0 && (
@@ -41,7 +41,7 @@ export default function SavedAisYears({ summaries, isLoading, isError, isDemoMod
       )}
       <ul className="grid gap-tile md:grid-cols-2">
         {summaries?.map((summary) => (
-          <li key={summary.tax_year} className="ledger-panel p-panel">
+          <li key={summary.tax_year} className="border-t border-[var(--hairline-1)] pt-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="text-sm font-semibold">{taxYearLabel(summary.tax_year)}</h3>

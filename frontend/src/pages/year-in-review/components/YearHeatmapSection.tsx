@@ -88,7 +88,7 @@ export default function YearHeatmapSection({
         </div>
       </div>
       <p className="mb-4 hidden text-sm text-muted-foreground lg:block">
-        Each square is one day. Focus a day and use the arrow keys to explore its figures, or press
+        Each dot is one day. Focus a day and use the arrow keys to explore its figures, or press
         a legend swatch to highlight one level.
       </p>
       <p className="mb-4 text-sm text-muted-foreground lg:hidden">

@@ -11,6 +11,7 @@ import ChartSeriesLegend from '@/components/ui/ChartSeriesLegend'
 import { chartDataTable } from '@/components/ui/chartDataTable'
 import { useIsMobile } from '@/hooks/useIsMobile'
 import { formatCurrency } from '@/lib/formatters'
+import { parseFYStartYear } from '@/lib/taxCalculator'
 import { colors } from '@/constants/colors'
 
 import { buildYearlyTaxData } from '../taxPlanningUtils'
@@ -43,7 +44,7 @@ export default function TaxYearChart({ planning }: Readonly<Props>) {
 
   if (planning.fyList.length === 0) return null
 
-  const yearlyTaxData = buildYearlyTaxData(
+  const allYears = buildYearlyTaxData(
     planning.fyList,
     planning.transactionsByFY,
     planning.multiYearProjections,
@@ -52,6 +53,11 @@ export default function TaxYearChart({ planning }: Readonly<Props>) {
     planning.preferredRegime,
     planning.salaryIsNetOfTds,
   )
+  const firstYear = allYears.findIndex((row) =>
+    row.paidTax !== 0 || row.projected !== 0
+    || (planning.transactionsByFY[row.fy]?.taxableIncome ?? 0) !== 0
+    || planning.multiYearProjections.some((p) => p.grossTaxable > 0 && parseFYStartYear(p.fy) === parseFYStartYear(row.fy)))
+  const yearlyTaxData = firstYear < 0 ? [] : allYears.slice(firstYear)
   const hasTaxData = yearlyTaxData.some((row) => row.paidTax !== 0 || row.projected !== 0)
   const tallestYear = Math.max(0, ...yearlyTaxData.map((row) => row.paidTax + row.projected))
   const chartRows = yearlyTaxData.map((row) => ({

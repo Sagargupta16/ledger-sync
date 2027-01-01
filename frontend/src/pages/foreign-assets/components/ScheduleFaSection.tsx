@@ -15,6 +15,12 @@ function rupees(value: number | null) {
   return value == null ? <span className="text-muted-foreground">--</span> : <Money value={value} formatter={formatInrWhole} />
 }
 
+function shareRange(start: number, end: number): string {
+  const [from, to] = [formatShares(start), formatShares(end)]
+  if (from !== to) return `${from} to ${to} shares`
+  return `${to} ${to === '1' ? 'share' : 'shares'}`
+}
+
 const COLUMNS: readonly DataTableColumn<ScheduleFaRow>[] = [
   {
     key: 'lot',
@@ -27,8 +33,7 @@ const COLUMNS: readonly DataTableColumn<ScheduleFaRow>[] = [
       <div className="min-w-0">
         <p className="font-medium text-foreground">{row.entity_name}</p>
         <p className="text-xs text-muted-foreground">
-          {row.symbol}, acquired {formatDate(row.acquired_on)}, {formatShares(row.shares_at_start)} to{' '}
-          {formatShares(row.shares_at_end)} shares
+          {row.symbol}, acquired {formatDate(row.acquired_on)}, {shareRange(row.shares_at_start, row.shares_at_end)}
         </p>
         {row.flags.length > 0 && (
           <p className="text-[11px] text-app-orange">{flagLabels(row.flags).join(', ')}</p>

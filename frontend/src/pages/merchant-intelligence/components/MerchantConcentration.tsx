@@ -1,9 +1,7 @@
-import { motion } from 'motion/react'
-
 import { ProgressBar } from '@/components/shared'
 import { Money } from '@/components/ui'
 import { colors } from '@/constants/colors'
-import { formatPercent } from '@/lib/formatters'
+import { formatPercent, getActiveLocale } from '@/lib/formatters'
 
 import { toLabelKind } from '../merchantUtils'
 import type { MerchantRow, MerchantStats } from '../types'
@@ -13,11 +11,11 @@ interface MerchantConcentrationProps {
   readonly stats: MerchantStats
 }
 
-/** How many leaders to list beside the payee curve. */
+/** How many leaders to list. */
 const LEADER_COUNT = 6
 
 /**
- * The "vital few" leaderboard that sits beside the payee curve.
+ * The "vital few" leaderboard, the payee curve's other view.
  *
  * The chart answers how concentrated spending is; this answers who the
  * concentration actually is, with each payee's share drawn against the largest
@@ -36,19 +34,7 @@ export default function MerchantConcentration({
   const maxSpend = leaders[0].total_spent
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="ledger-panel h-full p-panel"
-    >
-      <div className="mb-4">
-        <h2 className="text-panel-title text-foreground">Who the concentration is</h2>
-        <p className="text-xs text-text-tertiary">
-          The biggest payees, each with its share of tracked spend.
-        </p>
-      </div>
-
-      <ol className="m-0 list-none space-y-3 p-0">
+      <ol className="m-0 grid list-none gap-x-8 gap-y-3 p-0 lg:grid-cols-2">
         {leaders.map((row, index) => {
           const share =
             stats.trackedSpend > 0 ? (row.total_spent / stats.trackedSpend) * 100 : 0
@@ -83,13 +69,12 @@ export default function MerchantConcentration({
                 </span>
               </div>
               <p className="mt-0.5 text-xs text-text-tertiary">
-                {row.transaction_count} {row.transaction_count === 1 ? 'payment' : 'payments'} across{' '}
+                {row.transaction_count.toLocaleString(getActiveLocale())} {row.transaction_count === 1 ? 'payment' : 'payments'} across{' '}
                 {monthsActive} {monthsActive === 1 ? 'month' : 'months'}
               </p>
             </li>
           )
         })}
       </ol>
-    </motion.div>
   )
 }

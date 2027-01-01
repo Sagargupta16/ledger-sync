@@ -2,9 +2,7 @@ import { motion } from 'motion/react'
 
 import {
   CohortSpendingAnalysis,
-  EnhancedSubcategoryAnalysis,
   ExpenseTreemap,
-  MultiCategoryTimeAnalysis,
   TopMerchants,
 } from '@/components/analytics'
 import { FilterBanner } from '@/components/shared/FilterBanner'
@@ -20,6 +18,7 @@ import { SCROLL_FADE_UP } from '@/constants/animations'
 import BudgetRuleAnalysis from './components/BudgetRuleAnalysis'
 import ExpenseTrendSection from './components/ExpenseTrendSection'
 import SpendingMetricGrid from './components/SpendingMetricGrid'
+import SpendingTrendsCard from './components/SpendingTrendsCard'
 import { useSpendingAnalysis } from './useSpendingAnalysis'
 
 export default function SpendingAnalysisPage() {
@@ -127,19 +126,10 @@ export default function SpendingAnalysisPage() {
               apply. */}
           <TopMerchants categoryFilter={categoryFilter} />
         </motion.div>
-        {/* Neither this card nor Spending patterns can narrow to one category. */}
-        {!categoryFilter && (
-          <motion.div {...SCROLL_FADE_UP}>
-            <MultiCategoryTimeAnalysis dateRange={dateRangeCompat} />
-          </motion.div>
-        )}
         <motion.div {...SCROLL_FADE_UP}>
-          <EnhancedSubcategoryAnalysis
-            key={categoryFilter ?? 'all'}
-            dateRange={dateRangeCompat}
-            categoryFilter={categoryFilter}
-          />
+          <SpendingTrendsCard dateRange={dateRangeCompat} categoryFilter={categoryFilter} />
         </motion.div>
+        {/* Spending patterns cannot narrow to one category. */}
         {!categoryFilter && (
           <motion.div {...SCROLL_FADE_UP}>
             <CohortSpendingAnalysis />

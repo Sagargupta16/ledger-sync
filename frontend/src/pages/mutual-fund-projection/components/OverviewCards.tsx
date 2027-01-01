@@ -3,7 +3,7 @@ import { Calculator, CalendarRange, Percent, TrendingUp } from 'lucide-react'
 import { CardGridSkeleton } from '@/components/shared/LoadingSkeleton'
 import { StatTile, StatTiles } from '@/components/shared/StatTiles'
 import { colors } from '@/constants/colors'
-import { formatCurrency } from '@/lib/formatters'
+import { formatCurrency, getActiveLocale } from '@/lib/formatters'
 
 interface OverviewCardsProps {
   isLoading: boolean
@@ -57,7 +57,7 @@ export function OverviewCards(props: Readonly<OverviewCardsProps>) {
         value={monthlySipDisplay}
         note={
           <>
-            <span className="ledger-figure">{transactionCount}</span> transactions
+            <span className="ledger-figure">{transactionCount.toLocaleString(getActiveLocale())}</span> transactions
           </>
         }
       />

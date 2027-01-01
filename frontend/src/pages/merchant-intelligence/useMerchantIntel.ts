@@ -8,6 +8,7 @@ import {
   computeStats,
   countKinds,
   filterByKind,
+  isStillRecurring,
   toSpendByLabel,
   usableMerchants,
 } from './merchantUtils'
@@ -90,7 +91,7 @@ export function useMerchantIntel(): UseMerchantIntelResult {
     const needle = search.trim().toLowerCase()
     const pool = recurringOnly && recurringData ? recurringUsable : usable
     return filterByKind(pool, kindFilter).filter((row) => {
-      if (recurringOnly && !row.is_recurring) return false
+      if (recurringOnly && !isStillRecurring(row)) return false
       if (needle.length === 0) return true
       if (row.merchant.toLowerCase().includes(needle)) return true
       return row.category.toLowerCase().includes(needle)

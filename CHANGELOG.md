@@ -6,6 +6,39 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## 2.42.0 - 2027-01-01
+
+Two drawings of the same data now share one card with a switch, and a review of every page fixed what it found. No migration and no API change.
+
+### Changed
+
+- **One card where there were two.** A switch in the card's header picks the drawing:
+  - Net Worth: Trend, Projection, Milestones and By type.
+  - Expense Analysis: the breakdown as Map or List, and one Spending trends card for Categories or Subcategories, as Heatmap or Lines.
+  - Comparison: Expense Categories as Table or Ranks.
+  - Merchant Intelligence: Which payees drive the spend, as Curve or Payees.
+  - Trends & Forecasts: the months as Charts or Table.
+  - Investment Analytics: Asset Allocation By class or By account.
+  - Projections: Growth path or Breakdown, both drawn from the same unrounded figures.
+  - Income Tax: this year's effective rate sits on top of the rate curve.
+- **Recurring shows freshness in each group's header**: what the group adds to your totals and what stays out of them. Repeat spending starts closed, and a date that has passed reads "Was due".
+- **Data Health says coverage once**, in the banner at the top, and counts calendar days.
+- **Notifications are grouped** into Upcoming, Budgets and Anomalies, five of each with See all.
+- **The page strip fades at the edge** when more pages are hidden past it.
+
+### Fixed
+
+- **The Dashboard follows your earning start date**, as every other page does. It kept its own copy of the period filter, which ignored the setting.
+- **Pages no longer open on an empty month.** On the first of a month, or after a late import, they open on the last month with data. The Dashboard's spending tile leads with the last finished month until the new one has spending.
+- **Blue filled cards show their text again.** The text and the background had become the same colour.
+- **Bills with no amount** no longer appear among upcoming bills or in the weekly recap.
+- **Safe to spend names the bills it counts**: those on the accounts whose money it adds up.
+- **The landing page's sample chart** says "Kept after tax", which is what it draws.
+- **Budgets** shows your saved targets in the 50/30/20 heading, and the add form stays open while it saves.
+- **Income Tax** leaves out the empty years before your first income.
+- **Anomaly amounts use Indian digit grouping**, and counts are grouped everywhere.
+- **Search lists the pages that match a whole word start first** and drops chance matches, so "rent" no longer finds "current". Empty periods on Trends & Forecasts say that they are empty.
+
 ## 2.41.1 - 2027-01-01
 
 Two figures are calculated differently. No migration and no API change.

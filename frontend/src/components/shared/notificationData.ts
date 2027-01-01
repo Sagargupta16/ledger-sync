@@ -1,7 +1,9 @@
 import { Bell, Wallet2, AlertTriangle, CalendarClock } from 'lucide-react'
+import { ROUTES } from '@/constants'
 import { colors } from '@/constants/colors'
-import { formatCurrencyCompact, formatDate } from '@/lib/formatters'
+import { formatCurrencyCompact, formatDate, indianAmounts } from '@/lib/formatters'
 import { getDateKey, getTodayKey, inclusiveDaySpan } from '@/lib/dateUtils'
+import { hasAmountDue } from '@/lib/recurringCalculations'
 import type { Budget, Anomaly, RecurringTransaction } from '@/hooks/api/useAnalyticsV2'
 
 // ---------------------------------------------------------------------------
@@ -190,7 +192,7 @@ export function anomalyNotifications(anomalies: Anomaly[]): Notification[] {
         id: `anomaly-${a.id}`,
         type: 'anomaly',
         title: 'Anomaly Detected',
-        message: a.description || label,
+        message: a.description ? indianAmounts(a.description) : label,
         timestamp: a.detected_at,
         severity: a.severity,
       }
@@ -202,7 +204,10 @@ export function upcomingNotifications(
   todayKey: string = getTodayKey(),
 ): Notification[] {
   const results: Notification[] = []
-  for (const r of recurring) {
+  const dated = recurring
+    .filter(hasAmountDue)
+    .sort((a, b) => (a.next_expected ?? '').localeCompare(b.next_expected ?? ''))
+  for (const r of dated) {
     const days = daysUntil(r.next_expected, todayKey)
     if (days === null || days < 0 || days > DUE_SOON_DAYS) continue
     const amount = formatCurrencyCompact(r.expected_amount)
@@ -230,6 +235,8 @@ export const groupConfig: Record<
     icon: typeof Bell
     colorClass: string
     bgClass: string
+    /** The page that lists the whole group. */
+    path: string
   }
 > = {
   budget: {
@@ -237,19 +244,24 @@ export const groupConfig: Record<
     icon: Wallet2,
     colorClass: 'text-app-orange',
     bgClass: 'bg-app-orange/15',
+    path: ROUTES.BUDGETS,
   },
   anomaly: {
     label: 'Anomalies',
     icon: AlertTriangle,
     colorClass: 'text-app-red',
     bgClass: 'bg-app-red/15',
+    path: ROUTES.ANOMALIES,
   },
   upcoming: {
     label: 'Upcoming',
     icon: CalendarClock,
     colorClass: 'text-app-blue',
     bgClass: 'bg-app-blue/15',
+    path: ROUTES.BILL_CALENDAR,
   },
 }
 
-export const groupOrder: NotificationType[] = ['budget', 'anomaly', 'upcoming']
+export const groupOrder: NotificationType[] = ['upcoming', 'budget', 'anomaly']
+
+export const GROUP_LIMIT = 5

@@ -70,6 +70,11 @@ export function getRecurringFreshness(
   return age > reviewWindow ? 'needs-review' : 'recent'
 }
 
+/** A zero expected amount (a habit, or a plan someone else now pays) is a pattern, not a bill to pay. */
+export function hasAmountDue(item: Pick<RecurringTransaction, 'expected_amount'>): boolean {
+  return Math.abs(item.expected_amount) > 0
+}
+
 /** Current bill sources and fixed-cost totals share this rule; old detections stay available for review. */
 export function isAcceptedRecurringCommitment(
   item: RecurringFreshnessInput & Pick<RecurringTransaction, 'pattern_kind'>,

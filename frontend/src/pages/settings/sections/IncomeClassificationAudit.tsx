@@ -11,6 +11,7 @@
 
 import { AlertTriangle, Sparkles, Trash2 } from 'lucide-react'
 import { Button, Money } from '@/components/ui'
+import { getActiveLocale } from '@/lib/formatters'
 import type { IncomeClassificationAudit as Audit } from '../helpers'
 import type { IncomeClassificationType } from '../types'
 import { INCOME_CLASSIFICATION_TYPES } from '../types'
@@ -49,7 +50,7 @@ export default function IncomeClassificationAudit({
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 <Money value={audit.unclassifiedTotal} className="inline" /> across{' '}
-                {audit.unclassifiedRows}{' '}
+                {audit.unclassifiedRows.toLocaleString(getActiveLocale())}{' '}
                 {audit.unclassifiedRows === 1 ? 'transaction' : 'transactions'} is left out of every
                 classified total (taxable income, cashbacks, investment returns). Pick a bucket for
                 each.
@@ -79,7 +80,7 @@ export default function IncomeClassificationAudit({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm text-foreground">{item.subcategory}</p>
                   <p className="truncate text-[11px] text-muted-foreground">
-                    {item.category} &middot; {item.count}{' '}
+                    {item.category} &middot; {item.count.toLocaleString(getActiveLocale())}{' '}
                     {item.count === 1 ? 'txn' : 'txns'}
                   </p>
                 </div>

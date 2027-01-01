@@ -63,7 +63,7 @@ export default function HeatmapDayDetail({
   return (
     <>
       <span className="hidden text-text-tertiary lg:inline">
-        Hover over a day to see details
+        Pick a day to see details
       </span>
       <span className="text-text-tertiary lg:hidden">Tap a month to see details</span>
     </>
