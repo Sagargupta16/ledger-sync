@@ -28,7 +28,7 @@ Two drawings of the same data now share one card with a switch, and a review of 
 
 ### Fixed
 
-- **The Dashboard follows your earning start date**, as every other page does. It kept its own copy of the period filter, which ignored the setting.
+- **The Dashboard follows your earning start date**, as the analytics pages do. It kept its own copy of the period filter, which ignored the setting.
 - **Pages no longer open on an empty month.** On the first of a month, or after a late import, they open on the last month with data. The Dashboard's spending tile leads with the last finished month until the new one has spending.
 - **Blue filled cards show their text again.** The text and the background had become the same colour.
 - **Bills with no amount** no longer appear among upcoming bills or in the weekly recap.

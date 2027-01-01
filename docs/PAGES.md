@@ -318,7 +318,7 @@ The canvas keeps at most 12 charts in `sessionStorage` under the signed-in user'
 Displays:
 
 - Net worth, total assets, and total liabilities.
-- One card with four views (`components/NetWorthSeriesView.tsx` draws the first two):
+- One card with four views (`components/NetWorthSeriesView.tsx` draws all but Milestones):
   - Trend: the transaction-derived book value, with the next milestone marked.
   - Projection: a compound band. The average monthly saving grows at the measured CAGR of yearly savings (the last up to three complete years, needing 24 complete months, held within plus or minus 15% a year) for the five years the chart draws, then holds. A line for the same saving every month is drawn beside it when the projection compounds. Milestone ETAs follow the same path (`pages/net-worth/netWorthCompound.ts`).
   - Milestones: the staircase, with the full dated table under a disclosure.

@@ -373,7 +373,8 @@ refunds, scholarships, interest, and dividends do not establish employment.
 The display crop remains independent: toggling chart history does not change
 the earnings basis used by statistics or rewrite earlier ledger rows.
 [usePeriodSelection](../frontend/src/hooks/usePeriodSelection.ts) owns that crop
-and the selected period for the Dashboard and every analytics page. A page
+and the selected period for the Dashboard and every analytics page
+except Year in Review, which keeps its own. A page
 opens on the last day with data when the ledger ends before today, so the
 first of a month does not open on an empty one.
 
