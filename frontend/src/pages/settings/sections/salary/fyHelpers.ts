@@ -51,6 +51,10 @@ export function nextFY(fy: string): string {
   return storageKey(parseBareStartYear(fy) + 1)
 }
 
+export function previousFY(fy: string): string {
+  return storageKey(parseBareStartYear(fy) - 1)
+}
+
 export function dateToFY(dateStr: string, fyStartMonth: number = FY_START_MONTH): string {
   if (!/^\d{4}-\d{2}/.test(dateStr) && Number.isNaN(new Date(dateStr).getTime())) return ''
   return toStorageKey(getFYFromDate(dateStr, fyStartMonth))

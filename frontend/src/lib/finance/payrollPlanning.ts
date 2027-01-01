@@ -129,7 +129,7 @@ export function buildPayrollPlanning({
   projection, tax, fyData, fyStartMonth, isCurrentFY,
 }: Readonly<PayrollPlanningInput>) {
   const paidMonthIndices = recordedSalaryMonths(fyData, tax.fyYear, fyStartMonth)
-  if (!projection) return { schedule: [], paidMonthIndices, paidEstimate: null }
+  if (!projection) return { schedule: [], paidMonthIndices, paidEstimate: null, paidRsuEvents: [] }
 
   const baseAnnual = Math.max(0, projection.cashEarnings - projection.bonus)
   const { schedule } = buildSalaryPayroll({
@@ -140,6 +140,7 @@ export function buildPayrollPlanning({
   })
   const canEstimatePaid = isCurrentFY && tax.incomeBasis === 'net'
     && fyData !== null && paidMonthIndices.length > 0
+  const paidRsuEvents = canEstimatePaid ? valueRecordedRsuEvents(projection.rsuVestingEvents, fyData) : []
   // Withheld under the regime salary is paid under, whichever one is being viewed.
   const paidEstimate = canEstimatePaid ? computeTaxPaidTillDate({
     slabs: getTaxSlabs(tax.fyYear, tax.paidRegime),
@@ -147,14 +148,14 @@ export function buildPayrollPlanning({
     isNewRegime: tax.paidRegime === 'new',
     fyStartYear: tax.fyYear,
     monthlyCashDeductions: projection.cashDeductions / MONTHS_PER_YEAR,
-    rsuVestingEvents: valueRecordedRsuEvents(projection.rsuVestingEvents, fyData),
+    rsuVestingEvents: paidRsuEvents,
     baseAnnual,
     monthsPaid: paidMonthIndices.length,
     receivedNet: fyData.employmentTaxableIncome,
     rsuNetIncludedInReceivedNet: recordedRsuReceipts(fyData).reduce((total, tx) => total + tx.amount, 0),
   }) : null
 
-  return { schedule, paidMonthIndices, paidEstimate }
+  return { schedule, paidMonthIndices, paidEstimate, paidRsuEvents }
 }
 
 export function summarizePayrollSchedule(schedule: readonly TdsMonthRow[]) {
