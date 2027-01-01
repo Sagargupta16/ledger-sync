@@ -16,7 +16,7 @@
 import { addDaysToKey } from '@/lib/dateUtils'
 import { numberFormat } from '@/lib/intlCache'
 import type { FxSource, VestFx } from '@/services/api/rsuTax'
-import type { RsuVesting } from '@/types/salary'
+import type { RsuGrant, RsuVesting } from '@/types/salary'
 
 export const NEW_RULES_FROM = '2026-04-01'
 /** A rate card up to a week before the specified date still counts: SBI skips some days. */
@@ -85,6 +85,22 @@ export function vestTaxValue(vesting: RsuVesting, fx: VestFx | undefined, prices
     rule: conversionRule(vesting.date),
     rateDateMismatch,
   }
+}
+
+/**
+ * Grants for a tax calculation: each vest with a saved employer figure or SBI
+ * rate carries that value, and the rest keep their vest price.
+ */
+export function withVestTaxValues(grants: RsuGrant[], records: readonly VestFx[] = []): RsuGrant[] {
+  if (records.length === 0) return grants
+  const byVest = new Map(records.map((record) => [record.vesting_id, record]))
+  return grants.map((grant) => ({
+    ...grant,
+    vestings: grant.vestings.map((vesting) => {
+      const { source, taxValue } = vestTaxValue(vesting, byVest.get(vesting.id ?? ''))
+      return source === 'ecb' || taxValue === null ? vesting : { ...vesting, tax_value: taxValue }
+    }),
+  }))
 }
 
 /** Rupees whatever the display currency: these figures go on a return filed in INR. */

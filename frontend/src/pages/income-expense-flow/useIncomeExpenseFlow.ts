@@ -4,6 +4,7 @@ import { useTransactions } from '@/hooks/api/useTransactions'
 import { usePreferences } from '@/hooks/api/usePreferences'
 import { useAnalyticsTimeFilter } from '@/hooks/useAnalyticsTimeFilter'
 import { useIsMobile } from '@/hooks/useIsMobile'
+import { useTaxedRsuGrants } from '@/hooks/useTaxedRsuGrants'
 import { colors } from '@/constants/colors'
 import { getDateKey } from '@/lib/dateUtils'
 import { capitalLossConfig, isCapitalLoss } from '@/lib/expenseClassification'
@@ -12,7 +13,7 @@ import { FY_START_MONTH } from '@/lib/taxCalculator'
 import { pageStatus, retryFailed } from '@/lib/queryStatus'
 import { computePaidTax, groupTransactionsByFY, reconcileTaxWithholding } from '@/lib/finance/taxHistory'
 import {
-  selectGrowthAssumptions, selectRsuGrants, selectSalaryStructure, usePreferencesStore,
+  selectGrowthAssumptions, selectSalaryStructure, usePreferencesStore,
 } from '@/store/preferencesStore'
 
 import {
@@ -41,9 +42,9 @@ export function useIncomeExpenseFlow() {
   const lossCategories = preferences?.capital_loss_categories
   const lossConfig = useMemo(() => capitalLossConfig(lossCategories), [lossCategories])
   const salaryStructure = usePreferencesStore(selectSalaryStructure)
-  const rsuGrants = usePreferencesStore(selectRsuGrants)
+  const { rsuGrants, vestFxQuery } = useTaxedRsuGrants()
   const growthAssumptions = usePreferencesStore(selectGrowthAssumptions)
-  const reads = [transactionsQuery, preferencesQuery]
+  const reads = [transactionsQuery, preferencesQuery, vestFxQuery]
   const status = pageStatus(reads)
   const isLoading = status.kind === 'loading'
   const isError = status.kind === 'error'

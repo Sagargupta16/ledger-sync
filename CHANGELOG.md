@@ -6,6 +6,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## 2.44.1 - 2027-01-01
+
+Income Tax uses the tax value you recorded for each share vest. No migration or API change.
+
+### Fixed
+
+- **The employer's perquisite figure (Form 16) or SBI rate saved under an RSU vest now sets its value on Income Tax** and in the tax branch of Cash Flow. Before, only Foreign Assets used it, so the estimate kept the price converted at the ECB rate.
+
 ## 2.44.0 - 2027-01-01
 
 The income tax estimate counts interest and dividends, and past years can use the salary you were really paid. No migration or API change.

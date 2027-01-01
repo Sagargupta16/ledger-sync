@@ -164,8 +164,11 @@ export function computeTaxPaidTillDate(params: TaxPaidTillDateParams): TaxPaidTi
 
   const baseAccrued = baseGrossPerMonth * months
   const cashDeductions = monthlyCashDeductions * months
-  const rsu = sumRsuCompensation(
-    rsuVestingEvents.filter((event) => event.vested && event.fyStartYear === fyStartYear),
+  const vestedEvents = rsuVestingEvents.filter((event) => event.vested && event.fyStartYear === fyStartYear)
+  const rsu = sumRsuCompensation(vestedEvents)
+  // A receipt booked at the market price still belongs to a vest taxed at a lower value.
+  const receiptCover = vestedEvents.reduce(
+    (total, event) => total + Math.max(event.netValue, event.marketNetValue ?? 0), 0,
   )
   const cashReceived = Math.max(0, receivedNet - rsuNetIncludedInReceivedNet)
   const bonusNet = Math.max(
@@ -203,7 +206,7 @@ export function computeTaxPaidTillDate(params: TaxPaidTillDateParams): TaxPaidTi
     rsuWithholding: rsu.withholdingValue,
     rsuRecordedWithholding: rsu.recordedWithholding,
     rsuEstimatedWithholding: rsu.estimatedWithholding,
-    unmatchedRsuNetReceipts: Math.max(0, rsuNetIncludedInReceivedNet - rsu.netValue),
+    unmatchedRsuNetReceipts: Math.max(0, rsuNetIncludedInReceivedNet - receiptCover),
   }
 }
 

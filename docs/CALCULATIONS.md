@@ -1780,9 +1780,14 @@ Each vesting has a date, gross `quantity`, optional `price_at_vest`, and optiona
   they affect cash/share settlement without reducing the taxable vest.
 - Changing a completed vesting date clears the stale locked price in the UI so
   it can be fetched again.
-- The rupee tax value recorded per vest (employer figure, SBI TT buying rate or the
-  ECB approximation) feeds the Foreign Assets worksheet. It does not change these
-  projections; see [Foreign assets](#foreign-assets-schedule-fa-and-fast-ds).
+- A vest with a recorded rupee tax value (employer figure, else SBI TT buying rate)
+  is taxed on that value in Income Tax and Cash Flow (`withVestTaxValues`), the same
+  value the Foreign Assets worksheet uses; see
+  [Foreign assets](#foreign-assets-schedule-fa-and-fast-ds). Withheld and received
+  shares are valued at it too. Example: 10 shares with a saved price of INR 20,000
+  and a Form 16 value of INR 1,98,000 add INR 1,98,000 to taxable pay, not
+  INR 2,00,000. A ledger share receipt matches its vest up to the higher of the two
+  values; without a saved price, only up to the recorded tax value.
 
 These helpers multiply the supplied price. They do not migrate stored prices,
 attach a new base-currency contract, or reinterpret saved prices when display
