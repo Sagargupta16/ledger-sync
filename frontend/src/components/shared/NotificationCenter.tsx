@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import { motion, AnimatePresence } from 'motion/react'
 import { Bell, X } from 'lucide-react'
 import { Button } from '@/components/ui'
-import { ROUTES } from '@/constants'
 import { cn } from '@/lib/cn'
 import { sessionIdentity } from '@/lib/session'
 import { RECURRING_COMMITMENTS_PARAMS } from '@/hooks/api/recurringCommitmentsParams'
@@ -22,6 +21,7 @@ import {
   relativeTime,
   groupConfig,
   groupOrder,
+  GROUP_LIMIT,
 } from './notificationData'
 
 // ---------------------------------------------------------------------------
@@ -119,8 +119,7 @@ export default function NotificationCenter({ align = 'end' }: Readonly<{ align?:
   }, [notifications])
 
   // Unreviewed anomalies past the row list's limit: counted in the badge and
-  // the Anomalies group so neither caps at 50, and reachable through a link
-  // since there is no row to show (or dismiss) for them here.
+  // the Anomalies group so neither caps at 50.
   const hiddenAnomalies = Math.max(0, anomalyCount - anomalies.length)
   const totalCount = notifications.length + hiddenAnomalies
 
@@ -299,7 +298,7 @@ export default function NotificationCenter({ align = 'end' }: Readonly<{ align?:
 
                       {/* Items */}
                       <ul className="m-0 list-none p-0">
-                        {items.map((item) => (
+                        {items.slice(0, GROUP_LIMIT).map((item) => (
                           <motion.li
                             key={item.id}
                             layout
@@ -337,14 +336,14 @@ export default function NotificationCenter({ align = 'end' }: Readonly<{ align?:
                             </div>
                           </motion.li>
                         ))}
-                        {hidden > 0 && (
+                        {(hidden > 0 || items.length > GROUP_LIMIT) && (
                           <li className="mx-2 mb-1">
                             <Link
-                              to={ROUTES.ANOMALIES}
+                              to={config.path}
                               onClick={() => setIsOpen(false)}
                               className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-xs font-medium text-app-blue transition-colors hover:bg-[var(--overlay-2)]"
                             >
-                              {hidden} more to review on the Anomalies page
+                              See all {(items.length + hidden).toLocaleString('en-IN')}
                             </Link>
                           </li>
                         )}

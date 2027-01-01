@@ -75,7 +75,7 @@ export default function MonthlyFlowChart({ data, soFar }: Props) {
               </dd>
             </div>
             <div className="col-span-2 flex items-baseline justify-between gap-4 border-t border-border/60 pt-3 @[28rem]:col-span-1 @[28rem]:block @[28rem]:border-0 @[28rem]:pt-0">
-              <dt className="mb-1 text-xs text-muted-foreground">Net cash flow</dt>
+              <dt className="mb-1 text-xs text-muted-foreground">Income less spending</dt>
               <dd className={`break-words text-lg font-medium tabular-nums ${netClass}`}>
                 {formatCurrency(net)}
               </dd>

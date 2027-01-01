@@ -14,7 +14,6 @@ import { useComparisonData } from './useComparisonData'
 import { PeriodSelector } from './components/PeriodSelector'
 import { KpiCard } from './components/KpiCard'
 import { QuickStat } from './components/QuickStat'
-import { CategorySlopeChart } from './components/CategorySlopeChart'
 import { CategorySection } from './components/CategorySection'
 
 /** The category with the most spend in a period. */
@@ -201,9 +200,6 @@ export default function ComparisonPage() {
         </motion.div>
       </AnimatePresence>
 
-      {/* Category Ranks (Slope Chart) */}
-      <CategorySlopeChart deltas={expenseDeltas} periodA={periodA} periodB={periodB} />
-
       {/* Category Breakdown */}
       <div className="grid grid-cols-1 gap-tile">
         <CategorySection
@@ -211,6 +207,7 @@ export default function ComparisonPage() {
           deltas={expenseDeltas}
           periodA={periodA} periodB={periodB}
           invertChange
+          withRanks
           delay={0.04}
         />
         <CategorySection

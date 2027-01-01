@@ -4,7 +4,7 @@ import { motion, type Variants } from 'motion/react'
 import { EASING } from '@/constants/animations'
 import { colors } from '@/constants/colors'
 
-import { SAMPLE_AVG_SPENDING, SAMPLE_FY, SAMPLE_MONTHS, formatInr } from '../sampleData'
+import { SAMPLE_AVG_SPENDING, SAMPLE_FY, SAMPLE_MONTHS, formatInr, sampleKept } from '../sampleData'
 import { useElementWidth } from './useElementWidth'
 
 const Y_MAX = 250_000
@@ -90,9 +90,9 @@ export function SampleCashflowChart({ show, reduce }: Readonly<SampleCashflowCha
           </dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-xs text-muted-foreground">Left over</dt>
+          <dt className="text-xs text-muted-foreground">Kept after tax</dt>
           <dd className="ledger-figure mt-0.5 text-sm font-semibold text-income">
-            {formatInr(readout.income - readout.spending)}
+            {formatInr(sampleKept(readout))}
           </dd>
         </div>
       </dl>

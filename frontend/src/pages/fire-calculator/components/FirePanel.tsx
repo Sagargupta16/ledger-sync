@@ -29,7 +29,7 @@ export default function FirePanel({ fire }: Readonly<{ fire: FireAssumptions }>)
         <MetricCard hero title="FIRE Number" value={formatCurrency(fireResult.fireNumber)} icon={Flame} color="red" subtitle={`At ${swr}% SWR`} />
         <MetricCard title="Years to FIRE" value={formatYearsToFIRE(fireResult.yearsToFIRE)} icon={CalendarClock} color="orange" subtitle={`At ${realReturn}% real return`} />
         <MetricCard title="Coast FIRE" value={formatCurrency(fireResult.coastFIRE)} icon={Sailboat} color="teal" subtitle="Amount needed today" />
-        <MetricCard title="Savings Rate" value={formatPercent(fireResult.currentSavingsRate)} icon={PiggyBank} color="green" subtitle={savingsRateSubtitle(fireResult.currentSavingsRate)} />
+        <MetricCard title="Savings Rate" value={formatPercent(fireResult.currentSavingsRate)} icon={PiggyBank} color="green" subtitle={`Before investment losses · ${savingsRateSubtitle(fireResult.currentSavingsRate)}`} />
       </motion.div>
 
       {/* One scale for the four tiers and today's portfolio, so the distance left to each reads directly. */}

@@ -37,8 +37,8 @@ export function TokenLimitsPanel(props: Readonly<TokenLimitsPanelProps>) {
             {usage.all_time.cost_usd > 0 && (
               <>
                 <span className="text-text-quaternary"> · </span>
-                <span title="All-time estimated cost (USD)">
-                  ${usage.all_time.cost_usd.toFixed(2)}
+                <span title="Estimated cost (USD)">
+                  All time ${usage.all_time.cost_usd.toFixed(2)}
                 </span>
               </>
             )}

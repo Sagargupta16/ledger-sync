@@ -15,7 +15,6 @@ import { blockingError, refreshFailed, retryFailed } from '@/lib/queryStatus'
 import { formatCurrency, formatPercent } from '@/lib/formatters'
 import { useClosedAccounts } from '@/hooks/api/useAccountStatus'
 
-import MilestonesPanel from './components/MilestonesPanel'
 import { AccountCategoryTable } from './components/AccountCategoryTable'
 import AssetSplit from './components/AssetSplit'
 import { NetWorthTrendChart } from './components/NetWorthTrendChart'
@@ -141,24 +140,6 @@ export default function NetWorthPage() {
         anchor={m.anchor}
         milestoneRows={m.milestoneRows}
       />
-
-      {/* (Monthly Net Worth Change waterfall chart removed -- the Net
-          Worth Trend already shows month-over-month direction; the
-          waterfall added clutter without unique insight.) */}
-      <section className="ledger-panel p-panel" aria-labelledby="net-worth-milestones-title">
-        <div className="mb-4 flex items-center gap-2.5">
-          <h2 id="net-worth-milestones-title" className="text-panel-title text-foreground">
-            Net Worth Milestones
-          </h2>
-        </div>
-        <MilestonesPanel
-          rows={m.milestoneRows}
-          currentNetWorth={m.currentNetWorth}
-          anchorDate={m.anchor?.date ?? null}
-          monthlyGrowth={m.monthlyGrowth}
-          savingsGrowth={m.savingsGrowth}
-        />
-      </section>
 
       <section className="ledger-panel p-panel" aria-labelledby="asset-accounts-title">
         <h2 id="asset-accounts-title" className="mb-4 text-panel-title text-foreground">

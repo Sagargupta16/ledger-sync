@@ -8,8 +8,7 @@ import { PageContainer, PageHeader, StickyToolbar } from '@/components/ui'
 import { rollingAvgCaption } from '@/lib/chartUtils'
 import { formatDate } from '@/lib/formatters'
 
-import MonthlyBreakdownTable from './components/MonthlyBreakdownTable'
-import MonthlyTrendSection from './components/MonthlyTrendSection'
+import MonthlyCard from './components/MonthlyCard'
 import SavingsRateSection from './components/SavingsRateSection'
 import TrendSummaryGrid from './components/TrendSummaryGrid'
 import { useTrendsForecasts } from './useTrendsForecasts'
@@ -36,6 +35,9 @@ export default function TrendsForecastsPage() {
       />
     )
   }
+
+  const emptyPeriod = trends.partialMonth ? 'No completed month in this period yet' : 'No transactions in this period yet'
+  const periodNote = trends.hasHistory ? emptyPeriod : undefined
 
   return (
     <PageContainer>
@@ -72,7 +74,9 @@ export default function TrendsForecastsPage() {
           Averages: {trends.earningsPeriodLabel}
         </PageNotice>
       )}
-      <MonthlyTrendSection
+      <MonthlyCard
+        chartData={trends.chartData}
+        periodNote={periodNote}
         isLoading={trends.isLoading}
         data={trends.monthlyTrendWithAvg}
         soFar={trends.monthSoFar}
@@ -86,10 +90,7 @@ export default function TrendsForecastsPage() {
         months={trends.chartData}
         data={trends.dailySavingsData}
         savingsGoalPercent={trends.savingsGoalPercent}
-      />
-      <MonthlyBreakdownTable
-        isLoading={trends.isLoading}
-        chartData={trends.chartData}
+        periodNote={periodNote}
       />
       <CashFlowForecast />
     </PageContainer>

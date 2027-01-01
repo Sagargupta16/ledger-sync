@@ -4,12 +4,16 @@ import { CalendarClock, CircleCheck, TriangleAlert } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { motion } from 'motion/react'
 
+import ProgressBar from '@/components/shared/ProgressBar'
 import { ROUTES } from '@/constants'
+import { colors } from '@/constants/colors'
+import { formatDate, getActiveLocale } from '@/lib/formatters'
 
-import type { FreshnessAssessment, FreshnessLevel } from '../types'
+import type { CoverageSummary, FreshnessAssessment, FreshnessLevel } from '../types'
 
 interface StalenessBannerProps {
   readonly freshness: FreshnessAssessment
+  readonly coverage: CoverageSummary | null
 }
 
 /**
@@ -56,6 +60,26 @@ const LEVEL_TITLE: Record<FreshnessLevel, string> = {
   critical: 'Numbers on other pages are out of date',
 }
 
+/** The covered share of the timeline; the empty tail is the gap up to today. */
+function CoverageBar({ coverage }: { readonly coverage: CoverageSummary }) {
+  const days = coverage.coveredDays.toLocaleString(getActiveLocale())
+  return (
+    <div className="space-y-1.5">
+      <ProgressBar
+        value={coverage.coveredDays}
+        max={coverage.totalDays}
+        color={coverage.gapDays === 0 ? colors.app.green : colors.app.orange}
+        height={10}
+        ariaLabel={`${coverage.coveredDays} of ${coverage.totalDays} days covered by imported transactions`}
+      />
+      <p className="flex flex-wrap justify-between gap-x-3 text-xs tabular-nums text-text-tertiary">
+        <span>First transaction {formatDate(coverage.earliestDate)}</span>
+        <span>{days} days covered</span>
+      </p>
+    </div>
+  )
+}
+
 /**
  * Top-of-page verdict on whether the rest of the app can be trusted right now.
  *
@@ -63,7 +87,7 @@ const LEVEL_TITLE: Record<FreshnessLevel, string> = {
  * like "data may be stale" is the same as saying nothing, because the user
  * cannot tell whether it applies to them.
  */
-export default function StalenessBanner({ freshness }: StalenessBannerProps) {
+export default function StalenessBanner({ freshness, coverage }: StalenessBannerProps) {
   const styles = LEVEL_STYLES[freshness.level]
   const isFresh = freshness.level === 'fresh'
   const Icon = LEVEL_ICON[freshness.level]
@@ -74,8 +98,9 @@ export default function StalenessBanner({ freshness }: StalenessBannerProps) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
       aria-live="polite"
-      className={`flex flex-col gap-3 rounded-lg border px-4 py-3.5 sm:flex-row sm:items-center sm:gap-4 ${styles.container}`}
+      className={`space-y-3 rounded-lg border px-4 py-3.5 ${styles.container}`}
     >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
       <Icon className={`size-6 shrink-0 ${styles.icon}`} aria-hidden />
       <div className="min-w-0 flex-1">
         <h2 className="text-panel-title text-foreground">{LEVEL_TITLE[freshness.level]}</h2>
@@ -90,6 +115,8 @@ export default function StalenessBanner({ freshness }: StalenessBannerProps) {
           Upload latest file
         </Link>
       )}
+      </div>
+      {coverage && <CoverageBar coverage={coverage} />}
     </motion.section>
   )
 }

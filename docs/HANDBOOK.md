@@ -363,11 +363,11 @@ It combines:
 - Total and average spending.
 - Largest expense and category count.
 - Needs, Wants, and Savings context, as one bar split between the three with a card for each.
-- Category and subcategory breakdown, as a treemap above the list. Tap or click a category to zoom into its subcategories, and use the breadcrumb (or Escape) to zoom out.
+- Expense Breakdown, as a **Map** or a **List**. On the map, tap or click a category to zoom into its subcategories, and use the breadcrumb (or Escape) to zoom out.
 - Monthly trend.
-- Category and subcategory trends as a month-by-month heatmap, with a **Lines** switch for a line chart (hidden when the range is one month).
+- Spending trends for **Categories** or **Subcategories**, as a month-by-month heatmap or as **Lines** (hidden when the range is one month).
 
-Under a category filter the Needs, Wants and Savings card, the category trends card and the cohort card are hidden.
+Under a category filter the Needs, Wants and Savings card and the cohort card are hidden, and Spending trends shows that category's subcategories.
 - Cohort analysis.
 
 Category deep links keep the selected category visible until cleared, and open the treemap on that category.
@@ -398,7 +398,7 @@ Small categories are grouped into Other so the visible flows reconcile with the 
 
 **Route:** `/comparison`
 
-Choose Month, Year, or FY, then select two independent periods. Each side steps through periods with arrows (hidden on phones) and a list. The page compares income, expenses, savings, and savings rate as tiles with one bar per period, then category movement. The expense and income category tables draw each category as two dots on a shared scale, hollow for period A and solid for period B. The slope chart draws your top 10 expense categories from period A to period B: a rising line means you spent more, and the marker beside each end value shows how its rank moved.
+Choose Month, Year, or FY, then select two independent periods. Each side steps through periods with arrows (hidden on phones) and a list. The page compares income, expenses, savings, and savings rate as tiles with one bar per period, then the categories. The expense and income category tables draw each category as two dots on a shared scale, hollow for period A and solid for period B. Switch Expense Categories to **Ranks** for a slope chart of your top 10 expense categories from period A to period B: a rising line means you spent more, and the marker beside each end value shows how its rank moved.
 
 There is no custom date-range comparison.
 
@@ -452,11 +452,12 @@ It includes:
 - Net worth
 - Total assets
 - Total liabilities
-- Book-value trend
-- Compound projection band, with the previous straight line kept beside it
-- Milestone staircase: steps already reached are solid, expected ones dashed, and every milestone with its date is listed below
+- One card with four views:
+  - **Trend**: book value over time, with your next milestone marked
+  - **Projection**: a compound projection band, with a line for the same saving every month beside it
+  - **Milestones**: a staircase where steps already reached are solid and expected ones dashed, with every milestone and its date listed below
+  - **By type**: the trend split by your accounts' mix today; it shows shares, not past balances
 - One bar with each asset group's share, when there are two or more groups
-- A **By asset type** view of the trend, which splits it by your accounts' mix today and shows shares, not past balances
 - Expandable account groups
 - Credit-card health
 
@@ -468,7 +469,7 @@ The projection compounds your saving, not market returns. Your average monthly s
 
 **Route:** `/forecasts`
 
-Review filtered monthly income, expenses, savings, rolling context, the savings rate (a bar for each completed month against your goal, with the running rate as a line), and monthly breakdowns (the last 8 months, with **Show all** for the whole selected range). Historical charts stop at today.
+Review filtered monthly income, expenses, savings, rolling context, the savings rate (a bar for each completed month against your goal, with the running rate as a line), and the same months as a **Table** (the last 8, with **Show all** for the whole selected range). Historical charts stop at today.
 
 ### Investment Analytics
 
@@ -676,7 +677,7 @@ Keep only marks the row as reviewed: if the source later recategorizes it, the n
 
 **Route:** `/data-health`
 
-Data Health says how current the ledger is and what the importer did to it. It shows a freshness banner, the days since the newest transaction that you have not imported, the last import, the transactions stored and the date range covered, a timeline of covered days, and a list of issues with actions: analytics that are behind the last import (with a Recompute analytics action), placeholder notes, catch-all categories and future-dated rows; a check that passes says what passing means. Realised investment losses can be classified here: a classified loss leaves every spending total and category ranking, but still reduces what you saved. The last import's row counts close the page.
+Data Health says how current the ledger is and what the importer did to it. It opens with a banner: the last day your ledger covers, the days since then that you have not imported, and a bar of the days covered since your first transaction. Below it are the last import, the transactions stored, and a list of issues with actions: analytics that are behind the last import (with a Recompute analytics action), placeholder notes, catch-all categories and future-dated rows; a check that passes says what passing means. Realised investment losses can be classified here: a classified loss leaves every spending total and category ranking, but still reduces what you saved. The last import's row counts close the page.
 
 A Reconciliation panel gives one verdict on whether your ledger agrees with your bank: **Ledger agrees with the bank** when every account you checked matches its statement balance and no bank alert is missing, **Ledger needs attention** when an account is off or an alert has no ledger row, and **Not checked yet** until you record a balance check. It also shows the share of checked accounts that match and four counts: accounts matched, accounts mismatched, accounts with rows added since their last check, and missing bank alerts from the last 60 days. It is worked out from the Balance checks and Bank alerts below it, so recording a check or ignoring an alert changes it, and a re-import changes it at once. If it cannot be worked out, the panel is left out and the rest of the page is unaffected.
 

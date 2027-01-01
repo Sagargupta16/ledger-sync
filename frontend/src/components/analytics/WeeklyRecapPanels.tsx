@@ -10,7 +10,7 @@ import { Money } from '@/components/ui'
 import { colors } from '@/constants/colors'
 import { DURATION, EASING } from '@/constants/animations'
 import { cn } from '@/lib/cn'
-import { formatCurrency, formatPercent } from '@/lib/formatters'
+import { formatCurrency, formatPercent, indianAmounts } from '@/lib/formatters'
 import type { CategoryMover, RecapAnomaly, RecapBills } from '@/services/api/weeklyRecap'
 import { useMotionStore } from '@/store/motionStore'
 
@@ -160,7 +160,7 @@ export function FlagsPanel({ anomalies, count, href }: Readonly<{
           <li key={flag.id} className={cn(ROW_CLASS, 'items-start justify-start')}>
             <span aria-hidden="true" className={cn('mt-1.5 size-2 shrink-0 rounded-full', SEVERITY_DOT[flag.severity] ?? 'bg-app-yellow')} />
             <span className="min-w-0">
-              <span className="block text-sm leading-5 text-foreground [overflow-wrap:anywhere]">{flag.description}</span>
+              <span className="block text-sm leading-5 text-foreground [overflow-wrap:anywhere]">{indianAmounts(flag.description)}</span>
               <span className="block text-xs capitalize text-text-tertiary">
                 {flag.severity}{flag.occurred_on ? `, ${recapDay(flag.occurred_on)}` : ''}
               </span>

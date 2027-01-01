@@ -5,12 +5,10 @@
  */
 
 import { useMemo } from 'react'
-import { motion } from 'motion/react'
 
 import SlopeChart from '@/components/charts/SlopeChart'
 import { rankWords, slopeItems, type SlopeDatum } from '@/components/charts/slopeLayout'
 import { chartDataTable } from '@/components/ui/chartDataTable'
-import { SCROLL_FADE_UP } from '@/constants/animations'
 import { formatCurrency } from '@/lib/formatters'
 
 import type { CategoryDelta, PeriodSummary } from '../types'
@@ -40,9 +38,8 @@ export function CategorySlopeChart({ deltas, periodA, periodB }: CategorySlopeCh
   if (data.length === 0) return null
 
   return (
-    <motion.div {...SCROLL_FADE_UP} className="ledger-panel min-w-0 p-panel">
-      <h2 className="text-panel-title">Category Ranks</h2>
-      <p className="mb-4 mt-1 text-sm leading-relaxed text-muted-foreground">
+    <div className="min-w-0">
+      <p className="mb-4 text-xs leading-5 text-muted-foreground">
         The {data.length} biggest expense categories across both periods, {periodA.label} on the left and {periodB.label} on
         the right. Red lines spent more, green lines less; the number after each {periodB.label} amount is its move in rank.
         Hover or tap a line for its details.
@@ -67,6 +64,6 @@ export function CategorySlopeChart({ deltas, periodA, periodB }: CategorySlopeCh
         `Top ${data.length} expense categories by combined spend, ${periodA.label} against ${periodB.label}`,
         (row) => row.key,
       )}
-    </motion.div>
+    </div>
   )
 }

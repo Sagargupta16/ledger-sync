@@ -8,7 +8,7 @@ import {
   useRecurringTransactions,
 } from '@/hooks/api/useAnalyticsV2'
 import { getDateKey, getTodayKey, inclusiveDaySpan } from '@/lib/dateUtils'
-import { isAcceptedRecurringCommitment } from '@/lib/recurringCalculations'
+import { hasAmountDue, isAcceptedRecurringCommitment } from '@/lib/recurringCalculations'
 import type { Budget, RecurringTransaction } from '@/services/api/analyticsV2'
 
 function countAlertBadges(
@@ -26,10 +26,10 @@ function countAlertBadges(
   ).length
   if (budgetCount > 0) counts[ROUTES.BUDGETS] = budgetCount
 
-  // The Bill Calendar plots accepted Expense commitments only, on ledger (IST) days.
+  // The Bill Calendar plots accepted Expense commitments with an amount, on ledger (IST) days.
   const billCount = recurring.filter((item) => {
     if (item.type !== 'Expense' || !isAcceptedRecurringCommitment(item, todayKey)) return false
-    if (!item.next_expected) return false
+    if (!item.next_expected || !hasAmountDue(item)) return false
     const dueKey = getDateKey(item.next_expected)
     return dueKey >= todayKey && inclusiveDaySpan(todayKey, dueKey) - 1 <= 7
   }).length

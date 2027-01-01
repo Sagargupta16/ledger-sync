@@ -1,8 +1,6 @@
 import { LineChart as LineChartIcon } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 
-import { motion } from 'motion/react'
-
 import ChartBrush from '@/components/charts/ChartBrush'
 import EmptyState from '@/components/shared/EmptyState'
 import { ChartSkeleton } from '@/components/shared/LoadingSkeleton'
@@ -11,7 +9,6 @@ import { useChartRange } from '@/components/ui/useChartRange'
 import { usePaletteSnapshot } from '@/hooks/usePaletteSnapshot'
 import { formatChartPeriod } from '@/lib/chartDateLabels'
 import { rawColors } from '@/constants/colors'
-import { SCROLL_FADE_UP } from '@/constants/animations'
 
 import type { useTrendsForecasts } from '../useTrendsForecasts'
 import MonthlyTrendPanel, { type ActiveMonth, type TrendKey, type TrendPanelSpec, type TrendSoFar } from './MonthlyTrendPanel'
@@ -27,6 +24,8 @@ interface MonthlyTrendSectionProps {
   readonly peakExpenses: number
   readonly peakSavings: number
   readonly rollingAvgMonths: number
+  /** Why the period is empty when the ledger is not. */
+  readonly periodNote?: string
 }
 
 export default function MonthlyTrendSection({
@@ -37,6 +36,7 @@ export default function MonthlyTrendSection({
   peakExpenses,
   peakSavings,
   rollingAvgMonths,
+  periodNote,
 }: MonthlyTrendSectionProps) {
   const months = data.map((row) => row.month)
   if (soFar && months.length > 0) months.push(soFar.month)
@@ -67,29 +67,12 @@ export default function MonthlyTrendSection({
   ]
 
   return (
-    <motion.section
-      {...SCROLL_FADE_UP}
-      className="ledger-panel min-w-0 p-panel"
-      aria-labelledby="income-expense-trends-title"
-    >
-      <div className="mb-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="min-w-0">
-          <h2
-            id="income-expense-trends-title"
-            className="text-panel-title text-foreground"
-          >
-            Income & Expense Trends
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Monthly breakdown with {rollingAvgMonths}-month rolling averages
-          </p>
-        </div>
-        {data.length > 0 && (
-          <p className="shrink-0 text-xs tabular-nums text-muted-foreground">
-            {formatChartPeriod(data[0].month)} to {formatChartPeriod(months.at(-1)!)}{soFar && ' (so far)'}
-          </p>
-        )}
-      </div>
+    <>
+      {data.length > 0 && (
+        <p className="mb-3 text-xs tabular-nums text-muted-foreground">
+          {formatChartPeriod(data[0].month)} to {formatChartPeriod(months.at(-1)!)}{soFar && ' (so far)'}
+        </p>
+      )}
 
       {isLoading && <ChartSkeleton height="h-80" />}
       {!isLoading && months.length > 6 && <ChartRangeControls range={range} label="Monthly trends chart range" />}
@@ -129,13 +112,13 @@ export default function MonthlyTrendSection({
       {!isLoading && data.length === 0 && (
         <EmptyState
           icon={LineChartIcon}
-          title="No data available"
-          description="Upload your transaction data to see spending trends and forecasts."
-          actionLabel="Upload Data"
-          actionHref="/upload"
+          title={periodNote ?? 'No data available'}
+          description={periodNote ? 'Pick another time range to see other months.' : 'Upload your transaction data to see spending trends and forecasts.'}
+          actionLabel={periodNote ? undefined : 'Upload Data'}
+          actionHref={periodNote ? undefined : '/upload'}
           variant="chart"
         />
       )}
-    </motion.section>
+    </>
   )
 }

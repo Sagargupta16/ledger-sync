@@ -198,6 +198,11 @@ export function useInvestmentAnalytics() {
       }))
   }, [filteredInvestmentTotals, accountToCategory])
 
+  const closedInvestmentAccountCount = useMemo(
+    () => Object.values(filteredInvestmentTotals.byAccount).filter((value) => value === 0).length,
+    [filteredInvestmentTotals],
+  )
+
   // HISTORICAL series, so it stops at today. The all-time view has no end date
   // to clip it, and a forward-dated accrual otherwise drew a point in the future.
   const { series: dailyGrowthData, opening: openingPosition } = useMemo(
@@ -268,6 +273,7 @@ export function useInvestmentAnalytics() {
     investmentTypeBreakdown,
     portfolioData,
     totalInvestmentAccountCount,
+    closedInvestmentAccountCount,
     filteredGrowthData,
     timeFilterProps,
   }

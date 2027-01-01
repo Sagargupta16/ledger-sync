@@ -72,7 +72,7 @@ export default function Heatmap({ columns, rows, rowNoun, ariaLabel }: HeatmapPr
       >
         <div className="w-full min-w-max space-y-1">
           <div className="grid gap-1 text-center text-[10px] leading-3 text-muted-foreground" style={{ gridTemplateColumns: template }}>
-            {!isMobile && <span className="sticky left-0 z-10 bg-[var(--color-surface-1)]" />}
+            {!isMobile && <span className="sticky left-0 z-10 bg-[var(--color-surface-1)] shadow-[-4px_0_0_var(--color-surface-1)]" />}
             {columns.map((column) => (
               <span key={column.key} className="flex flex-col justify-end whitespace-nowrap">
                 {column.sublabel && <span className="font-semibold text-foreground">{column.sublabel}</span>}

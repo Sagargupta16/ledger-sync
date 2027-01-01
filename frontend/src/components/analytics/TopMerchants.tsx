@@ -9,7 +9,7 @@ import ProgressBar from '@/components/shared/ProgressBar'
 import { Money } from '@/components/ui'
 import { colors } from '@/constants/colors'
 import { useMerchantIntelligence } from '@/hooks/api/useAnalyticsV2'
-import { formatCurrency, formatDate } from '@/lib/formatters'
+import { formatCurrency, formatDate, getActiveLocale } from '@/lib/formatters'
 import {
   toLabelKind,
   usableMerchants,
@@ -33,6 +33,8 @@ const TOP_N = 10
 /** Rollup floor: the backend already drops single-payment labels. */
 const MIN_TRANSACTIONS = 2
 const ROW_LIMIT = 200
+
+const count = (value: number) => value.toLocaleString(getActiveLocale())
 
 const monthYear = (date: string) => formatDate(date, { month: 'short', year: 'numeric' })
 
@@ -161,7 +163,7 @@ export default function TopMerchants({ categoryFilter }: TopMerchantsProps) {
                   <p className="line-clamp-2 break-words text-sm font-medium">{merchant.merchant}</p>
                   <p className="text-xs text-muted-foreground">
                     {viewMode === 'amount'
-                      ? `${merchant.transaction_count} payments`
+                      ? `${count(merchant.transaction_count)} payments`
                       : `${formatCurrency(merchant.total_spent)} total`}{' '}
                     &middot; Avg {formatCurrency(merchant.avg_transaction)}
                     {isNote && (
@@ -178,7 +180,7 @@ export default function TopMerchants({ categoryFilter }: TopMerchantsProps) {
                   <Money value={merchant.total_spent} bold className="text-sm" />
                 ) : (
                   <span className="shrink-0 whitespace-nowrap text-sm font-medium tabular-nums">
-                    {merchant.transaction_count} payments
+                    {count(merchant.transaction_count)} payments
                   </span>
                 )}
               </div>
@@ -191,7 +193,7 @@ export default function TopMerchants({ categoryFilter }: TopMerchantsProps) {
 
       {merchants.length > 0 && (
         <p className="mt-5 border-t border-[var(--hairline-1)] pt-3 text-xs tabular-nums text-muted-foreground">
-          Top {merchants.length} together: <span className="font-medium text-foreground">{formatCurrency(totalAtTop)}</span> over {visitsAtTop} payments
+          Top {merchants.length} together: <span className="font-medium text-foreground">{formatCurrency(totalAtTop)}</span> over {count(visitsAtTop)} payments
         </p>
       )}
     </motion.div>

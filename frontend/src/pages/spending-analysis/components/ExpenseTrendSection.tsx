@@ -73,6 +73,8 @@ export default function ExpenseTrendSection({
   const rows = useMemo(() => withMonthSoFar(monthlyTrendData, 'expense', monthSoFar), [monthlyTrendData, monthSoFar])
   const hasSoFar = rows.length > monthlyTrendData.length
   const range = useChartRange(rows.map((row) => row.month))
+  const latestAvg = monthlyTrendData.findLast((row) => row.expenseAvg !== undefined)?.expenseAvg
+  const averageName = `${rollingAvgMonths}-month average`
   // One month is a single dot with no trend, average line or second point to read.
   if (rows.length === 1) return null
   const tooltipSeries: TooltipSeries[] = [
@@ -117,7 +119,7 @@ export default function ExpenseTrendSection({
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="w-5 border-t-2 border-dashed border-text-secondary" aria-hidden="true" />
-                  {rollingAvgMonths}-month average
+                  {latestAvg === undefined ? averageName : `${averageName}, latest ${formatCurrency(latestAvg)}`}
                 </li>
                 {hasSoFar && <SoFarLegendItem color={TOTAL_COLOR} label="This month so far" />}
               </ul>

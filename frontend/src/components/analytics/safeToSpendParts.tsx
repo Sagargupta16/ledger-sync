@@ -28,7 +28,7 @@ export function SafeToSpendBreakdown({ data }: Readonly<{ data: SafeToSpend }>) 
   const rows = [
     { label: 'Cash, bank and wallets', value: data.liquid.gross, sign: '' },
     { label: 'Card dues and overdrafts', value: data.liquid.liabilities, sign: '-' },
-    { label: `Bills before payday (${data.bill_count})`, value: data.bills_before_payday, sign: '-' },
+    { label: `Bills on these accounts (${data.bill_count})`, value: data.bills_before_payday, sign: '-' },
     { label: 'Held for later bills', value: data.reserve.amount, sign: '-' },
   ]
   return (
@@ -37,7 +37,7 @@ export function SafeToSpendBreakdown({ data }: Readonly<{ data: SafeToSpend }>) 
         <div key={row.label} className="min-w-0">
           <dt className="text-xs leading-5 text-muted-foreground">{row.label}</dt>
           <dd className="text-sm">
-            {row.sign && row.value > 0 && <span aria-hidden="true" className="text-muted-foreground">- </span>}
+            {row.sign && row.value > 0 && <span aria-hidden="true" className="text-muted-foreground">-</span>}
             <Money value={row.value} formatter={formatCurrencyCompact} muted={row.value === 0} />
           </dd>
         </div>

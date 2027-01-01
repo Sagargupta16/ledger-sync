@@ -17,7 +17,7 @@ export default function SectionPills({ section, className }: Readonly<{
   const badges = useNavBadges()
   return (
     <nav aria-label={`${section.title} pages`} className={cn('hidden min-w-0 overflow-hidden lg:block', className)}>
-      <div className="scrollbar-none flex items-center gap-0.5 overflow-x-auto rounded-full">
+      <div className="scrollbar-none scroll-fade-x flex items-center gap-0.5 overflow-x-auto rounded-full">
         {section.items.map(({ path, label, icon: Icon }) => {
           const badge = ALERT_BADGE_ROUTES.has(path) ? badges[path] : undefined
           return (
@@ -29,7 +29,7 @@ export default function SectionPills({ section, className }: Readonly<{
               ref={(node) => { if (node?.getAttribute('aria-current')) node.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }}
               className={({ isActive }) =>
                 cn(
-                  'relative flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-9',
+                  'relative flex min-h-11 shrink-0 scroll-mx-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-9',
                   isActive ? 'text-background' : 'text-muted-foreground hover:bg-[var(--overlay-3)] hover:text-foreground',
                 )
               }

@@ -2,7 +2,6 @@ import { useId } from 'react'
 import { motion } from 'motion/react'
 
 import ChartEmptyState from '@/components/shared/ChartEmptyState'
-import ChartSection from '@/components/ui/ChartSection'
 import { chartDataTable } from '@/components/ui/chartDataTable'
 import { formatCurrency } from '@/lib/formatters'
 import { useMotionStore } from '@/store/motionStore'
@@ -92,37 +91,30 @@ export function GrowthChart(props: Readonly<GrowthChartProps>) {
   const periodId = useId()
 
   return (
-    <ChartSection
-      titleId="investment-growth-title"
-      title="Investment Growth Path"
-      description="Historical contributions and portfolio value with the selected projection scenario"
-      headerClassName="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
-      action={(
-        <fieldset className="pill-group m-0 grid w-full grid-cols-3 sm:w-auto sm:grid-cols-6">
-          <legend className="sr-only">Projection period presets</legend>
-          {PRESETS.map((preset) => (
-            <motion.button
-              type="button"
-              key={preset.years}
-              onClick={() => onProjectionYearsChange(preset.years)}
-              aria-pressed={projectionYears === preset.years}
-              whileTap={motionEnabled ? { scale: 0.95 } : undefined}
-              className="pill-option relative isolate min-h-11 min-w-11 px-3 tabular-nums text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-8"
-            >
-              {projectionYears === preset.years && (
-                <motion.span
-                  layoutId={`${periodId}-period`}
-                  className="pill-thumb -z-10"
-                  transition={{ duration: motionEnabled ? 0.22 : 0, ease: [0.22, 1, 0.36, 1] }}
-                  aria-hidden="true"
-                />
-              )}
-              {preset.label}
-            </motion.button>
-          ))}
-        </fieldset>
-      )}
-    >
+    <>
+      <fieldset className="pill-group m-0 mb-4 grid w-full grid-cols-3 sm:w-fit sm:grid-cols-6">
+        <legend className="sr-only">Projection period presets</legend>
+        {PRESETS.map((preset) => (
+          <motion.button
+            type="button"
+            key={preset.years}
+            onClick={() => onProjectionYearsChange(preset.years)}
+            aria-pressed={projectionYears === preset.years}
+            whileTap={motionEnabled ? { scale: 0.95 } : undefined}
+            className="pill-option relative isolate min-h-11 min-w-11 px-3 tabular-nums text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] lg:pointer-fine:min-h-8"
+          >
+            {projectionYears === preset.years && (
+              <motion.span
+                layoutId={`${periodId}-period`}
+                className="pill-thumb -z-10"
+                transition={{ duration: motionEnabled ? 0.22 : 0, ease: [0.22, 1, 0.36, 1] }}
+                aria-hidden="true"
+              />
+            )}
+            {preset.label}
+          </motion.button>
+        ))}
+      </fieldset>
       {chartData.length === 0 ? (
         <ChartEmptyState
           height={384}
@@ -136,6 +128,6 @@ export function GrowthChart(props: Readonly<GrowthChartProps>) {
           hasExpected={hasExpected}
         />
       )}
-    </ChartSection>
+    </>
   )
 }

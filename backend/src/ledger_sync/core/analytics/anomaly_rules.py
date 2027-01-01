@@ -6,8 +6,10 @@ an orchestrator and each rule can be read without a database session.
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from datetime import date, datetime
+from decimal import Decimal
 from statistics import median
 from typing import Any
 
@@ -92,6 +94,15 @@ def enabled_anomaly_types(raw: object) -> frozenset[AnomalyType]:
     if not named & _NEWER_TYPES:
         return named | _NEWER_TYPES
     return named
+
+
+def indian_amount(value: float | Decimal) -> str:
+    """Whole rupees grouped the Indian way, such as 1,00,000."""
+    text = f"{value:.0f}"
+    sign = "-" if text.startswith("-") else ""
+    digits = text.removeprefix("-")
+    head = re.sub(r"(?<=\d)(?=(?:\d\d)+$)", ",", digits[:-3])
+    return f"{sign}{head},{digits[-3:]}" if head else f"{sign}{digits}"
 
 
 def described(prefix: str, subject: str, detail: str) -> str:

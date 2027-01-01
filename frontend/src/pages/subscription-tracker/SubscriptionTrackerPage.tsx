@@ -220,6 +220,7 @@ export default function SubscriptionTrackerPage() {
             items={habits}
             asOfDateKey={asOfDateKey}
             muted
+            collapsible
             onUpdate={handleUpdate}
             onDelete={(id, name) => setDeleteTarget({ id, name })}
           />

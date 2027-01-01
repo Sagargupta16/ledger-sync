@@ -122,7 +122,7 @@ Two views share the page, switched in the header and remembered per device: **Ti
 
 Tiles (`frontend/src/pages/dashboard/DashboardTiles.tsx`) are pictures that each open the page behind them. Each one loads, fails and retries on its own:
 
-- Spending this month, net saved, safe to spend until payday, net worth, and where the money went. Only net saved and where it went follow the time filter.
+- Spending this month (the last finished month leads until this one has spending), net saved, safe to spend until payday, net worth, and where the money went. Only net saved and where it went follow the time filter.
 - Budgets: the four most used this month, with a tick at each alert threshold (`/api/analytics/v2/budgets`).
 - Goals: the four open goals closest to done, as rings (`/api/analytics/v2/goals`).
 - Recurring bills of the next seven days on a timeline.
@@ -170,12 +170,12 @@ Displays:
 
 - Spending, monthly average, category count, and largest expense.
 - 50/30/20 context, as one split bar with a card per leg.
-- Category and subcategory breakdowns.
+- Expense Breakdown, as a Map (treemap) or a List of categories and subcategories (`components/analytics/ExpenseTreemap.tsx`).
 - Monthly expense trend, with the month in progress faded up to today.
-- Category and subcategory trends, as a month heatmap by default with a Lines switch (not offered for a one-month range).
+- Spending trends: one card that switches between Categories and Subcategories, each as a month heatmap by default with a Lines switch (not offered for a one-month range) (`components/SpendingTrendsCard.tsx`).
 - Cohort views.
 
-Under a category filter the 50/30/20 card, the category trends and the cohort views are not rendered.
+Under a category filter the 50/30/20 card and the cohort views are not rendered, and Spending trends shows subcategories only.
 
 Category deep links use the `category` query parameter. Calculations combine the filtered ledger with user preferences such as essential categories.
 
@@ -188,7 +188,7 @@ Category deep links use the `category` query parameter. Calculations combine the
 Displays:
 
 - Payee count, biggest and most frequent payee, average payment, and how few payees reach 80% of tracked spend.
-- A running-share curve over every payee, biggest first, with the 80% point marked (`components/PayeeCurve.tsx`).
+- Which payees drive the spend: a Curve of the running share over every payee, biggest first, with the 80% point marked, or the biggest Payees as bars (`components/PayeeConcentrationCard.tsx`).
 - Ranked merchants with spend, transaction count, average ticket, and first and last seen.
 - Recurring-only filter and free-text search.
 
@@ -248,7 +248,7 @@ Each side has an independent period stepper (arrows hidden on phones). The page 
 
 - Income, expenses, savings, and savings rate, as tiles with one bar per period
 - Expense and income category tables, each row a dumbbell from period A to period B on a shared scale
-- Category movement, as a slope chart of the top 10 expense categories by combined spend: each line runs from period A to period B, with rank moves, colored by rise or fall
+- A Ranks view of Expense Categories, as a slope chart of the top 10 by combined spend: each line runs from period A to period B, with rank moves, colored by rise or fall
 - Generated comparison insights
 
 There is no custom-range mode, net-worth delta, or normalized trend overlay.
@@ -318,9 +318,11 @@ The canvas keeps at most 12 charts in `sessionStorage` under the signed-in user'
 Displays:
 
 - Net worth, total assets, and total liabilities.
-- Transaction-derived book-value trend.
-- Compound projection band: the average monthly saving grows at the measured CAGR of yearly savings (the last up to three complete years, needing 24 complete months, held within plus or minus 15% a year) for the five years the chart draws, then holds. The previous straight line is drawn beside it for comparison when the projection compounds. Milestone ETAs follow the same path (`pages/net-worth/netWorthCompound.ts`).
-- Milestone staircase, with the full dated table under a disclosure.
+- One card with four views (`components/NetWorthSeriesView.tsx` draws all but Milestones):
+  - Trend: the transaction-derived book value, with the next milestone marked.
+  - Projection: a compound band. The average monthly saving grows at the measured CAGR of yearly savings (the last up to three complete years, needing 24 complete months, held within plus or minus 15% a year) for the five years the chart draws, then holds. A line for the same saving every month is drawn beside it when the projection compounds. Milestone ETAs follow the same path (`pages/net-worth/netWorthCompound.ts`).
+  - Milestones: the staircase, with the full dated table under a disclosure.
+  - By type: the trend split by today's account mix.
 - One split bar of asset groups (two or more) above the asset accounts.
 - Expandable account-category tables.
 - Credit-card health.
@@ -339,7 +341,7 @@ Primary sources:
 
 **Source:** `frontend/src/pages/trends-forecasts/TrendsForecastsPage.tsx`
 
-Displays filtered monthly income, expenses, and savings with rolling context, the month in progress faded up to today, trend metrics, a savings-rate bar for each completed month against the goal with the running rate as a line, and monthly breakdown tables (the last 8 months, with Show all for the whole selected range).
+Displays filtered monthly income, expenses, and savings with rolling context, the month in progress faded up to today, trend metrics, a savings-rate bar for each completed month against the goal with the running rate as a line, and a Table view of the same months (completed months only, the last 8 with Show all for the whole selected range), switched in the card's header.
 
 Historical data is capped at today. Projection pages build their own future ranges.
 
@@ -359,12 +361,12 @@ Configured account mappings are normalized into four display categories:
 Displays:
 
 - Book-value contributions
-- Portfolio Assets
+- Portfolio Assets: accounts that hold money, with the closed ones counted apart
 - Recorded investment P and L
 - Largest holding and its share of invested value
 - Optional Monthly Target
-- Asset allocation and growth charts. The cards and allocation are as of today; the time filter changes the growth chart only
-- Account, value, and allocation table
+- Asset Allocation, By class as one split bar or By account as a table of value and share (`components/HoldingsCard.tsx`)
+- Growth chart. The cards and allocation are as of today; the time filter changes this chart only
 - Mutual funds from a CAS: market value with XIRR beside it, split into cost and gain or loss, a NAV status line (AMFI date, last check, stale message, a Check for new NAVs button), the imported statements, a holdings table (stacked cards on phones) and a CAS import panel (`components/MutualFundsSection.tsx`). The section also shows when no ledger accounts are classified.
 
 Balances come from `/api/calculations/account-balances` with `end_date` set to today (`useAccountBalances`), and the growth series is shifted so its last day equals them (`alignGrowthToBalances`).
@@ -390,8 +392,9 @@ Combines detected mutual-fund transfers and account balances with user inputs:
 - Expected return
 - Projection years
 
-Outputs invested amount, projected value, gains, growth path, expected-value
-benchmark, and PPF/EPF/NPS instrument projections. Historical Total Return and
+Outputs invested amount, projected value, gains, one card with a Growth path
+and a yearly Breakdown view, the expected-value benchmark, and PPF/EPF/NPS
+instrument projections. Historical Total Return and
 XIRR require an explicit current-value input; the book balance alone does not
 enable those return tiles.
 
@@ -421,7 +424,7 @@ ROI cannot be derived from these cost-basis statements.
 
 **Source:** `frontend/src/pages/subscription-tracker/SubscriptionTrackerPage.tsx`
 
-Displays recurring income as one bar split into bills and what is left (or the bills past income), the next bills on a timeline, then Confirmed, Detected, Needs review, Repeat spending and Paused items. The headline counts confirmed and recently seen items; the rest sit in a Commitment freshness table until confirmed. Card amounts are effective amounts; an edited commitment shows an Edited chip and its detected amount with Reset.
+Displays recurring income as one bar split into bills and what is left (or the bills past income), the next bills on a timeline, then Confirmed, Detected, Needs review, Repeat spending and Paused items. The headline counts confirmed and recently seen items; the rest stay out of it until confirmed. Each group's header says what it adds to the totals and what it holds outside them. Repeat spending starts closed, and a commitment with no amount is left out of the next bills. Card amounts are effective amounts; an edited commitment shows an Edited chip and its detected amount with Reset.
 
 Actions:
 
@@ -463,7 +466,7 @@ Data comes from recurring commitments (`GET /api/analytics/v2/recurring-transact
 Displays, in order:
 
 - Category budgets for the current IST month (`components/CategoryBudgets.tsx`, state in `useCategoryBudgets.ts`): a totals band (Budgeted, Spent, Left to spend or Over budget, Need attention), active budgets sorted by usage, and a Paused group. Each row has inline limit and alert-threshold editing, pause or resume, and delete with a confirmation. Rows read On track, Near limit, Over limit (Limit reached at exactly the limit) or Paused. Add budget reuses `CreateBudgetForm`, which Settings > Financial Settings (Budget defaults) also uses.
-- The 50/30/20 analysis (`components/BudgetRuleSection.tsx`): a Where the income went card (`IncomeSplitCard.tsx`: Needs, Wants, Savings and Unallocated over the targets), then Needs, Wants, and Savings cards with target, actual, delta and score for each bucket, grouped category averages, and a sticky period picker (3 mo, 6 mo, 1 yr, 2 yr, 5 yr, All, FY, Custom; 1 yr by default) that applies to this part only.
+- The 50/30/20 analysis (`components/BudgetRuleSection.tsx`): a Where the income went card (`IncomeSplitCard.tsx`: Needs, Wants, Savings and Unallocated over the targets), then, under a heading with your saved targets, Needs, Wants, and Savings cards with target, actual, delta and score for each bucket, grouped category averages, and a sticky period picker (3 mo, 6 mo, 1 yr, 2 yr, 5 yr, All, FY, Custom; 1 yr by default) that applies to this part only.
 
 Sources: `GET /api/analytics/v2/budgets?active_only=false` (`useAllBudgets`), `PATCH` and `DELETE /api/analytics/v2/budgets/{budget_id}` (`useUpdateBudget`, `useDeleteBudget` in `hooks/api/useBudgetMutations.ts`), `POST /api/analytics/v2/budgets` (`useCreateBudget`), and `/api/analytics/v2/spending-rule` for the 50/30/20 part.
 
@@ -592,7 +595,7 @@ Decisions apply at once and save in order in one mutation scope (`PUT /api/revie
 
 Displays:
 
-- The last date the ledger covers and how many days since then are unimported.
+- A banner with the last date the ledger covers, the days since then that are unimported, and the covered share of the timeline as a bar from the first transaction.
 - Rows processed, inserted, and already present from the most recent import.
 - Placeholder-note, uncategorized, and future-dated row counts.
 - Whether the analytics rollups are behind the committed transactions, with an in-place recompute action.
@@ -617,6 +620,7 @@ When the rollups lag a committed import, the page states that displayed figures 
 Displays:
 
 - Old and new regime comparison, as one tax bar per regime with the saving.
+- Effective tax rate: this year's rate on a meter above the rate curve of both regimes.
 - Taxable-income classification.
 - Deductions and regime recommendation.
 - Salary and RSU projection mode.

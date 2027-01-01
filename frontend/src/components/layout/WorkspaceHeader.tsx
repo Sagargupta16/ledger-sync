@@ -1,4 +1,4 @@
-import { Landmark, Search } from 'lucide-react'
+import { Landmark, Search, Settings2 } from 'lucide-react'
 import { motion } from 'motion/react'
 
 import { Button } from '@/components/ui'
@@ -28,6 +28,7 @@ export default function WorkspaceHeader({
 }: Readonly<WorkspaceHeaderProps>) {
   const isDemoMode = useDemoStore((state) => state.isDemoMode)
   const siblings = useSiblingPages()
+  const TitleIcon = title === 'Settings' ? Settings2 : Landmark
   const reduceMotion = useMotionStore((state) => state.mode === 'reduced')
   // The sidebar with names already lists the group's pages, the search and the actions.
   const isCovered = useSidebarMode() === 'names'
@@ -46,7 +47,7 @@ export default function WorkspaceHeader({
       {siblings && <SectionPills section={siblings} className={ISLAND} />}
       <div className={`workspace-title flex min-w-0 items-center gap-2.5 ${ISLAND} lg:pr-4 ${siblings ? 'lg:hidden' : ''} ${isDemoMode ? 'invisible sm:visible' : ''}`}>
         <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[var(--hairline-2)] bg-[var(--overlay-2)] text-text-secondary">
-          <Landmark className="size-3.5" />
+          <TitleIcon className="size-3.5" />
         </span>
         <motion.span
           key={title}

@@ -83,7 +83,7 @@ export function NetWorthChartSummary({
               { key: 'projectionBand', label: 'Shaded · projection band (±1σ)', color: rawColors.app.blue },
             ] : []),
             ...(showLinearLine ? [
-              { key: 'linear', label: 'Grey dashed · straight line, previous model', color: rawColors.text.tertiary },
+              { key: 'linear', label: 'Grey dashed · same saving every month', color: rawColors.text.tertiary },
             ] : []),
           ]}
         caption={effectiveStacked ? "Share of today's account balances, loans and card dues left out" : undefined}

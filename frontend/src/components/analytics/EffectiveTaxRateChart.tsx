@@ -21,6 +21,7 @@ import { fadeUpItem } from '@/constants/animations'
 import { rawColors } from '@/constants/colors'
 
 import EffectiveTaxRateFooter from './EffectiveTaxRateFooter'
+import EffectiveTaxRateMeter from './EffectiveTaxRateMeter'
 import { findCrossoverIncome, nearestCurveIncome, plottedCurve, taxRateTooltipSeries } from './effectiveTaxRateModel'
 
 interface EffectiveTaxRateChartProps {
@@ -119,7 +120,7 @@ export default function EffectiveTaxRateChart({
           )}
         </div>
         {fyYear !== 0 && currentPoint && (
-          <div className="min-w-0">
+          <div className="w-full min-w-0 sm:w-72">
             <p className="ledger-meta text-muted-foreground">Your effective rate</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">
               {formatPercent(currentPoint.effectiveRate)}
@@ -127,6 +128,7 @@ export default function EffectiveTaxRateChart({
             <p className="mt-1 text-xs text-muted-foreground">
               {selectedNewRegime ? 'New' : 'Old'} regime at {formatCurrencyShort(currentPoint.income)}
             </p>
+            <EffectiveTaxRateMeter rate={currentPoint.effectiveRate} tax={currentTax} income={currentPoint.income} />
           </div>
         )}
       </div>

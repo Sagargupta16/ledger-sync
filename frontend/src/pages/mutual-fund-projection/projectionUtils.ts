@@ -146,7 +146,8 @@ export function buildProjectionChartData(
     return {
       month: monthLabel,
       invested: Math.round(invested),
-      value: Math.round(value),
+      // Unrounded, so the path ends on the same figure as the breakdown.
+      value,
       isHistorical: false,
     }
   })
@@ -239,7 +240,8 @@ export function buildCombinedChartData(
   const lastSipKey = lastSipTransfer.date.slice(0, 10)
   const previousMonthKey = addMonthsToKey(`${getCurrentMonth()}-01`, -1)
   const projectionData = buildProjectionChartData(
-    lastHistorical,
+    // The breakdown starts from the unrounded balance; so must the path.
+    { ...lastHistorical, value: effectiveCurrentValue },
     lastSipKey > previousMonthKey ? lastSipKey : previousMonthKey,
     activeMonthlySIP,
     expectedReturn,

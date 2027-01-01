@@ -84,6 +84,7 @@ from ledger_sync.core.analytics.anomaly_rules import (
     FEE_CHARGE,
     SpendScale,
     enabled_anomaly_types,
+    indian_amount,
 )
 from ledger_sync.core.analytics.anomaly_store import AnomalyStoreMixin
 from ledger_sync.core.analytics.budget_tracking import (
@@ -234,7 +235,8 @@ class AnomaliesMixin(
                         severity="high",
                         description=(
                             f"{BUDGET_EXCEEDED_PREFIX}{budget.category}: "
-                            f"{sym}{float(spent):,.0f} / {sym}{float(budget.monthly_limit):,.0f}"
+                            f"{sym}{indian_amount(spent)} / "
+                            f"{sym}{indian_amount(budget.monthly_limit)}"
                         ),
                         period_key=current_period,
                         expected_value=budget.monthly_limit,

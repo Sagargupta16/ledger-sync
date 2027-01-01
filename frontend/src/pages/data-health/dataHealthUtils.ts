@@ -5,7 +5,7 @@
  * ladder are unit-testable without a QueryClient.
  */
 
-import { inclusiveDaySpan, getTodayKey } from '@/lib/dateUtils'
+import { inclusiveDaySpan, getTodayKey, toLocalDateKey } from '@/lib/dateUtils'
 import { formatDate } from '@/lib/formatters'
 import type { DataHealth } from '@/services/api/analyticsV2'
 
@@ -64,12 +64,19 @@ function effectiveLatestDate(health: DataHealth, now: Date): string | null {
   return health.future_dated_count >= health.transaction_count ? null : todayKey
 }
 
-/** Whole days since an ISO timestamp, floored at 0. Null input passes through. */
-function daysSince(isoTimestamp: string | null, now: Date = new Date()): number | null {
+/** API stamps are naive UTC; without a zone suffix `new Date` reads them as local time. */
+export function parseApiTimestamp(iso: string): Date {
+  return new Date(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(iso) ? iso : `${iso}Z`)
+}
+
+/** Calendar days, in the viewer's time zone, since an API timestamp. Null input passes through. */
+function daysSince(isoTimestamp: string | null, now: Date): number | null {
   if (!isoTimestamp) return null
-  const stamp = isoTimestamp.slice(0, 10)
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(stamp)) return null
-  return Math.max(0, unimportedDayGap(stamp, now))
+  const stamp = parseApiTimestamp(isoTimestamp)
+  if (Number.isNaN(stamp.getTime())) return null
+  const from = toLocalDateKey(stamp)
+  const to = toLocalDateKey(now)
+  return from >= to ? 0 : inclusiveDaySpan(from, to) - 1
 }
 
 function pluralDays(n: number): string {
@@ -81,8 +88,8 @@ export function assessFreshness(health: DataHealth, now: Date = new Date()): Fre
   // a future-dated row cannot masquerade as up-to-date data.
   const latestDate = effectiveLatestDate(health, now)
   const gapDays = unimportedDayGap(latestDate, now)
-  // Prefer the server's own count; fall back to the timestamp when absent.
-  const daysSinceImport = health.days_stale ?? daysSince(health.last_import_at, now)
+  // Not the server's `days_stale`: it counts 24-hour blocks, so last night reads as today.
+  const daysSinceImport = daysSince(health.last_import_at, now)
 
   let headline: string
   if (!latestDate) {

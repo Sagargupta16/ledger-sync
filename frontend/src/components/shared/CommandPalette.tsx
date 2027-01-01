@@ -12,9 +12,9 @@ import { transactionsService } from '@/services/api/transactions'
 import { PaletteResults } from './command-palette/PaletteResults'
 import {
   PAGE_ENTRIES,
-  fuzzyMatch,
   overlayVariants,
   panelVariants,
+  searchPages,
   type PaletteResult,
 } from './command-palette/paletteData'
 
@@ -144,13 +144,7 @@ export default function CommandPalette() {
       return items
     }
 
-    for (const entry of PAGE_ENTRIES) {
-      const matchesLabel = fuzzyMatch(entry.label, liveQuery)
-      const matchesKeyword = entry.keywords.some((kw) => fuzzyMatch(kw, liveQuery))
-      if (matchesLabel || matchesKeyword) {
-        items.push({ kind: 'page', entry })
-      }
-    }
+    for (const entry of searchPages(liveQuery)) items.push({ kind: 'page', entry })
 
     for (const transaction of txMatches.slice(0, 5)) {
       items.push({ kind: 'transaction', transaction })

@@ -33,6 +33,7 @@ from ledger_sync.core.analytics.anomaly_recurring_schedule import missed_entries
 from ledger_sync.core.analytics.anomaly_rules import (
     MISSING_RECURRING_PREFIX,
     described,
+    indian_amount,
     subject_of,
 )
 from ledger_sync.core.analytics.base import AnalyticsEngineBase
@@ -157,7 +158,7 @@ class AnomalyRecurringMixin(AnalyticsEngineBase):
         sym = self._currency_symbol
         amount = effective_expected_amount(pattern)
         detail = (
-            f"expected {sym}{float(amount):,.0f} around {due:%d %b %Y}; "
+            f"expected {sym}{indian_amount(amount)} around {due:%d %b %Y}; "
             f"last recorded {last:%d %b %Y}"
         )
         if count > 1:

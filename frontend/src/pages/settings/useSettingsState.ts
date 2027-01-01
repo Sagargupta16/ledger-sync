@@ -22,6 +22,7 @@ import { DEFAULT_GROWTH_ASSUMPTIONS } from '@/types/salary'
 import { sortVestings } from '@/lib/rsuVesting'
 import { assertCurrentSession, getSessionSignal, isCurrentSession } from '@/lib/session'
 import { getApiErrorMessage } from '@/lib/errorUtils'
+import { getActiveLocale } from '@/lib/formatters'
 import type { LocalPrefs } from './types'
 import { INCOME_CLASSIFICATION_KEY_MAP } from './types'
 import { buildInitialLocalPrefs } from './helpers'
@@ -152,7 +153,7 @@ export function useSettingsState() {
     try {
       const res = await categorizationRulesService.applyRules()
       assertCurrentSession(signal)
-      const updated = `Updated ${res.updated} of ${res.matched} matching transactions`
+      const updated = `Updated ${res.updated.toLocaleString(getActiveLocale())} of ${res.matched.toLocaleString(getActiveLocale())} matching transactions`
       // The rewrites are saved either way; a failed rebuild leaves totals stale.
       if (res.analytics_refreshed) toast.success(updated)
       else toast.warning(`${updated}, but totals did not refresh. Run Recompute analytics in Data Health.`)

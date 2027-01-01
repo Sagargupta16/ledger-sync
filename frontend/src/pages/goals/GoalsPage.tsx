@@ -56,7 +56,7 @@ function GoalsContent() {
       <PageHeader
         title="Financial Goals"
         subtitle="Track progress toward your financial targets"
-        action={
+        action={(state.goals.length > 0 || state.showCreateForm) && (
           <Button
             type="button"
             onClick={() => state.setShowCreateForm(!state.showCreateForm)}
@@ -73,7 +73,7 @@ function GoalsContent() {
           >
             {state.showCreateForm ? 'Close form' : 'Create Goal'}
           </Button>
-        }
+        )}
       />
 
       {state.refreshFailed && <RefreshFailedNotice onRetry={state.retry} />}
@@ -124,6 +124,9 @@ function GoalsContent() {
           icon={Target}
           title="No financial goals yet"
           description="Create your first goal to start tracking your financial progress."
+          actionLabel={state.showCreateForm || state.recovery.pendingGoalId !== null ? undefined : 'Create Goal'}
+          onAction={() => state.setShowCreateForm(true)}
+          variant="card"
         />
       )}
       {state.goals.length > 0 && (

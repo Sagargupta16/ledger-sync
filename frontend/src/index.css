@@ -133,6 +133,8 @@
   --ink-bg: #1a2335;
   /* A tile that asks for attention, with `--color-on-warning` ink on it. */
   --color-fill-amber: #f6c65b;
+  /* Read here, not in `.fill-blue`, which turns `--mark-blue` into its ink. */
+  --color-fill-blue: var(--mark-blue);
 
   /* The app's spacing. `tile` is the one gap between cards and page sections,
      `panel` the one inset inside a card (rows that run edge to edge take
@@ -577,6 +579,32 @@ body {
   display: none;
 }
 
+/* A row that scrolls sideways fades out on each side that still hides something.
+   The fade follows the row's own scroll position, so a row that fits has none. */
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes scroll-fade-x {
+  0% { --fade-start: 0px; --fade-end: 2rem; }
+  10%, 90% { --fade-start: 2rem; --fade-end: 2rem; }
+  100% { --fade-start: 2rem; --fade-end: 0px; }
+}
+/* Without scroll timelines the animation would hold its last frame and fade the start for good. */
+@supports (animation-timeline: scroll()) {
+  .scroll-fade-x {
+    mask-image: linear-gradient(to right, transparent, black var(--fade-start), black calc(100% - var(--fade-end)), transparent);
+    animation: scroll-fade-x linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
 /* ===== ANIMATIONS ===== */
 
 /* Opacities carry the field's 0.48: 0.42 x 0.48 = 0.2016. */
@@ -731,7 +759,7 @@ body {
 }
 
 .fill-blue {
-  --fill-bg: var(--mark-blue);
+  --fill-bg: var(--color-fill-blue);
   --fill-ink: var(--color-primary-foreground);
 }
 

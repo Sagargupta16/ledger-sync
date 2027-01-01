@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
-import { motion } from 'motion/react'
 import { Download } from 'lucide-react'
 import { useCategoryBreakdown } from '@/hooks/api/useAnalytics'
 import {
@@ -8,7 +8,7 @@ import {
   expenseCategoryDailySeriesOptions,
 } from '@/components/analytics/categoryDailySeriesQueries'
 import { CHART_COLORS } from '@/constants/chartColors'
-import { granularityAdverb, type Granularity } from '@/lib/chartPeriodUtils'
+import type { Granularity } from '@/lib/chartPeriodUtils'
 import { buildMonthGrid, buildTrendLines, monthGridRows } from '@/components/analytics/categoryTrendModel'
 import MonthGridHeatmap from '@/components/analytics/MonthGridHeatmap'
 import TrendViewSwitch, { type TrendView } from '@/components/analytics/TrendViewSwitch'
@@ -18,10 +18,10 @@ import {
   TOTAL_MODE_OPTIONS,
 } from '@/components/analytics/timeSeriesControls'
 import ErrorState from '@/components/shared/ErrorState'
-import LoadingSkeleton, { ChartSkeleton } from '@/components/shared/LoadingSkeleton'
+import LoadingSkeleton, { SkeletonStatus } from '@/components/shared/LoadingSkeleton'
 import { Button, Select } from '@/components/ui'
 import { exportChartAsCsv } from '@/lib/exportCsv'
-import { formatCurrency } from '@/lib/formatters'
+import { formatCurrency, getActiveLocale } from '@/lib/formatters'
 
 const COLORS = CHART_COLORS
 
@@ -33,9 +33,11 @@ interface EnhancedSubcategoryAnalysisProps {
    * stays interactive afterwards -- this is just the initial value.
    */
   readonly categoryFilter?: string | null
+  /** Where in the card header the view switch and export go. */
+  readonly controlsSlot: HTMLElement | null
 }
 
-export default function EnhancedSubcategoryAnalysis({ dateRange, categoryFilter }: EnhancedSubcategoryAnalysisProps) {
+export default function EnhancedSubcategoryAnalysis({ dateRange, categoryFilter, controlsSlot }: EnhancedSubcategoryAnalysisProps) {
   // Initial value reflects the URL filter when present. Callers re-mount
   // this component (via key={categoryFilter ?? 'all'}) when the filter
   // changes externally, so we don't need a useEffect sync that tripped
@@ -107,12 +109,18 @@ export default function EnhancedSubcategoryAnalysis({ dateRange, categoryFilter 
     else exportChartAsCsv(filename, grid.rows.map((row) => row.name), monthGridRows(grid))
   }
 
-  if (isCategoriesLoading) return <ChartSkeleton height="h-80" />
+  if (isCategoriesLoading) {
+    return (
+      <SkeletonStatus>
+        <LoadingSkeleton className="h-80 w-full" />
+      </SkeletonStatus>
+    )
+  }
 
   if (isCategoriesError) {
     return (
       <ErrorState
-        variant="card"
+        variant="compact"
         title="Unable to load subcategory trend"
         message="Your spending categories couldn't be loaded. Try again to compare subcategories."
         onRetry={() => { void refetchCategories() }}
@@ -157,84 +165,71 @@ export default function EnhancedSubcategoryAnalysis({ dateRange, categoryFilter 
   }
 
   return (
-    <motion.div
-      className="ledger-panel p-panel"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.18, ease: 'easeOut' }}
-    >
-      <div className="space-y-tile">
-        {/* Header */}
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h3 className="text-panel-title text-foreground">Subcategory trend</h3>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Compare the subcategories inside one spending category.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            {!oneMonth && <TrendViewSwitch view={view} onChange={setView} />}
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleExport}
-              type="button"
-              title="Export chart"
-              aria-label="Export chart as CSV"
-              className="p-0"
-            >
-              <Download className="size-4" aria-hidden="true" />
-            </Button>
-          </div>
+    <div className="space-y-tile">
+      {controlsSlot && createPortal(
+        <>
+          {!oneMonth && <TrendViewSwitch view={view} onChange={setView} />}
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={handleExport}
+            type="button"
+            title="Export chart"
+            aria-label="Export chart as CSV"
+            className="shrink-0 p-0"
+          >
+            <Download className="size-4" aria-hidden="true" />
+          </Button>
+        </>,
+        controlsSlot,
+      )}
+
+      {/* Controls Row */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="grid w-full grid-cols-1 gap-2 sm:w-auto sm:grid-cols-3">
+          {/* Category Dropdown */}
+          <Select
+            value={activeCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+            options={categories.map((category) => ({ value: category, label: category }))}
+            className="min-w-0 sm:min-w-50"
+            aria-label="Category to analyze"
+          />
+
+          {showLines && (
+            <>
+              {/* Granularity */}
+              <Select
+                value={granularityOverride}
+                onChange={(e) => setGranularityOverride(e.target.value as Granularity | 'auto')}
+                options={GRANULARITY_OPTIONS}
+                aria-label="Time granularity"
+              />
+
+              {/* Cumulative Toggle */}
+              <Select
+                value={cumulative ? 'cumulative' : 'regular'}
+                onChange={(e) => setCumulative(e.target.value === 'cumulative')}
+                options={TOTAL_MODE_OPTIONS}
+                aria-label="Cumulative or regular totals"
+              />
+            </>
+          )}
         </div>
 
-        {/* Controls Row */}
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="grid w-full grid-cols-1 gap-2 sm:w-auto sm:grid-cols-3">
-            {/* Category Dropdown */}
-            <Select
-              value={activeCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              options={categories.map((category) => ({ value: category, label: category }))}
-              className="min-w-0 sm:min-w-50"
-              aria-label="Category to analyze"
-            />
-
-            {showLines && (
-              <>
-                {/* Granularity */}
-                <Select
-                  value={granularityOverride}
-                  onChange={(e) => setGranularityOverride(e.target.value as Granularity | 'auto')}
-                  options={GRANULARITY_OPTIONS}
-                  aria-label="Time granularity"
-                />
-
-                {/* Cumulative Toggle */}
-                <Select
-                  value={cumulative ? 'cumulative' : 'regular'}
-                  onChange={(e) => setCumulative(e.target.value === 'cumulative')}
-                  options={TOTAL_MODE_OPTIONS}
-                  aria-label="Cumulative or regular totals"
-                />
-              </>
-            )}
-          </div>
-
-          <span className="text-xs text-muted-foreground">
-            {series?.transaction_count ?? 0} transactions
-            <span className="text-text-quaternary"> · </span>
-            <span className="tabular-nums">{formatCurrency(periodTotal)} total</span>
-            <span className="text-text-quaternary"> · </span>
-            <span className="text-text-tertiary">
-              {showLines ? `bucketed ${granularityAdverb(granularity)}` : 'by month'}
-            </span>
+        <span className="text-xs text-muted-foreground">
+          {(series?.transaction_count ?? 0).toLocaleString(getActiveLocale())} transactions
+          <span className="text-text-quaternary"> · </span>
+          <span className="tabular-nums">{formatCurrency(periodTotal)} total</span>
+          <span className="text-text-quaternary"> · </span>
+          <span className="text-text-tertiary">
+            {showLines ? `by ${granularity}` : 'by month'}
           </span>
-        </div>
-
-        {/* Chart */}
-        {chart}
+        </span>
       </div>
-    </motion.div>
+
+      {/* Chart */}
+      {chart}
+    </div>
   )
 }

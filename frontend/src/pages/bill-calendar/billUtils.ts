@@ -2,7 +2,7 @@ import type { RecurringTransaction } from '@/hooks/api/useAnalyticsV2'
 import { rawColors } from '@/constants/colors'
 import { getTodayKey } from '@/lib/dateUtils'
 import { formatDate } from '@/lib/formatters'
-import { isAcceptedRecurringCommitment } from '@/lib/recurringCalculations'
+import { hasAmountDue, isAcceptedRecurringCommitment } from '@/lib/recurringCalculations'
 import { getBillDaysForMonth, getDaysInMonth } from './billDays'
 import type { PlacedBill } from './types'
 
@@ -58,7 +58,7 @@ export function buildBillMap(
   }
 
   for (const tx of transactions) {
-    if (tx.type !== 'Expense' || !isAcceptedRecurringCommitment(tx, asOfDateKey)) continue
+    if (tx.type !== 'Expense' || !hasAmountDue(tx) || !isAcceptedRecurringCommitment(tx, asOfDateKey)) continue
     const days = getBillDaysForMonth(tx, year, month)
     for (const day of days) {
       addBill(day, {

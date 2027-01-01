@@ -24,6 +24,9 @@ const SUBTITLE =
 const settingsLink = (
   <HeaderLink to={`${ROUTES.SETTINGS}#rsu-grants`} icon={Settings2} label="RSU grants" />
 )
+const phoneSettingsLink = (
+  <HeaderLink to={`${ROUTES.SETTINGS}#rsu-grants`} icon={Settings2} label="RSU grants" phoneOnly />
+)
 
 export default function ForeignAssetsPage() {
   const model = useForeignAssets()
@@ -53,7 +56,8 @@ export default function ForeignAssetsPage() {
   const report = schedule.data
   return (
     <PageContainer>
-      <PageHeader title={TITLE} subtitle={SUBTITLE} action={settingsLink} />
+      {/* The year toolbar takes the title's row from xl; the lot ledger card links to the same settings. */}
+      <PageHeader title={TITLE} subtitle={SUBTITLE} action={model.hasLots ? phoneSettingsLink : settingsLink} />
 
       {model.hasLots && (
         <StickyToolbar inline label="Schedule FA year and export" className="flex flex-wrap items-center gap-3">

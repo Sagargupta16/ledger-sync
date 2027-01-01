@@ -5,10 +5,9 @@ import RefreshFailedNotice from '@/components/shared/RefreshFailedNotice'
 import { PageSkeleton } from '@/components/shared/LoadingSkeleton'
 import { PageContainer, PageHeader } from '@/components/ui'
 
-import { GrowthChart } from './components/GrowthChart'
 import { OverviewCards } from './components/OverviewCards'
 import { ProjectionParameters } from './components/ProjectionParameters'
-import { ProjectionResults } from './components/ProjectionResults'
+import { ProjectionCard } from './components/ProjectionCard'
 import { ReturnsAnalysisSection } from './components/ReturnsAnalysisSection'
 import { useMutualFundProjection } from './useMutualFundProjection'
 
@@ -86,19 +85,20 @@ export default function MutualFundProjectionPage() {
         />
       </ProjectionParameters>
 
-      <ProjectionResults
-        invested={m.projection.invested}
-        value={m.projection.value}
-        returns={m.projection.returns}
-        startingBalance={m.effectiveCurrentValue}
-        projectionYears={m.projectionYears}
-        activeMonthlySIP={m.activeMonthlySIP}
-      />
-
-      <GrowthChart
-        chartData={m.chartData}
-        projectionYears={m.projectionYears}
-        onProjectionYearsChange={m.setProjectionYears}
+      <ProjectionCard
+        path={{
+          chartData: m.chartData,
+          projectionYears: m.projectionYears,
+          onProjectionYearsChange: m.setProjectionYears,
+        }}
+        breakdown={{
+          invested: m.projection.invested,
+          value: m.projection.value,
+          returns: m.projection.returns,
+          startingBalance: m.effectiveCurrentValue,
+          projectionYears: m.projectionYears,
+          activeMonthlySIP: m.activeMonthlySIP,
+        }}
       />
 
       <InstrumentProjections />

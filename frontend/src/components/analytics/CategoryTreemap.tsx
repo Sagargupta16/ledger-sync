@@ -10,7 +10,7 @@ import { CreditCard, } from 'lucide-react'
 import Treemap, { type TreemapNode } from '@/components/charts/Treemap'
 import EmptyState from '@/components/shared/EmptyState'
 import ErrorState from '@/components/shared/ErrorState'
-import { ChartSkeleton } from '@/components/shared/LoadingSkeleton'
+import LoadingSkeleton, { SkeletonStatus } from '@/components/shared/LoadingSkeleton'
 import { chartDataTable } from '@/components/ui/chartDataTable'
 import { useCategoryBreakdown } from '@/hooks/api/useAnalytics'
 import { usePaletteSnapshot } from '@/hooks/usePaletteSnapshot'
@@ -64,13 +64,17 @@ export default function CategoryTreemap({ dateRange, categoryFilter }: CategoryT
   const rows = useMemo(() => tableRows(categories), [categories])
 
   if (isLoading) {
-    return <ChartSkeleton height="h-80" />
+    return (
+      <SkeletonStatus>
+        <LoadingSkeleton className="h-80 w-full" />
+      </SkeletonStatus>
+    )
   }
 
   if (isError) {
     return (
       <ErrorState
-        variant="card"
+        variant="compact"
         title={`Unable to load the ${TITLE}`}
         message="Your category totals couldn't be loaded. Try again to see the map."
         onRetry={() => { void refetch() }}
@@ -80,25 +84,17 @@ export default function CategoryTreemap({ dateRange, categoryFilter }: CategoryT
 
   if (nodes.length === 0) {
     return (
-      <div className="ledger-panel p-panel">
-        <EmptyState
-          icon={CreditCard}
-          title="No expenses to map"
-          description="Spending in this range shows here as tiles sized by amount."
-          variant="chart"
-        />
-      </div>
+      <EmptyState
+        icon={CreditCard}
+        title="No expenses to map"
+        description="Spending in this range shows here as tiles sized by amount."
+        variant="chart"
+      />
     )
   }
 
   return (
-    <div className="ledger-panel min-w-0 p-panel">
-      <div className="mb-3 flex items-center gap-3">
-        <div className="min-w-0">
-          <h3 className="text-panel-title text-foreground">{TITLE}</h3>
-          <p className="text-xs text-text-tertiary">Tile area is each category&apos;s share of spending. Select a category to open its subcategories.</p>
-        </div>
-      </div>
+    <div className="min-w-0">
       <Treemap nodes={nodes} formatValue={formatCurrency} rootLabel="All expenses" zoomTo={categoryFilter ?? null} ariaLabel={ARIA_LABEL} />
       {/* Beside the frame, never inside it: the frame's role="img" would hide the table again. */}
       {chartDataTable(

@@ -1,3 +1,4 @@
+import { getTodayKey } from '@/lib/dateUtils'
 import { cumulativeShareCutoff, medianOf } from '@/lib/distribution'
 
 import type {
@@ -200,6 +201,16 @@ export function cadenceLabel(row: MerchantRow): string {
     return `Every ~${weeks} ${weeks === 1 ? 'week' : 'weeks'}`
   }
   return `Every ~${Math.round(gap / 30)} months`
+}
+
+/** Days of silence always allowed, so a statement not uploaded yet does not end a daily habit. */
+const MIN_RECURRING_SILENCE_DAYS = 45
+
+/** Recurring, and the last payment is within two usual gaps of today. */
+export function isStillRecurring(row: MerchantRow, today = getTodayKey()): boolean {
+  if (!row.is_recurring || !row.last_transaction) return false
+  const silentDays = (Date.parse(today) - Date.parse(row.last_transaction.slice(0, 10))) / 86_400_000
+  return silentDays <= Math.max((row.avg_days_between ?? 0) * 2, MIN_RECURRING_SILENCE_DAYS)
 }
 
 /** The curve's one-line takeaway: how many payees make up the threshold share. */

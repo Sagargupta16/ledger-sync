@@ -36,7 +36,6 @@ export default function CategorizationRulesSection({
       icon={Wand2}
       title="Categorization Rules"
       description="Auto-assign categories when a transaction note or account contains a phrase"
-      defaultCollapsed={false}
     >
       <div className="flex items-center justify-between">
         <p className="text-xs text-muted-foreground">

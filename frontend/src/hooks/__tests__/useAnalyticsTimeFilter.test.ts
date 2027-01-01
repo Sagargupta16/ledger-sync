@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  clampStartToEarningStart,
   hasNoCompleteMonthBasis,
 } from '../useAnalyticsTimeFilter'
+import { clampStartToEarningStart } from '../usePeriodSelection'
 
 describe('clampStartToEarningStart', () => {
   it('returns startDate unchanged when useEarningStartDate is false', () => {

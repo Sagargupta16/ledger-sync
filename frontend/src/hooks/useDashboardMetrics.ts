@@ -7,7 +7,7 @@
  * Returns a clean interface that DashboardPage can render directly.
  */
 
-import { useState, useMemo } from 'react'
+import { useMemo } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
   categoryBreakdownOptions,
@@ -22,14 +22,11 @@ import { dashboardHealthOptions, dashboardPulseOptions } from '@/hooks/api/useDa
 import { usePreferences } from '@/hooks/api/usePreferences'
 import { useMonthToDate } from '@/hooks/useMonthToDate'
 import { usePaletteSnapshot } from '@/hooks/usePaletteSnapshot'
+import { usePeriodSelection } from '@/hooks/usePeriodSelection'
 import { useStablePeriodData } from '@/hooks/useStablePeriodData'
-import { usePreferencesStore, resolveIncomeClassification } from '@/store/preferencesStore'
+import { resolveIncomeClassification } from '@/store/preferencesStore'
 import {
   type AnalyticsViewMode,
-  getAnalyticsDateRange,
-  getCurrentMonth,
-  getFYFromDate,
-  getTodayKey,
   resolvePartialPeriod,
 } from '@/lib/dateUtils'
 import { formatDate } from '@/lib/formatters'
@@ -175,50 +172,17 @@ const NO_TRANSFERS: DashboardPulse['investmentTransfers'] = {
 export function useDashboardMetrics(
   { includeQuickInsights = false }: DashboardMetricsOptions = {},
 ): DashboardMetrics {
-  const defaultTimeRange = usePreferencesStore((state) => state.displayPreferences.defaultTimeRange)
   const preferencesQuery = usePreferences()
   const preferences = preferencesQuery.data
-  const fiscalYearStartMonth = preferences?.fiscal_year_start_month ?? 4
 
-  // Time-filter state
-  const [viewMode, setViewMode] = useState<AnalyticsViewMode>(
-    (defaultTimeRange as AnalyticsViewMode) || 'all_time',
-  )
-  // The ledger's IST calendar for all three seeds, not the browser's.
-  const [currentYear, setCurrentYear] = useState(() => Number(getTodayKey().slice(0, 4)))
-  const [currentMonth, setCurrentMonth] = useState(getCurrentMonth)
-  const [currentFY, setCurrentFY] = useState(() => getFYFromDate(getTodayKey(), fiscalYearStartMonth))
-
-  // viewMode and currentFY are seeded ONCE, before /api/preferences resolves:
-  // the FY from the default start month (4) and the view from whatever the
-  // persisted store held (its default is 'all_time'). useState initializers
-  // never re-run, so a user with a non-April fiscal year or a saved default
-  // range kept the seed until they touched the selector -- the Dashboard opened
-  // on all-time while every useAnalyticsTimeFilter page opened on the saved
-  // range. Mirror that hook's render-phase adjustment: when preferences arrive,
-  // resync both -- but only until the user interacts, so a deliberate selection
-  // is never clobbered. The saved range is read off the query data, not the
-  // store, because the store hydrates in an effect after this render.
-  const [userInteracted, setUserInteracted] = useState(false)
-  const [syncedPrefs, setSyncedPrefs] = useState<string | null>(null)
-  const savedTimeRange = preferences?.default_time_range
-  const prefsSyncKey = `${fiscalYearStartMonth}|${savedTimeRange ?? ''}`
-  if (preferences && !userInteracted && syncedPrefs !== prefsSyncKey) {
-    setSyncedPrefs(prefsSyncKey)
-    setCurrentFY(getFYFromDate(getTodayKey(), fiscalYearStartMonth))
-    if (savedTimeRange) setViewMode(savedTimeRange as AnalyticsViewMode)
-  }
-
-  const markInteracted = <T,>(setter: (v: T) => void) => (v: T) => {
-    setUserInteracted(true)
-    setter(v)
-  }
-
-  // Analytics date range derived from the time-filter state
-  const analyticsDateRange = useMemo(
-    () => getAnalyticsDateRange({ viewMode, currentYear, currentMonth, currentFY, fiscalYearStartMonth }),
-    [viewMode, currentYear, currentMonth, currentFY, fiscalYearStartMonth],
-  )
+  // Same non-deleted, non-excluded rows as the ledger's min/max date.
+  const dateRangeQuery = useQuery(dataDateRangeOptions())
+  const period = usePeriodSelection({
+    minDate: dateRangeQuery.data?.min_date ?? undefined,
+    maxDate: dateRangeQuery.data?.max_date ?? undefined,
+    fallbackMode: 'all_time',
+  })
+  const analyticsDateRange = period.dateRange
 
   // Convert null values to undefined for hooks expecting optional params
   const dateRange = useMemo(
@@ -252,7 +216,6 @@ export function useDashboardMetrics(
     ...monthlyAggregationOptions(dateRange),
     placeholderData: keepPreviousData,
   })
-  const dateRangeQuery = useQuery(dataDateRangeOptions())
 
   // `?? []` per field was the bug: the backend column default is the JSON string
   // "[]", so an unconfigured user sends four empty lists, and a cashback match
@@ -349,16 +312,6 @@ export function useDashboardMetrics(
   const retry = () => {
     void retryFailed(statusReads)
   }
-
-  // ------ Date boundaries for AnalyticsTimeFilter ------
-  // Same non-deleted, non-excluded rows as the ledger's min/max date.
-  const dataDateRange = useMemo(
-    () => ({
-      minDate: dateRangeQuery.data?.min_date ?? undefined,
-      maxDate: dateRangeQuery.data?.max_date ?? undefined,
-    }),
-    [dateRangeQuery.data],
-  )
 
   // ------ Row-level window figures (server-side, see `dashboardPulseOptions`) ------
   const hasInvestmentMappings = Object.keys(preferences?.investment_account_mappings ?? {}).length > 0
@@ -467,16 +420,16 @@ export function useDashboardMetrics(
   ), [monthlyData, preferences?.earning_start_date, earningEvidence])
 
   return {
-    viewMode,
-    setViewMode: markInteracted(setViewMode),
-    currentYear,
-    setCurrentYear: markInteracted(setCurrentYear),
-    currentMonth,
-    setCurrentMonth: markInteracted(setCurrentMonth),
-    currentFY,
-    setCurrentFY: markInteracted(setCurrentFY),
-    fiscalYearStartMonth,
-    dataDateRange,
+    viewMode: period.viewMode,
+    setViewMode: period.setViewMode,
+    currentYear: period.currentYear,
+    setCurrentYear: period.setCurrentYear,
+    currentMonth: period.currentMonth,
+    setCurrentMonth: period.setCurrentMonth,
+    currentFY: period.currentFY,
+    setCurrentFY: period.setCurrentFY,
+    fiscalYearStartMonth: period.fiscalYearStartMonth,
+    dataDateRange: { minDate: period.minDate, maxDate: period.maxDate },
     dateRange: committedDateRange,
     isSettling: stable.isSettling,
     filteredTotals,

@@ -29,7 +29,7 @@ describe('SIP summary and chart adapters', () => {
     expect(chart.at(-1)).toEqual({
       month: 'Jan 29',
       invested: Math.round(summary.invested),
-      value: Math.round(summary.value),
+      value: summary.value,
       isHistorical: false,
     })
   })
@@ -55,7 +55,7 @@ describe('SIP summary and chart adapters', () => {
   it('keeps consecutive chart month labels after a month-end anchor', () => {
     const chart = buildProjectionChartData(ANCHOR, '2026-01-31', 0, 0, 2 / 12, 0)
     expect(chart.map((point) => point.month)).toEqual(['Feb 26', 'Mar 26'])
-    expect(chart.every((point) => point.value === Math.round(ANCHOR.value))).toBe(true)
+    expect(chart.every((point) => point.value === ANCHOR.value)).toBe(true)
   })
 
   it('retains historical rounding before seeding the forward chart', () => {
@@ -69,7 +69,7 @@ describe('SIP summary and chart adapters', () => {
     vi.useRealTimers()
     expect(chart).toEqual([
       { month: 'Jan 26', invested: 800, value: 1_000, expectedValue: 800, isHistorical: true },
-      { month: 'Feb 26', invested: 900, value: 1_111, isHistorical: false },
+      { month: 'Feb 26', invested: 900, value: expect.closeTo(1_111.7474, 4) as number, isHistorical: false },
     ])
   })
 })

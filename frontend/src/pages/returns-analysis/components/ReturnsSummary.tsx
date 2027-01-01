@@ -2,7 +2,7 @@ import { ArrowDownLeft, ArrowUpRight, ListChecks, Minus, TrendingDown, TrendingU
 
 import { StatTile, StatTiles } from '@/components/shared/StatTiles'
 import { colors } from '@/constants/colors'
-import { formatCurrency } from '@/lib/formatters'
+import { formatCurrency, getActiveLocale } from '@/lib/formatters'
 
 /** How the headline reads: a gain, a loss, or nothing booked either way. */
 function netTone(net: number) {
@@ -44,7 +44,7 @@ export default function ReturnsSummary({
       />
       <StatTile index={1} label="Realised Income" value={formatCurrency(totalIncome)} icon={<ArrowDownLeft />} color={colors.app.green} />
       <StatTile index={2} label="Realised Costs" value={formatCurrency(totalExpenses)} icon={<ArrowUpRight />} color={colors.app.red} />
-      <StatTile index={3} label="Booked Events" value={String(realisedEventCount)} icon={<ListChecks />} color={colors.app.blue} />
+      <StatTile index={3} label="Booked Events" value={realisedEventCount.toLocaleString(getActiveLocale())} icon={<ListChecks />} color={colors.app.blue} />
     </StatTiles>
   )
 }

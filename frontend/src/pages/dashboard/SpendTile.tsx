@@ -53,7 +53,9 @@ export default function SpendTile({ index, className }: Readonly<{ index: number
     [query.data, firstMonth, lastMonth],
   )
   const highest = Math.max(...months.map((row) => row.spend), 1)
-  const shownMonth = pointed ?? picked ?? lastMonth
+  // Until this month has spending, the last finished one leads.
+  const leading = months[months.length - 1].spend > 0 ? lastMonth : addMonthsToMonthKey(lastMonth, -1)
+  const shownMonth = pointed ?? picked ?? leading
   const at = Math.max(0, months.findIndex((row) => row.month === shownMonth))
   const shown = months[at]
   const versus = comparison(shown.spend, months[at - 1]?.spend, shown.month)

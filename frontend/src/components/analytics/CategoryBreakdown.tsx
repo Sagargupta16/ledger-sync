@@ -10,7 +10,7 @@ import { formatCurrency, formatPercent } from '@/lib/formatters'
 import { CHART_COLORS } from '@/constants/chartColors'
 import EmptyState from '@/components/shared/EmptyState'
 import ErrorState from '@/components/shared/ErrorState'
-import { ChartSkeleton } from '@/components/shared/LoadingSkeleton'
+import LoadingSkeleton, { ChartSkeleton, SkeletonStatus } from '@/components/shared/LoadingSkeleton'
 import SplitBar from '@/components/shared/SplitBar'
 import { cumulativeShareCutoff } from '@/lib/distribution'
 
@@ -40,6 +40,8 @@ interface CategoryBreakdownProps {
   readonly fallbackIcon?: LucideIcon
   /** Adds an arrow to each row that opens the category's transactions. */
   readonly onOpenCategory?: (name: string) => void
+  /** Draws no card or title of its own, inside a card that has them. */
+  readonly bare?: boolean
 }
 
 /** Share of spending, in percent, above the divider in the expense list. */
@@ -60,6 +62,7 @@ export default function CategoryBreakdown({
   icons,
   fallbackIcon,
   onOpenCategory,
+  bare = false,
 }: CategoryBreakdownProps) {
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null)
 
@@ -129,13 +132,19 @@ export default function CategoryBreakdown({
   }
 
   if (isLoading) {
-    return <ChartSkeleton height="h-80" />
+    return bare ? (
+      <SkeletonStatus>
+        <LoadingSkeleton className="h-80 w-full" />
+      </SkeletonStatus>
+    ) : <ChartSkeleton height="h-80" />
   }
+
+  const shell = bare ? undefined : 'ledger-panel p-panel'
 
   if (isError || isHistoryError) {
     return (
       <ErrorState
-        variant="card"
+        variant={bare ? 'compact' : 'card'}
         title={`Unable to load ${headerTitle}`}
         message="Your category totals couldn't be loaded. Try again to see the breakdown."
         onRetry={() => {
@@ -148,7 +157,7 @@ export default function CategoryBreakdown({
 
   if (categories.length === 0) {
     return (
-      <div className="ledger-panel p-panel">
+      <div className={shell}>
         <EmptyState
           icon={emptyIcon}
           title={emptyTitle}
@@ -162,16 +171,16 @@ export default function CategoryBreakdown({
   }
 
   return (
-    <div className="ledger-panel p-panel">
+    <div className={shell}>
       {/* Header */}
       <div className="mb-4">
-        <h3 className="text-panel-title text-foreground">{headerTitle}</h3>
+        {!bare && <h3 className="text-panel-title text-foreground">{headerTitle}</h3>}
         <p className="mt-1 text-xs text-muted-foreground">
           {categories.length} {categories.length === 1 ? 'category' : 'categories'} &middot; {formatCurrency(shownTotal)} total
         </p>
       </div>
 
-      {/* Expense Analysis draws the same shares as a map right above this list. */}
+      {/* Expense Analysis draws the same shares as a map in the same card. */}
       {transactionType === 'income' && (
         <SplitBar
           className="mb-4"

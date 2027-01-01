@@ -37,9 +37,8 @@ export default function PayeeCurve({ spendByLabel, threshold }: PayeeCurveProps)
   ], [blue, orange])
 
   return (
-    <section className="ledger-panel flex h-full min-w-0 flex-col p-panel" aria-labelledby="payee-curve-title">
-      <h2 id="payee-curve-title" className="text-panel-title text-foreground">Which payees drive the spend</h2>
-      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+    <div className="min-w-0">
+      <p className="text-xs leading-relaxed text-muted-foreground">
         {payeeSummary(payees.length, cut.count, threshold)}
       </p>
       {payees.length === 0 ? (
@@ -47,8 +46,8 @@ export default function PayeeCurve({ spendByLabel, threshold }: PayeeCurveProps)
       ) : (
         <>
           <p className="mb-1 mt-4 text-xs text-text-tertiary">Share of tracked spend, adding payees one by one</p>
-          {/* Fills what the list beside it leaves; the absolute box gives the chart a height to take. */}
-          <div className="relative min-h-72 flex-1">
+          {/* The absolute box gives the chart a height to take. */}
+          <div className="relative h-80">
             <div className="absolute inset-0">
               <CartesianChart
                 data={points}
@@ -82,6 +81,6 @@ export default function PayeeCurve({ spendByLabel, threshold }: PayeeCurveProps)
           )}
         </>
       )}
-    </section>
+    </div>
   )
 }

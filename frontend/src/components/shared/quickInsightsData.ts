@@ -272,7 +272,7 @@ export function buildFunFacts(
   const burnClause =
     p.monthsInRange < 1
       ? `Pace from ${Math.round(p.monthsInRange * 100)}% of one month so far`
-      : `Mean over ${p.monthsInRange.toFixed(1)} months`
+      : `Mean over ${Number(p.monthsInRange.toFixed(1))} months`
   const burnSubtitle = meanRateSubtitle(
     p.monthlyBurnRate,
     p.medianSpendingMonth,

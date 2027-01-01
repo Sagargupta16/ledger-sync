@@ -65,13 +65,16 @@ export const SAMPLE_FLOW: readonly FlowBranch[] = [
   { key: 'tax', label: 'Tax', value: MONTHLY_TAX, color: colors.app.orange },
 ]
 
+/** What a sample month leaves after spending and tax: investments plus savings. */
+export const sampleKept = (month: SampleMonth): number => month.income - month.spending - MONTHLY_TAX
+
 /** Share of the latest month's income kept as investments plus savings. */
 export const SAMPLE_SAVINGS_RATE =
-  ((LATEST.income - LATEST.spending - MONTHLY_TAX) / LATEST.income) * 100
+  (sampleKept(LATEST) / LATEST.income) * 100
 
 /** Net worth at the start of April, then at each month's end: what was kept is added. */
 const NET_WORTH_NOW = 2_485_000
-const keptByMonth = SAMPLE_MONTHS.map((month) => month.income - month.spending - MONTHLY_TAX)
+const keptByMonth = SAMPLE_MONTHS.map(sampleKept)
 export const SAMPLE_NET_WORTH: readonly number[] = keptByMonth.reduceRight<number[]>(
   (series, kept) => [series[0] - kept, ...series],
   [NET_WORTH_NOW],

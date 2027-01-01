@@ -10,7 +10,6 @@ import { PageContainer, PageHeader } from '@/components/ui'
 
 import BalanceChecksPanel from './components/BalanceChecksPanel'
 import CapitalLossPanel from './components/CapitalLossPanel'
-import CoveragePanel from './components/CoveragePanel'
 import HealthMetricGrid from './components/HealthMetricGrid'
 import ImportLedgerPanel from './components/ImportLedgerPanel'
 import QualityIssueList from './components/QualityIssueList'
@@ -41,7 +40,7 @@ export default function DataHealthPage() {
     return (
       <PageContainer>
         <PageHeader title={PAGE_TITLE} subtitle={PAGE_SUBTITLE} />
-        <CardGridSkeleton count={4} cols="grid-cols-2 lg:grid-cols-4" />
+        <CardGridSkeleton count={2} cols="grid-cols-2" />
         <TableSkeleton rows={3} />
         <TableSkeleton rows={4} />
       </PageContainer>
@@ -74,16 +73,13 @@ export default function DataHealthPage() {
 
       {state.refreshFailed && <RefreshFailedNotice onRetry={state.retry} />}
 
-      <StalenessBanner freshness={freshness} />
+      <StalenessBanner freshness={freshness} coverage={state.coverage} />
 
       <HealthMetricGrid
         freshness={freshness}
-        coverage={state.coverage}
         transactionCount={health.transaction_count}
         lastImportFileName={health.last_import_file_name}
       />
-
-      {state.coverage && <CoveragePanel coverage={state.coverage} />}
 
       {health.reconciliation && <ReconciliationPanel reconciliation={health.reconciliation} />}
 

@@ -14,7 +14,7 @@ interface NetWorthTooltipProps {
   readonly color: string
   /** Read the projected median and band on rows past the anchor. */
   readonly projection: boolean
-  /** Colour of the previous straight-line projection when it is drawn; null hides its reading. */
+  /** Colour of the same-saving straight line when it is drawn; null hides its reading. */
   readonly linear: string | null
 }
 
@@ -39,7 +39,7 @@ const bandText = (high: number, row: ChartRow) => `${formatCurrency(amount(row, 
  * The trend chart's readout. The stacked view lists each layer's share, top to
  * bottom, over the trend they split; the total view reads the recorded trend, or on a projected
  * row an Estimate tag with the compound median, the low to high band and, when
- * it is drawn, the previous straight line.
+ * it is drawn, the straight line.
  */
 export function NetWorthTooltip({ layers, color, projection, linear }: Readonly<NetWorthTooltipProps>) {
   if (layers.length > 0) {
@@ -58,7 +58,7 @@ export function NetWorthTooltip({ layers, color, projection, linear }: Readonly<
     ? [
         { key: 'projectionHigh', label: 'Projected range (±1σ)', color, format: bandText },
         { key: 'projected', label: 'Compound projection (median)', color },
-        ...(linear === null ? [] : [{ key: 'linear', label: 'Straight line (previous model)', color: linear }]),
+        ...(linear === null ? [] : [{ key: 'linear', label: 'Same saving every month', color: linear }]),
       ]
     : []
   return (

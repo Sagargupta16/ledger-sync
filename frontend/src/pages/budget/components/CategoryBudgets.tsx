@@ -1,5 +1,6 @@
 import { useId, useRef } from 'react'
 
+import { useIsMutating } from '@tanstack/react-query'
 import { AnimatePresence } from 'motion/react'
 import { Plus, Target } from 'lucide-react'
 import { toast } from 'sonner'
@@ -8,6 +9,7 @@ import EmptyState from '@/components/shared/EmptyState'
 import ErrorState from '@/components/shared/ErrorState'
 import LoadingSkeleton, { SkeletonStatus } from '@/components/shared/LoadingSkeleton'
 import { Button, ConfirmDialog } from '@/components/ui'
+import { analyticsV2Keys } from '@/hooks/api/useAnalyticsV2'
 import { getCurrentMonth } from '@/lib/dateUtils'
 import { formatDate } from '@/lib/formatters'
 import type { Budget } from '@/services/api/analyticsV2'
@@ -30,12 +32,18 @@ export function CategoryBudgets() {
   const titleId = useId()
   const formId = useId()
   const addButtonRef = useRef<HTMLButtonElement>(null)
-  const closeForm = () => {
-    state.setIsAdding(false)
-    addButtonRef.current?.focus()
-  }
+  const bodyRef = useRef<HTMLDivElement>(null)
+  // Closing mid-create would lose the result toast and the typed draft.
+  const isCreating = useIsMutating({ mutationKey: [...analyticsV2Keys.all, 'budgets', 'create'] }) > 0
   const monthLabel = formatDate(`${getCurrentMonth()}-01`, { month: 'long', year: 'numeric' })
   const { query, active, paused, pendingDelete } = state
+  const isEmpty = Boolean(query.data) && active.length === 0 && paused.length === 0
+  const closeForm = () => {
+    state.setIsAdding(false)
+    // With no budgets the header button leaves, so focus goes to the empty card's button.
+    if (isEmpty) requestAnimationFrame(() => bodyRef.current?.querySelector('button')?.focus())
+    else addButtonRef.current?.focus()
+  }
 
   const renderRows = (rows: readonly Budget[]) => (
     <div className="ledger-panel overflow-hidden">
@@ -129,15 +137,22 @@ export function CategoryBudgets() {
           </p>
         </div>
         {/* Not disabled while the form is open: that would drop the focus it holds. */}
-        <Button
-          ref={addButtonRef}
-          icon={<Plus className="size-4" />}
-          aria-expanded={state.isAdding}
-          aria-controls={formId}
-          onClick={() => (state.isAdding ? closeForm() : state.setIsAdding(true))}
-        >
-          Add budget
-        </Button>
+        {(!isEmpty || state.isAdding) && (
+          <Button
+            ref={addButtonRef}
+            icon={<Plus className="size-4" />}
+            aria-expanded={state.isAdding}
+            aria-controls={formId}
+            aria-disabled={isCreating}
+            className="aria-disabled:opacity-50"
+            onClick={() => {
+              if (!state.isAdding) state.setIsAdding(true)
+              else if (!isCreating) closeForm()
+            }}
+          >
+            Add budget
+          </Button>
+        )}
       </div>
 
       <div id={formId}>
@@ -162,7 +177,7 @@ export function CategoryBudgets() {
           variant="inline"
         />
       )}
-      {renderBody()}
+      <div ref={bodyRef}>{renderBody()}</div>
 
       <ConfirmDialog
         open={pendingDelete !== null}

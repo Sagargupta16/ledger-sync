@@ -228,3 +228,9 @@ export function getOrdinalSuffix(n: number): string {
   if (n === 3 || n === 23) return 'rd'
   return 'th'
 }
+
+/** Anomaly rows stored before the backend grouped the Indian way still read "₹100,000". */
+export function indianAmounts(text: string): string {
+  return text.replace(/₹-?\d{1,3}(?:,\d{3})+(?!,?\d)/g, (amount) =>
+    `₹${Number(amount.slice(1).replaceAll(',', '')).toLocaleString('en-IN')}`)
+}

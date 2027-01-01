@@ -67,7 +67,7 @@ function BudgetRuleContent({ data }: { readonly data: SpendingRuleResponse }) {
           <EmptyState
             icon={AlertTriangle}
             title="No income in this period"
-            description="The 50/30/20 rule is computed as a percentage of income. Widen the date range or add income transactions."
+            description="The spending rule is computed as a percentage of income. Widen the date range or add income transactions."
             variant="card"
           />
         </motion.div>

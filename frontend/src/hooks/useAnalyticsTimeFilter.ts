@@ -1,34 +1,12 @@
-import { useMemo, useState } from 'react'
-import { usePreferences } from '@/hooks/api/usePreferences'
-import { usePreferencesStore } from '@/store/preferencesStore'
+import { useMemo } from 'react'
+
+import { usePeriodSelection } from '@/hooks/usePeriodSelection'
 import {
-  getCurrentMonth,
-  getFYFromDate,
-  getTodayKey,
-  getAnalyticsDateRange,
   resolvePartialPeriod,
   toCompleteMonthsRange,
   type AnalyticsViewMode,
   type PartialPeriod,
 } from '@/lib/dateUtils'
-
-/**
- * Clamp a nullable start-date to the earning-start preference when active.
- * This is the **view-layer** application of earning-start -- charts visually
- * start at the earning date; underlying data is untouched.
- *
- * Exported for unit testing only.
- */
-export function clampStartToEarningStart(
-  startDate: string | null,
-  earningStartDate: string | null,
-  useEarningStartDate: boolean,
-): string | null {
-  if (!useEarningStartDate || !earningStartDate) return startDate
-  const cutoff = earningStartDate.substring(0, 10)
-  if (!startDate) return cutoff
-  return startDate < cutoff ? cutoff : startDate
-}
 
 interface UseAnalyticsTimeFilterOptions {
   defaultViewMode?: AnalyticsViewMode
@@ -86,84 +64,31 @@ function isBounds(src: TimeFilterDateSource): src is { minDate?: string; maxDate
   return !!src && !Array.isArray(src)
 }
 
-/** A saved default the page does not offer (e.g. 'all_time') falls back to its first mode. */
-function allowedMode(mode: AnalyticsViewMode, availableModes: readonly AnalyticsViewMode[] | undefined) {
-  if (!availableModes?.length || availableModes.includes(mode)) return mode
-  return availableModes[0]
+/** First and last day with a row. ISO keys order as text, so one pass finds both. */
+function dataBounds(source: TimeFilterDateSource): { minDate?: string; maxDate?: string } {
+  if (isBounds(source)) return source
+  let minDate: string | undefined
+  let maxDate: string | undefined
+  for (const { date } of source ?? []) {
+    const key = date.substring(0, 10)
+    if (minDate === undefined || key < minDate) minDate = key
+    if (maxDate === undefined || key > maxDate) maxDate = key
+  }
+  return { minDate, maxDate }
 }
 
 export function useAnalyticsTimeFilter(
   transactions: TimeFilterDateSource,
   options?: UseAnalyticsTimeFilterOptions,
 ) {
-  const { data: preferences } = usePreferences()
-  const fiscalYearStartMonth = preferences?.fiscal_year_start_month || 4
-  const defaultTimeRange = usePreferencesStore((s) => s.displayPreferences.defaultTimeRange)
-  const earningStartDate = usePreferencesStore((s) => s.earningStartDate)
-  const useEarningStartDate = usePreferencesStore((s) => s.useEarningStartDate)
-
-  const defaultMode = allowedMode(
-    options?.defaultViewMode ??
-      ((defaultTimeRange as AnalyticsViewMode) || 'fy'),
-    options?.availableModes,
-  )
-
-  const [viewMode, setViewMode] = useState<AnalyticsViewMode>(defaultMode)
-  // The ledger's IST calendar for all three seeds, not the browser's.
-  const [currentYear, setCurrentYear] = useState(() => Number(getTodayKey().slice(0, 4)))
-  const [currentMonth, setCurrentMonth] = useState(getCurrentMonth)
-  const [currentFY, setCurrentFY] = useState(() => getFYFromDate(getTodayKey(), fiscalYearStartMonth))
-
-  // The state above is seeded ONCE from defaults (fiscalYearStartMonth falls
-  // back to 4) before /api/preferences resolves. useState initializers never
-  // re-run, so a user with a non-April fiscal year would be stuck on the wrong
-  // FY window until they touched the selector. When preferences arrive, adjust
-  // the FY during render (React's "adjust state while rendering" pattern -- no
-  // effect, no cascading render) -- but only until the user interacts, so we
-  // never clobber a deliberate selection. All gates are state (not refs), so
-  // the adjustment is a pure function of the current render.
-  const [userInteracted, setUserInteracted] = useState(false)
-  const [syncedFsm, setSyncedFsm] = useState<number | null>(null)
-  if (preferences && !userInteracted && syncedFsm !== fiscalYearStartMonth) {
-    setSyncedFsm(fiscalYearStartMonth)
-    setCurrentFY(getFYFromDate(getTodayKey(), fiscalYearStartMonth))
-    // From the query data, not the store: the store hydrates in an effect after
-    // this render and may still hold the previous session's range.
-    if (!options?.defaultViewMode && preferences.default_time_range) {
-      setViewMode(allowedMode(preferences.default_time_range as AnalyticsViewMode, options?.availableModes))
-    }
-  }
-
-  const markInteracted = <T,>(setter: (v: T) => void) => (v: T) => {
-    setUserInteracted(true)
-    setter(v)
-  }
-
-  const dateRange = useMemo(() => {
-    const raw = getAnalyticsDateRange({
-      viewMode,
-      currentYear,
-      currentMonth,
-      currentFY,
-      fiscalYearStartMonth,
-    })
-    return {
-      ...raw,
-      start_date: clampStartToEarningStart(
-        raw.start_date,
-        earningStartDate,
-        useEarningStartDate,
-      ),
-    }
-  }, [
-    viewMode,
-    currentYear,
-    currentMonth,
-    currentFY,
-    fiscalYearStartMonth,
-    earningStartDate,
-    useEarningStartDate,
-  ])
+  const bounds = useMemo(() => dataBounds(transactions), [transactions])
+  const period = usePeriodSelection({
+    minDate: bounds.minDate,
+    maxDate: bounds.maxDate,
+    defaultViewMode: options?.defaultViewMode,
+    availableModes: options?.availableModes,
+  })
+  const { dateRange, currentFY } = period
 
   /**
    * The in-progress month the selected window overlaps, or `null` when the
@@ -211,43 +136,19 @@ export function useAnalyticsTimeFilter(
    */
   const isRangePartialOnly = comparableDateRange === dateRange && partialPeriod !== null
 
-  const dataDateRange = useMemo(() => {
-    // Explicit bounds (lightweight /data-date-range) take the fast path.
-    let rawMin: string | undefined
-    let rawMax: string | undefined
-    if (isBounds(transactions)) {
-      rawMin = transactions.minDate
-      rawMax = transactions.maxDate
-    } else if (transactions && transactions.length > 0) {
-      // ISO date keys order as plain text, so one pass of < and > finds both
-      // ends without mapping and collation-sorting every row of the ledger.
-      for (const t of transactions) {
-        const key = t.date.substring(0, 10)
-        if (rawMin === undefined || key < rawMin) rawMin = key
-        if (rawMax === undefined || key > rawMax) rawMax = key
-      }
-    }
-    if (!rawMin) return { minDate: undefined, maxDate: undefined }
-    const clampedMin =
-      clampStartToEarningStart(rawMin, earningStartDate, useEarningStartDate) ?? rawMin
-    return { minDate: clampedMin, maxDate: rawMax }
-  }, [transactions, earningStartDate, useEarningStartDate])
-
   const timeFilterProps = {
-    viewMode,
-    onViewModeChange: markInteracted(setViewMode),
-    currentYear,
-    currentMonth,
+    viewMode: period.viewMode,
+    onViewModeChange: period.setViewMode,
+    currentYear: period.currentYear,
+    currentMonth: period.currentMonth,
     currentFY,
-    onYearChange: markInteracted(setCurrentYear),
-    onMonthChange: markInteracted(setCurrentMonth),
-    onFYChange: markInteracted(setCurrentFY),
-    minDate: dataDateRange.minDate,
-    maxDate: dataDateRange.maxDate,
-    fiscalYearStartMonth,
-    ...(options?.availableModes
-      ? { availableModes: options.availableModes }
-      : {}),
+    onYearChange: period.setCurrentYear,
+    onMonthChange: period.setCurrentMonth,
+    onFYChange: period.setCurrentFY,
+    minDate: period.minDate,
+    maxDate: period.maxDate,
+    fiscalYearStartMonth: period.fiscalYearStartMonth,
+    ...(options?.availableModes ? { availableModes: options.availableModes } : {}),
   }
 
   return {

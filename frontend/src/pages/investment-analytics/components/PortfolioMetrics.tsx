@@ -4,11 +4,14 @@ import { ProgressBar } from '@/components/shared'
 import MetricCard from '@/components/shared/MetricCard'
 import { Money } from '@/components/ui'
 import { colors } from '@/constants/colors'
-import { formatCurrency, formatPercent } from '@/lib/formatters'
+import { formatCurrency, formatPercent, getActiveLocale } from '@/lib/formatters'
 
 interface PortfolioMetricsProps {
   totalInvestmentValue: number
+  /** Accounts holding money today: the holdings the allocation card draws. */
   investmentAccountsCount: number
+  /** Investment accounts now at zero. */
+  closedAccountsCount?: number
   netInvestmentPL: number
   plPercent: number
   /**
@@ -26,6 +29,7 @@ export function PortfolioMetrics(props: Readonly<PortfolioMetricsProps>) {
   const {
     totalInvestmentValue,
     investmentAccountsCount,
+    closedAccountsCount = 0,
     netInvestmentPL,
     plPercent,
     topHolding,
@@ -62,8 +66,8 @@ export function PortfolioMetrics(props: Readonly<PortfolioMetricsProps>) {
       />
       <MetricCard
         title="Portfolio Assets"
-        value={investmentAccountsCount}
-        subtitle="Accounts marked as investments"
+        value={investmentAccountsCount.toLocaleString(getActiveLocale())}
+        subtitle={closedAccountsCount > 0 ? `${closedAccountsCount.toLocaleString(getActiveLocale())} closed` : 'Investment accounts held'}
         icon={Wallet}
         color="blue"
         isLoading={isLoading}

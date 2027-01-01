@@ -126,7 +126,7 @@ export default function CashFlowForecast() {
           </p>
           <p className="mt-1 text-xs leading-5 text-text-tertiary">
             From {formatCurrency(insights.avgConsumptionSurplus)} consumption surplus
-            less {formatCurrency(insights.avgCapitalLosses)} recorded capital losses per month
+            {Math.round(insights.avgCapitalLosses * 100) !== 0 && <> less {formatCurrency(insights.avgCapitalLosses)} recorded capital losses</>} per month
           </p>
         </div>
         <div className="border-t border-[var(--hairline-1)] p-panel xl:border-t-0">

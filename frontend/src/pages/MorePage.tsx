@@ -209,12 +209,14 @@ export default function MorePage() {
         </motion.section>
       ))}
 
+      {/* The sections carry pt-2 on top of the page gap; this matches it. */}
+      <div className="pt-2">
       <button
         type="button"
         onClick={handleSignOut}
         disabled={logout.isPending}
         aria-busy={logout.isPending}
-        className="ledger-control mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border p-3 text-app-red transition-colors hover:bg-app-red/5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50"
+        className="ledger-control flex min-h-11 w-full items-center justify-center gap-2 rounded-full border p-3 text-app-red transition-colors hover:bg-app-red/5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50"
       >
         <LogOut className="size-4" aria-hidden="true" />
         <span className="text-sm font-medium">
@@ -222,6 +224,7 @@ export default function MorePage() {
           {!isDemoMode && (logout.isPending ? 'Signing out...' : 'Sign out')}
         </span>
       </button>
+      </div>
     </PageContainer>
   )
 }

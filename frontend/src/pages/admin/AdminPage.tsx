@@ -78,8 +78,8 @@ export default function AdminPage() {
       ) : (
         <>
           <AdminMetricGrid stats={data} />
-          <div className="grid gap-tile lg:grid-cols-3 lg:items-start">
-            <div className="min-w-0 lg:col-span-2">
+          <div className="grid gap-tile lg:grid-cols-3">
+            <div className="grid min-w-0 lg:col-span-2">
               <AdminCountChart id="admin-signups" title="Sign-ups per month" summary="sign-ups in 12 months"
                 rows={data.users.signups_by_month} labelKey="month" valueKey="signups" seriesLabel="Sign-ups"
                 rowHeaderLabel="Month" tone="income"
@@ -92,15 +92,15 @@ export default function AdminPage() {
               note="Other covers accounts created before provider sign-in was recorded." />
           </div>
           <AdminUsersTable users={data.users} />
-          <div className="grid gap-tile lg:grid-cols-3 lg:items-start">
-            <div className="min-w-0 lg:col-span-2">
+          <div className="grid gap-tile lg:grid-cols-3">
+            <div className="grid min-w-0 lg:col-span-2">
               <AdminAiChart daily={data.ai.daily} />
             </div>
             <FundingBreakdown rows={data.ai.by_funding_30d} />
           </div>
           <AdminModelsTable rows={data.ai.by_model_30d} />
-          <div className="grid gap-tile lg:grid-cols-3 lg:items-start">
-            <div className="min-w-0 lg:col-span-2">
+          <div className="grid gap-tile lg:grid-cols-3">
+            <div className="grid min-w-0 lg:col-span-2">
               <AdminCountChart id="admin-imports" title="Imports per day" summary="imports over 30 UTC days"
                 rows={data.ledger.imports_daily} labelKey="date" valueKey="imports" seriesLabel="Imports"
                 rowHeaderLabel="Day (UTC)" tone="investment"

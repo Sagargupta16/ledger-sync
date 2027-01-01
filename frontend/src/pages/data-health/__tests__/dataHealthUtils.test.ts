@@ -101,7 +101,7 @@ describe('assessFreshness', () => {
   })
 
   it('says the ledger is current when there is no gap', () => {
-    const result = assessFreshness(health({ latest_date: '2026-07-26', days_stale: 0 }), NOW)
+    const result = assessFreshness(health({ latest_date: '2026-07-26', last_import_at: '2026-07-26T12:00:00Z' }), NOW)
     expect(result.level).toBe('fresh')
     expect(result.headline).toBe('Data is current through Jul 26, 2026.')
     expect(result.detail).toBe('Last import: Cashbook.xlsx, today.')
@@ -112,8 +112,8 @@ describe('assessFreshness', () => {
     expect(result.headline).toBe('Data ends Jul 25, 2026. 1 day unimported.')
   })
 
-  it('falls back to the import timestamp when the server omits days_stale', () => {
-    const result = assessFreshness(health({ days_stale: null }), NOW)
+  it('counts calendar days from the import timestamp, not the server 24-hour count', () => {
+    const result = assessFreshness(health({ days_stale: 0 }), NOW)
     expect(result.daysSinceImport).toBe(22)
     expect(result.detail).toBe('Last import: Cashbook.xlsx, 22 days ago.')
   })
@@ -137,7 +137,7 @@ describe('assessFreshness', () => {
   it('reports the gap even when the import itself ran today', () => {
     // Re-importing an OLD workbook today is the exact 2026-07-04 failure: the
     // import is fresh, the data is not.
-    const result = assessFreshness(health({ days_stale: 0 }), NOW)
+    const result = assessFreshness(health({ last_import_at: '2026-07-26T12:00:00Z' }), NOW)
     expect(result.gapDays).toBe(22)
     expect(result.level).toBe('critical')
     expect(result.detail).toBe('Last import: Cashbook.xlsx, today.')

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import SplitBar from '@/components/shared/SplitBar'
+import { getTodayKey } from '@/lib/dateUtils'
 import { formatCurrency, formatDate, formatPercent } from '@/lib/formatters'
 import type { SpendingRuleResponse } from '@/services/api/analyticsV2'
 
@@ -36,7 +37,7 @@ export function IncomeSplitCard({ data }: { readonly data: SpendingRuleResponse 
         <div>
           <h3 className="text-panel-title text-foreground">Where the income went</h3>
           <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
-            {formatDateShort(data.period.start)} to {formatDateShort(data.period.end)}, {completeMonthsLabel(data.period.months)}
+            {formatDateShort(data.period.start)} to {formatDateShort(data.period.end > getTodayKey() ? getTodayKey() : data.period.end)}, {completeMonthsLabel(data.period.months)}
           </p>
         </div>
         <dl className="flex flex-wrap gap-x-8 gap-y-2">

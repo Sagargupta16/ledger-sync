@@ -166,7 +166,7 @@ another ignores.
 | --- | --- | --- | --- |
 | Page data state (about 25 pages) | loading, error, empty, ready, ready with refresh failed | page hooks via `lib/queryStatus.ts` | **fixed 2.36.0**: a failed background refetch keeps the page and its toolbar; loading and error no longer depend on check order |
 | Period snapshot | first load, settled, settling | `hooks/useStablePeriodData.ts` | **fixed 2.36.0**: a failed read is never committed, so a retry no longer shows "No transactions" or zeros |
-| Analytics time filter | unsynced, synced to preferences, user chosen | `hooks/useAnalyticsTimeFilter.ts`, `hooks/useDashboardMetrics.ts`, `pages/year-in-review/useYearInReview.ts` | gap: three hand-kept copies with different sync rules |
+| Analytics time filter | unsynced, synced to preferences, user chosen | `hooks/usePeriodSelection.ts` (Dashboard and analytics pages), `pages/year-in-review/useYearInReview.ts` | gap: Year in Review keeps its own copy |
 | Category budget status | paused, over, alert, ok (`BudgetStatus`) | `pages/budget/categoryBudgetUtils.ts` | explicit |
 | Goal deadline and projection | none, past due, due soon, scheduled; achieved, on track, slightly behind, behind, no data | `lib/finance/goalProjection.ts` | explicit |
 | Monte Carlo run | idle, running, done, error (`RunStatus`) | `pages/fire-calculator/useMonteCarloRunner.ts` | explicit |
