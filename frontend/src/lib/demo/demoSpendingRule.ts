@@ -3,7 +3,7 @@ import {
   checkIsInvestmentTransaction,
   checkIsInvestmentWithdrawal,
 } from '@/components/analytics/health/healthScoreTypes'
-import { isPartialMonth, monthKeysBetween, getTodayKey } from '@/lib/dateUtils'
+import { daysInMonth, isPartialMonth, monthKeysBetween, getTodayKey } from '@/lib/dateUtils'
 import { investmentAccountTest } from '@/lib/finance/investmentFlows'
 import { isEssentialExpense } from '@/lib/finance/metricRules'
 import { shareOfIncomePercent } from '@/lib/savingsRate'
@@ -92,21 +92,23 @@ export function generateDemoSpendingRule(
   }
 
   // Averages use COMPLETE calendar months only, like the endpoint's
-  // `_complete_months_between`: every month in the window counts (an empty one
-  // is a zero month), the month still in progress does not, and a window
-  // inside the current month has 0. Totals and shares still include it.
+  // `_complete_months`: every month wholly inside the window counts (an empty
+  // one is a zero month); a month the window cuts into and the month still in
+  // progress do not. Totals and shares still include them.
   const today = getTodayKey()
   const firstDate = rows.reduce<string | undefined>((min, t) => (min === undefined || t.date < min ? t.date : min), undefined)
   const windowStart = (params.start_date as string | undefined) ?? firstDate ?? today
   const windowEnd = (params.end_date as string | undefined) ?? today
-  const inProgress = isPartialMonth(today.slice(0, 7)) ? today.slice(0, 7) : null
-  const months = monthKeysBetween(windowStart, windowEnd).filter((m) => m !== inProgress).length
+  const completeMonths = new Set(monthKeysBetween(windowStart, windowEnd).filter((m) => (
+    `${m}-01` >= windowStart && `${m}-${daysInMonth(m)}` <= windowEnd && !isPartialMonth(m)
+  )))
+  const months = completeMonths.size
   let needs = 0
   let wants = 0
   const categories = [...byCategory.values()].map(({ category, bucket, list }) => {
     const total = list.reduce((s, t) => s + t.amount, 0)
     const completeTotal = list
-      .filter((t) => t.date.slice(0, 7) !== inProgress)
+      .filter((t) => completeMonths.has(t.date.slice(0, 7)))
       .reduce((s, t) => s + t.amount, 0)
     if (bucket === 'needs') needs += total
     else if (bucket === 'wants') wants += total

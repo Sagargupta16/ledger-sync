@@ -132,24 +132,21 @@ export function buildPayrollPlanning({
   if (!projection) return { schedule: [], paidMonthIndices, paidEstimate: null }
 
   const baseAnnual = Math.max(0, projection.cashEarnings - projection.bonus)
-  const { schedule, standardDeduction } = buildSalaryPayroll({
+  const { schedule } = buildSalaryPayroll({
     ...projection,
     fyStartMonth,
     fyStartYear: tax.fyYear,
     regime: tax.selectedRegime,
   })
-  const shared = {
-    slabs: tax.taxSlabs,
-    standardDeduction,
-    isNewRegime: tax.isNewRegime,
-    fyStartYear: tax.fyYear,
-    rsuVestingEvents: projection.rsuVestingEvents,
-    monthlyCashDeductions: projection.cashDeductions / MONTHS_PER_YEAR,
-  }
   const canEstimatePaid = isCurrentFY && tax.incomeBasis === 'net'
     && fyData !== null && paidMonthIndices.length > 0
+  // Withheld under the regime salary is paid under, whichever one is being viewed.
   const paidEstimate = canEstimatePaid ? computeTaxPaidTillDate({
-    ...shared,
+    slabs: getTaxSlabs(tax.fyYear, tax.paidRegime),
+    standardDeduction: Math.min(getStandardDeduction(tax.fyYear, tax.paidRegime), projection.grossTaxable),
+    isNewRegime: tax.paidRegime === 'new',
+    fyStartYear: tax.fyYear,
+    monthlyCashDeductions: projection.cashDeductions / MONTHS_PER_YEAR,
     rsuVestingEvents: valueRecordedRsuEvents(projection.rsuVestingEvents, fyData),
     baseAnnual,
     monthsPaid: paidMonthIndices.length,

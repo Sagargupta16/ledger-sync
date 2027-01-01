@@ -123,19 +123,20 @@ from ledger_sync.db.models import (
 router = APIRouter()
 
 
-def _complete_months_between(start: datetime, end: datetime, today: date) -> int:
-    """Complete calendar months from *start* to *end* inclusive.
+def _complete_months(start: date, end: date, today: date) -> frozenset[str]:
+    """``YYYY-MM`` keys of the calendar months that lie wholly in *start* to *end*.
 
-    The ``core.calculator.fill_complete_months`` rule: every calendar month in
-    the range counts, empty ones included, except the month still in progress
-    on *today*. 0 when the whole range sits inside that month.
+    Every such month counts, empty ones included, except the month still in
+    progress on *today*. A month the range only cuts into (5 to 20 Dec) is not
+    complete: dividing by it would call half a month's spending an average.
     """
-    months = (end.year - start.year) * 12 + (end.month - start.month) + 1
-    # (year, month) tuples order exactly as the zero-padded ``month_key`` strings.
-    covers_today = (start.year, start.month) <= (today.year, today.month) <= (end.year, end.month)
-    if covers_today and is_partial_month(month_key(today), today):
-        months -= 1
-    return months
+    keys: set[str] = set()
+    for index in range(start.year * 12 + start.month - 1, end.year * 12 + end.month):
+        first = date(index // 12, index % 12 + 1, 1)
+        last = first.replace(day=calendar.monthrange(first.year, first.month)[1])
+        if first >= start and last <= end and not is_partial_month(month_key(first), today):
+            keys.add(month_key(first))
+    return frozenset(keys)
 
 
 def _one_year_before(moment: datetime) -> datetime:
@@ -196,8 +197,9 @@ def get_spending_rule_breakdown(
     real outcome, not an error, and it must not be clamped.
 
     ``period.months`` and each row's ``avg_monthly`` count complete calendar
-    months only: empty months count as 0 and the month still in progress on
-    the ledger day is left out, while every total and share still includes it.
+    months only: empty months count as 0, and a month the range cuts short or
+    the one still in progress on the ledger day is left out, while every total
+    and share still includes it.
 
     `score_delta` is the difference in percentage-points between actual and
     target, signed so positive is "on the right side" for the bucket (under
@@ -216,10 +218,8 @@ def get_spending_rule_breakdown(
         # Swap silently -- the frontend can send them either way.
         start, end = end, start
     # Averages use complete calendar months only; totals and shares still
-    # include the month in progress.
-    today = now.date()
-    in_progress = month_key(today) if is_partial_month(month_key(today), today) else None
-    months_in_range = _complete_months_between(start, end, today)
+    # include the partial ones.
+    complete_months = _complete_months(start.date(), end.date(), now.date())
     # A date-only `end` parses to midnight, which as a `<=` bound would drop
     # that whole day. Kept separate from `end` so `period.end` in the response
     # still echoes the range the caller asked for, not the internal bound.
@@ -321,7 +321,7 @@ def get_spending_rule_breakdown(
         "period": {
             "start": start.isoformat(),
             "end": end.isoformat(),
-            "months": months_in_range,
+            "months": len(complete_months),
         },
         "income_total": float(income_total),
         "expense_total": float(expense_total),
@@ -353,7 +353,7 @@ def get_spending_rule_breakdown(
             },
         },
         "categories": sorted(
-            (row.to_dict(months_in_range, in_progress) for row in category_rows.values()),
+            (row.to_dict(complete_months) for row in category_rows.values()),
             key=lambda r: (r["bucket"], -r["total_amount"]),
         ),
     }

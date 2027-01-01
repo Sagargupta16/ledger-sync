@@ -59,6 +59,13 @@ export const DEFAULT_GST_RATES: Record<string, number> = {
   'Insurance': 0,            // individual health & life insurance: Nil since GST 2.0
   'Utilities': 0,            // electricity & water exempt; only piped gas/LPG carries GST
   'Bills': 0,
+  // Tax paid to the government buys nothing, so there is no GST on it. Paying
+  // someone to file it does carry GST: see the filing keys in the 18% block.
+  'Tax': 0,
+  'Taxes': 0,
+  'TDS': 0,
+  'Income Tax': 0,
+  'Professional Tax': 0,
   // School/college education towards a recognised qualification is exempt
   // (Notification 12/2017-CT(Rate), entry 66). Without these keys the labels
   // fell through to the "Education" key or the 18% default.
@@ -145,6 +152,17 @@ export const DEFAULT_GST_RATES: Record<string, number> = {
   'Flight': 18,
   'Air Travel': 18,
   'Professional Services': 18,
+  // Single words tie with "Tax" and the higher rate wins a tie; "Income Tax" is
+  // two words, so its filing labels need longer keys.
+  'Filing': 18,
+  'Preparation': 18,
+  'Consultant': 18,
+  'Consultancy': 18,
+  'Advisor': 18,
+  'Accountant': 18,
+  'CA Fees': 18,
+  'Income Tax Filing': 18,
+  'Income Tax Return': 18,
   'Office Supplies': 18,
   'Shopping': 18,
   'Miscellaneous': 18,       // default for unclassified

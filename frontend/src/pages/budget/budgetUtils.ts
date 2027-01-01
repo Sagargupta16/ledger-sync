@@ -1,4 +1,4 @@
-import { getTodayKey, toLocalDateKey } from '@/lib/dateUtils'
+import { daysInMonth, getTodayKey, toLocalDateKey } from '@/lib/dateUtils'
 import type { PresetPeriod } from './components/PeriodPicker'
 
 /**
@@ -21,8 +21,12 @@ import type { PresetPeriod } from './components/PeriodPicker'
  * `YYYY-MM-DD` and full ISO instants in the same two fields.
  *
  * For preset='custom', pass customStart/customEnd (YYYY-MM-DD strings from the
- * date inputs). For preset='all_time', the caller passes minDate/maxDate from
- * useDataDateRange so we don't have to invent an artificial floor.
+ * date inputs). The caller passes minDate/maxDate from useDataDateRange: a
+ * preset never starts before the ledger's first month, or the months without
+ * any record would pull every monthly average down.
+ *
+ * Presets cover whole calendar months, the first and last of the ledger
+ * included, because an average divides only by months wholly in the range.
  */
 export function toPeriodRange(
   period: PresetPeriod,
@@ -38,6 +42,7 @@ export function toPeriodRange(
   const now = new Date(todayYear, todayMonth - 1, todayDay)
   // Last day of the current month, in local time. Day 0 of the next month.
   const end = new Date(now.getFullYear(), now.getMonth() + 1, 0)
+  const ledgerStart = opts?.minDate && `${opts.minDate.slice(0, 7)}-01`
   let start: Date
 
   switch (period) {
@@ -55,10 +60,12 @@ export function toPeriodRange(
       break
     case 'all_time':
       // Fall back to a wide window when the caller hasn't provided real bounds
-      // yet (data-date-range still loading). Backend will clamp.
+      // yet (data-date-range still loading).
       return {
-        start: opts?.minDate ?? '2000-01-01',
-        end: opts?.maxDate ?? toLocalDateKey(end),
+        start: ledgerStart || '2000-01-01',
+        end: opts?.maxDate
+          ? `${opts.maxDate.slice(0, 7)}-${daysInMonth(opts.maxDate)}`
+          : toLocalDateKey(end),
       }
     case 'this_fy':
       // Indian FY: April to March. If current month < April, we're in the FY
@@ -85,5 +92,6 @@ export function toPeriodRange(
       break
   }
 
-  return { start: toLocalDateKey(start), end: toLocalDateKey(end) }
+  const startKey = toLocalDateKey(start)
+  return { start: ledgerStart && ledgerStart > startKey ? ledgerStart : startKey, end: toLocalDateKey(end) }
 }

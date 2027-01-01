@@ -69,7 +69,7 @@ them with preferences; pages and chart adapters supply labels and presentation.
 | Dated rate of return | [xirr.ts](../frontend/src/lib/xirr.ts): `calculateXIRR` | Supply dated contributions/withdrawals and a valid ending valuation. The Returns Analysis page reports recorded P&L and book balances, not a market return derived from salary or balance movement. |
 | FIRE and retirement | [fireCalculator.ts](../frontend/src/lib/fireCalculator.ts): `deriveFIREInputs` and FIRE/retirement solvers | [FIRECalculatorPage](../frontend/src/pages/fire-calculator/FIRECalculatorPage.tsx) supplies period totals and observed-month count. Annualization, the one-month fallback, and the existing 60% essentials assumption belong in the library. |
 | Monte Carlo retirement simulation | [finance/monteCarlo.ts](../frontend/src/lib/finance/monteCarlo.ts): `runMonteCarlo`, with the seeded generator in [finance/seededRandom.ts](../frontend/src/lib/finance/seededRandom.ts) | [workers/monteCarlo.worker.ts](../frontend/src/workers/monteCarlo.worker.ts) runs it off the main thread, and `useMonteCarloRunner` falls back to the same function on the main thread. [monteCarloSeed.ts](../frontend/src/pages/fire-calculator/monteCarloSeed.ts) splits net worth into equity, debt and cash pots; [monteCarloPlan.ts](../frontend/src/pages/fire-calculator/monteCarloPlan.ts) holds the default assumptions. See [Monte Carlo simulation](#monte-carlo-simulation). |
-| GST estimate | [gstCalculator.ts](../frontend/src/lib/gstCalculator.ts) | [useGSTAnalysis](../frontend/src/pages/gst-analysis/useGSTAnalysis.ts) supplies expense rows and rate overrides. Category-based GST is an estimate, not invoice tax. |
+| GST estimate | [gstCalculator.ts](../frontend/src/lib/gstCalculator.ts) | [useGSTAnalysis](../frontend/src/pages/gst-analysis/useGSTAnalysis.ts) supplies expense rows and rate overrides. Category-based GST is an estimate, not invoice tax. A tax payment (TDS, income tax, professional tax) is 0%: it is not a purchase. Paying someone to file it stays 18%. |
 | Credit-card debt, utilization, and coverage | [finance/creditCardUtilization.ts](../frontend/src/lib/finance/creditCardUtilization.ts): `buildCreditCardAccount`, `getCreditCardUtilizationStatus`, `summarizeCreditCards` | [CreditCardHealth](../frontend/src/components/analytics/CreditCardHealth.tsx) retains classification, sorting, and UI. Signed positive balances are prepaid assets and contribute zero outstanding; missing/zero limits remain unmeasured. |
 | Medians and concentration cutoff | [distribution.ts](../frontend/src/lib/distribution.ts): `medianOf`, `cumulativeShareCutoff` | [merchantUtils.ts](../frontend/src/pages/merchant-intelligence/merchantUtils.ts) and [CategoryBreakdown](../frontend/src/components/analytics/CategoryBreakdown.tsx) retain row filtering/order/identity. The threshold includes its crossing row. |
 | Buffering and financial health | [ageOfMoneyCalculator.ts](../frontend/src/lib/ageOfMoneyCalculator.ts), [financialHealthCalculator.ts](../frontend/src/lib/financialHealthCalculator.ts): `computeCFPScore`, `liquidAssetsFromFlows` | [healthScoreAnalysis.ts](../frontend/src/components/analytics/health/healthScoreAnalysis.ts) supplies canonical `cfpInputsFromAnalysis` to both summary and detail. Observed balances, including zero, precede the shared flow proxy; FHN and CFP remain separate models. The Dashboard reads Age of Money, Days of Buffering, the investment-transfer split and the health analysis from the server twins in `core/dashboard_metrics_*.py`; demo mode and tests still run these TypeScript calculators. |
@@ -920,6 +920,14 @@ The 50/30/20 endpoint's targets (shown on the Budgets page) default to 50, 30, a
 `needs_target_percent`, `wants_target_percent`, and `savings_target_percent`.
 Expense Analysis uses the separate consumption-savings policy below.
 
+Monthly averages (`avg_monthly`, `period.months`) divide by the calendar months that lie
+wholly inside the range. An empty month counts as zero; the month in progress and a month
+the range cuts into count on neither side, and a range without one complete month has no
+average. Totals and shares still include every row. The page's year presets never start
+before the ledger's first month. Example: the demo ledger with 47 complete months and INR
+32,46,764 of Needs in them averages 32,46,764 / 47 = INR 69,080 a month under both 5 yr
+and All.
+
 ### Which savings target applies where
 
 Two pages show a Savings card, on two different numerators, and each is scored
@@ -1479,7 +1487,11 @@ FY 2024-25, with older values retained in the versioned configuration.
 Gross mode taxes recorded taxable receipts directly and does not infer tax
 paid. Net-of-TDS mode reconstructs gross only for separately classified
 employment receipts using the same bounded inverse tax engine; other taxable
-receipts remain gross. Before inversion, explicit known employee cash deductions
+receipts remain gross. The inversion, and the withholding to date, use the regime the
+salary is paid under (`paidRegime`: the saved preference, old before FY 2020-21), never the
+one being viewed. Switching the regime on the page therefore keeps the income and changes
+only the tax. Example: receipts that gross up to INR 25,00,160 under the new regime show
+that income in both views, taxed at INR 3,22,250 (new) or INR 5,71,850 (old, before any deductions). Before inversion, explicit known employee cash deductions
 are restored to net employment receipts. `taxHistory.ts` derives those deductions
 from the selected FY's saved `epf_monthly` and distinct salary/stipend months.
 Multiple salary receipts in one month count once; bonus/RSU-only months do not

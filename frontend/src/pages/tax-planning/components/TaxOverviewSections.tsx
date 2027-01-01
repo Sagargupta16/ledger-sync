@@ -9,10 +9,12 @@ import TaxSummaryGrid from '@/components/analytics/TaxSummaryGrid'
 import { CollapsibleSection, Money } from '@/components/ui'
 import { fadeUpItem } from '@/constants/animations'
 import { formatTaxYearLabel } from '@/lib/tax-config'
+import { taxYearKey } from '@/lib/tax-config/taxYear'
 import { FY_START_MONTH } from '@/lib/taxCalculator'
 
 import type { TaxPlanningModel } from '../useTaxPlanning'
 import AdvanceTaxPlanner from './AdvanceTaxPlanner'
+import AisTdsCard from './AisTdsCard'
 import TdsScheduleChart from './TdsScheduleChart'
 import WithholdingSummary from './WithholdingSummary'
 
@@ -47,6 +49,10 @@ export default function TaxOverviewSections({ planning }: Readonly<Props>) {
           fiscalYear={planning.effectiveFY}
           fiscalYearStartMonth={planning.fiscalYearStartMonth}
         />
+      )}
+
+      {!planning.paidTaxEstimate && planning.fiscalYearStartMonth === FY_START_MONTH && (
+        <AisTdsCard taxYear={taxYearKey(planning.fyYear)} />
       )}
 
       {planning.salaryProjection && (

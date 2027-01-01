@@ -109,11 +109,14 @@ describe('toPeriodRange preset windows', () => {
 })
 
 describe('toPeriodRange all_time', () => {
-  it('uses the caller-supplied data bounds verbatim', () => {
+  it('uses the caller-supplied data bounds, widened to whole months', () => {
     freezeAtJuly2026()
     expect(
       toPeriodRange('all_time', { minDate: '2012-07-01', maxDate: '2026-07-31' }),
     ).toEqual({ start: '2012-07-01', end: '2026-07-31' })
+    expect(
+      toPeriodRange('all_time', { minDate: '2012-07-12', maxDate: '2026-06-18' }),
+    ).toEqual({ start: '2012-07-01', end: '2026-06-30' })
   })
 
   it('falls back to a wide floor and the current month end while bounds load', () => {
@@ -127,7 +130,7 @@ describe('toPeriodRange all_time', () => {
   it('fills only the missing bound', () => {
     freezeAtJuly2026()
     expect(toPeriodRange('all_time', { minDate: '2015-03-04' })).toEqual({
-      start: '2015-03-04',
+      start: '2015-03-01',
       end: '2026-07-31',
     })
     expect(toPeriodRange('all_time', { maxDate: '2026-06-30' })).toEqual({

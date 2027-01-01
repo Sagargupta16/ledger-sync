@@ -154,6 +154,10 @@ export function computeTaxPlanning(input: Readonly<TaxPlanningInput>) {
   )
   const isNewRegime = selectedRegime === 'new'
   const taxSlabs = getTaxSlabs(fyYear, selectedRegime)
+  // TDS was withheld under the regime the salary is paid under (Settings), not
+  // the one being viewed: net receipts gross up once, so a switch on the page
+  // changes the tax and never the income.
+  const paidRegime = resolveSelectedRegime(newRegimeAvailable, null, input.preferredRegime ?? 'new')
   const scope = resolveIncomeScope(input)
   const employmentDeduction = scope.hasEmploymentIncome
     ? getStandardDeduction(fyYear, selectedRegime)
@@ -166,11 +170,18 @@ export function computeTaxPlanning(input: Readonly<TaxPlanningInput>) {
     isNewRegime,
     fyStartYear: fyYear,
   }
+  const paidDeduction = scope.hasEmploymentIncome ? getStandardDeduction(fyYear, paidRegime) : 0
+  const paidOptions: GrossFromNetOptions = {
+    ...options,
+    slabs: getTaxSlabs(fyYear, paidRegime),
+    standardDeduction: paidDeduction,
+    isNewRegime: paidRegime === 'new',
+  }
   const {
     employmentCashDeductions,
     hasPayrollEstimate,
     grossEmploymentIncome,
-  } = resolveEmploymentGross(input, scope, options)
+  } = resolveEmploymentGross(input, scope, paidOptions)
   const grossTaxableIncome = scope.incomeBasis === 'net'
     ? grossEmploymentIncome + scope.otherIncome
     : input.recordedTaxableIncome
@@ -179,7 +190,8 @@ export function computeTaxPlanning(input: Readonly<TaxPlanningInput>) {
     : employmentDeduction
   const taxResult = taxForIncome(grossTaxableIncome, { ...options, standardDeduction })
   const estimatedTaxPaid = estimateEmploymentTaxPaid(
-    input, scope, hasPayrollEstimate, grossEmploymentIncome, { ...options, standardDeduction },
+    input, scope, hasPayrollEstimate, grossEmploymentIncome,
+    { ...paidOptions, standardDeduction: Math.min(paidDeduction, grossEmploymentIncome) },
   )
 
   return {
@@ -187,6 +199,8 @@ export function computeTaxPlanning(input: Readonly<TaxPlanningInput>) {
     fyYear,
     newRegimeAvailable,
     selectedRegime,
+    /** The regime salary TDS was withheld under; the page's switch never changes it. */
+    paidRegime,
     isNewRegime,
     taxSlabs,
     regimeLabel: isNewRegime ? 'New Tax Regime' : 'Old Tax Regime',

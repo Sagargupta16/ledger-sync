@@ -62,17 +62,18 @@ class _CategoryRow:
         sub_key = subcategory or "(no subcategory)"
         self.subs[sub_key] = self.subs.get(sub_key, Decimal(0)) + amount
 
-    def to_dict(self, months_in_range: int, in_progress_month: str | None = None) -> dict[str, Any]:
+    def to_dict(self, complete_months: frozenset[str]) -> dict[str, Any]:
         # Monthly average = complete-month total / complete months in the
-        # period (not months-seen), the ``core.calculator.fill_complete_months``
-        # rule: a month with no rows counts as 0, otherwise a category with one
-        # December bill in a 12-month window looks like a huge monthly outflow.
-        # The month still in progress (*in_progress_month*) is left out of both
-        # sides; ``total_amount`` still includes it. No complete month -> 0.
-        complete_total = self.total_amount
-        if in_progress_month is not None:
-            complete_total -= self.month_totals.get(in_progress_month, Decimal(0))
-        avg_monthly = float(complete_total) / months_in_range if months_in_range > 0 else 0.0
+        # period (not months-seen): a month with no rows counts as 0, otherwise
+        # a category with one December bill in a 12-month window looks like a
+        # huge monthly outflow. A month outside *complete_months* (in progress,
+        # or cut short by the range) is left out of both sides;
+        # ``total_amount`` still includes it. No complete month -> 0.
+        complete_total = sum(
+            (amount for month, amount in self.month_totals.items() if month in complete_months),
+            Decimal(0),
+        )
+        avg_monthly = float(complete_total) / len(complete_months) if complete_months else 0.0
         top_subs = sorted(self.subs.items(), key=lambda kv: kv[1], reverse=True)[:_TOP_SUBS_PER_ROW]
         return {
             "category": self.category,

@@ -8,7 +8,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## 2.41.0 - 2027-01-01
 
-A new look for the whole app: floating navigation, rounded panels, one set of gaps and titles, and charts picked card by card. No migration, no API change, and no formula changed.
+A new look for the whole app: floating navigation, rounded panels, one set of gaps and titles, and charts picked card by card. No migration and no API change. Four figures are calculated differently; they are listed first under Fixed.
 
 ### Added
 
@@ -30,6 +30,10 @@ A new look for the whole app: floating navigation, rounded panels, one set of ga
 
 ### Fixed
 
+- **Budgets: monthly averages divide only by full calendar months.** A month the range cuts into (5 to 20 December) no longer counts as a whole one, and the year presets never reach back before your first month, which had pulled the averages down.
+- **Income Tax: switching the regime no longer changes your income.** Net salary is turned back into gross once, under the regime saved in Settings, and only the tax is worked out again.
+- **GST: tax payments carry no GST.** TDS, income tax and professional tax counted as purchases at 18%.
+- **Income Tax shows the TDS saved from your AIS for past years**, and **Use your AIS total** puts it in the advance tax plan. Before, it showed only while the year was running.
 - **Budget rows are visible again.** Since 2.31.0 the rows of the Budgets page could stay invisible after the page opened.
 - **Expense Analysis**: under a category filter the Budget Rule card, the category trends card and the spending patterns card are hidden, as they scored or showed the wrong thing for one category.
 - **Category rows on Expense and Income Analysis**: the monthly average and sparkline use the last 12 completed months, not the month in progress. Small subcategory shares read <1%.

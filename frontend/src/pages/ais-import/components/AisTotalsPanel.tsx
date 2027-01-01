@@ -74,7 +74,7 @@ export default function AisTotalsPanel({ summary, taxYear, savedForYear, recogni
         <p className="text-xs leading-5 text-muted-foreground">
           Saving sends only these four totals for {taxYearLabel(taxYear)}, so{' '}
           <Link to={ROUTES.TAX_PLANNING} className="text-app-blue underline-offset-2 hover:underline">Income Tax</Link>
-          {' '}can show the TDS on salary as actual payroll TDS while that year is running.
+          {' '}can show the TDS on record for that year and use it in the advance tax plan.
           {recognised && savedForYear && ` It replaces the totals saved on ${formatDate(new Date(savedForYear.updated_at))}.`}
           {!recognised && ' Nothing in this file was recognised, so there is nothing to save.'}
           {isDemoMode && ' Demo mode saves nothing; sign up to keep your own totals.'}

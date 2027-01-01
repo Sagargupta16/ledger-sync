@@ -1,29 +1,26 @@
 import { useId, useMemo, useState } from 'react'
 
-import { Button, Input, Money } from '@/components/ui'
+import { Money } from '@/components/ui'
+import { useTaxAisSummary } from '@/hooks/api/useTaxAis'
 import { useDebounce } from '@/hooks/useDebounce'
 import { formatFYLabel, getTodayKey } from '@/lib/dateUtils'
 import { formatCurrency } from '@/lib/formatters'
-import { numberFormat } from '@/lib/intlCache'
 import { buildAdvanceTaxPlan } from '@/lib/tax/advanceTax'
 import { FIRST_ADVANCE_TAX_YEAR, advanceTaxLaw } from '@/lib/tax/advanceTaxRules'
 import { advanceTaxPayments, selfAssessmentPayments } from '@/lib/tax/taxPayments'
 import { formatTaxYearLabel } from '@/lib/tax-config'
+import { taxYearKey } from '@/lib/tax-config/taxYear'
 import { FY_START_MONTH } from '@/lib/taxCalculator'
 
 import type { TaxPlanningModel } from '../useTaxPlanning'
 import AdvanceTaxInstalments from './AdvanceTaxInstalments'
 import AdvanceTaxNotes from './AdvanceTaxNotes'
+import AdvanceTaxTdsField from './AdvanceTaxTdsField'
 import { advanceTaxInterestSummary, advanceTaxVerdict } from './advanceTaxCopy'
 import { advanceTaxEstimate } from './advanceTaxInputs'
 
 /** The plan, and the live verdict with it, follow the TDS field once typing pauses this long. */
 const TDS_SETTLE_MS = 400
-
-/** Whole rupees whatever the display currency: the field takes the INR total from Form 26AS or AIS. */
-const formatInrWhole = (value: number): string =>
-  numberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 0 })
-    .format(value)
 
 /** A typed TDS figure: null for a blank field (use the estimate), undefined when malformed or negative. */
 function parseTds(draft: string | null): number | null | undefined {
@@ -55,11 +52,13 @@ function Figure({ label, value, hint }: Readonly<{ label: string; value: number;
  */
 export default function AdvanceTaxPlanner({ planning }: Readonly<Props>) {
   const headingId = useId()
-  const inputId = useId()
-  const helpId = useId()
   const [tdsDraft, setTdsDraft] = useState<string | null>(null)
   const settledDraft = useDebounce(tdsDraft, TDS_SETTLE_MS)
   const fy = planning.fyYear
+  const yearEnded = getTodayKey() > `${fy + 1}-03-31`
+  // An AIS read mid-year holds only the TDS so far, and this field takes the whole year's.
+  const ais = useTaxAisSummary(yearEnded && planning.fiscalYearStartMonth === FY_START_MONTH ? taxYearKey(fy) : null).data
+  const aisTds = ais ? ais.tds_salary + ais.tds_other : null
   const { professionalTax } = planning.display
   const payments = useMemo(
     () => advanceTaxPayments(planning.currentFYData?.transactions ?? []),
@@ -92,8 +91,9 @@ export default function AdvanceTaxPlanner({ planning }: Readonly<Props>) {
   const plan = buildAdvanceTaxPlan({
     taxYearStart: fy, projectedTax: estimate.projectedTax, tdsTcs, payments, selfAssessment, today,
   })
-  const yearEnded = today > `${fy + 1}-03-31`
   const law = advanceTaxLaw(fy)
+  let tdsHint = 'Estimate: tax on salary alone'
+  if (typeof settledTds === 'number') tdsHint = settledTds === aisTds ? 'From your AIS' : 'Your figure'
   const rowsLabel = `${plan.rowCount} ledger ${plan.rowCount === 1 ? 'row' : 'rows'} named Advance Tax`
 
   return (
@@ -114,7 +114,7 @@ export default function AdvanceTaxPlanner({ planning }: Readonly<Props>) {
           hint={`${planning.useSalaryProjection ? 'Full-year forecast' : 'On recorded income'}, with surcharge and cess${professionalTax > 0
             ? `. Leaves out ${formatCurrency(professionalTax)} professional tax, a state levy` : ''}`}
         />
-        <Figure label="TDS and TCS" value={tdsTcs} hint={typeof settledTds === 'number' ? 'Your figure' : 'Estimate: tax on salary alone'} />
+        <Figure label="TDS and TCS" value={tdsTcs} hint={tdsHint} />
         <Figure
           label="Advance tax for the year"
           value={plan.netLiability}
@@ -123,32 +123,13 @@ export default function AdvanceTaxPlanner({ planning }: Readonly<Props>) {
         <Figure label="Paid as advance tax" value={plan.totalPaid} hint={rowsLabel} />
       </dl>
 
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
-        <div className="w-full sm:max-w-xs">
-          <Input
-            id={inputId}
-            label="TDS and TCS for the year (₹)"
-            type="number"
-            inputMode="decimal"
-            min={0}
-            step="any"
-            value={tdsDraft ?? String(Math.round(estimate.salaryTds))}
-            onChange={(event) => setTdsDraft(event.target.value)}
-            error={draftInvalid ? 'Enter an amount of zero or more.' : undefined}
-            // Replaces the Input's own error-only description, so the error id is kept here.
-            aria-describedby={draftInvalid ? `${inputId}-error ${helpId}` : helpId}
-          />
-        </div>
-        {tdsDraft !== null && (
-          <Button variant="outline" size="sm" onClick={() => setTdsDraft(null)}>
-            Use the estimate ({formatInrWhole(estimate.salaryTds)})
-          </Button>
-        )}
-      </div>
-      <p id={helpId} className="mt-2 text-xs leading-5 text-muted-foreground">
-        Replace the estimate with the total from Form 26AS or AIS, in rupees: salary TDS, TDS on interest or rent,
-        and TCS on foreign remittances. A blank field uses the estimate.
-      </p>
+      <AdvanceTaxTdsField
+        draft={tdsDraft}
+        onDraft={setTdsDraft}
+        invalid={draftInvalid}
+        estimate={estimate.salaryTds}
+        aisTds={aisTds}
+      />
 
       <p className="mt-4 rounded-lg bg-[var(--overlay-2)] px-3 py-2.5 text-sm font-medium text-foreground" aria-live="polite">
         {advanceTaxVerdict(plan, formatTaxYearLabel(fy), yearEnded)}

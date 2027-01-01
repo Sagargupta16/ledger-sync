@@ -773,7 +773,7 @@ def test_row_average_leaves_out_the_month_in_progress() -> None:
     row.add(Decimal("20000"), None, "2026-05")
     row.add(Decimal("5000"), None, "2026-06")
 
-    body = row.to_dict(2, "2026-06")
+    body = row.to_dict(frozenset({"2026-04", "2026-05"}))
 
     # The total keeps the partial month; the average divides complete months.
     assert body["total_amount"] == 45000
@@ -785,4 +785,4 @@ def test_row_average_is_zero_without_a_complete_month() -> None:
     row = _CategoryRow(category="Rent", bucket="needs", total_amount=Decimal(0), txn_count=0)
     row.add(Decimal("5000"), None, "2026-06")
 
-    assert row.to_dict(0, "2026-06")["avg_monthly"] == 0.0
+    assert row.to_dict(frozenset())["avg_monthly"] == 0.0

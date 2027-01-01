@@ -74,10 +74,10 @@ export function useTaxPlanning() {
         incomeClassification,
         epfTaxableFraction,
         salaryStructure,
-        { salaryStructure, rsuGrants, growthAssumptions, preferredRegime, regimeOverride, salaryIsNetOfTds },
+        { salaryStructure, rsuGrants, growthAssumptions, preferredRegime, salaryIsNetOfTds },
       ),
     [allTransactions, fiscalYearStartMonth, incomeClassification, epfTaxableFraction, salaryStructure,
-      rsuGrants, growthAssumptions, preferredRegime, regimeOverride, salaryIsNetOfTds],
+      rsuGrants, growthAssumptions, preferredRegime, salaryIsNetOfTds],
   )
 
   const txFyList = useMemo(
